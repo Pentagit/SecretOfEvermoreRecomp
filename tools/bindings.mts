@@ -4,7 +4,7 @@
 //   - src/soe_leaves.cmake          the C files those rows need (SOE_GENERIC_C) and every file of the manifest
 //                                   (SOE_REFERENCE_C: compiled, never linked, by soe_reference_c: gate G0)
 //   - recomp/seed-exclusions.txt    its generated block of `hle` lines (everscript-vscode's `npm run recomp` reads them)
-// and refuses a name the manifest gives a blocker (missing SOE_AT marks, I/O not through soe_io_*, 8-bit X, ...) or a
+// and refuses a name the manifest gives a blocker (missing SOE_AT marks, I/O not through soe_io_*, ...) or a
 // loop without a bound. A new `hle` line needs a new seed export and a regen (docs/setup.md §4); a changed row only a
 // build.
 //
@@ -59,7 +59,7 @@ export function generate(manifest: ManifestRow[], selection: Selected[]): Genera
         const e = parseInt(r.entry, 16), b = parseInt(r.body, 16);
         const id = 'LEAF_' + r.name.toUpperCase();
         const h4 = (v: number) => '0x' + (v & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
-        rows.push(`    X(${id}, ${r.name}, ${h4(e)}, ${h4(b)}, ${r.ret === 'RTL'}, ${!!r.m8}, ${r.wdb}, ${bound})`);
+        rows.push(`    X(${id}, ${r.name}, ${h4(e)}, ${h4(b)}, ${r.ret === 'RTL'}, ${!!r.m8}, ${!!r.x8}, ${r.wdb}, ${bound})`);
         hle.push(`hle ${r.entry} HleLeaf_${r.name} body=${r.body} ${r.name}, reconstructed-c/${r.file.replace(/^reconstructed-c\//, '')}`
             + `; generic binding, C when it fits before the slice deadline${s.note ? ' (' + s.note + ')' : ''}`);
         files.add(r.file.replace(/^reconstructed-c\//, ''));

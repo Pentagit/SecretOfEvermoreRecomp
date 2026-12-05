@@ -470,6 +470,14 @@ void soe_cost_io(uint16_t addr, uint32_t *pc_out, unsigned *cycles, unsigned *le
         walk_traced();
     }
 }
+uint32_t soe_cost_to_stp(void) {
+    for (int n = 0;; n++) {
+        if (rom8(s_t.pc) == 0xDB) return s_t.pc;
+        if (s_t.done || n > 512) stop_at("STP not reached", s_t.pc);
+        s_t.landed = false;
+        walk_traced();
+    }
+}
 void soe_cost_skip(unsigned len) { g_soe_cost_insns++; s_t.pc += len; s_t.landed = true; }
 
 /* The cost so far, for a binding that charges as it goes. */

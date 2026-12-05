@@ -36,6 +36,8 @@ void soe_cost_returned(uint16_t s, bool m16, bool x16, uint8_t db, uint16_t d, u
  * before it and gives its PC, cycles, length and data bytes; the caller charges it on the bus. Then soe_cost_skip. */
 void soe_cost_io(uint16_t addr, uint32_t *pc, unsigned *cycles, unsigned *len, unsigned *bytes);
 void soe_cost_skip(unsigned len);
+/* Walks on to the next STP ($DB) and stops in front of it, giving its PC (soe_stp: the C reached the asm's STP). */
+uint32_t soe_cost_to_stp(void);
 void soe_cost_save(SoeCostTrace *out);
 void soe_cost_restore(const SoeCostTrace *in);
 void soe_cost_take(SoeCostTrace *out);
