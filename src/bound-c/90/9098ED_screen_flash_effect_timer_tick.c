@@ -12,7 +12,7 @@
  * - Compiled C ASM:   84 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   7.0x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      3930beaa71e5e367
+ * - Rating Hash:      bf7ea1a65377787b
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -31,6 +31,7 @@ SOE_BIND(screen_flash_effect_timer_tick, 0x9098ED, RTL)
     r->a = (uint16_t)(r->a - 1);
     soe_nz16(r, r->a);
     if (r->a == 0) {
+        SOE_AT(0x98F7);
         SOE_AT(0x988E);
         DP16(r, 0xC3) = 0;
         DP16(r, 0xC5) = 0;

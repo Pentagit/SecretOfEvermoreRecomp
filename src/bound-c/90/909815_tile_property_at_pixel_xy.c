@@ -20,7 +20,7 @@
  * - Compiled C ASM:   130 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   6.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      087b3c5a930f0173
+ * - Rating Hash:      d4ab2fcc97cf230b
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -33,11 +33,11 @@ SOE_BIND(tile_property_at_pixel_xy, 0x909815, RTL)
     uint16_t xba = (uint16_t)((row >> 8) | (row << 8));
     uint16_t factors = (uint16_t)(xba | ABS16(r, ROOM_METATILE_WIDTH_ADDR));
 
-    IO16(0x4202) = factors;
+    soe_io_write16(0x4202, factors);
 
     uint16_t col = (uint16_t)((r->x & 0x0FF0) >> 3);
     r->p &= ~SOE_C;
-    uint16_t sum = soe_adc16(r, col, IO16(0x4216));
+    uint16_t sum = soe_adc16(r, col, soe_io_read16(0x4216));
 
     DP16(r, 0x56) = sum;
 

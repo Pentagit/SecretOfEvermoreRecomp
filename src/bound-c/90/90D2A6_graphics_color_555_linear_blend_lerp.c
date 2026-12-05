@@ -9,10 +9,10 @@
  * - Target Routine:   graphics_color_555_linear_blend_lerp ($90D2A6) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  84 instructions (166 bytes)
- * - Compiled C ASM:   538 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   6.4x instructions vs ROM
+ * - Compiled C ASM:   353 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   4.2x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      041fc5767c041484
+ * - Rating Hash:      aebcaceef8884d8a
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -25,11 +25,12 @@ SOE_BIND(graphics_color_555_linear_blend_lerp, 0x90D2A6, RTL);
 
 static inline uint8_t lerp_channel_hi(soe_regs r, uint8_t c_a, uint8_t c_b) {
     if (c_b >= c_a) {
-        ABS8(r, 0x4203u) = (uint8_t)(c_b - c_a);
-        return (uint8_t)(c_a + ABS8(r, 0x4217u));
+        soe_io_write8(0x4203u, (uint8_t)(c_b - c_a));
+        return (uint8_t)(c_a + soe_io_read8(0x4217u));
     }
-    ABS8(r, 0x4203u) = (uint8_t)(c_a - c_b);
-    return (uint8_t)(c_a - ABS8(r, 0x4217u));
+    SOE_AT(0xD2E8);
+    soe_io_write8(0x4203u, (uint8_t)(c_a - c_b));
+    return (uint8_t)(c_a - soe_io_read8(0x4217u));
 }
 
 /**
@@ -38,15 +39,17 @@ static inline uint8_t lerp_channel_hi(soe_regs r, uint8_t c_a, uint8_t c_b) {
  * byte returns $18; zero weight returns $16), returning the blended color in A.
  */
 void graphics_color_555_linear_blend_lerp_bind(soe_regs r) {
+    SOE_AT(0xD2A6);
     uint16_t factor = DP16(r, 0x12u);
     if ((factor & 0x00FFu) == 0u) {
-        uint16_t res = (factor != 0u) ? DP16(r, 0x18u) : DP16(r, 0x16u);
+        uint16_t res = (factor != 0u) ? DP16(r, 0x18u) : (SOE_AT(0xD2B5), DP16(r, 0x16u));
         r->a = res;
         soe_nz16(r, res);
         return;
     }
 
-    ABS16(r, 0x4202u) = factor;
+    SOE_AT(0xD2B8);
+    soe_io_write16(0x4202u, factor);
 
     uint16_t color_a = DP16(r, 0x16u);
     uint16_t color_b = DP16(r, 0x18u);
@@ -65,23 +68,25 @@ void graphics_color_555_linear_blend_lerp_bind(soe_regs r) {
     uint8_t blue_b = (uint8_t)((color_b >> 8) & RGB555_BLUE_MASK);
     uint8_t blue_out;
     if (blue_b >= blue_a) {
-        ABS8(r, 0x4203u) = (uint8_t)(blue_b - blue_a);
-        blue_out = (uint8_t)((blue_a + ABS8(r, 0x4217u)) & RGB555_BLUE_MASK);
+        soe_io_write8(0x4203u, (uint8_t)(blue_b - blue_a));
+        blue_out = (uint8_t)((blue_a + soe_io_read8(0x4217u)) & RGB555_BLUE_MASK);
     } else {
-        ABS8(r, 0x4203u) = (uint8_t)(blue_a - blue_b);
-        blue_out = (uint8_t)(((blue_a | 0x03u) - ABS8(r, 0x4217u)) & RGB555_BLUE_MASK);
+        SOE_AT(0xD310);
+        soe_io_write8(0x4203u, (uint8_t)(blue_a - blue_b));
+        blue_out = (uint8_t)(((blue_a | 0x03u) - soe_io_read8(0x4217u)) & RGB555_BLUE_MASK);
     }
     DP8(r, 0x1Du) = blue_out;
 
     uint8_t green_out;
     if (green_b >= green_a) {
-        ABS8(r, 0x4203u) = (uint8_t)(green_b - green_a);
+        soe_io_write8(0x4203u, (uint8_t)(green_b - green_a));
         soe_carry(r, false);
-        green_out = soe_adc8(r, green_a, ABS8(r, 0x4217u));
+        green_out = soe_adc8(r, green_a, soe_io_read8(0x4217u));
     } else {
-        ABS8(r, 0x4203u) = (uint8_t)(green_a - green_b);
+        SOE_AT(0xD334);
+        soe_io_write8(0x4203u, (uint8_t)(green_a - green_b));
         soe_carry(r, true);
-        green_out = soe_sbc8(r, (uint8_t)(green_a | 0x07u), ABS8(r, 0x4217u));
+        green_out = soe_sbc8(r, (uint8_t)(green_a | 0x07u), soe_io_read8(0x4217u));
     }
 
     uint16_t result = (uint16_t)((((uint16_t)(green_out & 0xF8u)) << 2) | DP16(r, 0x1Cu));

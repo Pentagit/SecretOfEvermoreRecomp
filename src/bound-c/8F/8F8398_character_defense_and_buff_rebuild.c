@@ -16,7 +16,7 @@
  * - Compiled C ASM:   591 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   4.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      0090a33c73e8ace1
+ * - Rating Hash:      3b12ab14ca0ef26e
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -30,6 +30,7 @@ static uint16_t add_with_flags(soe_regs r, uint16_t a, uint16_t b) {
 }
 
 SOE_BIND(character_defense_and_buff_rebuild, 0x8F8398, RTL) {
+    SOE_AT(0x8398);
     uint8_t saved_db = r->db;
     uint16_t x, a_val, armor_sum;
 
@@ -40,20 +41,26 @@ SOE_BIND(character_defense_and_buff_rebuild, 0x8F8398, RTL) {
     if ((wram_u16(0x2261) & 0x0040u) != 0) {
         a_val = R16(0x8C91A7u + x);
     } else {
+        SOE_AT(0x83B2);
         a_val = R16(0x8C919Du + x);
     }
     if (((a_val - 0x03E7u) & 0x8000u) == 0) {
         a_val = 0x03E7u;
+    } else {
+        SOE_AT(0x83BE);
     }
     wram_u16(0x0A35) = a_val;
     if (((a_val - wram_u16(0x4EB3)) & 0x8000u) != 0) {
         wram_u16(0x4EB3) = a_val;
+    } else {
+        SOE_AT(0x83C9);
     }
 
     /* 2. Attack ($0A3F) */
     if ((wram_u16(0x2263) & 0x0001u) != 0) {
         a_val = R16(0x8C9363u + x);
     } else {
+        SOE_AT(0x83D8);
         a_val = R16(0x8C9359u + x);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x4F29));
@@ -63,6 +70,7 @@ SOE_BIND(character_defense_and_buff_rebuild, 0x8F8398, RTL) {
     if ((wram_u16(0x2262) & 0x0080u) != 0) {
         a_val = R16(0x8C9285u + x);
     } else {
+        SOE_AT(0x83F2);
         a_val = R16(0x8C927Bu + x);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x4F2B));
@@ -72,6 +80,7 @@ SOE_BIND(character_defense_and_buff_rebuild, 0x8F8398, RTL) {
     if ((wram_u16(0x2263) & 0x0004u) != 0) {
         a_val = R16(0x8C9445u + x);
     } else {
+        SOE_AT(0x840C);
         a_val = R16(0x8C9437u + x);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x4F31));
@@ -81,11 +90,14 @@ SOE_BIND(character_defense_and_buff_rebuild, 0x8F8398, RTL) {
     if ((wram_u16(0x2262) & 0x0001u) != 0) {
         a_val = R16(0x8C8F0Du + x);
     } else {
+        SOE_AT(0x8426);
         a_val = R16(0x8C8F03u + x);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x4F2F));
     if (((a_val - 0x0063u) & 0x8000u) == 0) {
         a_val = 0x0063u;
+    } else {
+        SOE_AT(0x8436);
     }
     wram_u16(0x0A47) = a_val;
 
@@ -93,11 +105,14 @@ SOE_BIND(character_defense_and_buff_rebuild, 0x8F8398, RTL) {
     if ((wram_u16(0x2263) & 0x0002u) != 0) {
         a_val = R16(0x8C8E2Fu + x);
     } else {
+        SOE_AT(0x8448);
         a_val = R16(0x8C8E25u + x);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x4F2D));
     if (((a_val - 0x0063u) & 0x8000u) == 0) {
         a_val = 0x0063u;
+    } else {
+        SOE_AT(0x8458);
     }
     wram_u16(0x0A45) = a_val;
 
@@ -111,6 +126,7 @@ SOE_BIND(character_defense_and_buff_rebuild, 0x8F8398, RTL) {
             x = R16(0xC4388Eu + x);
             wram_u16(0x0A3F) = R16(0xC40000u + x);
         } else {
+            SOE_AT(0x8485);
             dp_u16(r, 0x12) = x;
             x = R16(0xC43874u + x);
             a_val = add_with_flags(r, R16(0xC40000u + x), wram_u16(0x0A3F));
@@ -123,8 +139,12 @@ SOE_BIND(character_defense_and_buff_rebuild, 0x8F8398, RTL) {
                 a_val = R16(0xC40000u + x) >> 2;
                 a_val = add_with_flags(r, a_val, wram_u16(0x0A3F));
                 wram_u16(0x0A3F) = a_val;
+            } else {
+                SOE_AT(0x84B4);
             }
         }
+    } else {
+        SOE_AT(0x84B4);
     }
 
     /* 8. Equipped armor pieces ($0AC0, $0AC2, $0AC4) */
@@ -132,20 +152,27 @@ SOE_BIND(character_defense_and_buff_rebuild, 0x8F8398, RTL) {
     x = wram_u16(0x0AC0);
     if (x != 0) {
         armor_sum = add_with_flags(r, armor_sum, R16(0xC40000u + x));
+    } else {
+        SOE_AT(0x84C1);
     }
     x = wram_u16(0x0AC2);
     if (x != 0) {
         armor_sum = add_with_flags(r, armor_sum, R16(0xC40000u + x));
+    } else {
+        SOE_AT(0x84CB);
     }
     x = wram_u16(0x0AC4);
     if (x != 0) {
         armor_sum = add_with_flags(r, armor_sum, R16(0xC40000u + x));
+    } else {
+        SOE_AT(0x84D5);
     }
     dp_u16(r, 0x12) = armor_sum;
 
     if ((wram_u16(0x2261) & 0x0020u) != 0) {
         a_val = add_with_flags(r, armor_sum >> 4, armor_sum);
     } else {
+        SOE_AT(0x84EA);
         a_val = armor_sum;
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x0A41));

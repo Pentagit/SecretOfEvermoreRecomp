@@ -12,7 +12,7 @@
  * - Compiled C ASM:   155 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   6.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      ec03402e88a9ae18
+ * - Rating Hash:      407555f8a69e42e7
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(script_op_5d_set_object_state_by_flag, 0x8CDDFF, RTS);
 
 void script_op_5d_set_object_state_by_flag_bind(soe_regs r) {
+    SOE_AT(0xDDFF);
     soe_call_rtl(0x8CEA43u, r);
     uint16_t state = r->a;
     uint16_t flag_idx = LONG16(SOE_DPPTR(r, 0x82u));
@@ -32,6 +33,8 @@ void script_op_5d_set_object_state_by_flag_bind(soe_regs r) {
     uint16_t val = (uint16_t)(mask & ABSI16(r, 0x0000u, r->y));
     if (val != 0u) {
         val = 0x007Fu;
+    } else {
+        SOE_AT(0xDE27);
     }
     r->a = val;
     r->x = state;

@@ -15,7 +15,7 @@
  * - Compiled C ASM:   63 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   2.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      30c6e3bd671db0ee
+ * - Rating Hash:      ac0b3b4645d7e743
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -34,6 +34,14 @@ static uint16_t step(soe_regs r, uint16_t rot, uint16_t bump, uint16_t add, uint
     uint16_t a = soe_rol16(r, ABS16(r, rot));
     if (r->p & SOE_C)
         ABS16(r, bump) = (uint16_t)(ABS16(r, bump) + 1);
+    else if (rot == W3)                                      /* BCC: the ADC of this step */
+        SOE_AT(0x85A4);
+    else if (rot == W2)
+        SOE_AT(0x85B3);
+    else if (rot == W1)
+        SOE_AT(0x85C2);
+    else
+        SOE_AT(0x85D1);
     a = soe_adc16(r, a, ABS16(r, add));
     ABS16(r, store) = a;
     return a;
@@ -41,6 +49,7 @@ static uint16_t step(soe_regs r, uint16_t rot, uint16_t bump, uint16_t add, uint
 
 SOE_BIND(random_number_generator, 0x80859B, RTL)
 {
+    SOE_AT(0x859B);
     step(r, W3, W2, W1, W3);
     step(r, W2, W1, W0, W2);
     step(r, W1, W0, W2, W1);

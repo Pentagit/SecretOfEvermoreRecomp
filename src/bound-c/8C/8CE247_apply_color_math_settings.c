@@ -13,7 +13,7 @@
  * - Compiled C ASM:   196 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   10.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      66cb6e00819d1e36
+ * - Rating Hash:      83ec988872df573b
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -23,10 +23,10 @@ SOE_BIND(apply_color_math_settings, 0x8CE247, RTS)
 {
     SOE_AT(0xE247);
     r->p |= SOE_M;
-    IO8(0x212C) = ABS8(r, MAP_TM_MIRROR_ADDR);
-    IO8(0x212D) = ABS8(r, MAP_TS_MIRROR_ADDR);
-    IO8(0x2131) = ABS8(r, MAP_CGADSUB_MIRROR_ADDR);
-    IO8(0x2130) = ABS8(r, MAP_CGWSEL_MIRROR_ADDR);
+    soe_io_write8(0x212C, ABS8(r, MAP_TM_MIRROR_ADDR));
+    soe_io_write8(0x212D, ABS8(r, MAP_TS_MIRROR_ADDR));
+    soe_io_write8(0x2131, ABS8(r, MAP_CGADSUB_MIRROR_ADDR));
+    soe_io_write8(0x2130, ABS8(r, MAP_CGWSEL_MIRROR_ADDR));
     ABS8(r, HUD_DIRTY_UPDATE_FLAGS_ADDR) = (uint8_t)(ABS8(r, HUD_DIRTY_UPDATE_FLAGS_ADDR) & ~0x01);
     uint8_t a = (uint8_t)(RAM8(0x22EA) & 0x80);
     if (a != 0) {

@@ -12,7 +12,7 @@
  * - Compiled C ASM:   331 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   10.0x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      f7ec5b86b94f1e4b
+ * - Rating Hash:      1b369d5ef13a8aeb
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(script_op_call_global, 0x8CD3A0, RTS);
 
 void script_op_call_global_bind(soe_regs r) {
+    SOE_AT(0xD3A0);
     uint16_t id = (uint16_t)(LONG16(SOE_DPPTR(r, 0x82u)) & 0x00FFu);
     DP16(r, 0x82u) = (uint16_t)(DP16(r, 0x82u) + 1u);
     DP16(r, 0x02u) = id;
@@ -37,7 +38,10 @@ void script_op_call_global_bind(soe_regs r) {
     r->x = ctx;
     if (ctx != 0u) {
         ABSI16(r, 0x003Eu, ctx) = (uint16_t)(ABSI16(r, 0x003Eu, ctx) + 1u);
+    } else {
+        SOE_AT(0xD3F1);
     }
+
     r->a = new_slot;
     uint16_t sp = DP16(r, 0x80u);
     ABSI16(r, 0x2F28u, sp) = new_slot;

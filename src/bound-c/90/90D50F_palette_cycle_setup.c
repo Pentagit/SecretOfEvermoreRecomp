@@ -12,13 +12,14 @@
  * - Compiled C ASM:   473 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   11.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      5740b5f4280a4521
+ * - Rating Hash:      940674c20233771a
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 #include "soe_ram.h"
 
 SOE_BIND(palette_cycle_setup, 0x90D50F, RTL) {
+    SOE_AT(0xD50F);
     uint16_t saved_x = r->x;
     uint16_t a16 = DP16(r, 0x02u);
     uint16_t slot;
@@ -41,16 +42,27 @@ SOE_BIND(palette_cycle_setup, 0x90D50F, RTL) {
     color8 = (uint8_t)(color_y & 0xFFu);
 
     if (ABSI8(r, PALETTE_ANIM_RATE_ADDR, slot) != 0u) {
+        SOE_AT(0xD521);
         soe_cmp8(r, color8, ABSI8(r, PALETTE_ANIM_COLOR_INDEX_ADDR, slot));
         if ((r->p & SOE_Z) == 0u) {
+            SOE_AT(0xD527);
             slot = (uint16_t)(slot + 1u);
             soe_cmp8(r, color8, ABSI8(r, PALETTE_ANIM_COLOR_INDEX_ADDR, slot));
             if ((r->p & SOE_Z) == 0u) {
+                SOE_AT(0xD52D);
                 if (ABSI8(r, PALETTE_ANIM_RATE_ADDR, slot) != 0u) {
                     slot = (uint16_t)(slot - 2u);
+                } else {
+                    SOE_AT(0xD534);
                 }
+            } else {
+                SOE_AT(0xD534);
             }
+        } else {
+            SOE_AT(0xD534);
         }
+    } else {
+        SOE_AT(0xD534);
     }
 
     ABSI8(r, PALETTE_ANIM_COLOR_INDEX_ADDR, slot) = color8;
@@ -63,6 +75,7 @@ SOE_BIND(palette_cycle_setup, 0x90D50F, RTL) {
         ABSI8(r, PALETTE_ANIM_INTERP_B_ADDR, slot) = a8;
         ABSI8(r, PALETTE_ANIM_INTERP_A_ADDR, slot) = 0x00u;
     } else {
+        SOE_AT(0xD54C);
         uint8_t abs_rate = (uint8_t)~(uint8_t)(rate - 1u);
         ABSI8(r, PALETTE_ANIM_FRAME_TIMER_ADDR, slot) = abs_rate;
         a8 = DP8(r, 0x06u);

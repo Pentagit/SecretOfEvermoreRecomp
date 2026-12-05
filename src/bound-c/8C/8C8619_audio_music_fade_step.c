@@ -19,13 +19,14 @@
  * - Compiled C ASM:   276 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   9.2x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      f4a69db8023514c0
+ * - Rating Hash:      f40e2ac04f5182f0
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(audio_music_fade_step, 0x8C8619, RTL)
 {
+    SOE_AT(0x8619);
     // TDC: in 16-bit A mode, A = D. Register B gets D >> 8.
     uint8_t b = (uint8_t)(r->d >> 8);
     r->p |= SOE_M;
@@ -36,6 +37,7 @@ SOE_BIND(audio_music_fade_step, 0x8C8619, RTL)
         r->p &= (uint8_t)~SOE_M;
         return;
     }
+    SOE_AT(0x8623);
 
     uint8_t vol = DP8(r, 0x9A);
     if ((int8_t)step >= 0) {
@@ -46,13 +48,16 @@ SOE_BIND(audio_music_fade_step, 0x8C8619, RTL)
             vol = 0xFFu;
             soe_nz8(r, 0xFFu);
         } else {
+            SOE_AT(0x862E);
             vol = sum;
         }
         r->a = (uint16_t)(((uint16_t)b << 8) | vol);
     } else {
+        SOE_AT(0x863B);
         r->p &= (uint8_t)~SOE_C;
         uint8_t sum = soe_adc8(r, step, vol);
         if ((r->p & SOE_C) != 0) {
+            SOE_AT(0x862E);
             vol = sum;
             r->a = (uint16_t)(((uint16_t)b << 8) | vol);
         } else {

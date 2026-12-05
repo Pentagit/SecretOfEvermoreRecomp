@@ -10,10 +10,10 @@
  * - Target Routine:   enable_nmi_auto_joypad ($808507) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  13 instructions (28 bytes)
- * - Compiled C ASM:   86 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   6.6x instructions vs ROM
+ * - Compiled C ASM:   71 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   5.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      09fe495d1d9f8d79
+ * - Rating Hash:      ece3751bc8bb4938
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -23,7 +23,7 @@ SOE_BIND(enable_nmi_auto_joypad, 0x808507, RTL)
 {
     SOE_AT(0x8507);
     uint8_t saved_p = r->p;
-    ABS8(r, 0x4200) = 0x81;
+    soe_io_write8(0x4200, 0x81);
     ABS8(r, NMITIMEN_MIRROR_ADDR) = 0x81;
     r->x = 0x858B;
     r->a = 0x0080;

@@ -16,7 +16,7 @@
  * - Compiled C ASM:   700 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   11.1x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      ad12c48c0a754dde
+ * - Rating Hash:      21d5ae7707b84b6f
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -26,6 +26,7 @@ void cgram_palette_dma_enqueue_or_immediate_bind(soe_regs r);
 
 SOE_BIND(cgram_animated_palette_timer_tick_and_step, 0x90D58C, RTS)
 {
+    SOE_AT(0xD58C);
     uint16_t x = r->x;
 
     uint8_t timer = (uint8_t)(ABS8(r, 0x13F2u + x) - 1u);
@@ -36,6 +37,7 @@ SOE_BIND(cgram_animated_palette_timer_tick_and_step, 0x90D58C, RTS)
         return;
     }
 
+    SOE_AT(0xD596);
     int8_t rate = (int8_t)ABS8(r, 0x13D2u + x);
     if (rate >= 0) {
         ABS8(r, 0x13F2u + x) = (uint8_t)rate;
@@ -46,8 +48,11 @@ SOE_BIND(cgram_animated_palette_timer_tick_and_step, 0x90D58C, RTS)
         if (rem == 0u) {
             ABS8(r, 0x13B2u + x) = o;
             ABS8(r, 0x1392u + x) = 0u;
+        } else {
+            SOE_AT(0xD5C8);
         }
     } else {
+        SOE_AT(0xD5B1);
         uint8_t abs_rate = (uint8_t)(-(int16_t)rate);
         ABS8(r, 0x13F2u + x) = abs_rate;
         uint8_t rem = (uint8_t)(ABS8(r, 0x13B2u + x) + 1u);
@@ -57,6 +62,8 @@ SOE_BIND(cgram_animated_palette_timer_tick_and_step, 0x90D58C, RTS)
         if (o == 0u) {
             ABS8(r, 0x1392u + x) = rem;
             ABS8(r, 0x13B2u + x) = 0u;
+        } else {
+            SOE_AT(0xD5C8);
         }
     }
 
@@ -75,6 +82,8 @@ SOE_BIND(cgram_animated_palette_timer_tick_and_step, 0x90D58C, RTS)
         r->a = r->x;
         cgram_palette_dma_enqueue_or_immediate_bind(r);
         r->x = x;
+    } else {
+        SOE_AT(0xD5F4);
     }
 
     uint16_t o2 = (uint16_t)(ABS8(r, 0x1392u + x) & 0x00FFu);
@@ -89,6 +98,7 @@ SOE_BIND(cgram_animated_palette_timer_tick_and_step, 0x90D58C, RTS)
         r->x = x;
         soe_nz16(r, x);
     } else {
+        SOE_AT(0xD61C);
         r->a = 0u;
         soe_nz16(r, 0u);
     }

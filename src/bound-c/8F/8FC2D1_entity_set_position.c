@@ -10,7 +10,7 @@
  * - Compiled C ASM:   612 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   8.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      1e0fc37468242a30
+ * - Rating Hash:      109e70dd5f05d37d
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -30,6 +30,7 @@ static inline void cmp16(soe_regs r, uint16_t a, uint16_t b) {
 }
 
 SOE_BIND(entity_set_position, 0x8FC2D1, RTL) {
+    SOE_AT(0xC2D1);
     uint16_t y = DP16(r, 0x4C);
     r->y = y;
     DP16(r, 0x44) = soe_wram16(y + 0x18u);
@@ -54,6 +55,7 @@ SOE_BIND(entity_set_position, 0x8FC2D1, RTL) {
     uint16_t ty_hi = (uint16_t)(v48 << 4) & 0xFF00u;
 
     if (tx >= w) {
+        SOE_AT(0xC311);
         if ((v48 << 3) & 0x8000u) {
             r->p |= SOE_FLAG_C;
         } else {
@@ -70,11 +72,12 @@ SOE_BIND(entity_set_position, 0x8FC2D1, RTL) {
             soe_wram16(y + 0x62u) = pos;
             r->a = pos;
         } else {
+            SOE_AT(0xC324);
             uint16_t pos = ty_hi | tx;
             soe_wram16(y + 0x62u) = pos;
             uint16_t mul_in = (pos & 0xFF00u) | w;
-            soe_bus_write16(0x004202, mul_in);
-            uint16_t prod = soe_bus_read16(0x004216);
+            soe_io_write16(0x004202, mul_in);
+            uint16_t prod = soe_io_read16(0x004216);
             uint32_t sum = (uint32_t)tx + (uint32_t)prod;
             if (((~(tx ^ prod)) & (tx ^ (uint16_t)sum) & 0x8000u) != 0) {
                 r->p |= SOE_FLAG_V;
@@ -106,6 +109,7 @@ SOE_BIND(entity_set_position, 0x8FC2D1, RTL) {
         r->y = y;
     }
 
+    SOE_AT(0xC357);
     uint16_t v6c = soe_wram16(y + 0x6Cu);
     r->a = v6c;
     set_nz16(r, v6c);
@@ -116,8 +120,10 @@ SOE_BIND(entity_set_position, 0x8FC2D1, RTL) {
         r->y = y;
     }
 
+    SOE_AT(0xC364);
     cmp16(r, y, 0x4E89u);
     if (y >= 0x4E89u) {
+        SOE_AT(0xC369);
         uint16_t v98 = soe_wram16(y + 0x98u);
         r->a = v98;
         set_nz16(r, v98);
@@ -129,4 +135,5 @@ SOE_BIND(entity_set_position, 0x8FC2D1, RTL) {
             set_nz16(r, y);
         }
     }
+    SOE_AT(0xC376);
 }

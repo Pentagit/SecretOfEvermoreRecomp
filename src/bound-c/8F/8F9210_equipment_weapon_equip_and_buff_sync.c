@@ -10,7 +10,7 @@
  * - Compiled C ASM:   547 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   4.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      5ee746e4f8d58627
+ * - Rating Hash:      3880a8c492782711
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -29,7 +29,10 @@ static inline void cmp16(soe_regs r, uint16_t a, uint16_t b) {
                      ((d & 0x8000u) ? SOE_FLAG_N : 0));
 }
 
+void boy_load_weapon_bind(soe_regs r);
+
 SOE_BIND(equipment_weapon_equip_and_buff_sync, 0x8F9210, RTL) {
+    SOE_AT(0x9210);
     uint16_t x = soe_wram16(0x243D);
     r->x = x;
     set_nz16(r, x);
@@ -48,6 +51,8 @@ SOE_BIND(equipment_weapon_equip_and_buff_sync, 0x8F9210, RTL) {
         r->x = 0x4F37u;
         set_nz16(r, r->x);
         soe_call_rom(0x8F9144, r);
+    } else {
+        SOE_AT(0x9240);
     }
 
     x = soe_wram16(0x243F);
@@ -68,6 +73,8 @@ SOE_BIND(equipment_weapon_equip_and_buff_sync, 0x8F9210, RTL) {
         r->x = 0x4F37u;
         set_nz16(r, r->x);
         soe_call_rom(0x8F9144, r);
+    } else {
+        SOE_AT(0x9273);
     }
 
     x = soe_wram16(0x2441);
@@ -77,6 +84,7 @@ SOE_BIND(equipment_weapon_equip_and_buff_sync, 0x8F9210, RTL) {
         if (x & 0x8000u) {
             x = 0;
             do {
+                SOE_AT(0x927D);
                 x = (uint16_t)(x + 2u);
                 uint16_t y = soe_rom16(0xC459A4u + x);
                 r->y = y;
@@ -85,6 +93,7 @@ SOE_BIND(equipment_weapon_equip_and_buff_sync, 0x8F9210, RTL) {
                 soe_wram16(y) = a;
                 r->a = a;
             } while (x < 0x001Au);
+            SOE_AT(0x9297);                                  /* past BCC $927D */
             r->x = x;
             soe_wram8(0x235F) = 0;
             soe_wram8(0x2360) = 0;
@@ -95,6 +104,7 @@ SOE_BIND(equipment_weapon_equip_and_buff_sync, 0x8F9210, RTL) {
             soe_wram16(0x0ABA) = 0;
             soe_call_rom(0x8F8398, r);
         } else {
+            SOE_AT(0x92B2);
             soe_wram16(0x1434) = 0xFFFFu;
             soe_wram16(0x145D) = 0x0165u;
             soe_wram16(0x145E) = 0xCA01u;
@@ -112,6 +122,8 @@ SOE_BIND(equipment_weapon_equip_and_buff_sync, 0x8F9210, RTL) {
             soe_wram16(0x2441) = 0;
             soe_call_rom(0x8F8398, r);
         }
+    } else {
+        SOE_AT(0x92EF);
     }
 
     uint16_t bf = soe_wram16(0x23BF);
@@ -122,6 +134,7 @@ SOE_BIND(equipment_weapon_equip_and_buff_sync, 0x8F9210, RTL) {
         uint16_t v1434 = soe_wram16(0x1434);
         cmp16(r, r->a, v1434);
         if (r->a == v1434) {
+            SOE_AT(0x935D);
             return;
         }
         soe_wram16(0x1434) = r->a;
@@ -139,6 +152,7 @@ SOE_BIND(equipment_weapon_equip_and_buff_sync, 0x8F9210, RTL) {
         soe_wram16(0x4EFD) = 0x0C0Cu;
         soe_wram16(0x4E95) = 0x000Cu;
         uint16_t cd = soe_wram16(0x23CD);
+        if (cd == 0) SOE_AT(0x934D);                         /* BEQ $934D */
         uint16_t pal = (cd != 0) ? (uint16_t)(cd + 0xA7CBu) : 0xAD0Bu;
         soe_wram16(0x0A2F) = pal;
         r->a = pal;
@@ -149,13 +163,15 @@ SOE_BIND(equipment_weapon_equip_and_buff_sync, 0x8F9210, RTL) {
         return;
     }
 
+    SOE_AT(0x935E);
     x = soe_wram16(0x0ABA);
     r->x = x;
     uint16_t v1434 = soe_wram16(0x1434);
     cmp16(r, x, v1434);
     if (x == v1434) {
+        SOE_AT(0x935D);
         return;
     }
     soe_wram16(0x1434) = x;
-    soe_call_rom(0x8F81C9, r);
+    boy_load_weapon_bind(r);                                 /* JML $8F81C9 */
 }

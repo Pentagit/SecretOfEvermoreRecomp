@@ -13,7 +13,7 @@
  * - Compiled C ASM:   229 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   11.4x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      083ff4249a6f1e0e
+ * - Rating Hash:      ce46ff6ed94c769d
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -21,6 +21,7 @@
 
 SOE_BIND(script_op_a8_sleep, 0x8CD20F, RTS)
 {
+    SOE_AT(0xD20F);
     uint32_t pc = SOE_DPPTR(r, 0x82);
     uint16_t dur = LONG16(pc);
     uint16_t y;
@@ -29,6 +30,7 @@ SOE_BIND(script_op_a8_sleep, 0x8CD20F, RTS)
     DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 2u);
     r->y = dur;
     if (dur == 0) {
+        SOE_AT(0xD242);
         r->a = 0;
         soe_nz16(r, 0);
         r->p |= SOE_C;

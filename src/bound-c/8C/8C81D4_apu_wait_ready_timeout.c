@@ -12,27 +12,31 @@
  * - Target Routine:   apu_wait_ready_timeout ($8C81D4) [RTS]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  22 instructions (41 bytes)
- * - Compiled C ASM:   184 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   8.4x instructions vs ROM
+ * - Compiled C ASM:   158 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   7.2x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      ed37cca5dfe13a1c
+ * - Rating Hash:      46d6ec1021f11cbd
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(apu_wait_ready_timeout, 0x8C81D4, RTS)
 {
+    SOE_AT(0x81D4);
     uint16_t lock = ABS16(r, 0x0E65u);
     ABS8(r, 0x0E65u) = 0x00u;
 
     uint8_t seq = DP8(r, 0x9Fu);
     soe_set_a8(r, seq);
 
+    SOE_PUSH(0x81DE, lock);                                  /* PHX */
     uint16_t iter = 0u;
     bool matched = false;
     do {
-        uint8_t port2 = ABS8(r, 0x2142u);
+        SOE_AT(0x81E4);
+        uint8_t port2 = soe_io_read8(0x2142u);
         if (seq == port2) {
+            SOE_AT(0x81F6);
             matched = true;
             break;
         }
@@ -40,7 +44,8 @@ SOE_BIND(apu_wait_ready_timeout, 0x8C81D4, RTS)
     } while (iter != 0u);
 
     if (!matched) {
-        seq = ABS8(r, 0x2142u);
+        SOE_AT(0x81F1);
+        seq = soe_io_read8(0x2142u);
         DP8(r, 0x9Fu) = seq;
         soe_set_a8(r, seq);
     }

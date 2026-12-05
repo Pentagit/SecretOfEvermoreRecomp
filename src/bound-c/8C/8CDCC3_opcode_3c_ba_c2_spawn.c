@@ -12,7 +12,7 @@
  * - Compiled C ASM:   141 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   4.0x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      4325cbefe6a563fb
+ * - Rating Hash:      e872ffb201022b33
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -36,6 +36,7 @@ static void spawn_tail(soe_regs r)
         RAM16(0x0341u) = r->x;
         soe_nz16(r, r->x);
     } else {
+        SOE_AT(0xDD2D);
         soe_call_rtl(0x8FDE98u, r);
     }
     r->p |= SOE_C;
@@ -44,6 +45,7 @@ static void spawn_tail(soe_regs r)
 SOE_BIND(script_op_c2_spawn_spawner, 0x8CDCC3, RTS);
 void script_op_c2_spawn_spawner_bind(soe_regs r)
 {
+    SOE_AT(0xDCC3);
     uint16_t id = (uint16_t)(LONG8(((uint32_t)DP8(r, 0x84) << 16) | DP16(r, 0x82)) & 0x00FFu);
     DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 1u);
     r->x = (uint16_t)(id << 1);
@@ -55,6 +57,7 @@ void script_op_c2_spawn_spawner_bind(soe_regs r)
 SOE_BIND(script_op_ba_spawn, 0x8CDCD9, RTS);
 void script_op_ba_spawn_bind(soe_regs r)
 {
+    SOE_AT(0xDCD9);
     uint16_t id = (uint16_t)(LONG8(((uint32_t)DP8(r, 0x84) << 16) | DP16(r, 0x82)) & 0x00FFu);
     DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 1u);
     r->x = (uint16_t)(id << 1);
@@ -66,6 +69,7 @@ void script_op_ba_spawn_bind(soe_regs r)
 SOE_BIND(script_op_3c_spawn, 0x8CDCEC, RTS);
 void script_op_3c_spawn_bind(soe_regs r)
 {
+    SOE_AT(0xDCEC);
     uint16_t x = LONG16(((uint32_t)DP8(r, 0x84) << 16) | DP16(r, 0x82));
     DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 2u);
     r->x = x;

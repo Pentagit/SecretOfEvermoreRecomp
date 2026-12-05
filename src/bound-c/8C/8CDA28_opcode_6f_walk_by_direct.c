@@ -10,7 +10,7 @@
  * - Compiled C ASM:   236 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   5.6x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      6c18483236da9c68
+ * - Rating Hash:      4951dd779e10e29b
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -18,11 +18,13 @@
 SOE_BIND(script_op_6f_walk_by_direct, 0x8CDA28, RTS);
 void script_op_6f_walk_by_direct_bind(soe_regs r)
 {
+    SOE_AT(0xDA28);
     DP16(r, 0x12) = 1u;
     soe_call_rtl(0x8CEC8Eu, r);
 
     soe_call_rtl(0x8CEA43u, r);
     uint16_t dx = (uint16_t)(r->a << 4);
+    SOE_PUSH(0xDA3D, dx);
 
     soe_call_rtl(0x8CEA43u, r);
     uint16_t dy = (uint16_t)(r->a << 4);
@@ -36,16 +38,22 @@ void script_op_6f_walk_by_direct_bind(soe_regs r)
     DP16(r, 0x48) = soe_adc16(r, RAM16(r->y + 0x001Cu), dy);
 
     r->y = DP16(r, 0x4C);
-    if (r->y < 0x4E89u && RAM16(r->y + 0x002Au) == 0) {
-        r->a = 0;
-        soe_nz16(r, 0);
-        r->p |= SOE_C;
-        return;
+    if (r->y < 0x4E89u) {
+        if (RAM16(r->y + 0x002Au) == 0) {
+            SOE_AT(0xDABD);
+            r->a = 0;
+            soe_nz16(r, 0);
+            r->p |= SOE_C;
+            return;
+        }
+    } else {
+        SOE_AT(0xDAB2);
     }
 
     r->a = 0;
     r->y = DP16(r, 0x12);
     if (r->y != 0) {
+        SOE_AT(0xDABF);
         soe_call_rtl(0x8FAAD3u, r);
     } else {
         soe_call_rtl(0x8FAA82u, r);

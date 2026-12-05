@@ -14,7 +14,7 @@
  * - Compiled C ASM:   653 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   3.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      96e3e80ffef38c1d
+ * - Rating Hash:      efda2da806066ef1
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -34,6 +34,7 @@ static void render_hud_slot(soe_regs r, uint16_t x, uint16_t pos_x, uint16_t pos
 }
 
 SOE_BIND(field_transient_effects_and_particles_oam_render, 0x8CC6CB, RTL) {
+    SOE_AT(0xC6CB);
     uint8_t saved_db = r->db;
     uint16_t a_val, x, v;
     uint8_t b;
@@ -50,6 +51,8 @@ SOE_BIND(field_transient_effects_and_particles_oam_render, 0x8CC6CB, RTL) {
         render_hud_slot(r, x, 0x0018, 0x00B6);
         a_val = wram_u16(0x0B79);
         soe_nz16(r, a_val);
+    } else {
+        SOE_AT(0xC705);
     }
 
     /* Bit 1: static right slot */
@@ -59,6 +62,8 @@ SOE_BIND(field_transient_effects_and_particles_oam_render, 0x8CC6CB, RTL) {
         render_hud_slot(r, x, 0x00C6, 0x00B6);
         a_val = wram_u16(0x0B79);
         soe_nz16(r, a_val);
+    } else {
+        SOE_AT(0xC730);
     }
 
     /* Bit 7: scroll-in $011E down to $E7 */
@@ -73,9 +78,13 @@ SOE_BIND(field_transient_effects_and_particles_oam_render, 0x8CC6CB, RTL) {
             if ((wram_u16(0x0B79) & 0x0080u) == 0) r->p |= SOE_Z; else r->p &= ~SOE_Z;
             wram_u16(0x0B79) &= (uint16_t)~0x0080u;
             wram_u16(0x0B77) = 0x0000;
+        } else {
+            SOE_AT(0xC74D);
         }
         a_val = wram_u16(0x0B79);
         soe_nz16(r, a_val);
+    } else {
+        SOE_AT(0xC750);
     }
 
     /* Bit 6: scroll-out $011E up to $FF */
@@ -84,6 +93,8 @@ SOE_BIND(field_transient_effects_and_particles_oam_render, 0x8CC6CB, RTL) {
         b = wram_u8(0x011E);
         if (((uint8_t)(b - 0xE7u) & 0x80u) != 0) {
             wram_u8(0x0B77) = (uint8_t)(wram_u8(0x0B77) + 1u);
+        } else {
+            SOE_AT(0xC761);
         }
         b = (uint8_t)(b + 1u);
         wram_u8(0x011E) = b;
@@ -91,9 +102,13 @@ SOE_BIND(field_transient_effects_and_particles_oam_render, 0x8CC6CB, RTL) {
         if (((uint8_t)(b - 0xFFu) & 0x80u) == 0) {
             wram_u16(0x0B79) &= (uint16_t)~0x0040u;
             wram_u16(0x011E) = 0xFFFF;
+        } else {
+            SOE_AT(0xC777);
         }
         a_val = wram_u16(0x0B79);
         soe_nz16(r, a_val);
+    } else {
+        SOE_AT(0xC77A);
     }
 
     /* Bit 2: slide left slot up ($0B7B -= 2 until $00B6) */
@@ -108,9 +123,12 @@ SOE_BIND(field_transient_effects_and_particles_oam_render, 0x8CC6CB, RTL) {
             a_val = (wram_u16(0x0B79) & 0xFFFBu) | 0x0001u;
             wram_u16(0x0B79) = a_val;
         } else {
+            SOE_AT(0xC7BD);
             a_val = wram_u16(0x0B79);
         }
         soe_nz16(r, a_val);
+    } else {
+        SOE_AT(0xC7C0);
     }
 
     /* Bit 4: slide right slot up ($0B7D -= 2 until $00B6) */
@@ -125,9 +143,12 @@ SOE_BIND(field_transient_effects_and_particles_oam_render, 0x8CC6CB, RTL) {
             a_val = (wram_u16(0x0B79) & 0xFFEFu) | 0x0002u;
             wram_u16(0x0B79) = a_val;
         } else {
+            SOE_AT(0xC803);
             a_val = wram_u16(0x0B79);
         }
         soe_nz16(r, a_val);
+    } else {
+        SOE_AT(0xC806);
     }
 
     /* Bit 3: slide left slot down ($0B7B += 2 until $00E2) */
@@ -140,9 +161,13 @@ SOE_BIND(field_transient_effects_and_particles_oam_render, 0x8CC6CB, RTL) {
         if (v >= 0x00E2u) r->p |= SOE_C; else r->p &= ~SOE_C;
         if (v == 0x00E2u) {
             wram_u16(0x0B79) &= (uint16_t)~0x0008u;
+        } else {
+            SOE_AT(0xC841);
         }
         a_val = wram_u16(0x0B79);
         soe_nz16(r, a_val);
+    } else {
+        SOE_AT(0xC844);
     }
 
     /* Bit 5: slide right slot down ($0B7D += 2 until $00E2) */
@@ -160,9 +185,12 @@ SOE_BIND(field_transient_effects_and_particles_oam_render, 0x8CC6CB, RTL) {
             a_val = 0x0020;
             r->p &= ~SOE_N;
         } else {
+            SOE_AT(0xC887);
             a_val = wram_u16(0x0B79);
             soe_nz16(r, a_val);
         }
+    } else {
+        SOE_AT(0xC88A);
     }
 
     r->a = a_val;

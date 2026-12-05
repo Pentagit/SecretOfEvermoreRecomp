@@ -10,7 +10,7 @@
  * - Compiled C ASM:   254 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   7.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      3924b68768ec0e56
+ * - Rating Hash:      40e1e890975bacc8
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -18,6 +18,7 @@
 SOE_BIND(multipart_child_get_or_create_secondary, 0x8F98B5, RTL);
 void multipart_child_get_or_create_secondary_bind(soe_regs r)
 {
+    SOE_AT(0x98B5);
     r->y = DP16(r, 0x4C);
     r->x = RAM16(r->y + 0x006Cu);
     if ((r->x & 0x8000u) == 0) {
@@ -27,14 +28,18 @@ void multipart_child_get_or_create_secondary_bind(soe_regs r)
         return;
     }
 
+    SOE_AT(0x98C0);
     r->x = RAM16(0x3BC7u);
     if ((r->x & 0x8000u) == 0) {
         RAM16(0x3BC7u) = RAM16(0x3BC9u + r->x);
     } else {
+        SOE_AT(0x98DE);
         r->x = 0;
         for (;;) {
+            SOE_AT(0x98DF);
             r->y = RAM16(0x3C14u + r->x);
             if (RAM16(r->y + 0x006Au) == 0) {
+                SOE_AT(0x98F4);
                 RAM16(r->y + 0x006Au) = 0xFFFFu;
                 r->y = DP16(r, 0x4C);
                 break;

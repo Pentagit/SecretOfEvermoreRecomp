@@ -10,10 +10,10 @@
  * - Target Routine:   cgram_dma_commit_15_palettes ($90CBC8) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  32 instructions (82 bytes)
- * - Compiled C ASM:   355 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   11.1x instructions vs ROM
+ * - Compiled C ASM:   254 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   7.9x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      053f91effaab7042
+ * - Rating Hash:      13c94d78f3ea10ab
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -23,13 +23,13 @@ SOE_BIND(cgram_dma_commit_15_palettes, 0x90CBC8, RTL)
 {
     SOE_AT(0xCBC8);
     r->y &= 0x00FF;
-    ABS16(r, 0x4312) = 0x8000;
-    ABS8(r, 0x4314) = 0x80;
-    ABS8(r, 0x2121) = 0x10;
-    ABS8(r, 0x4311) = 0x22;
-    ABS16(r, 0x4315) = 0x01E0;
-    ABS8(r, 0x4310) = 0x08;
-    ABS8(r, 0x420B) = 0x02;
+    soe_io_write16(0x4312, 0x8000);
+    soe_io_write8(0x4314, 0x80);
+    soe_io_write8(0x2121, 0x10);
+    soe_io_write8(0x4311, 0x22);
+    soe_io_write16(0x4315, 0x01E0);
+    soe_io_write8(0x4310, 0x08);
+    soe_io_write8(0x420B, 0x02);
     r->p &= ~(SOE_M | SOE_X);
     r->a = 0x01E0;
     ABS16(r, CGRAM_DMA_QUEUE_HEAD_ADDR) = 0;

@@ -12,7 +12,7 @@
  * - Compiled C ASM:   463 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   13.6x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      3180d7d9ccd071d2
+ * - Rating Hash:      4739a3cb8ef627d8
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(entity_dispatch_waypoint_movement_with_collision_check, 0x8FAA82, RTL);
 
 void entity_dispatch_waypoint_movement_with_collision_check_bind(soe_regs r) {
+    SOE_AT(0xAA82);
     uint8_t saved_db = r->db;
     r->db = 0x7Eu;
     uint16_t saved_a = r->a;
@@ -42,14 +43,22 @@ void entity_dispatch_waypoint_movement_with_collision_check_bind(soe_regs r) {
         r->a = plane;
         soe_cmp16(r, plane, ABSI16(r, 0x3BF9u, r->x));
         if (r->p & SOE_Z) {
+            SOE_AT(0xAAC1);
             uint8_t z = ABSI8(r, 0x0018u, r->y);
             soe_set_a8(r, z);
             soe_cmp8(r, z, ABSI8(r, 0x3BFBu, r->x));
             if (r->p & SOE_Z) {
                 soe_call_rtl(0x8FA8E2u, r);
+            } else {
+                SOE_AT(0xAAD1);
             }
+        } else {
+            SOE_AT(0xAAD1);
         }
+    } else {
+        SOE_AT(0xAAD1);
     }
+
     r->db = saved_db;
     soe_nz8(r, saved_db);
 }

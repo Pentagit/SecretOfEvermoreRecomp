@@ -17,7 +17,7 @@
  * - Compiled C ASM:   153 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   6.4x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      dedf52fe5ded36b6
+ * - Rating Hash:      f039d0d3386fb789
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -27,9 +27,12 @@ SOE_BIND(elevation_plane_transition_gate, 0x8FA946, RTL)
     uint16_t a = r->a;
     uint16_t plane = DP16(r, 0x44);
 
+    SOE_AT(0xA946);
     soe_carry(r, true);
     if (a & 0x2040) {
+        SOE_AT(0xA91F);
         if (a & 0x0040) {                                    /* $A92D */
+            SOE_AT(0xA92D);
             a = 0x0040;
             soe_nz16(r, a);
             DP16(r, 0x44) = (uint16_t)(plane & ~a);
@@ -40,13 +43,17 @@ SOE_BIND(elevation_plane_transition_gate, 0x8FA946, RTL)
             DP16(r, 0x44) = a;
         }
     } else if ((a ^ plane) & 0x0040) {                       /* $A959: EOR $44 again restores the word */
+        SOE_AT(0xA959);
         a &= 0x0030;
         soe_nz16(r, a);
         DP16(r, 0x44) = a;
     } else {
         a = (uint16_t)((a ^ plane) & 0x0030);
         soe_nz16(r, a);
-        if (a) soe_carry(r, false);
+        if (a) {
+            SOE_AT(0xA961);
+            soe_carry(r, false);
+        }
     }
     r->a = a;
 }

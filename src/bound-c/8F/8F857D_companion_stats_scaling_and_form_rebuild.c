@@ -16,7 +16,7 @@
  * - Compiled C ASM:   441 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   4.2x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      ef4f8fe3c3376417
+ * - Rating Hash:      ab79a673d93b56e1
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -30,6 +30,7 @@ static uint16_t add_with_flags(soe_regs r, uint16_t a, uint16_t b) {
 }
 
 SOE_BIND(companion_stats_scaling_and_form_rebuild, 0x8F857D, RTL) {
+    SOE_AT(0x857D);
     uint8_t saved_db = r->db;
     uint16_t x, a_val, collar_def;
 
@@ -40,20 +41,26 @@ SOE_BIND(companion_stats_scaling_and_form_rebuild, 0x8F857D, RTL) {
     if ((wram_u16(0x2261) & 0x0040u) != 0) {
         a_val = R16(0x8C951Fu + x);
     } else {
+        SOE_AT(0x8597);
         a_val = R16(0x8C9515u + x);
     }
     if (((a_val - 0x03E7u) & 0x8000u) == 0) {
         a_val = 0x03E7u;
+    } else {
+        SOE_AT(0x85A3);
     }
     wram_u16(0x0A7F) = a_val;
     if (((a_val - wram_u16(0x4F61)) & 0x8000u) != 0) {
         wram_u16(0x4F61) = a_val;
+    } else {
+        SOE_AT(0x85AE);
     }
 
     /* 2. Attack ($0A89) */
     if ((wram_u16(0x2263) & 0x0001u) != 0) {
         a_val = R16(0x8C96DBu + x);
     } else {
+        SOE_AT(0x85BD);
         a_val = R16(0x8C96D1u + x);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x4FD7));
@@ -63,6 +70,7 @@ SOE_BIND(companion_stats_scaling_and_form_rebuild, 0x8F857D, RTL) {
     if ((wram_u16(0x2262) & 0x0080u) != 0) {
         a_val = R16(0x8C95FDu + x);
     } else {
+        SOE_AT(0x85D7);
         a_val = R16(0x8C95F3u + x);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x4FD9));
@@ -72,6 +80,7 @@ SOE_BIND(companion_stats_scaling_and_form_rebuild, 0x8F857D, RTL) {
     if ((wram_u16(0x2263) & 0x0004u) != 0) {
         a_val = R16(0x8C97B9u + x);
     } else {
+        SOE_AT(0x85F1);
         a_val = R16(0x8C97AFu + x);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x4FDF));
@@ -81,11 +90,14 @@ SOE_BIND(companion_stats_scaling_and_form_rebuild, 0x8F857D, RTL) {
     if ((wram_u16(0x2262) & 0x0001u) != 0) {
         a_val = R16(0x8C90C9u + x);
     } else {
+        SOE_AT(0x860B);
         a_val = R16(0x8C90BFu + x);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x4FDD));
     if (((a_val - 0x0063u) & 0x8000u) == 0) {
         a_val = 0x0063u;
+    } else {
+        SOE_AT(0x861B);
     }
     wram_u16(0x0A91) = a_val;
 
@@ -93,11 +105,14 @@ SOE_BIND(companion_stats_scaling_and_form_rebuild, 0x8F857D, RTL) {
     if ((wram_u16(0x2263) & 0x0002u) != 0) {
         a_val = R16(0x8C8FEBu + x);
     } else {
+        SOE_AT(0x862D);
         a_val = R16(0x8C8FE1u + x);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x4FDB));
     if (((a_val - 0x0063u) & 0x8000u) == 0) {
         a_val = 0x0063u;
+    } else {
+        SOE_AT(0x863D);
     }
     wram_u16(0x0A8F) = a_val;
 
@@ -110,8 +125,11 @@ SOE_BIND(companion_stats_scaling_and_form_rebuild, 0x8F857D, RTL) {
         if ((wram_u16(0x2261) & 0x0020u) != 0) {
             a_val = add_with_flags(r, collar_def >> 4, collar_def);
         } else {
+            SOE_AT(0x8662);
             a_val = collar_def;
         }
+    } else {
+        SOE_AT(0x8664);
     }
     a_val = add_with_flags(r, a_val, wram_u16(0x0A8B));
     wram_u16(0x0A8B) = a_val;
@@ -124,6 +142,8 @@ SOE_BIND(companion_stats_scaling_and_form_rebuild, 0x8F857D, RTL) {
         wram_u16(0x0A89) = a_val;
         a_val = add_with_flags(r, 0x00FAu, wram_u16(0x0A8B));
         wram_u16(0x0A8B) = a_val;
+    } else {
+        SOE_AT(0x8687);
     }
 
     r->a = a_val;

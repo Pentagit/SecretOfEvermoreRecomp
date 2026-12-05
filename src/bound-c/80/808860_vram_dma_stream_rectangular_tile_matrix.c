@@ -10,10 +10,10 @@
  * - Target Routine:   vram_dma_stream_rectangular_tile_matrix ($808860) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  33 instructions (67 bytes)
- * - Compiled C ASM:   277 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   8.4x instructions vs ROM
+ * - Compiled C ASM:   156 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   4.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      f5ad42a7045c8d69
+ * - Rating Hash:      0abb5d62591f5b15
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -25,19 +25,19 @@ SOE_BIND(vram_dma_stream_rectangular_tile_matrix, 0x808860, RTL)
     r->a = (uint16_t)(r->x << 1);
     r->x = (uint16_t)(r->a & 0x00FF);
     r->y &= 0x00FF;
-    ABS8(r, 0x4304) = DP8(r, 0x28);
-    ABS8(r, 0x4300) = 0x01;
-    ABS8(r, 0x2115) = 0x80;
-    ABS8(r, 0x4301) = 0x18;
+    soe_io_write8(0x4304, DP8(r, 0x28));
+    soe_io_write8(0x4300, 0x01);
+    soe_io_write8(0x2115, 0x80);
+    soe_io_write8(0x4301, 0x18);
     r->p &= ~(SOE_M | SOE_X);
     do {
         SOE_AT(0x887B);
-        ABS16(r, 0x4305) = r->x;
+        soe_io_write16(0x4305, r->x);
         r->a = DP16(r, 0x2E);
-        ABS16(r, 0x2116) = r->a;
+        soe_io_write16(0x2116, r->a);
         r->a = DP16(r, 0x26);
-        ABS16(r, 0x4302) = r->a;
-        ABS8(r, 0x420B) = 0x01;
+        soe_io_write16(0x4302, r->a);
+        soe_io_write8(0x420B, 0x01);
         r->p &= ~SOE_C;
         r->a = soe_adc16(r, r->x, DP16(r, 0x26));
         DP16(r, 0x26) = r->a;

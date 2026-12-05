@@ -9,10 +9,10 @@
  * - Target Routine:   room_tilemap_camera_scroll_seam_update ($9093AA) [RTS]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  117 instructions (257 bytes)
- * - Compiled C ASM:   689 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   5.9x instructions vs ROM
+ * - Compiled C ASM:   576 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   4.9x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      e80022f7dcee73ed
+ * - Rating Hash:      d833df54fa723d8b
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -28,6 +28,7 @@ SOE_BIND(room_tilemap_camera_scroll_seam_update, 0x9093AA, RTS);
  * into $0F94..$0F9A and uploads the 15-row BG2 nametable window to VRAM $0400.
  */
 void room_tilemap_camera_scroll_seam_update_bind(soe_regs r) {
+    SOE_AT(0x93AA);
     DP16(r, 0x02u) = BG2_VRAM_NAMETABLE_BASE;
     DP16(r, 0x26u) = BG2_METATILE_WORD_OFF;
 

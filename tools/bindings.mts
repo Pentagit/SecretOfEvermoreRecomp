@@ -47,12 +47,26 @@ export function parseSelection(text: string): Selected[] {
 
 export interface Generated { inc: string; cmake: string; hle: string[]; refused: string[] }
 
-export function generate(manifest: ManifestRow[], selection: Selected[]): Generated {
+/** Entries (pc24, upper-case hex) a hand-written `hle` line outside the generated block already binds. */
+export function handBound(exclusions: string): Map<string, string> {
+    const i = exclusions.indexOf(HLE_BEGIN), j = exclusions.indexOf(HLE_END);
+    const hand = i < 0 || j < i ? exclusions : exclusions.slice(0, i) + exclusions.slice(j + HLE_END.length);
+    const out = new Map<string, string>();
+    for (const line of hand.split('\n')) {
+        const m = /^hle\s+([0-9A-Fa-f]{6})\s+(\S+)/.exec(line);
+        if (m) out.set(m[1].toUpperCase(), m[2]);
+    }
+    return out;
+}
+
+export function generate(manifest: ManifestRow[], selection: Selected[], hand: Map<string, string> = new Map()): Generated {
     const byName = new Map(manifest.map(r => [r.name, r]));
     const rows: string[] = [], hle: string[] = [], refused: string[] = [], files = new Set<string>();
     for (const s of selection) {
         const r = byName.get(s.name);
         if (!r) { refused.push(`${s.name}: not in the manifest (no SOE_BIND of that name)`); continue; }
+        const helper = hand.get(r.entry.replace(/^0x/i, '').toUpperCase());
+        if (helper) { refused.push(`${s.name}: ${helper} in src/soe_bindings.c binds it by hand (seed-exclusions.txt): one binding per entry`); continue; }
         if (r.blockers.length) { refused.push(`${s.name}: ${r.blockers.join('; ')}`); continue; }
         const bound = s.bound ?? r.bound;
         if (bound == null) { refused.push(`${s.name}: loops: give a bound= in recomp/bindings.txt`); continue; }
@@ -88,8 +102,8 @@ function main() {
     const manifestFile = join(ROOT, 'src/bound-c/bindings.json');
     if (!existsSync(manifestFile)) { console.error('bindings: no src/bound-c/bindings.json: run tools/import.mts'); process.exit(1); }
     const manifest: ManifestRow[] = JSON.parse(readFileSync(manifestFile, 'utf8')).bindings;
-    const g = generate(manifest, parseSelection(readFileSync(join(ROOT, 'recomp/bindings.txt'), 'utf8')));
     const excl = join(ROOT, 'recomp/seed-exclusions.txt');
+    const g = generate(manifest, parseSelection(readFileSync(join(ROOT, 'recomp/bindings.txt'), 'utf8')), handBound(readFileSync(excl, 'utf8')));
     const outputs: [string, string][] = [
         [join(ROOT, 'src/soe_leaves.inc'), g.inc],
         [join(ROOT, 'src/soe_leaves.cmake'), g.cmake],

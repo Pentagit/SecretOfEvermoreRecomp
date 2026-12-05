@@ -10,7 +10,7 @@
  * - Compiled C ASM:   304 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   11.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      d160d5273556d5df
+ * - Rating Hash:      0eb5814332c150c3
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -28,6 +28,7 @@ static inline void set_nz16(soe_regs r, uint16_t v) {
 }
 
 SOE_BIND(vram_stream_16x16_tile_column_batch, 0x90934B, RTL) {
+    SOE_AT(0x934B);
     uint8_t saved_dbr = r->db;
     r->db = 0x80;
     uint16_t y = 0x0000u;
@@ -36,6 +37,7 @@ SOE_BIND(vram_stream_16x16_tile_column_batch, 0x90934B, RTL) {
     r->x = x;
     if (x != 0) {
         do {
+            SOE_AT(0x9357);
             uint32_t ptr = (uint32_t)(DP16(r, 0x26)) | ((uint32_t)(DP8(r, 0x28)) << 16);
             r->a = soe_bus_read16(ptr + y);
             r->x = x;
@@ -70,6 +72,8 @@ SOE_BIND(vram_stream_16x16_tile_column_batch, 0x90934B, RTL) {
                     r->p &= (uint8_t)~SOE_FLAG_C;
                 }
                 a = (uint16_t)sum;
+            } else {
+                SOE_AT(0x936E);
             }
             DP16(r, 0x2E) = a;
             r->a = a;
@@ -78,6 +82,8 @@ SOE_BIND(vram_stream_16x16_tile_column_batch, 0x90934B, RTL) {
         } while (x != 0);
         r->y = y;
         r->x = 0;
+    } else {
+        SOE_AT(0x9377);
     }
     r->db = saved_dbr;
     set_nz8(r, saved_dbr);

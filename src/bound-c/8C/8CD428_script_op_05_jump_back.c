@@ -16,7 +16,7 @@
  * - Compiled C ASM:   79 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   5.6x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      a9552e992fe18778
+ * - Rating Hash:      8975b810bdaa08dc
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -32,6 +32,8 @@ void soe_script_jump_back_tail(soe_regs r, uint16_t a)
         bank = (uint16_t)(DP16(r, 0x84) - 1);
         DP16(r, 0x84) = bank;
         soe_nz16(r, bank);
+    } else {
+        SOE_AT(0xD453);
     }
     DP16(r, 0x82) = a;
     soe_carry(r, true);
@@ -40,6 +42,7 @@ void soe_script_jump_back_tail(soe_regs r, uint16_t a)
 
 SOE_BIND(script_op_05_jump_back, 0x8CD428, RTS)
 {
+    SOE_AT(0xD428);
     uint16_t a = LONG16(SOE_DPPTR(r, 0x82));
 
     DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 1);           /* INC $82: the word */

@@ -12,7 +12,7 @@
  * - Compiled C ASM:   220 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   6.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      c8517e87b31dc964
+ * - Rating Hash:      cd3e08858a2e3702
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(script_op_42_teleport_tile, 0x8CDFEE, RTS);
 
 void script_op_42_teleport_tile_bind(soe_regs r) {
+    SOE_AT(0xDFEE);
     soe_call_rtl(0x8CEC8Eu, r);
     uint16_t packed = LONG16(SOE_DPPTR(r, 0x82u));
     DP16(r, 0x82u) = (uint16_t)(DP16(r, 0x82u) + 2u);
@@ -35,12 +36,16 @@ void script_op_42_teleport_tile_bind(soe_regs r) {
         if (layer & 0x8000u) {
             soe_call_rtl(0x8FC2D1u, r);
         } else {
+            SOE_AT(0xE032);
             DP16(r, 0x44u) = layer;
             r->a = 0xFFFFu;
             soe_nz16(r, 0xFFFFu);
             ABS16(r, 0x23DBu) = 0xFFFFu;
             soe_call_rtl(0x8FC2E4u, r);
         }
+    } else {
+        SOE_AT(0xE030);
     }
+
     soe_carry(r, true);
 }

@@ -10,7 +10,7 @@
  * - Compiled C ASM:   450 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   7.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      8debb8ae2d371fa3
+ * - Rating Hash:      166778004efde2f0
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -37,6 +37,7 @@ static inline void cmp16(soe_regs r, uint16_t a, uint16_t b) {
 
 SOE_BIND(combat_enemy_defeated_soul_vapor_fx_init, 0x90CCF6, RTL)
 {
+    SOE_AT(0xCCF6);
     uint8_t saved_dbr = r->db;
     r->db = 0x7E;
     uint16_t y = DP16(r, 0x4C);
@@ -60,6 +61,7 @@ SOE_BIND(combat_enemy_defeated_soul_vapor_fx_init, 0x90CCF6, RTL)
             x = ABSI16(r, 0x0060, y);
             r->x = x;
         }
+        SOE_AT(0xCD1B);
         a = LONG16(0x8E0009u + x);
         r->a = a;
         uint16_t v1278 = soe_wram16(0x1278);
@@ -70,6 +72,7 @@ SOE_BIND(combat_enemy_defeated_soul_vapor_fx_init, 0x90CCF6, RTL)
             set_nz16(r, r->x);
             soe_call_rom(0x90CF3A, r);
         }
+        SOE_AT(0xCD2E);
         soe_wram16(0x1432) = 0x0003u;
         y = DP16(r, 0x4C);
         r->y = y;
@@ -81,6 +84,7 @@ SOE_BIND(combat_enemy_defeated_soul_vapor_fx_init, 0x90CCF6, RTL)
         return;
     }
 
+    SOE_AT(0xCD44);
     a = LONG16(0x8E0009u + x);
     r->a = a;
     set_nz16(r, a);
@@ -93,6 +97,7 @@ SOE_BIND(combat_enemy_defeated_soul_vapor_fx_init, 0x90CCF6, RTL)
         return;
     }
 
+    SOE_AT(0xCD58);
     r->x = a;
     y = DP16(r, 0x4C);
     r->y = y;

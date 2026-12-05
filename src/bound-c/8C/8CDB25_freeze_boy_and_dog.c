@@ -14,15 +14,17 @@
  * - Compiled C ASM:   226 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   9.0x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      78112b678de27628
+ * - Rating Hash:      2dc33a5aa3a08313
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(sub_8CDB31, 0x8CDB31, RTS)
 {
+    SOE_AT(0xDB31);
     if ((r->a & 0x0008) == 0) r->p |= SOE_Z; else r->p &= ~SOE_Z;
     if ((r->a & 0x0008) != 0) {
+        SOE_AT(0xDB36);                 /* not taken: the BEQ at $DB3B has the same target */
         r->x = DP16(r, 0x7E);
         r->y = ABSI16(r, 0x000D, r->x);
         soe_nz16(r, r->y);
@@ -34,6 +36,7 @@ SOE_BIND(sub_8CDB31, 0x8CDB31, RTS)
             soe_nz16(r, r->a);
         }
     }
+    SOE_AT(0xDB45);
     if ((r->a & 0x0001) == 0) r->p |= SOE_Z; else r->p &= ~SOE_Z;
     if ((r->a & 0x0001) != 0) {
         uint16_t saved_a = r->a;
@@ -43,6 +46,7 @@ SOE_BIND(sub_8CDB31, 0x8CDB31, RTS)
         r->a = saved_a;
         soe_nz16(r, r->a);
     }
+    SOE_AT(0xDB55);
     if ((r->a & 0x0002) == 0) r->p |= SOE_Z; else r->p &= ~SOE_Z;
     if ((r->a & 0x0002) != 0) {
         uint16_t saved_a = r->a;
@@ -52,11 +56,13 @@ SOE_BIND(sub_8CDB31, 0x8CDB31, RTS)
         r->a = saved_a;
         soe_nz16(r, r->a);
     }
+    SOE_AT(0xDB65);
     soe_carry(r, true);
 }
 
 SOE_BIND(freeze_boy_and_dog, 0x8CDB25, RTS)
 {
+    SOE_AT(0xDB25);
     r->a = 0x0003;
     sub_8CDB31_bind(r);
 }

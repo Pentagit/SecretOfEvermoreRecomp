@@ -12,10 +12,10 @@
  * - Target Routine:   title_screen_background_graphics_and_palette_dma ($80B406) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  96 instructions (256 bytes)
- * - Compiled C ASM:   500 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   5.2x instructions vs ROM
+ * - Compiled C ASM:   465 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   4.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      8ef6fda415e95e6a
+ * - Rating Hash:      24e66723c4a200ff
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -23,6 +23,7 @@
 SOE_BIND(title_screen_background_graphics_and_palette_dma, 0x80B406, RTL) {
     uint16_t i;
 
+    SOE_AT(0xB406);
     dp_u16(r, 0x36) = 0x0100;
     dp_u16(r, 0x38) = 0x00C6;
     dp_u16(r, 0x3A) = 0x0000;
@@ -74,10 +75,12 @@ SOE_BIND(title_screen_background_graphics_and_palette_dma, 0x80B406, RTL) {
     soe_nz16(r, 0x1400);
     soe_call_rom(0x808650, r);
 
-    ABS16(r, 0x2116) = 0x0800;
+    soe_io_write16(0x2116, 0x0800);
     for (i = 0; i < 0x0240; i++) {
-        ABS16(r, 0x2118) = 0x2000;
+        SOE_AT(0xB4AB);
+        soe_io_write16(0x2118, 0x2000);
     }
+    SOE_AT(0xB4B1);
 
     dp_u16(r, 0x26) = 0x2053;
     dp_u16(r, 0x28) = 0x00C6;

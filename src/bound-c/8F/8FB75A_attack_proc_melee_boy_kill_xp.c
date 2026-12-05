@@ -12,7 +12,7 @@
  * - Compiled C ASM:   140 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   10.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      196320f503471523
+ * - Rating Hash:      61c6462142f3981d
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(attack_proc_melee_boy_kill_xp, 0x8FB75A, RTS);
 
 void attack_proc_melee_boy_kill_xp_bind(soe_regs r) {
+    SOE_AT(0xB75A);
     soe_call_rtl(0x8FBA06u, r);
     if (r->p & SOE_C) {
         soe_call_rtl(0x8FC067u, r);
@@ -34,8 +35,14 @@ void attack_proc_melee_boy_kill_xp_bind(soe_regs r) {
             r->a = diff;
             if (!(r->p & SOE_N)) {
                 soe_call_rtl(0x8F973Eu, r);
+            } else {
+                SOE_AT(0xB77B);
             }
+        } else {
+            SOE_AT(0xB77B);
         }
+    } else {
+        SOE_AT(0xB77B);
     }
     soe_carry(r, true);
 }

@@ -16,10 +16,10 @@
  * - Target Routine:   format_16bit_integer_to_decimal_digits ($80870C) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  43 instructions (75 bytes)
- * - Compiled C ASM:   304 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   7.1x instructions vs ROM
+ * - Compiled C ASM:   280 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   6.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      771023d2665cfca5
+ * - Rating Hash:      df6231238d3759f4
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -65,11 +65,14 @@ SOE_BIND(format_16bit_integer_to_decimal_digits, 0x80870C, RTL)
         uint8_t rem;
 
         SOE_AT(0x8734);
-        ABS16(r, 0x4204) = val;
-        ABS8(r, 0x4206) = 10;
+        soe_io_write16(0x4204, val);
+        soe_io_write8(0x4206, 10);
 
         quot = (uint16_t)(val / 10);
         rem = (uint8_t)(val % 10);
+        (void)soe_io_read16(0x4214);   /* LDA $4214: the asm's read, timed on the host; the value is quot */
+        SOE_PUSH(0x8748, quot);        /* PHA of the quotient */
+        (void)soe_io_read8(0x4216);    /* LDY $4216: the remainder, rem */
         last_digit = rem;
 
         DP8(r, 0x02 + x) = rem;

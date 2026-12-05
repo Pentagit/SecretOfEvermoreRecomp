@@ -13,7 +13,7 @@
  * - Compiled C ASM:   99 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   4.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      bdfd50b4ae7979b5
+ * - Rating Hash:      61d5b1c3bd25edad
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -24,6 +24,8 @@ SOE_BIND(script_stop_all_threads, 0x8CCEE9, RTL)
     uint16_t x;
     uint8_t saved_db = r->db;
 
+    SOE_AT(0xCEE9);
+
     RAM16(SCRIPT_EXECUTION_LOCK_FLAGS_ADDR) &= 0xFFFEu;
     RAM16(0x4EC7) = 0x4000u;
     RAM16(0x4F75) = 0x4000u;
@@ -31,6 +33,7 @@ SOE_BIND(script_stop_all_threads, 0x8CCEE9, RTL)
     {
         uint16_t a = 0x28FCu;
         do {
+            SOE_AT(0xCF05);
             x = a;
             RAM16(x + 0x0003u) = 0x0000u;
             a = (uint16_t)(a + 0x004Fu);

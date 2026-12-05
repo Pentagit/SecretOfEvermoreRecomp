@@ -12,7 +12,7 @@
  * - Compiled C ASM:   341 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   11.0x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      d01a1fd1102a1722
+ * - Rating Hash:      0159356f1cbf5a7a
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(animation_step_direction_dispatch, 0x90866C, RTS);
 
 void animation_step_direction_dispatch_bind(soe_regs r) {
+    SOE_AT(0x866C);
     uint8_t step = LONG8(SOE_DPPTR(r, 0x5Du));
     if ((step & 0x80u) == 0u) {
         r->p &= (uint8_t)~SOE_C;
@@ -35,6 +36,7 @@ void animation_step_direction_dispatch_bind(soe_regs r) {
         soe_nz16(r, r->y);
         soe_carry(r, false);
     } else {
+        SOE_AT(0x868B);
         uint8_t neg = (uint8_t)(step ^ 0xFFu);
         r->p |= SOE_C;
         uint8_t sum = soe_adc8(r, neg, ABS8(r, 0x0F36u));

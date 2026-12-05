@@ -12,7 +12,7 @@
  * - Compiled C ASM:   147 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   12.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      a1c5d226b83a83c2
+ * - Rating Hash:      7bbb80c83fd6b5ae
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(cutscene_pause_activate, 0x8CC543, RTL);
 
 void cutscene_pause_activate_bind(soe_regs r) {
+    SOE_AT(0xC543);
     uint16_t state = (uint16_t)(ABS16(r, 0x0B2Bu) & 0x7FFFu);
     r->a = state;
     if (state != 0u) {
@@ -30,6 +31,8 @@ void cutscene_pause_activate_bind(soe_regs r) {
         soe_call_rtl(0x8CADE5u, r);
         r->db = saved_db;
         soe_nz8(r, saved_db);
+    } else {
+        SOE_AT(0xC556);
     }
     uint16_t old_val = ABS16(r, 0x0B2Bu);
     r->a = 0x8000u;

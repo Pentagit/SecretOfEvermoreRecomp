@@ -412,7 +412,7 @@ RecompReturn HleRandomNumberGenerator(CpuState *cpu) {
         }
         rtl(&c, cpu);
         if (fits(cpu, master_of(&c, cpu), RNG)) {
-            const RecompReturn ret = run_c(cpu, RNG, random_number_generator_bind, &c);
+            const RecompReturn ret = run_checked(cpu, RNG, random_number_generator_bind, &c, (uint32_t)cpu->PB << 16 | 0x859B);
             return ret;
         }
     }
@@ -617,7 +617,7 @@ RecompReturn HleInitEntityPool(CpuState *cpu) {
         rtl(&c, cpu);
         if (fits(cpu, master_of(&c, cpu), POOL)) {
             g_ram[s] = cpu->DB; g_ram[(uint16_t)(s - 1)] = 0x7E; g_ram[(uint16_t)(s - 2)] = 0x7E;
-            const RecompReturn ret = run_c(cpu, POOL, init_entity_pool_bind, &c);
+            const RecompReturn ret = run_checked(cpu, POOL, init_entity_pool_bind, &c, (uint32_t)cpu->PB << 16 | 0x9685);
             if (s_bind[POOL].mutate) g_ram[0x50AF + 2] ^= 8;                             /* A is dead here: corrupt a link */
             return ret;
         }

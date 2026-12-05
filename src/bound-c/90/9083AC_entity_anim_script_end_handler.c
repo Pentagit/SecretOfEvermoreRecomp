@@ -10,7 +10,7 @@
  * - Compiled C ASM:   502 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   12.0x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      ee2edb3a2b234915
+ * - Rating Hash:      7f021f676ce26d95
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -31,6 +31,7 @@ static inline void cmp16(soe_regs r, uint16_t a, uint16_t b) {
 
 SOE_BIND(entity_anim_script_end_handler, 0x9083AC, RTS)
 {
+    SOE_AT(0x83AC);
     r->p &= (uint8_t)~(SOE_FLAG_M | SOE_FLAG_X);
     uint16_t y = r->y;
     uint16_t x = ABSI16(r, 0x0088, y);
@@ -44,11 +45,14 @@ SOE_BIND(entity_anim_script_end_handler, 0x9083AC, RTS)
         r->a = r->d;
         ABSI16(r, 0x0088, y) = r->a;
         ABSI16(r, 0x008A, y) = r->a;
+    } else {
+        SOE_AT(0x83C1);
     }
 
     uint16_t v12 = ABSI16(r, 0x0012, y);
     r->a = v12;
     if (v12 & 0x0100u) {
+        SOE_AT(0x840D);
         uint16_t a = ABSI16(r, 0x0003, y);
         ABSI16(r, 0x0000, y) = a;
         DP16(r, 0x5D) = a;
@@ -58,6 +62,7 @@ SOE_BIND(entity_anim_script_end_handler, 0x9083AC, RTS)
         return;
     }
     if (v12 & 0x0200u) {
+        SOE_AT(0x8401);
         uint16_t a = ABSI16(r, 0x0010, y) | 0x0001u;
         ABSI16(r, 0x0010, y) = a;
         r->a = a;
@@ -70,6 +75,7 @@ SOE_BIND(entity_anim_script_end_handler, 0x9083AC, RTS)
     r->a = v2a;
     set_nz16(r, v2a);
     if (v2a == 0) {
+        SOE_AT(0x83D3);
         uint16_t v68 = ABSI16(r, 0x0068, y);
         r->a = v68;
         if (v68 & 0x0200u) {
@@ -78,6 +84,8 @@ SOE_BIND(entity_anim_script_end_handler, 0x9083AC, RTS)
             set_nz16(r, r->a);
             soe_call_rom(0x8CCE4D, r);
             y = r->y;
+        } else {
+            SOE_AT(0x83E8);
         }
         cmp16(r, y, 0x4E89u);
         if (y < 0x4E89u) {
@@ -88,6 +96,9 @@ SOE_BIND(entity_anim_script_end_handler, 0x9083AC, RTS)
             r->p |= SOE_FLAG_M;
             return;
         }
+        SOE_AT(0x83F5);
+    } else {
+        SOE_AT(0x83F5);
     }
 
     uint16_t a = ABSI16(r, 0x0010, y) & 0xFFBFu;

@@ -26,7 +26,7 @@
  * - Compiled C ASM:   322 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   1.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      3c859eaf2b669363
+ * - Rating Hash:      e940e8e796839042
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -37,21 +37,21 @@ static inline uint16_t divide_octant(soe_regs r, uint16_t num, uint16_t den) {
     uint16_t xba = (uint16_t)((num >> 8) | (num << 8));
     soe_carry(r, (xba & 0x0002) != 0);
     uint16_t dividend = (uint16_t)((xba >> 2) & 0x3FC0);
-    ABS16(r, 0x4204) = dividend;
-    ABS8(r, 0x4206) = (uint8_t)den;
-    r->x = ABS16(r, 0x4214);
+    soe_io_write16(0x4204, dividend);
+    soe_io_write8(0x4206, (uint8_t)den);
+    r->x = soe_io_read16(0x4214);
     return ROM8(ARCTAN_OCTANT_TABLE_ADDR + r->x);
 }
 
 SOE_BIND(math_vector_2d_angle_and_distance_calc, 0x80AEAC, RTL)
 {
+    SOE_AT(0xAEAC);
     uint8_t entry_db = r->db;
     r->db = 0x80;
 
     int16_t dx = (int16_t)DP16(r, 0x02);
     int16_t dy = (int16_t)DP16(r, 0x04);
 
-    SOE_AT(0xAEAC);
     if (dx >= 0) {
         SOE_AT(0xAEB6);
         DP16(r, 0x12) = (uint16_t)dx;

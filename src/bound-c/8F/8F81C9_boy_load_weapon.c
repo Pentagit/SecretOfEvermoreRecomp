@@ -16,12 +16,13 @@
  * - Compiled C ASM:   713 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   11.9x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      e1795dc5ac1bf0e6
+ * - Rating Hash:      2b43382cfdd0cd71
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(boy_load_weapon, 0x8F81C9, RTL) {
+    SOE_AT(0x81C9);
     uint16_t x = r->x;
     uint16_t desc, pal, wep_lvl, a_val;
 
@@ -29,6 +30,7 @@ SOE_BIND(boy_load_weapon, 0x8F81C9, RTL) {
         x = bus_read16(r, 0x2349) & 0x00FFu;
         desc = R16(0xC4388Eu + x);
     } else {
+        SOE_AT(0x81DB);
         desc = R16(0xC43874u + x);
     }
     x = desc;
@@ -58,6 +60,7 @@ SOE_BIND(boy_load_weapon, 0x8F81C9, RTL) {
         if (sum > 0xFFFFu) r->p |= SOE_C; else r->p &= ~SOE_C;
         pal = res;
     } else {
+        SOE_AT(0x8251);
         pal = R16(0xC40004u + x);
     }
 
@@ -74,6 +77,7 @@ SOE_BIND(boy_load_weapon, 0x8F81C9, RTL) {
     if (((wep_lvl - bus_read16(r, 0x0B0B)) & 0x8000u) != 0) {
         bus_write16(r, 0x0B0B, wep_lvl);
     }
+    SOE_AT(0x8274);
 
     a_val = ((wep_lvl & 0x00FFu) << 8) | ((wep_lvl >> 8) & 0x00FFu);
     if (a_val & 0x8000u) r->p |= SOE_C; else r->p &= ~SOE_C;

@@ -9,10 +9,10 @@
  * - Target Routine:   anim_select_attack_tier3 ($908317) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  67 instructions (162 bytes)
- * - Compiled C ASM:   278 instructions [Calypsi 65816 -O1 --speed]
+ * - Compiled C ASM:   276 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   4.1x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      9310090cd22021f3
+ * - Rating Hash:      48c9f506f481919b
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -25,6 +25,7 @@
 #define ANIM_FACING_SWAP_TABLE    0x90815Bu
 
 SOE_BIND(anim_select_attack_tier3, 0x908317, RTL);
+void entity_set_flag_0040_bind(soe_regs r);
 
 /**
  * Dispatches attack animation A on entity DB:Y: returns immediately if A == 0,
@@ -33,8 +34,10 @@ SOE_BIND(anim_select_attack_tier3, 0x908317, RTL);
  * tail-jumps to entity_set_flag_0040 ($90:811B).
  */
 void anim_select_attack_tier3_bind(soe_regs r) {
+    SOE_AT(0x8317);
     uint16_t anim_id = r->a;
     if (r->p & SOE_Z) {
+        SOE_AT(0x8359);
         return;
     }
 
@@ -46,12 +49,14 @@ void anim_select_attack_tier3_bind(soe_regs r) {
             anim_id = UNARMED_FALLBACK_ANIM_ID;
             soe_carry(r, true);
         } else {
+            SOE_AT(0x8333);
             ABS8(r, (uint16_t)(AMMO_THUNDER_BALL_ADDR + ammo_idx)) = (uint8_t)(count - 1u);
             r->p &= (uint8_t)~(SOE_M | SOE_X);
             soe_carry(r, true);
             anim_id = AMMO_BASED_ATTACK_ANIM_ID;
         }
     } else {
+        SOE_AT(0x833E);
         soe_carry(r, anim_id >= AMMO_BASED_ATTACK_ANIM_ID);
     }
 
@@ -65,8 +70,10 @@ void anim_select_attack_tier3_bind(soe_regs r) {
         uint16_t flipped = ROM16(ANIM_FACING_SWAP_TABLE + facing);
         ABS16(r, (uint16_t)(r->y + 0x0022u)) = flipped;
         r->a = flipped;
+    } else {
+        SOE_AT(0x8356);
     }
 
     soe_nz16(r, r->a);
-    soe_call_rtl(0x90811Bu, r);
+    entity_set_flag_0040_bind(r);                  /* JMP $811B */
 }

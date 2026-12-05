@@ -12,7 +12,7 @@
  * - Compiled C ASM:   135 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   22.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      f5af95f4377c7f90
+ * - Rating Hash:      7829cec45a9e76e5
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -24,12 +24,14 @@ SOE_BIND(strcpy_24bit_pointers, 0x80B149, RTL)
     uint16_t y = 0;
     uint8_t ch;
 
+    SOE_AT(0xB149);
     for (;;) {
         ch = LONG8(src + y);
         LONG8(dst + y) = ch;
         if (ch == 0) {
             break;
         }
+        SOE_AT(0xB150);
         y = (uint16_t)(y + 1u);
     }
 
@@ -46,12 +48,14 @@ SOE_BIND(sub_80B151, 0x80B151, RTL)
     uint16_t y = r->y;
     uint8_t ch;
 
+    SOE_AT(0xB151);
     for (;;) {
         ch = LONG8(src + y);
         LONG8(dst + y) = ch;
         if (ch == 0) {
             break;
         }
+        SOE_AT(0xB150);
         y = (uint16_t)(y + 1u);
     }
 

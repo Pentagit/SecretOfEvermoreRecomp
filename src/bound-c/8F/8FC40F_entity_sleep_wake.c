@@ -25,13 +25,15 @@
  * - Target Routine:   entity_sleep_wake ($8FC40F) [RTS]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  132 instructions (325 bytes)
- * - Compiled C ASM:   1362 instructions [Calypsi 65816 -O1 --speed]
+ * - Compiled C ASM:   1360 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   10.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      30088a299f260934
+ * - Rating Hash:      9ca611b7f282f856
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
+
+void entity_go_to_sleep_bind(soe_regs r);
 
 SOE_BIND(entity_sleep_wake, 0x8FC40F, RTS)
 {
@@ -55,6 +57,7 @@ SOE_BIND(entity_sleep_wake, 0x8FC40F, RTS)
     SOE_AT(0xC419);
     soe_bit_imm(r, a, 0x0030);
     if (!(r->p & SOE_Z)) {
+        SOE_AT(0xC450);
         return;
     }
 
@@ -63,6 +66,7 @@ SOE_BIND(entity_sleep_wake, 0x8FC40F, RTS)
     r->a = a;
     soe_nz16(r, a);
     if (a == 0) {
+        SOE_AT(0xC450);
         return;
     }
 
@@ -72,6 +76,7 @@ SOE_BIND(entity_sleep_wake, 0x8FC40F, RTS)
     soe_nz16(r, a);
     soe_cmp16(r, a, RAM16(0x1076));
     if (!(r->p & SOE_C)) {
+        SOE_AT(0xC450);
         return;
     }
 
@@ -80,6 +85,7 @@ SOE_BIND(entity_sleep_wake, 0x8FC40F, RTS)
     r->a = a;
     soe_nz16(r, a);
     if (!(r->p & SOE_N)) {
+        SOE_AT(0xC450);
         return;
     }
 
@@ -92,6 +98,7 @@ SOE_BIND(entity_sleep_wake, 0x8FC40F, RTS)
     if (r->p & SOE_N) {
         goto put_to_sleep;
     }
+    SOE_AT(0xC43B);
     soe_cmp16(r, a, 0x0130);
     if (!(r->p & SOE_N)) {
         goto put_to_sleep;
@@ -106,10 +113,12 @@ SOE_BIND(entity_sleep_wake, 0x8FC40F, RTS)
     if (r->p & SOE_N) {
         goto put_to_sleep;
     }
+    SOE_AT(0xC44B);
     soe_cmp16(r, a, 0x0130);
     if (!(r->p & SOE_N)) {
         goto put_to_sleep;
     }
+    SOE_AT(0xC450);
     return;
 
 put_to_sleep:
@@ -118,7 +127,7 @@ put_to_sleep:
     soe_nz16(r, r->x);
     if (r->x == 0) {
         SOE_AT(0xC456);
-        soe_call_rts(0x8FC514UL, r);
+        entity_go_to_sleep_bind(r);    /* JMP $C514: a tail into that routine's C (marks in its file) */
         return;
     }
     SOE_AT(0xC459);
@@ -136,6 +145,7 @@ asleep_path:
         r->a = a;
         soe_nz16(r, a);
         if (a != 0) {
+            SOE_AT(0xC450);
             return;
         }
         SOE_AT(0xC468);
@@ -149,6 +159,7 @@ asleep_path:
     soe_nz16(r, a);
     soe_bit_imm(r, a, 0x0008);
     if (!(r->p & SOE_Z)) {
+        SOE_AT(0xC450);
         return;
     }
     soe_bit_imm(r, a, 0x0070);
@@ -189,10 +200,13 @@ asleep_path:
     soe_nz16(r, a);
     soe_cmp16(r, a, 0xFFF0);
     if (r->p & SOE_N) {
+        SOE_AT(0xC450);
         return;
     }
+    SOE_AT(0xC499);
     soe_cmp16(r, a, 0x0110);
     if (!(r->p & SOE_N)) {
+        SOE_AT(0xC450);
         return;
     }
 
@@ -203,14 +217,18 @@ asleep_path:
     soe_nz16(r, a);
     soe_cmp16(r, a, 0xFFF0);
     if (r->p & SOE_N) {
+        SOE_AT(0xC450);
         return;
     }
+    SOE_AT(0xC4A9);
     soe_cmp16(r, a, 0x0110);
     if (!(r->p & SOE_N)) {
+        SOE_AT(0xC450);
         return;
     }
 
 wake_up:
+    SOE_AT(0xC4AE);
     SOE_AT(0xC4B1);
     RAM16(0x1070) = (uint16_t)(RAM16(0x1070) + 1);
     RAM16(0x1072) = (uint16_t)(RAM16(0x1072) - 1);

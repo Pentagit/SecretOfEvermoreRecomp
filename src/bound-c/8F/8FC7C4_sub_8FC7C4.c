@@ -11,12 +11,13 @@
  * - Compiled C ASM:   360 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   8.2x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      2024eae8bcbfe889
+ * - Rating Hash:      683446446bd8e947
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(sub_8FC7C4, 0x8FC7C4, RTL) {
+    SOE_AT(0xC7C4);
     uint16_t a = r->a;
     uint16_t y = r->y;
     DP16(r, 0x06u) = a;
@@ -24,6 +25,8 @@ SOE_BIND(sub_8FC7C4, 0x8FC7C4, RTL) {
     uint16_t d0c = RAM16(y + 0x000Cu);
     if (d0c == 0u) {
         d0c = 0x0200u;
+    } else {
+        SOE_AT(0xC7CE);
     }
     // TSB $06: tests (d0c & DP16($06)) and sets bits from d0c
     if ((d0c & DP16(r, 0x06u)) == 0u) {
@@ -46,8 +49,12 @@ SOE_BIND(sub_8FC7C4, 0x8FC7C4, RTL) {
             DP16(r, 0x02u) = rel_x;
             rel_y = (uint16_t)(RAM16(y + 0x001Cu) - RAM16(0x0110u) + 1u);
             DP16(r, 0x04u) = rel_y;
+        } else {
+            SOE_AT(0xC804);
         }
         elev = 0u; // TDC
+    } else {
+        SOE_AT(0xC805);
     }
 
     uint16_t val = (uint16_t)(elev ^ 0x0030u);
@@ -58,6 +65,7 @@ SOE_BIND(sub_8FC7C4, 0x8FC7C4, RTL) {
 
     if ((val & 0xFE00u) != 0u) {
         // Out of bounds: 8FC81D TDC
+        SOE_AT(0xC81D);
         r->a = 0u;
         DP16(r, 0x08u) = 0u;
         RAM16(y + 0x0084u) = 0u;

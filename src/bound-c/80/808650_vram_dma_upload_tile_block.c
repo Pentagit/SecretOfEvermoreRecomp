@@ -16,10 +16,10 @@
  * - Target Routine:   vram_dma_upload_tile_block ($808650) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  43 instructions (98 bytes)
- * - Compiled C ASM:   513 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   11.9x instructions vs ROM
+ * - Compiled C ASM:   408 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   9.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      e947caa698d9476e
+ * - Rating Hash:      d939e55fb8a0c1d7
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -74,15 +74,15 @@ SOE_BIND(vram_dma_upload_tile_block, 0x808650, RTL)
         SOE_AT(0x8657);
         r->db = 0x80;                                        /* PHB; PHK; PLB */
         ABS8(r, VRAM_DMA_LOCK_ADDR) = (uint8_t)(ABS8(r, VRAM_DMA_LOCK_ADDR) + 1);
-        ABS8(r, REG_VMAIN) = VMAIN_INCREMENT_HIGH_WORD;
-        ABS16(r, REG_DAS1L) = r->x;
-        ABS16(r, REG_VMADDL) = DP16(r, DP_DMA_VRAM_DEST);
-        ABS16(r, REG_A1T1L) = DP16(r, DP_DMA_SRC_ADDR);
-        ABS8(r, REG_A1B1) = DP8(r, DP_DMA_SRC_BANK);
+        soe_io_write8(REG_VMAIN, VMAIN_INCREMENT_HIGH_WORD);
+        soe_io_write16(REG_DAS1L, r->x);
+        soe_io_write16(REG_VMADDL, DP16(r, DP_DMA_VRAM_DEST));
+        soe_io_write16(REG_A1T1L, DP16(r, DP_DMA_SRC_ADDR));
+        soe_io_write8(REG_A1B1, DP8(r, DP_DMA_SRC_BANK));
         r->x = DMA1_VRAM_WORD_WRITE;
-        ABS16(r, REG_DMAP1) = DMA1_VRAM_WORD_WRITE;
+        soe_io_write16(REG_DMAP1, DMA1_VRAM_WORD_WRITE);
         soe_set_a8(r, MDMAEN_DMA1);
-        ABS8(r, REG_MDMAEN) = MDMAEN_DMA1;
+        soe_io_write8(REG_MDMAEN, MDMAEN_DMA1);
         ABS8(r, VRAM_DMA_LOCK_ADDR) = (uint8_t)(ABS8(r, VRAM_DMA_LOCK_ADDR) - 1);
         r->db = entry_db;
         soe_nz8(r, entry_db);                                /* PLB */

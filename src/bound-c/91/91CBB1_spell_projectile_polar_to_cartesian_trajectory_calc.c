@@ -8,10 +8,10 @@
  * - Target Routine:   spell_projectile_polar_to_cartesian_trajectory_calc ($91CBB1) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  55 instructions (100 bytes)
- * - Compiled C ASM:   464 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   8.4x instructions vs ROM
+ * - Compiled C ASM:   466 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   8.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      b244493ded15ac40
+ * - Rating Hash:      97dc69a5631d124c
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@ extern void math_vector_2d_angle_and_distance_calc_bind(soe_regs r);
 extern void random_number_generator_bind(soe_regs r);
 
 SOE_BIND(spell_projectile_polar_to_cartesian_trajectory_calc, 0x91CBB1, RTL) {
+    SOE_AT(0xCBB1);
     int16_t dx = (int16_t)(DP16(r, 0x3Eu) - DP16(r, 0x46u));
     DP16(r, 0x02u) = (uint16_t)dx;
 
@@ -33,6 +34,7 @@ SOE_BIND(spell_projectile_polar_to_cartesian_trajectory_calc, 0x91CBB1, RTL) {
 
     uint16_t d12 = DP16(r, 0x12u);
     uint16_t d14 = DP16(r, 0x14u);
+    if (d12 >= d14) SOE_AT(0xCBCD);                         /* BCS $CBCD */
     uint16_t max_d = (d12 >= d14) ? d12 : d14;
 
     if (max_d < 0x000Cu) {
@@ -43,6 +45,7 @@ SOE_BIND(spell_projectile_polar_to_cartesian_trajectory_calc, 0x91CBB1, RTL) {
     }
 
     /* 91cbcd CMP #$000C; BCS $91CBD4: carry is 1 on branch */
+    SOE_AT(0xCBD4);
     soe_carry(r, true);
     random_number_generator_bind(r);
 

@@ -13,7 +13,7 @@
  * - Compiled C ASM:   129 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   21.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      193ed1e86e9147f4
+ * - Rating Hash:      7379f205ad769378
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -33,6 +33,7 @@ SOE_BIND(animation_script_write_offset_82_byte, 0x908447, RTS)
     DP8(r, 0x5D) = lo;
     if (lo != 0) {
         SOE_AT(0x844E);
+        SOE_AT(0x8452);
         soe_nz8(r, lo);
         return;
     }

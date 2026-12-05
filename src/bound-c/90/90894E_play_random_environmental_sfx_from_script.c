@@ -18,25 +18,32 @@
  * - Compiled C ASM:   241 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   8.9x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      f6335876463b923b
+ * - Rating Hash:      6f56d766c1c8ab28
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(play_random_environmental_sfx_from_script, 0x90894E, RTS)
 {
+    SOE_AT(0x894E);
     r->p &= (uint8_t)~SOE_C;
 
-    if (r->y >= 0x3DE5u && r->y < 0x4FE5u) {
-        uint8_t flags = ABSI8(r, 0x0014u, r->y);
-        r->a = (uint16_t)((r->a & 0xFF00u) | flags);
-        soe_nz8(r, flags);
-        if (flags & 0x20u) {
-            r->p &= (uint8_t)~SOE_Z;
-            return;
+    if (r->y >= 0x3DE5u) {
+        SOE_AT(0x8953);
+        if (r->y < 0x4FE5u) {
+            SOE_AT(0x8958);
+            uint8_t flags = ABSI8(r, 0x0014u, r->y);
+            r->a = (uint16_t)((r->a & 0xFF00u) | flags);
+            soe_nz8(r, flags);
+            if (flags & 0x20u) {
+                SOE_AT(0x8983);
+                r->p &= (uint8_t)~SOE_Z;
+                return;
+            }
+            r->p |= SOE_Z;
         }
-        r->p |= SOE_Z;
     }
+    SOE_AT(0x895F);
 
     uint8_t saved_db = r->db;
     r->db = 0x90u;
@@ -52,6 +59,7 @@ SOE_BIND(play_random_environmental_sfx_from_script, 0x90894E, RTS)
     soe_call_rtl(0x80859Bu, r);
 
     if ((r->a & 0xC000u) != 0u) {
+        SOE_AT(0x8975);
         r->p &= (uint8_t)~SOE_Z;
         uint16_t sfx = LONG16(0x8C8362UL + r->x);
         r->a = sfx;
@@ -62,6 +70,7 @@ SOE_BIND(play_random_environmental_sfx_from_script, 0x90894E, RTS)
     } else {
         r->p |= SOE_Z;
     }
+    SOE_AT(0x897F);
 
     r->y = saved_y;
     r->p |= SOE_M;

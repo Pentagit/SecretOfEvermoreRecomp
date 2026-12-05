@@ -12,7 +12,7 @@
  * - Compiled C ASM:   262 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   10.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      569e36848d00bf47
+ * - Rating Hash:      3d216cbbc62042e9
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(entity_dispatch_direct_waypoint_movement, 0x8FAAD3, RTL);
 
 void entity_dispatch_direct_waypoint_movement_bind(soe_regs r) {
+    SOE_AT(0xAAD3);
     uint8_t saved_db = r->db;
     r->db = 0x7Eu;
     uint16_t saved_a = r->a;
@@ -37,7 +38,10 @@ void entity_dispatch_direct_waypoint_movement_bind(soe_regs r) {
         r->a = r->d;
         soe_nz16(r, r->a);
         ABSI16(r, 0x0078u, r->y) = r->a;
+    } else {
+        SOE_AT(0xAB09);
     }
+
     r->db = saved_db;
     soe_nz8(r, saved_db);
 }

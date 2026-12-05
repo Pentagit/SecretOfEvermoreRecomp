@@ -5,18 +5,19 @@
 
 /*
  * Routine Rating & Verification:
- * - Target Routine:   sub_8FAB0B ($8FAB0B) [RTL]
+ * - Target Routine:   sub_8FAB1E ($8FAB1E) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  56 instructions (99 bytes)
- * - Compiled C ASM:   69 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   1.2x instructions vs ROM
+ * - Initial ROM ASM:  46 instructions (80 bytes)
+ * - Compiled C ASM:   3 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   0.1x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      c5f67e0d29f88601
+ * - Rating Hash:      1ad03f0462ea19a9
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 static void companion_distance_walk(soe_regs r, uint8_t a_init) {
+    SOE_AT(0xAB1E);
     uint8_t d12 = a_init;
     uint8_t d14 = a_init;
     DP8(r, 0x12u) = d12;
@@ -28,10 +29,12 @@ static void companion_distance_walk(soe_regs r, uint8_t a_init) {
     uint16_t bound = DP16(r, 0x4Eu);
 
     while ((int16_t)(x - bound) >= 0) {
+        SOE_AT(0xAB32);
         uint8_t diff_y = (uint8_t)(ABSI8(r, 0x3BC9u, x) - ABSI8(r, 0x3BCCu, x));
         if ((diff_y & 0x80u) == 0u) {
             diff_y = (uint8_t)((uint8_t)(~diff_y) + 1u);
         }
+        SOE_AT(0xAB3E);                /* BMI here, or EOR/INC falling in: the same block either way */
         diff_y = (uint8_t)(diff_y << 1);
         DP8(r, 0x13u) = diff_y;
 
@@ -40,14 +43,17 @@ static void companion_distance_walk(soe_regs r, uint8_t a_init) {
         if ((diff_x & 0x80u) == 0u) {
             diff_x = (uint8_t)((uint8_t)(~diff_x) + 1u);
         }
+        SOE_AT(0xAB4E);
 
         uint8_t cmp_res = (uint8_t)(diff_x - diff_y);
         uint8_t term = (cmp_res & 0x80u) ? diff_x : diff_y;
+        SOE_AT(0xAB54);
 
         r->p &= (uint8_t)~SOE_C;
         uint8_t sum = soe_adc8(r, d12, term);
         if ((r->p & SOE_N) != 0u) {
             // done_neg: 8FAB69 LDA $14; REP #$31; RTL
+            SOE_AT(0xAB69);
             r->x = x;
             r->a = (uint16_t)((r->a & 0xFF00u) | d14);
             r->p &= (uint8_t)~(SOE_M | SOE_X | SOE_C);
@@ -61,6 +67,7 @@ static void companion_distance_walk(soe_regs r, uint8_t a_init) {
     }
 
     // done_bmi: 8FAB61 LDA $14; SEC; SBC $12; REP #$30; RTL
+    SOE_AT(0xAB61);
     r->x = x;
     r->p |= SOE_C;
     uint8_t diff = soe_sbc8(r, d14, d12);
@@ -69,6 +76,7 @@ static void companion_distance_walk(soe_regs r, uint8_t a_init) {
 }
 
 SOE_BIND(sub_8FAB0B, 0x8FAB0B, RTL) {
+    SOE_AT(0xAB0B);
     DP16(r, 0x12u) = r->a;
     uint16_t y = DP16(r, 0x4Eu);
     r->y = y;
@@ -78,6 +86,7 @@ SOE_BIND(sub_8FAB0B, 0x8FAB0B, RTL) {
         soe_nz16(r, 0u);
         return;
     }
+    SOE_AT(0xAB1A);
     companion_distance_walk(r, (uint8_t)DP16(r, 0x12u));
 }
 

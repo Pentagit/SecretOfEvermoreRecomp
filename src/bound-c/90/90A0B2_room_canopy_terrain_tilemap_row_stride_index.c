@@ -10,7 +10,7 @@
  * - Compiled C ASM:   415 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   5.4x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      c95afc3000050e93
+ * - Rating Hash:      edc507651120d153
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -28,6 +28,7 @@ static inline void set_nz16(soe_regs r, uint16_t v) {
 }
 
 SOE_BIND(room_canopy_terrain_tilemap_row_stride_index, 0x90A0B2, RTL) {
+    SOE_AT(0xA0B2);
     uint8_t saved_dbr = r->db;
     r->db = 0x7E;
     DP16(r, 0x26) = 0x0000u;
@@ -42,6 +43,7 @@ SOE_BIND(room_canopy_terrain_tilemap_row_stride_index, 0x90A0B2, RTL) {
     uint16_t x = 0x0000u;
     uint32_t base_a7 = (uint32_t)(DP16(r, 0xA7)) | ((uint32_t)(DP8(r, 0xA9)) << 16);
     while (x != v14) {
+        SOE_AT(0xA0E0);
         y = (uint16_t)(x << 1);
         uint16_t a = soe_bus_read16(base_a7 + y) & 0x00FFu;
         if (a != DP16(r, 0x28)) {
@@ -49,6 +51,8 @@ SOE_BIND(room_canopy_terrain_tilemap_row_stride_index, 0x90A0B2, RTL) {
             uint16_t y26 = DP16(r, 0x26);
             soe_wram16(0x507Du + y26) = y;
             DP16(r, 0x26) = (uint16_t)(y26 + 2u);
+        } else {
+            SOE_AT(0xA0F8);
         }
         y = x >> 1;
         soe_wram8(0x5018u + y) = 0x00u;
@@ -63,6 +67,7 @@ SOE_BIND(room_canopy_terrain_tilemap_row_stride_index, 0x90A0B2, RTL) {
         x = (uint16_t)(x + 2u);
     }
 
+    SOE_AT(0xA11E);
     uint16_t y_end = DP16(r, 0x26);
     soe_wram16(0x507Du + y_end) = 0xFFFFu;
     x = soe_wram16(0x106C);

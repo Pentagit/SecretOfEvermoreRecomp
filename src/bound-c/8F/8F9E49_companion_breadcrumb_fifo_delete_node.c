@@ -15,7 +15,7 @@
  * - Compiled C ASM:   254 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   4.9x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      d208304972860d29
+ * - Rating Hash:      7493f3f7ac624238
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -24,6 +24,7 @@
 
 SOE_BIND(companion_breadcrumb_fifo_delete_node, 0x8F9E49, RTL)
 {
+    SOE_AT(0x9E49);
     uint16_t x = DP16(r, 0x4E);
     uint16_t y = r->y;
     uint16_t end, n;
@@ -35,10 +36,12 @@ SOE_BIND(companion_breadcrumb_fifo_delete_node, 0x8F9E49, RTL)
     soe_carry(r, false);
     n = soe_sbc16(r, end, y);                                /* PHY / CLC / SBC $01,s */
     if (n & 0x8000) {
+        SOE_AT(0x9E74);
         r->a = y;                                            /* PLA */
         soe_nz16(r, y);
         return;
     }
+    SOE_PUSH(0x9E55, n);                                     /* STA $01,s: the PHY's slot ends holding n */
     soe_carry(r, false);
     r->y = soe_adc16(r, y, 0x3BC9);
     soe_carry(r, false);
@@ -46,10 +49,15 @@ SOE_BIND(companion_breadcrumb_fifo_delete_node, 0x8F9E49, RTL)
     soe_nz16(r, n);                                          /* PLA */
     if (n & 0x8000) soe_stp();
     soe_cmp16(r, n, 0x002D);
-    if (r->p & SOE_C) soe_stp();
+    if (r->p & SOE_C) {
+        SOE_AT(0x9E6B);
+        SOE_AT(0x9E76);
+        soe_stp();
+    }
     r->a = n;
     soe_mvn(r, 0x7E, 0x7E);
 }
+
 
 #else /* SOE_OPTIMIZE: a faster variant of the same behaviour (G1-checked); the code above is the documentation */
 

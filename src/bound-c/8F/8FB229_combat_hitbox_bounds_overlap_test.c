@@ -10,7 +10,7 @@
  * - Compiled C ASM:   213 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   5.1x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      87aed2195fee3780
+ * - Rating Hash:      855e0830525dfccf
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -22,6 +22,7 @@ static inline void set_nz8(soe_regs r, uint8_t v) {
 }
 
 SOE_BIND(combat_hitbox_bounds_overlap_test, 0x8FB229, RTL) {
+    SOE_AT(0xB229);
     soe_wram16(0x1074) = 0x0002u;
     soe_wram16(0x1070) = 0x0002u;
     soe_wram16(0x1072) = 0x0000u;
@@ -37,6 +38,7 @@ SOE_BIND(combat_hitbox_bounds_overlap_test, 0x8FB229, RTL) {
     uint16_t y = 0x001Du;
     uint16_t x = 0;
     do {
+        SOE_AT(0xB25D);
         x = a;
         a = (uint16_t)(a + 0x008Eu);
         soe_wram16(0x005Eu + x) = a;
@@ -48,8 +50,10 @@ SOE_BIND(combat_hitbox_bounds_overlap_test, 0x8FB229, RTL) {
     a = 0x0059u;
     soe_wram16(0x3BC7) = a;
     do {
+        SOE_AT(0xB274);
         x = a;
         a = (uint16_t)(a + 0x0059u);
+
         soe_wram16(0x3BC9u + x) = a;
         soe_wram16(0x3C14u + x) = 0x0000u;
         y--;

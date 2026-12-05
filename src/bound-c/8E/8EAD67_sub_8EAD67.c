@@ -12,11 +12,24 @@
  * - Clears bit 14 of $0F84.
  * - Clears $0BFB, $0BFD, $95, and $05AB.
  */
+
+/*
+ * Routine Rating & Verification:
+ * - Target Routine:   sub_8EAD67 ($8EAD67) [RTL]
+ * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
+ * - Initial ROM ASM:  31 instructions (85 bytes)
+ * - Compiled C ASM:   128 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   4.1x instructions vs ROM
+ * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
+ * - Rating Hash:      7a3525afe8d7a4f5
+ * - Rating Status:    VALID (unmodified since rating)
+ */
 #include "soe.h"
 #include "soe_ram.h"
 
 SOE_BIND(sub_8EAD67, 0x8EAD67, RTL)
 {
+    SOE_AT(0xAD67);
     RAM16(0x034B) = 0;
 
     r->y = RAM16(0x0B1F);
@@ -25,6 +38,8 @@ SOE_BIND(sub_8EAD67, 0x8EAD67, RTL)
         RAM16(0x05A9) &= ~0x8000u;
         uint16_t x = RAM16(0x05A7);
         RAM16(0x0090 + x) = r->y;
+    } else {
+        SOE_AT(0xAD7F);
     }
 
     DP16(r, 0x02) = 0x0010u;
@@ -41,7 +56,10 @@ SOE_BIND(sub_8EAD67, 0x8EAD67, RTL)
         RAM16(0x05AB) &= ~0x0001u;
         r->y = 0x03DDu;
         soe_call_rtl(0x8CADE5, r);
+    } else {
+        SOE_AT(0xADAA);
     }
+
 
     RAM16(0x0F84) &= ~0x4000u;
     RAM16(0x0BFB) = 0;

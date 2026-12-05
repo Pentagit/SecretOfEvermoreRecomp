@@ -345,6 +345,22 @@ charging indexed operands at their base address (an `LDA $0002,y` into ROM charg
 Refused by the generator through a C dependency or `STP`: `companion_waypoint_raycast_probe`,
 `entity_linked_list_validate_entity`, `entity_freeze_immobilize`, `sub_9087DF`, `sub_909A58`, `sprite_tile_vram_dma_enqueue`.
 
+### All 321 manifest rows (2026-12-06, in progress on branch `c-binding`)
+
+everscript-vscode 0.501.0's manifest has no blocker left (321 rows). `recomp/bindings.txt` on `c-binding` names all of
+them except the 19 a hand-written helper above already binds (RNG, raycast, sprite sort, ...: `tools/bindings.mts` now
+refuses a name whose entry has a hand `hle` line, one binding per entry): **302 generic rows** (117 before, 185 new; 70
+of the new ones loop and are parked at `bound=999999` until `SOE_HLE_MEASURE` gives them a bound).
+
+Regen and build pass. Replay 01 (stored MesenCE run) with all 302 on: **differs at key 1500** (last good 1440). Fixed on
+the way (bugs-and-todos.md §2): a body at another routine's entry (regen not link-closed), the hand helpers' marked C
+without a walk, `STZ $2F28` under DB `$80`, block moves the walk could not count. Not done yet:
+
+1. Bisect key 1500: `bindings-proof.mts bisect <rom> --jobs 4` (stopped before it named a culprit).
+2. Measure the 70 parked loops (`SOE_HLE_MEASURE=1`, `run-stats.mts --stats` on 01 and 02), set `bound=`, rebuild.
+3. ctest (01 + 02), then `bindings-proof.mts mutate` on 01 (02 for rows whose C never ran on 01); one row per binding here.
+4. Merge `c-binding` into `develop` only when ctest passes (AGENTS.md rule 8).
+
 ## What it took
 
 **In snesrecomp** (branches `spc-access-cycles`, `ppu-render-reads`, `aot-bus-exact` and `aot-resume`, each on the one before;

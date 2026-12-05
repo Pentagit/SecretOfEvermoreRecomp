@@ -15,12 +15,13 @@
  * - Compiled C ASM:   542 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   7.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      3357a37ecd06e5d4
+ * - Rating Hash:      169566f04e7b0ca7
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(init_equipment_screen_slots, 0x8E9A86, RTL) {
+    SOE_AT(0x9A86);
     uint16_t y, x, a_val, diff;
 
     bus_write16(r, 0x0814, 0x0016);
@@ -34,15 +35,20 @@ SOE_BIND(init_equipment_screen_slots, 0x8E9A86, RTL) {
     if (a_val != 0) {
         bus_write16(r, (uint16_t)(0x0814u + y), 0x0024);
         y = (uint16_t)(y + 2u);
+    } else {
+        SOE_AT(0x9AC0);
     }
 
     for (x = 0x231D; ; x++) {
+        SOE_AT(0x9AC3);
         if (wram_u16(x) != 0) {
+            SOE_AT(0x9AD1);
             bus_write16(r, (uint16_t)(0x0814u + y), 0x0020);
             y = (uint16_t)(y + 2u);
             break;
         }
         if (x == 0x233Fu) {
+            SOE_AT(0x9AD9);
             break;
         }
     }
@@ -56,6 +62,8 @@ SOE_BIND(init_equipment_screen_slots, 0x8E9A86, RTL) {
     diff = (uint16_t)(a_val - bus_read16(r, 0x0812));
     if ((diff & 0x8000u) != 0) {
         bus_write16(r, 0x0812, 0x0000);
+    } else {
+        SOE_AT(0x9AEF);
     }
 
     bus_write16(r, 0x0834, 0x0005);
@@ -66,12 +74,15 @@ SOE_BIND(init_equipment_screen_slots, 0x8E9A86, RTL) {
     bus_write16(r, 0x0840, 0x0022);
 
     for (x = 0x2341; ; x++) {
+        SOE_AT(0x9B16);
         if (wram_u16(x) != 0) {
+            SOE_AT(0x9B24);
             bus_write16(r, 0x0842, 0x0020);
             bus_write16(r, 0x0834, (uint16_t)(bus_read16(r, 0x0834) + 1u));
             break;
         }
         if (x == 0x2343u) {
+            SOE_AT(0x9B2D);
             break;
         }
     }
@@ -82,6 +93,8 @@ SOE_BIND(init_equipment_screen_slots, 0x8E9A86, RTL) {
     soe_nz16(r, diff);
     if ((diff & 0x8000u) != 0) {
         bus_write16(r, 0x0836, 0x0000);
+    } else {
+        SOE_AT(0x9B39);
     }
 
     r->a = a_val;

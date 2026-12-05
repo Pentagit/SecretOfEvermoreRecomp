@@ -14,7 +14,7 @@
  * - Compiled C ASM:   279 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   6.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      9ba9fa29b0d0ab66
+ * - Rating Hash:      5dcc282335b30ba5
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -22,6 +22,7 @@
 
 SOE_BIND(vram_tile_lru_queues_reset, 0x808F8C, RTL)
 {
+    SOE_AT(0x8F8C);
     DP16(r, 0xCB) = 0;
     DP16(r, 0xCD) = 0;
     DP16(r, 0xCF) = 0;
@@ -36,6 +37,8 @@ SOE_BIND(vram_tile_lru_queues_reset, 0x808F8C, RTL)
         y = RAM8(0x97A8);
         RAM8(0x96A5 + y) = 0x80;
         RAM8(0x97A7) = y;
+    } else {
+        SOE_AT(0x8FB9);
     }
 
     uint8_t y2 = RAM8(0xAB79);
@@ -47,6 +50,8 @@ SOE_BIND(vram_tile_lru_queues_reset, 0x808F8C, RTL)
         y2 = RAM8(0xABDB);
         RAM8(0xAB18 + y2) = 0x60;
         RAM8(0xABDA) = y2;
+    } else {
+        SOE_AT(0x8FD6);
     }
 
     RAM8(0x9726) = 0x81;

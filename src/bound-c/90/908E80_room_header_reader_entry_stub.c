@@ -12,12 +12,13 @@
  * - Compiled C ASM:   141 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   11.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      91aea9d06933f0b8
+ * - Rating Hash:      d79ebf60892439a9
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(room_header_reader_entry_stub, 0x908E80, RTS) {
+    SOE_AT(0x8E80);
     uint16_t x = r->a;
     uint16_t a = r->d;
     uint16_t y = r->d;
@@ -29,6 +30,7 @@ SOE_BIND(room_header_reader_entry_stub, 0x908E80, RTS) {
         if ((r->p & SOE_N) != 0u) {
             break;
         }
+        SOE_AT(0x8E85);
         soe_carry(r, false);
         {
             uint32_t ea = (base + (uint32_t)y) & 0xFFFFFFu;

@@ -12,7 +12,7 @@
  * - Compiled C ASM:   345 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   12.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      f126774c70fc2036
+ * - Rating Hash:      422cfa1150149f36
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(alloc_entity_slot_from_free_list_alt, 0x8FB2DE, RTL);
 
 void alloc_entity_slot_from_free_list_alt_bind(soe_regs r) {
+    SOE_AT(0xB2DE);
     uint8_t saved_db = r->db;
     r->db = 0x7Eu;
     uint16_t sig = ABSI16(r, 0x0088u, r->y);
@@ -30,6 +31,8 @@ void alloc_entity_slot_from_free_list_alt_bind(soe_regs r) {
         r->a = r->d;
         ABSI16(r, 0x0088u, r->y) = r->a;
         ABSI16(r, 0x008Au, r->y) = r->a;
+    } else {
+        SOE_AT(0xB2F7);
     }
     soe_call_rtl(0x8FA8E2u, r);
     r->x = DP16(r, 0x4Cu);
@@ -39,6 +42,7 @@ void alloc_entity_slot_from_free_list_alt_bind(soe_regs r) {
     if (refs == 0u) {
         soe_call_rtl(0x8FB31Eu, r);
     } else {
+        SOE_AT(0xB30B);
         uint16_t flags = ABSI16(r, 0x0010u, r->x);
         r->a = flags;
         if (flags & 0x0100u) {
@@ -46,7 +50,9 @@ void alloc_entity_slot_from_free_list_alt_bind(soe_regs r) {
             ABSI16(r, 0x0010u, r->y) = r->a;
             soe_call_rts(0x8FC514u, r);
         } else {
+            SOE_AT(0xB31C);
             r->p |= SOE_Z;
+
         }
     }
     r->db = saved_db;

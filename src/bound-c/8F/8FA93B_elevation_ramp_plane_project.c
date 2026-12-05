@@ -13,16 +13,20 @@
  * - Compiled C ASM:   42 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   4.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      0ba8ce8323a1338c
+ * - Rating Hash:      9ab1b4fb58608b18
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(elevation_ramp_plane_project, 0x8FA93B, RTL)
 {
+    SOE_AT(0xA93B);
     uint16_t a = (uint16_t)(r->a & 0x0030);
 
-    if (r->a & 0x2000) a |= 0x0040;
+    if (r->a & 0x2000) {
+        SOE_AT(0xA924);
+        a |= 0x0040;
+    }
     soe_nz16(r, a);
     DP16(r, 0x44) = a;
     r->a = a;

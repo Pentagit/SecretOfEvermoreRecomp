@@ -12,7 +12,7 @@
  * - Compiled C ASM:   209 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   13.1x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      b65f1a0dfc1482a9
+ * - Rating Hash:      805bb6242a342366
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,10 +20,13 @@
 SOE_BIND(combat_calculate_damage_jitter, 0x8FC07E, RTL);
 
 void combat_calculate_damage_jitter_bind(soe_regs r) {
+    SOE_AT(0xC07E);
     uint16_t base = r->a;
     soe_cmp16(r, base, 0x0001u);
     if (r->p & SOE_N) {
         base = 0x0001u;
+    } else {
+        SOE_AT(0xC086);
     }
     DP16(r, 0x12u) = base;
     DP16(r, 0x02u) = (uint16_t)(base + 1u);

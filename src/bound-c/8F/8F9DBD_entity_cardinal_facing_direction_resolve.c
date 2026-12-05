@@ -14,7 +14,7 @@
  * - Compiled C ASM:   656 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   10.1x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      7892b5fc99306e1f
+ * - Rating Hash:      4fb15f6a4ac6fb50
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -22,6 +22,7 @@
 
 SOE_BIND(entity_cardinal_facing_direction_resolve, 0x8F9DBD, RTS)
 {
+    SOE_AT(0x9DBD);
     uint16_t target_y = r->a;
     uint16_t target_x = r->x;
     uint16_t y = r->y;
@@ -41,27 +42,31 @@ SOE_BIND(entity_cardinal_facing_direction_resolve, 0x8F9DBD, RTS)
             facing = 6;
             ABSI16(r, 0x0022, y) = facing;
             carry = ((uint16_t)dx >= (uint16_t)dy);
-            dist = (uint16_t)dx < (uint16_t)dy ? (uint16_t)dx : (uint16_t)dy;
+            dist = (uint16_t)dx < (uint16_t)dy ? (SOE_AT(0x9E3B), (uint16_t)dx) : (uint16_t)dy;
         } else if (dy == 0) {
+            SOE_AT(0x9DD9);
             facing = 4;
             ABSI16(r, 0x0022, y) = facing;
             carry = true;
             dist = (uint16_t)dx;
         } else {
+            SOE_AT(0x9DE3);
             uint16_t abs_dy = (uint16_t)(-dy);
             DP16(r, 0x14) = abs_dy;
             facing = 2;
             ABSI16(r, 0x0022, y) = facing;
             carry = ((uint16_t)dx >= abs_dy);
-            dist = (uint16_t)dx < abs_dy ? (uint16_t)dx : abs_dy;
+            dist = (uint16_t)dx < abs_dy ? (SOE_AT(0x9E3B), (uint16_t)dx) : abs_dy;
         }
     } else if (dx == 0) {
+        SOE_AT(0x9DEE);
         if (dy > 0) {
             facing = 8;
             ABSI16(r, 0x0022, y) = facing;
             carry = true;
             dist = (uint16_t)dy;
         } else if (dy == 0) {
+            SOE_AT(0x9E44);
             uint16_t tdc = r->d;
             ABSI16(r, 0x0064, y) = tdc;
             r->a = tdc;
@@ -69,6 +74,7 @@ SOE_BIND(entity_cardinal_facing_direction_resolve, 0x8F9DBD, RTS)
             r->p |= SOE_C;
             return;
         } else {
+            SOE_AT(0x9DFE);
             uint16_t abs_dy = (uint16_t)(-dy);
             DP16(r, 0x14) = abs_dy;
             facing = 0;
@@ -77,25 +83,28 @@ SOE_BIND(entity_cardinal_facing_direction_resolve, 0x8F9DBD, RTS)
             dist = abs_dy;
         }
     } else {
+        SOE_AT(0x9E0C);
         uint16_t abs_dx = (uint16_t)(-dx);
         DP16(r, 0x12) = abs_dx;
         if (dy > 0) {
             facing = 10;
             ABSI16(r, 0x0022, y) = facing;
             carry = (abs_dx >= (uint16_t)dy);
-            dist = abs_dx < (uint16_t)dy ? abs_dx : (uint16_t)dy;
+            dist = abs_dx < (uint16_t)dy ? (SOE_AT(0x9E3B), abs_dx) : (uint16_t)dy;
         } else if (dy == 0) {
+            SOE_AT(0x9E1D);
             facing = 12;
             ABSI16(r, 0x0022, y) = facing;
             carry = false;
             dist = abs_dx;
         } else {
+            SOE_AT(0x9E27);
             uint16_t abs_dy = (uint16_t)(-dy);
             DP16(r, 0x14) = abs_dy;
             facing = 14;
             ABSI16(r, 0x0022, y) = facing;
             carry = (abs_dx >= abs_dy);
-            dist = abs_dx < abs_dy ? abs_dx : abs_dy;
+            dist = abs_dx < abs_dy ? (SOE_AT(0x9E3B), abs_dx) : abs_dy;
         }
     }
 
@@ -105,5 +114,7 @@ SOE_BIND(entity_cardinal_facing_direction_resolve, 0x8F9DBD, RTS)
     r->p = (uint8_t)((r->p & ~(SOE_N | SOE_Z | SOE_C)) | (dist & 0x8000 ? SOE_N : 0) | (z ? SOE_Z : 0) | (carry ? SOE_C : 0));
     if (z) {
         ABSI16(r, 0x0064, y) = dist;
+    } else {
+        SOE_AT(0x9E43);
     }
 }

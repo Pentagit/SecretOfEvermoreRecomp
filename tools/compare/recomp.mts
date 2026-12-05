@@ -140,7 +140,7 @@ export function runRecomp(job: RecompJob, onCp: (key: number, crcs: Crcs) => voi
     const done = new Promise<Uint8Array[] | null>((resolve, reject) => child.on('close', code => {
         rmSync(dir, { recursive: true, force: true });
         vanilla?.cleanup();
-        if (code && code !== 0 && child.signalCode === null) reject(new Error(`recomp exited with ${code}: ${log.trim().split('\n').slice(-3).join(' | ')}`));
+        if (code && code !== 0 && child.signalCode === null) (process.env.SOE_FULL_LOG && console.error(log), reject(new Error(`recomp exited with ${code}: ${log.trim().split("\n").slice(-3).join(" | ")}`)));
         else resolve(dump);
     }));
     return { done, kill: () => { if (child.exitCode === null) child.kill(); } };

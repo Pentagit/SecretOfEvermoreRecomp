@@ -15,7 +15,7 @@
  * - Compiled C ASM:   265 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   9.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      c8b0f5ce5880f8bc
+ * - Rating Hash:      62d585257cee2164
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -27,9 +27,11 @@ SOE_BIND(script_jump_relative, 0x8CD434, RTS)
     uint8_t lo, hi;
     uint16_t a;
 
+    SOE_AT(0xD434);
     lo = LONG8(SOE_DPPTR(r, 0x82));
     DP8(r, 0x82) = (uint8_t)(DP8(r, 0x82) + 1);              /* 8-bit INC $82, carry into $83 */
     if (DP8(r, 0x82) == 0) DP8(r, 0x83) = (uint8_t)(DP8(r, 0x83) + 1);
+    else SOE_AT(0xD43F);
     hi = LONG8(SOE_DPPTR(r, 0x82));
     a = (uint16_t)(hi << 8 | lo);
     soe_cmp16(r, a, 0x0000);
@@ -39,6 +41,7 @@ SOE_BIND(script_jump_relative, 0x8CD434, RTS)
         return;
     }
     /* $8C:D457 */
+    SOE_AT(0xD457);
     a = soe_adc16(r, a, DP16(r, 0x82));
     if (!(a & 0x8000)) {
         uint16_t bank;
@@ -46,6 +49,8 @@ SOE_BIND(script_jump_relative, 0x8CD434, RTS)
         bank = (uint16_t)(DP16(r, 0x84) + 1);
         DP16(r, 0x84) = bank;
         soe_nz16(r, bank);
+    } else {
+        SOE_AT(0xD461);
     }
     DP16(r, 0x82) = a;
     soe_carry(r, true);

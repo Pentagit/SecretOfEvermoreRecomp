@@ -256,8 +256,15 @@ static inline uint16_t soe_sbc16(soe_regs r, uint16_t a, uint16_t m) {
 
 /* MVN / MVP with 16-bit index registers: copy A + 1 bytes from src:X to dst:Y, one byte at a time
  * (so overlapping moves behave as on the CPU), upward (MVN) or downward (MVP). Leaves A = $FFFF,
- * X and Y past the block, DB = the destination bank; flags as they were. */
+ * X and Y past the block, DB = the destination bank; flags as they were. In the recomp (SOE_COST) the cost walk is
+ * told A, X and Y at the move: it cannot follow them through memory loads, and the move costs 7 cycles a byte. */
+#ifdef SOE_COST
+void soe_cost_move(uint16_t a, uint16_t x, uint16_t y);
+#endif
 static inline void soe_block_move(soe_regs r, uint8_t dst, uint8_t src, int step) {
+#ifdef SOE_COST
+    soe_cost_move(r->a, r->x, r->y);
+#endif
     do {
 #ifdef __CALYPSI_TARGET_65816__
         *(uint8_t SOE_FAR *)((uint32_t)dst << 16 | r->y) = *(uint8_t SOE_FAR *)((uint32_t)src << 16 | r->x);

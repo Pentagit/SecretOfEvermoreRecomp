@@ -11,20 +11,23 @@
  * - Compiled C ASM:   201 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   13.4x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      1075cee75ed0202f
+ * - Rating Hash:      686c077b7562a034
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(sub_8E9B16, 0x8E9B16, RTL) {
     for (;;) {
+        SOE_AT(0x9B16);
         uint16_t val = RAM16(r->x);
         if (val != 0u) {
+            SOE_AT(0x9B24);
             RAM16(0x0842u) = 0x0020u;
             RAM16(0x0834u) = (uint16_t)(RAM16(0x0834u) + 1u);
             break;
         }
         if (r->x == 0x2343u) {
+            SOE_AT(0x9B2D);
             break;
         }
         r->x = (uint16_t)(r->x + 1u);
@@ -34,6 +37,8 @@ SOE_BIND(sub_8E9B16, 0x8E9B16, RTL) {
     soe_cmp16(r, cnt, RAM16(0x0836u));
     if ((r->p & SOE_N) != 0u) {
         RAM16(0x0836u) = 0u;
+    } else {
+        SOE_AT(0x9B39);
     }
 }
 
@@ -41,13 +46,16 @@ SOE_BIND(sub_8E9AC3, 0x8E9AC3, RTL) {
     uint16_t x = r->x;
     uint16_t y = r->y;
     for (;;) {
+        SOE_AT(0x9AC3);
         uint16_t val = RAM16(x);
         if (val != 0u) {
+            SOE_AT(0x9AD1);
             RAM16(0x0814u + y) = 0x0020u;
             y = (uint16_t)(y + 2u);
             break;
         }
         if (x == 0x233Fu) {
+            SOE_AT(0x9AD9);
             break;
         }
         x = (uint16_t)(x + 1u);
@@ -62,6 +70,8 @@ SOE_BIND(sub_8E9AC3, 0x8E9AC3, RTL) {
     soe_cmp16(r, a, RAM16(0x0812u));
     if ((r->p & SOE_N) != 0u) {
         RAM16(0x0812u) = 0u;
+    } else {
+        SOE_AT(0x9AEF);
     }
 
     RAM16(0x0834u) = 0x0005u;

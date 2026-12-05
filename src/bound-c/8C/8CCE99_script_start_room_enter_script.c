@@ -12,7 +12,7 @@
  * - Compiled C ASM:   186 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   6.4x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      5e7b29de3d5374ac
+ * - Rating Hash:      a26d43893f6ad0cc
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(script_start_room_enter_script, 0x8CCE99, RTL);
 
 void script_start_room_enter_script_bind(soe_regs r) {
+    SOE_AT(0xCE99);
     uint8_t saved_db = r->db;
     r->db = 0x8Cu;
     soe_call_rtl(0x808D82u, r);
@@ -30,8 +31,8 @@ void script_start_room_enter_script_bind(soe_regs r) {
     RAM16(0x23A9u) = 0x0001u;
     RAM16(0x23ABu) = 0x0001u;
     uint16_t mul_arg = (uint16_t)(ABS16(r, 0x0ADBu) | 0x0500u);
-    IO16(0x8C4202u) = mul_arg;
-    uint16_t prod = IO16(0x4216u);
+    soe_io_write16(0x4202u, mul_arg);
+    uint16_t prod = soe_io_read16(0x4216u);
     r->x = prod;
     DP16(r, 0x26u) = ROM16(0x92801Bu + prod);
     DP16(r, 0x27u) = ROM16(0x92801Cu + prod);

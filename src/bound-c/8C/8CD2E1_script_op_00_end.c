@@ -15,7 +15,7 @@
  * - Compiled C ASM:   278 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   9.6x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      1ee0e1327b66d6ce
+ * - Rating Hash:      2fb084173b0a257a
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -24,12 +24,15 @@ SOE_BIND(script_op_00_end, 0x8CD2E1, RTS) {
     uint16_t y = dp_u16(r, 0x7E);
     uint16_t x, ret_pc, a_val;
 
+    SOE_AT(0xD2E1);
     r->y = y;
     ABSI16(r, 0x0003, y) = 0x0000;
 
     x = ABSI16(r, 0x000D, y);
     if (x != 0) {
         ABSI16(r, 0x003E, x) = (uint16_t)(ABSI16(r, 0x003E, x) - 1u);
+    } else {
+        SOE_AT(0xD2EF);
     }
 
     x = (uint16_t)(dp_u16(r, 0x80) - 2u);
@@ -37,6 +40,7 @@ SOE_BIND(script_op_00_end, 0x8CD2E1, RTS) {
 
     ret_pc = ABSI16(r, 0x000B, y);
     if (ret_pc != 0) {
+        SOE_AT(0xD30E);
         x = (uint16_t)(x + 2u);
         ABSI16(r, 0x2F28, x) = ret_pc;
         r->a = ret_pc;
@@ -47,6 +51,7 @@ SOE_BIND(script_op_00_end, 0x8CD2E1, RTS) {
     }
 
     do {
+        SOE_AT(0xD2FA);
         x = (uint16_t)(x + 2u);
         ret_pc = ABSI16(r, 0x2F2A, x);
         ABSI16(r, 0x2F28, x) = ret_pc;

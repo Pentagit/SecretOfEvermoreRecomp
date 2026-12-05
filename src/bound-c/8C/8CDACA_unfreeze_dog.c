@@ -12,7 +12,7 @@
  * - Compiled C ASM:   189 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   8.6x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      f3ccc4c8771739a1
+ * - Rating Hash:      74a45559b7dce301
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -27,10 +27,12 @@ SOE_BIND(unfreeze_dog, 0x8CDACA, RTS);
 SOE_BIND(sub_8CDADB, 0x8CDADB, RTS);
 
 void sub_8CDADB_bind(soe_regs r) {
+    SOE_AT(0xDADB);
     uint16_t mask = r->a;
     DP16(r, 0x02u) = mask;
 
     if (mask & ENTITY_SELECT_CHILD_BIT) {
+        SOE_AT(0xDAE2);
         uint16_t x = DP16(r, 0x7Eu);
         r->x = x;
         soe_nz16(r, x);
@@ -42,7 +44,11 @@ void sub_8CDADB_bind(soe_regs r) {
             soe_call_rtl(0x8FCD4Du, r);
             mask = DP16(r, 0x02u);
             r->a = mask;
+        } else {
+            SOE_AT(0xDAF1);
         }
+    } else {
+        SOE_AT(0xDAF1);
     }
     if (mask & ENTITY_SELECT_BOY_BIT) {
         r->y = ENTITY_PLAYER_BOY_ADDR;
@@ -50,12 +56,15 @@ void sub_8CDADB_bind(soe_regs r) {
         soe_call_rtl(0x8FCD4Du, r);
         mask = DP16(r, 0x02u);
         r->a = mask;
+    } else {
+        SOE_AT(0xDB01);
     }
     if (mask & ENTITY_SELECT_DOG_BIT) {
         r->y = ENTITY_COMPANION_DOG_ADDR;
         DP16(r, DP_PARENT_ENTITY) = ENTITY_COMPANION_DOG_ADDR;
         soe_call_rtl(0x8FCD4Du, r);
     } else {
+        SOE_AT(0xDB0F);
         r->p |= SOE_Z;
     }
 
@@ -63,6 +72,7 @@ void sub_8CDADB_bind(soe_regs r) {
 }
 
 void unfreeze_dog_bind(soe_regs r) {
+    SOE_AT(0xDACA);
     r->a = ENTITY_SELECT_DOG_BIT;
     sub_8CDADB_bind(r);
 }

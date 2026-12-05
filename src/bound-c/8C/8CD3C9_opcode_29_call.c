@@ -12,7 +12,7 @@
  * - Compiled C ASM:   337 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   18.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      acb36a70681511d4
+ * - Rating Hash:      29d71da5815ea276
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -21,6 +21,7 @@ SOE_BIND(script_op_29_call, 0x8CD3C9, RTS);
 SOE_BIND(sub_8CD3DA, 0x8CD3DA, RTS);
 
 void sub_8CD3DA_bind(soe_regs r) {
+    SOE_AT(0xD3DA);
     soe_call_rtl(0x8CCF18u, r);
     uint16_t caller = DP16(r, 0x7Eu);
     r->y = caller;
@@ -31,6 +32,8 @@ void sub_8CD3DA_bind(soe_regs r) {
     r->x = ctx;
     if (ctx != 0u) {
         ABSI16(r, 0x003Eu, ctx) = (uint16_t)(ABSI16(r, 0x003Eu, ctx) + 1u);
+    } else {
+        SOE_AT(0xD3F1);
     }
     r->a = new_slot;
     uint16_t sp = DP16(r, 0x80u);
@@ -43,6 +46,7 @@ void sub_8CD3DA_bind(soe_regs r) {
 }
 
 void script_op_29_call_bind(soe_regs r) {
+    SOE_AT(0xD3C9);
     DP16(r, 0x26u) = LONG16(SOE_DPPTR(r, 0x82u));
     DP16(r, 0x82u) = (uint16_t)(DP16(r, 0x82u) + 2u);
     DP16(r, 0x28u) = (uint16_t)(LONG16(SOE_DPPTR(r, 0x82u)) & 0x00FFu);

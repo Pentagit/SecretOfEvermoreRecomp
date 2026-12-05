@@ -12,7 +12,7 @@
  * - Compiled C ASM:   209 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   7.2x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      4798fe3757d73da5
+ * - Rating Hash:      2dcb565d4f7a3061
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(decode_dialogue_string_key, 0x8CCCF5, RTL);
 
 void decode_dialogue_string_key_bind(soe_regs r) {
+    SOE_AT(0xCCF5);
     DP16(r, 0x26u) = r->a;
     DP16(r, 0x28u) = 0x0091u;
     r->y = 0xD000u;
@@ -37,6 +38,7 @@ void decode_dialogue_string_key_bind(soe_regs r) {
         soe_carry(r, false);
         return;
     }
+    SOE_AT(0xCD17);
     r->y = 0xD81Eu;
     soe_call_rtl(0x8CCD84u, r);
     DP16(r, 0x22u) = 0xD81Eu;

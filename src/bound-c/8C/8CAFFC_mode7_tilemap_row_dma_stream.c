@@ -10,10 +10,10 @@
  * - Target Routine:   mode7_tilemap_row_dma_stream ($8CAFFC) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  40 instructions (83 bytes)
- * - Compiled C ASM:   379 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   9.5x instructions vs ROM
+ * - Compiled C ASM:   217 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   5.4x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      f574329a1f18b408
+ * - Rating Hash:      d060f3ffcc8c00d8
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -24,14 +24,15 @@ SOE_BIND(mode7_tilemap_row_dma_stream, 0x8CAFFC, RTL)
     uint32_t sum;
     uint8_t v_flag = 0, c_flag = 0;
 
-    ABS8(r, 0x211B) = (uint8_t)(r->a & 0xFFu);
-    ABS8(r, 0x211B) = (uint8_t)(r->a >> 8);
-    ABS8(r, 0x211C) = 0x01u;
+    SOE_AT(0xAFFC);
+    soe_io_write8(0x211B, (uint8_t)(r->a & 0xFFu));
+    soe_io_write8(0x211B, (uint8_t)(r->a >> 8));
+    soe_io_write8(0x211C, 0x01u);
 
     y = DP16(r, 0x08);
     mul_in = (uint16_t)(DP16(r, 0x04) | 0x2000u);
-    ABS16(r, 0x4202) = mul_in;
-    prod = ABS16(r, 0x4216);
+    soe_io_write16(0x4202, mul_in);
+    prod = soe_io_read16(0x4216);
 
     sum = (uint32_t)DP16(r, 0x02) + (uint32_t)prod;
     a_val = (uint16_t)sum;
@@ -41,13 +42,14 @@ SOE_BIND(mode7_tilemap_row_dma_stream, 0x8CAFFC, RTL)
     a_val = x;
 
     do {
-        ABS16(r, 0x4312) = a_val;
+        SOE_AT(0xB024);
+        soe_io_write16(0x4312, a_val);
         sz = DP16(r, 0x06);
-        ABS16(r, 0x4315) = (uint16_t)(sz << 1);
-        ABS8(r, 0x4314) = 0x7Fu;
-        ABS8(r, 0x4310) = 0x81u;
-        ABS8(r, 0x4311) = 0x34u;
-        ABS8(r, 0x420B) = 0x02u;
+        soe_io_write16(0x4315, (uint16_t)(sz << 1));
+        soe_io_write8(0x4314, 0x7Fu);
+        soe_io_write8(0x4310, 0x81u);
+        soe_io_write8(0x4311, 0x34u);
+        soe_io_write8(0x420B, 0x02u);
 
         sum = (uint32_t)x + 0x0040u;
         a_val = (uint16_t)sum;

@@ -18,13 +18,14 @@
  * - Compiled C ASM:   368 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   4.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      4d7546f4e2efb03d
+ * - Rating Hash:      b88996ff05deda2c
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(script_allocate_slot, 0x8CCF18, RTL)
 {
+    SOE_AT(0xCF18);
     uint16_t p_low = DP16(r, 0x26);
     uint8_t p_high = DP8(r, 0x28);
     uint8_t rol = (uint8_t)((p_high << 1) | ((p_low & 0x8000) ? 1 : 0));
@@ -37,6 +38,7 @@ SOE_BIND(script_allocate_slot, 0x8CCF18, RTL)
     bank = soe_adc8(r, rol, 0x92);
 
     while (RAM16(x + 3) != 0) {
+        SOE_AT(0xCF24);
         x = (uint16_t)(x + 0x4F);
     }
 

@@ -15,7 +15,7 @@
  * - Compiled C ASM:   296 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   9.9x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      0f45ffbe8ca924e8
+ * - Rating Hash:      c2238472e2ef4c39
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -24,6 +24,7 @@ SOE_BIND(update_entity_physics, 0x8096BB, RTL) {
     uint8_t saved_db = r->db;
     uint16_t x, y = r->y, status, a_val;
 
+    SOE_AT(0x96BB);
     r->db = 0x7E;
     x = wram_u16(0x5127);
 
@@ -41,12 +42,15 @@ SOE_BIND(update_entity_physics, 0x8096BB, RTL) {
             r->x = x;
             r->y = y;
             soe_nz16(r, a_val);
+            SOE_PUSH(0x96E2, x);          /* PHX: X was loaded from the list */
             soe_call_rom(0x809040, r);
 
             y = x;
             x = wram_u16(y);
         } else {
+            SOE_AT(0x96ED);
             if (status == 0xFFFEu) {
+                SOE_AT(0x96F8);
                 break;
             }
             if (status >= 0xFFFEu) r->p |= SOE_C; else r->p &= ~SOE_C;

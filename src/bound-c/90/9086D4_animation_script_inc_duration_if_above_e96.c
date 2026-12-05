@@ -12,7 +12,7 @@
  * - Compiled C ASM:   190 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   23.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      87fa2e1d48617e5e
+ * - Rating Hash:      117bff9267102474
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -21,6 +21,7 @@
 SOE_BIND(animation_script_inc_duration_if_above_e96, 0x9086D4, RTS) {
     uint16_t val;
 
+    SOE_AT(0x86D4);
     /* REP #$30 */
     r->p &= (uint8_t)~(SOE_M | SOE_X);
 
@@ -32,7 +33,10 @@ SOE_BIND(animation_script_inc_duration_if_above_e96, 0x9086D4, RTS) {
         dur = (uint16_t)(ABSI16(r, 0x0005u, r->x) + 1u);
         ABSI16(r, 0x0005u, r->x) = dur;
         soe_nz16(r, dur);
+    } else {
+        SOE_AT(0x86E2);
     }
+
 
     r->a = val;
     /* SEP #$20 */

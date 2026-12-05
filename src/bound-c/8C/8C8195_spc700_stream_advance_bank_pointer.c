@@ -12,15 +12,17 @@
  * - Compiled C ASM:   130 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   26.0x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      619929f99bf134eb
+ * - Rating Hash:      445370f47eb77b43
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(spc700_stream_advance_bank_pointer, 0x8C8195, RTS)
 {
+    SOE_AT(0x8195);
     uint16_t y = (uint16_t)(r->y + 1u);
     if (y != 0) {
+        SOE_AT(0x819D);
         r->y = y;
         r->p &= (uint8_t)~(SOE_N | SOE_Z);
         if (y & 0x8000u) {

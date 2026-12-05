@@ -12,7 +12,7 @@
  * - Compiled C ASM:   193 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   14.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      2629fc138cdab82b
+ * - Rating Hash:      6c62c08f4283e4b0
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -22,6 +22,7 @@ SOE_BIND(animation_script_branch_if_elevation_threshold, 0x9086E5, RTS) {
     uint16_t elev;
     uint16_t pc_lo;
 
+    SOE_AT(0x86E5);
     /* REP #$30 */
     r->p &= (uint8_t)~(SOE_M | SOE_X);
 
@@ -31,7 +32,10 @@ SOE_BIND(animation_script_branch_if_elevation_threshold, 0x9086E5, RTS) {
     if ((r->p & SOE_N) == 0u) {
         /* TDC */
         val = r->d;
+    } else {
+        SOE_AT(0x86F2);
     }
+
 
     ABSI16(r, 0x0020u, r->y) = val;
 

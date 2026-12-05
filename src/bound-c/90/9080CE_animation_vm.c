@@ -9,10 +9,10 @@
  * - Target Routine:   anim_vm_tick ($9080CE) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  36 instructions (71 bytes)
- * - Compiled C ASM:   383 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   10.6x instructions vs ROM
+ * - Compiled C ASM:   392 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   10.9x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      b277646aa3bf3931
+ * - Rating Hash:      bd83dc9669cb40f8
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -32,6 +32,7 @@ SOE_BIND(anim_vm_tick, 0x9080CE, RTL);
  * the frame hold countdown or commits the next frame PC.
  */
 void anim_vm_tick_bind(soe_regs r) {
+    SOE_AT(0x80CE);
     soe_call_rtl(0x90817Bu, r);
 
     uint16_t slot = r->y;
@@ -44,10 +45,15 @@ void anim_vm_tick_bind(soe_regs r) {
     DP8(r, ANIM_BANK_DP) = ABS8(r, (uint16_t)(slot + 0x0002u));
 
     bool frame_done = false;
+    bool first = true;                 /* the first command is read at $80E3, the others at $80F0 */
     do {
         uint32_t bus_pc = SOE_DPPTR(r, ANIM_PC_DP);
         uint8_t cmd = LONG8(bus_pc);
         DP16(r, ANIM_PC_DP) = (uint16_t)(DP16(r, ANIM_PC_DP) + 1u);
+        if (!first) {
+            SOE_AT(0x80F9);            /* BNE here, or INC $5E falling in: the same block either way */
+        }
+        first = false;
 
         uint8_t shifted = (uint8_t)(cmd << 1);
         frame_done = (cmd & ANIM_SCRIPT_END_FLAG) != 0u;
@@ -60,6 +66,11 @@ void anim_vm_tick_bind(soe_regs r) {
         soe_nz8(r, shifted);
 
         uint16_t handler = ROM16(ANIM_OPCODE_TABLE_ROM + table_off);
+        if (frame_done) {
+            SOE_AT(0x80FC);
+        } else {
+            SOE_AT(0x80EC);
+        }
         soe_call_rts(0x900000u | handler, r);
     } while (!frame_done);
 
@@ -73,6 +84,7 @@ void anim_vm_tick_bind(soe_regs r) {
         soe_nz8(r, hold);
         return;
     }
+    SOE_AT(0x8108);
 
     ABS8(r, (uint16_t)(slot + 0x0005u)) = ANIM_HOLD_DEFAULT;
     r->p &= (uint8_t)~(SOE_M | SOE_X);

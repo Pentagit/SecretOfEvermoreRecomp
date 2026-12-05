@@ -16,16 +16,17 @@
  * - Target Routine:   animation_script_send_panned_sfx_command ($9088BC) [RTS]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  29 instructions (55 bytes)
- * - Compiled C ASM:   242 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   8.3x instructions vs ROM
+ * - Compiled C ASM:   246 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   8.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      cf98a73505cf34f1
+ * - Rating Hash:      519f32f7142f51b9
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(animation_script_send_panned_sfx_command, 0x9088BC, RTS)
 {
+    SOE_AT(0x88BC);
     if (r->y >= 0x4FE5u) {
         r->p |= SOE_C;
     } else {
@@ -37,10 +38,16 @@ SOE_BIND(animation_script_send_panned_sfx_command, 0x9088BC, RTS)
         r->a = (uint16_t)((r->a & 0xFF00u) | flags);
         soe_nz8(r, flags);
         if (flags & 0x20u) {
+            SOE_AT(0x88F2);
             r->p &= (uint8_t)~SOE_Z;
             return;
         }
         r->p |= SOE_Z;
+    } else if (r->y < 0x3DE5u) {
+        SOE_AT(0x88CD);
+    } else {
+        SOE_AT(0x88C1);
+        SOE_AT(0x88CD);
     }
 
     uint8_t saved_db = r->db;
@@ -62,7 +69,10 @@ SOE_BIND(animation_script_send_panned_sfx_command, 0x9088BC, RTS)
         r->a = 0x0030u;
         soe_nz16(r, 0x0030u);
         soe_call_rtl(0x8C81FDu, r);
+    } else {
+        SOE_AT(0x88E8);
     }
+
 
     uint16_t pc = (uint16_t)(DP16(r, 0x5Du) + 2u);
     DP16(r, 0x5Du) = pc;

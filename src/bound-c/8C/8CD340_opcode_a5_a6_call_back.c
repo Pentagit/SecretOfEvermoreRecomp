@@ -11,7 +11,7 @@
  * - Compiled C ASM:   74 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   1.6x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      1a9c1898f982b035
+ * - Rating Hash:      444fbdb4b4c419a1
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -33,6 +33,9 @@ static void call_back_finish(soe_regs r, uint16_t off, uint16_t base_pc)
     uint16_t bank_bit = (uint16_t)(bank_diff & 1u);
     DP16(r, 0x28) = (uint16_t)(bank_diff >> 1);
 
+    if (bank_bit != 0) {
+        SOE_AT(0xD38B);
+    }
     uint16_t addr = (bank_bit != 0) ? (uint16_t)(base_pc | 0x8000u) : (uint16_t)(base_pc & 0x7FFFu);
     uint32_t sum32 = (uint32_t)addr + (uint32_t)off;
     uint16_t lo = (uint16_t)sum32;
@@ -50,6 +53,7 @@ static void call_back_finish(soe_regs r, uint16_t off, uint16_t base_pc)
     if (next != 0) {
         RAM16((uint16_t)(next + 0x003Eu)) = (uint16_t)(RAM16((uint16_t)(next + 0x003Eu)) + 1u);
     }
+    SOE_AT(0xD3F1);
     r->y = DP16(r, 0x80);
     RAM16((uint16_t)(0x2F28u + r->y)) = slot;
     r->y = (uint16_t)(r->y - 2u);
@@ -63,7 +67,9 @@ static void call_back_finish(soe_regs r, uint16_t off, uint16_t base_pc)
 SOE_BIND(script_op_a6_call_back_far, 0x8CD340, RTS);
 void script_op_a6_call_back_far_bind(soe_regs r)
 {
+    SOE_AT(0xD340);
     uint16_t base_pc = (uint16_t)(DP16(r, 0x82) - 1u);
+    SOE_PUSH(0xD343, base_pc);         /* PHA of the script PC - 1 */
     uint16_t off = LONG16(((uint32_t)DP8(r, 0x84) << 16) | DP16(r, 0x82));
     DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 2u);
     call_back_finish(r, off, base_pc);
@@ -72,7 +78,9 @@ void script_op_a6_call_back_far_bind(soe_regs r)
 SOE_BIND(script_op_a5_call_back, 0x8CD35C, RTS);
 void script_op_a5_call_back_bind(soe_regs r)
 {
+    SOE_AT(0xD35C);
     uint16_t base_pc = (uint16_t)(DP16(r, 0x82) - 1u);
+    SOE_PUSH(0xD35F, base_pc);         /* PHA of the script PC - 1 */
     uint16_t off = (uint16_t)(LONG16(((uint32_t)DP8(r, 0x84) << 16) | DP16(r, 0x82)) | 0xFF00u);
     DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 1u);
     call_back_finish(r, off, base_pc);

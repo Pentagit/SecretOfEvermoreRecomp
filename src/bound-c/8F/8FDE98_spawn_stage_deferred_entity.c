@@ -9,10 +9,10 @@
  * - Target Routine:   spawn_stage_deferred_entity ($8FDE98) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  35 instructions (88 bytes)
- * - Compiled C ASM:   370 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   10.6x instructions vs ROM
+ * - Compiled C ASM:   369 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   10.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      7cd5190437f4bc00
+ * - Rating Hash:      5d441ba5380ea93d
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -32,8 +32,10 @@ SOE_BIND(spawn_stage_deferred_entity, 0x8FDE98, RTL);
  * buffer reaches $6183.
  */
 void spawn_stage_deferred_entity_bind(soe_regs r) {
+    SOE_AT(0xDE98);
     uint16_t cursor = ABS16(r, DEFERRED_SPAWN_BUF_ADDR);
     if (cursor >= DEFERRED_SPAWN_LIMIT_ADDR) {
+        SOE_AT(0xDEE2);
         DP16(r, 0x22u) = FATAL_OVERFLOW_MSG_ADDR;
         DP16(r, 0x24u) = FATAL_OVERFLOW_MSG_BANK;
         r->a = FATAL_OVERFLOW_MSG_BANK;
@@ -51,7 +53,13 @@ void spawn_stage_deferred_entity_bind(soe_regs r) {
 
     uint16_t default_stat = LONG16(ENTITY_TYPE_DEFAULTS_ROM + type);
     uint16_t override_stat = ABS16(r, QUEUED_ROOM_EXIT_TRIGGER_1_ADDR);
-    uint16_t stat = (override_stat & 0x8000u) ? default_stat : override_stat;
+    uint16_t stat;
+    if (override_stat & 0x8000u) {
+        SOE_AT(0xDEB5);
+        stat = default_stat;
+    } else {
+        stat = override_stat;
+    }
     ABS16(r, (uint16_t)(cursor + 0x0Eu)) = stat;
 
     ABS16(r, (uint16_t)(cursor + 0x02u)) = DP16(r, 0x46u);

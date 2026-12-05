@@ -15,7 +15,7 @@
  * - Compiled C ASM:   189 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   7.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      1bd2d15acbffd19b
+ * - Rating Hash:      d16fa4bb8ba9b972
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -24,10 +24,12 @@
 
 SOE_BIND(companion_breadcrumb_fifo_insert_node, 0x8F9E77, RTL)
 {
+    SOE_AT(0x9E77);
     uint16_t x = DP16(r, 0x4E);
     uint16_t old = ABSI16(r, 0x3BFF, x);
     uint16_t n;
 
+    SOE_PUSH(0x9E7C, old);                                   /* PHA */
     r->x = x;
     soe_carry(r, false);
     ABSI16(r, 0x3BFF, x) = soe_adc16(r, old, 0x0003);
@@ -35,14 +37,18 @@ SOE_BIND(companion_breadcrumb_fifo_insert_node, 0x8F9E77, RTL)
     n = soe_sbc16(r, old, r->y);                             /* PHY / CLC / SBC $01,s */
     if (!(n & 0x8000)) {
         uint16_t src;
+        SOE_PUSH(0x9E86, n);                                 /* STA $01,s: the PHY's slot ends holding n */
         soe_carry(r, false);
         src = (uint16_t)(soe_adc16(r, old, 0x3BC9) - 1);     /* ADC / DEC A: carry from the ADC */
         r->x = src;
         r->y = soe_adc16(r, src, 0x0003);
         r->a = n;
         soe_mvp(r, 0x7E, 0x7E);
+    } else {
+        SOE_AT(0x9EA0);
     }
-    r->a = old;                                              /* PLA */
+    r->a = old;
+                                              /* PLA */
     soe_nz16(r, old);
 }
 

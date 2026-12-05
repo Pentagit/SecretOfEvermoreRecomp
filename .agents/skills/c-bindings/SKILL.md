@@ -55,6 +55,7 @@ the stepped raycast, the RNG's combat-mod hook and the mod hook points. Do not a
 - `TDC` is `r->a = r->d`, not 0.
 - A callee that yields hands the rest of the routine to the ROM ("left to the ROM at a call" in the stats): not a
   failure, but a routine that is always left there never proves its C after the call.
+- A hand-written helper whose C has `SOE_AT` marks must run it through `run_checked` (`run_c` starts no walk).
 - Never use replay 03 (it does not sync). Iterate with replay 01; run 02 (ctest) before committing a batch.
 
 ## 4. Prove
@@ -70,6 +71,7 @@ All under everscript-vscode's governor (`npm run govern -- -- <cmd>`, `--jobs 4`
 | A loop's bound | `SOE_HLE_MEASURE=1` with the stats run above (not exact: a probe only), then `bound=` above `longest` |
 | The walk's cost per instruction | `SOE_COST_TRACE=1` |
 | One line per generic C run (`enter`, `done`, `left at a call`) | `SOE_HLE_LOG=1` |
+| A crash's whole stderr in a replay (the error shows only its last 3 lines) | `SOE_FULL_LOG=1 tests/replay_recorded.sh ...` |
 
 A binding counts as proven when the replays stay in sync, its C ran on them, and its mutation is caught;
 "bound, unproven" otherwise. Record either in progress-internal.md with the replay, the counts and the key.

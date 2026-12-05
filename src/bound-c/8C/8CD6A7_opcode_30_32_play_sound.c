@@ -16,13 +16,14 @@
  * - Compiled C ASM:   208 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   9.9x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      7d24b482471583e5
+ * - Rating Hash:      318e2ea3d72bd93c
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(script_op_30_32_play_sound, 0x8CD6A7, RTS)
 {
+    SOE_AT(0xD6A7);
     r->a = RAM16(0x243Bu);
     soe_nz16(r, r->a);
     r->y = r->a;
@@ -53,6 +54,8 @@ SOE_BIND(script_op_30_32_play_sound, 0x8CD6A7, RTS)
     soe_nz16(r, r->a);
     if ((int16_t)r->a >= 0) {
         soe_call_rtl(0x8C82DCu, r);
+    } else {
+        SOE_AT(0xD6D3);
     }
     r->db = 0x7Eu;
     soe_nz8(r, 0x7Eu);

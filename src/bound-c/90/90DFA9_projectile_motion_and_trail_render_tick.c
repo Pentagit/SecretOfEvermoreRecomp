@@ -12,7 +12,7 @@
  * - Compiled C ASM:   344 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   12.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      47890dba095de2fc
+ * - Rating Hash:      94c61883c5e4aeab
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -20,6 +20,7 @@
 SOE_BIND(projectile_motion_and_trail_render_tick, 0x90DFA9, RTS);
 
 void projectile_motion_and_trail_render_tick_bind(soe_regs r) {
+    SOE_AT(0xDFA9);
     r->x = r->y;
     uint16_t ttl = (uint16_t)(ABSI16(r, 0x0024u, r->x) - 1u);
     ABSI16(r, 0x0024u, r->x) = ttl;
@@ -29,6 +30,7 @@ void projectile_motion_and_trail_render_tick_bind(soe_regs r) {
         ABSI16(r, 0x0010u, r->y) = r->a;
         return;
     }
+    SOE_AT(0xDFB2);
     DP16(r, 0x46u) = (uint16_t)(ABSI16(r, 0x0014u, r->y) - DP16(r, 0x59u));
     DP16(r, 0x48u) = (uint16_t)(ABSI16(r, 0x0016u, r->y) - DP16(r, 0x5Bu));
     DP16(r, 0x3Eu) = (uint16_t)(ABSI16(r, 0x0020u, r->y) - DP16(r, 0x59u));

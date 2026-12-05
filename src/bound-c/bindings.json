@@ -4,13 +4,14 @@
   {
    "name": "enable_nmi_auto_joypad",
    "file": "reconstructed-c/80/808507_enable_nmi_auto_joypad.c",
-   "source_sha1": "05eaa97595944b35",
+   "source_sha1": "04a1a64619558bcd",
    "entry": "808507",
    "body": "808508",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 13,
    "loop": false,
    "bound": 1040,
@@ -24,7 +25,7 @@
    "io": [
     "4200"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 1,
    "c_raw_io": 0,
    "pushes": [
     "PHP"
@@ -32,9 +33,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4200 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "snes_install_dummy_irq_vector",
@@ -46,6 +45,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 5,
    "loop": false,
    "bound": 400,
@@ -75,6 +75,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 2,
    "loop": false,
    "bound": 160,
@@ -97,26 +98,22 @@
   {
    "name": "random_number_generator",
    "file": "reconstructed-c/80/80859B_random_number_generator.c",
-   "source_sha1": "c56cd353dbb5700f",
+   "source_sha1": "24182e6d5022c1e5",
    "entry": "80859B",
    "body": "80859E",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 25,
    "loop": false,
    "bound": 2000,
    "closure_insns": 25,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8085A4",
-    "8085B3",
-    "8085C2",
-    "8085D1"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -126,20 +123,19 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "cgram_palette_dma_enqueue_or_immediate",
    "file": "reconstructed-c/80/8085FA_cgram_palette_dma_enqueue_or_immediate.c",
-   "source_sha1": "5633e9116cd26d6f",
+   "source_sha1": "75620e9eab1e314e",
    "entry": "8085FA",
    "body": "8085FC",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": true,
    "insns": 36,
    "loop": false,
    "bound": 2880,
@@ -158,26 +154,25 @@
     "4310",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 6,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 2121 4315 4312 4314 4310 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "vram_dma_upload_tile_block",
    "file": "reconstructed-c/80/808650_vram_dma_upload_tile_block.c",
-   "source_sha1": "d784fe99c70e0e15",
+   "source_sha1": "ee171203fbc3fefa",
    "entry": "808650",
    "body": "808652",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": true,
    "insns": 43,
    "loop": false,
    "bound": 3440,
@@ -197,7 +192,7 @@
     "4310",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 7,
    "c_raw_io": 0,
    "pushes": [
     "PHB",
@@ -206,20 +201,19 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 2115 4315 2116 4312 4314 4310 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "format_16bit_integer_to_decimal_digits",
    "file": "reconstructed-c/80/80870C_format_16bit_integer_to_decimal_digits.c",
-   "source_sha1": "e0c60592d17e4a5b",
+   "source_sha1": "0d9e765f06400eca",
    "entry": "80870C",
    "body": "80870E",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 43,
    "loop": true,
    "bound": null,
@@ -236,7 +230,7 @@
     "4214",
     "4216"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 4,
    "c_raw_io": 0,
    "pushes": [
     "PHB",
@@ -245,12 +239,10 @@
     "PHA",
     "PHA"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4204 4206 4214 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "joypad_button_typematic_repeat",
@@ -262,6 +254,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 17,
    "loop": false,
    "bound": 1360,
@@ -286,13 +279,14 @@
   {
    "name": "vram_dma_stream_rectangular_tile_matrix",
    "file": "reconstructed-c/80/808860_vram_dma_stream_rectangular_tile_matrix.c",
-   "source_sha1": "329e50173893ab51",
+   "source_sha1": "102fdef17ee66ed5",
    "entry": "808860",
    "body": "808861",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 33,
    "loop": true,
    "bound": null,
@@ -313,33 +307,32 @@
     "4302",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 8,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4304 4300 2115 4301 4305 2116 4302 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "wram_game_state_dma_zero_fill",
    "file": "reconstructed-c/80/808D4D_wram_game_state_dma_zero_fill.c",
-   "source_sha1": "e9a66cd4d057ec7f",
+   "source_sha1": "913b00ce5bab5da4",
    "entry": "808D4D",
    "body": "808D4F",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": true,
    "insns": 21,
    "loop": false,
    "bound": 1680,
    "closure_insns": 21,
    "closure_loop": false,
    "branches": 0,
-   "entry_marked": false,
+   "entry_marked": true,
    "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
@@ -353,33 +346,32 @@
     "4310",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 9,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4312 4314 2181 2183 4311 4315 4310 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "room_temp_ram_dma_zero_clear",
    "file": "reconstructed-c/80/808D82_room_temp_ram_dma_zero_clear.c",
-   "source_sha1": "a87b86d6ea45c996",
+   "source_sha1": "0609392ee969be3e",
    "entry": "808D82",
    "body": "808D84",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 19,
    "loop": false,
    "bound": 1520,
    "closure_insns": 19,
    "closure_loop": false,
    "branches": 0,
-   "entry_marked": false,
+   "entry_marked": true,
    "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
@@ -393,41 +385,33 @@
     "4310",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 8,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4312 4314 2181 2183 4311 4315 4310 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "map_decompression_terrain_collision_words_dma",
    "file": "reconstructed-c/80/808E9A_map_decompression_terrain_collision_words_dma.c",
-   "source_sha1": "eaf22a019d32831b",
+   "source_sha1": "82c895e91f781c39",
    "entry": "808E9A",
    "body": "808E9C",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": true,
    "insns": 146,
    "loop": true,
    "bound": null,
    "closure_insns": 146,
    "closure_loop": true,
    "branches": 6,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "808F48",
-    "808F55",
-    "808F66",
-    "808F73",
-    "808FB9",
-    "808FD6"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
@@ -441,7 +425,7 @@
     "420B",
     "2102"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 26,
    "c_raw_io": 0,
    "pushes": [
     "PHB",
@@ -452,10 +436,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "6 branches and no SOE_AT marks",
-    "I/O registers 4312 4314 2181 2183 4311 4315 4310 420B 2102 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "vram_oam_buffer_dma_commit_on_nmi",
@@ -467,6 +448,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 48,
    "loop": false,
    "bound": 3840,
@@ -492,24 +474,22 @@
   {
    "name": "vram_tile_lru_queues_reset",
    "file": "reconstructed-c/80/808F8C_vram_tile_lru_queues_reset.c",
-   "source_sha1": "0cc294a3e3a4d43f",
+   "source_sha1": "12b47ae0fb41d177",
    "entry": "808F8C",
    "body": "808F8D",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 44,
    "loop": false,
    "bound": 3520,
    "closure_insns": 44,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "808FB9",
-    "808FD6"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -522,9 +502,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "oam_finalize_and_blank_unused",
@@ -536,6 +514,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 33,
    "loop": true,
    "bound": null,
@@ -568,6 +547,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 57,
    "loop": true,
    "bound": null,
@@ -593,23 +573,22 @@
   {
    "name": "init_entity_pool",
    "file": "reconstructed-c/80/809685_init_entity_pool.c",
-   "source_sha1": "62b4e530e03bfb21",
+   "source_sha1": "bb62900be1efc9b7",
    "entry": "809685",
    "body": "809686",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 25,
    "loop": true,
    "bound": null,
    "closure_insns": 25,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "809698"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -622,36 +601,32 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "update_entity_physics",
    "file": "reconstructed-c/80/8096BB_update_entity_physics.c",
-   "source_sha1": "eefab8aab4c2b7a7",
+   "source_sha1": "e9d4d9e68e20ff52",
    "entry": "8096BB",
    "body": "8096BC",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 30,
    "loop": true,
    "bound": null,
-   "closure_insns": 2335,
+   "closure_insns": 30,
    "closure_loop": true,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8096ED",
-    "8096F8"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "809040",
     "809685"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -660,12 +635,10 @@
     "PEA",
     "PHX"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "face_cardinal",
@@ -677,6 +650,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 26,
    "loop": true,
    "bound": null,
@@ -699,13 +673,14 @@
   {
    "name": "math_vector_2d_angle_and_distance_calc",
    "file": "reconstructed-c/80/80AEAC_math_vector_2d_angle_and_distance_calc.c",
-   "source_sha1": "52d34fe3db98678b",
+   "source_sha1": "8f6fdb07aafe0c92",
    "entry": "80AEAC",
    "body": "80AEAD",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 181,
    "loop": false,
    "bound": 14480,
@@ -721,7 +696,7 @@
     "4206",
     "4214"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 3,
    "c_raw_io": 0,
    "pushes": [
     "PHB",
@@ -730,30 +705,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4204 4206 4214 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "strcpy_24bit_pointers",
    "file": "reconstructed-c/80/80B149_strcpy_24bit_pointers.c",
-   "source_sha1": "caf3e9b5b91cfa40",
+   "source_sha1": "c9d9613805db4a40",
    "entry": "80B149",
    "body": "80B14B",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 9,
    "loop": true,
    "bound": null,
    "closure_insns": 9,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "80B150"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -763,30 +735,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_80B151",
    "file": "reconstructed-c/80/80B149_strcpy_24bit_pointers.c",
-   "source_sha1": "caf3e9b5b91cfa40",
+   "source_sha1": "c9d9613805db4a40",
    "entry": "80B151",
    "body": "80B153",
    "ret": "RTL",
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 6,
    "loop": true,
    "bound": null,
    "closure_insns": 6,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "80B150"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -796,36 +765,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "format_32bit_integer_to_decimal_ascii",
    "file": "reconstructed-c/80/80B21F_format_32bit_integer_to_decimal_ascii.c",
-   "source_sha1": "aa55f75bd65cbbb0",
+   "source_sha1": "94088ef0cff7bbeb",
    "entry": "80B21F",
    "body": "80B221",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 59,
    "loop": true,
    "bound": null,
    "closure_insns": 59,
    "closure_loop": true,
    "branches": 7,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "80B231",
-    "80B23E",
-    "80B24B",
-    "80B25D",
-    "80B262",
-    "80B275",
-    "80B249"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "80B283"
    ],
@@ -840,20 +800,19 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "7 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "title_screen_ppu_layer_registers_init",
    "file": "reconstructed-c/80/80B3B0_title_screen_ppu_layer_registers_init.c",
-   "source_sha1": "5fc266243a497fe3",
+   "source_sha1": "fbae949d464ce9b1",
    "entry": "80B3B0",
    "body": "80B3B2",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 34,
    "loop": false,
    "bound": 2720,
@@ -882,83 +841,71 @@
     "2131",
     "2130"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 16,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 2101 2107 2108 2109 210B 210C 2105 212C 212D 212E 212F 2123 2124 2125 2131 2130 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "title_screen_background_graphics_and_palette_dma",
    "file": "reconstructed-c/80/80B406_title_screen_background_graphics_and_palette_dma.c",
-   "source_sha1": "5513c4fd058f4785",
+   "source_sha1": "3dcd1084064ff480",
    "entry": "80B406",
    "body": "80B409",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 96,
    "loop": true,
    "bound": null,
-   "closure_insns": 219,
+   "closure_insns": 96,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "80B4AB"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8C988D",
     "808650",
     "808860",
     "8085FA"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 9,
    "io": [
     "2116",
     "2118"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 2,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "I/O registers 2116 2118 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "spc700_ipl_stream_uploader",
    "file": "reconstructed-c/8C/8C805B_spc700_ipl_stream_uploader.c",
-   "source_sha1": "347fe23d0faefb32",
+   "source_sha1": "d076d0faaedde07a",
    "entry": "8C805B",
    "body": "8C805C",
    "ret": "RTS",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 80,
    "loop": true,
    "bound": null,
    "closure_insns": 123,
    "closure_loop": true,
    "branches": 6,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8C8087",
-    "8C80F3",
-    "8C80B8",
-    "8C80AE",
-    "8C80E8",
-    "8C80FF"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8C818D",
     "8C8195",
@@ -971,49 +918,41 @@
     "2143",
     "2141"
    ],
-   "c_soe_io": 0,
-   "c_raw_io": 13,
+   "c_soe_io": 13,
+   "c_raw_io": 0,
    "pushes": [
     "PHP",
     "PHY",
     "PHA",
     "PHA"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 3,
    "indirect_jumps": 0,
    "c_deps": [
     "spc700_stream_advance_bank_pointer",
     "spc700_stream_advance_bank_pointer_short"
    ],
-   "blockers": [
-    "6 branches and no SOE_AT marks",
-    "raw IO8/IO16 in the C (use soe_io_*)",
-    "I/O registers 2140 2142 2143 2141 not through soe_io_*",
-    "through spc700_stream_advance_bank_pointer: 1 branches and no SOE_AT marks",
-    "through spc700_stream_advance_bank_pointer_short: 2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "spc700_stream_advance_bank_pointer_short",
    "file": "reconstructed-c/8C/8C818D_spc700_stream_advance_bank_pointer_short.c",
-   "source_sha1": "583a69975136794b",
+   "source_sha1": "204d885a6f2e0f1a",
    "entry": "8C818D",
    "body": "8C818E",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 9,
    "loop": false,
    "bound": 720,
    "closure_insns": 9,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8C8195",
-    "8C819D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -1025,31 +964,27 @@
    "c_deps": [
     "spc700_stream_advance_bank_pointer"
    ],
-   "blockers": [
-    "2 branches and no SOE_AT marks",
-    "through spc700_stream_advance_bank_pointer: 1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "spc700_stream_advance_bank_pointer",
    "file": "reconstructed-c/8C/8C8195_spc700_stream_advance_bank_pointer.c",
-   "source_sha1": "4b7c2df3acd6af69",
+   "source_sha1": "84712716832b5220",
    "entry": "8C8195",
    "body": "8C8196",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 5,
    "loop": false,
    "bound": 400,
    "closure_insns": 5,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8C819D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -1059,91 +994,78 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "apu_wait_ready_timeout",
    "file": "reconstructed-c/8C/8C81D4_apu_wait_ready_timeout.c",
-   "source_sha1": "fa69cc427c364ae4",
+   "source_sha1": "b9a59f286e2fbbea",
    "entry": "8C81D4",
    "body": "8C81D6",
    "ret": "RTS",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 22,
    "loop": true,
    "bound": null,
    "closure_insns": 22,
    "closure_loop": true,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8C81F6",
-    "8C81E4"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
     "2142"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 2,
    "c_raw_io": 0,
    "pushes": [
     "PHX"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks",
-    "I/O registers 2142 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "apu_command_handshake",
    "file": "reconstructed-c/8C/8C81FD_spc_handshake.c",
-   "source_sha1": "3de4e704dd21def4",
+   "source_sha1": "8aea086255058a84",
    "entry": "8C81FD",
    "body": "8C81FE",
    "ret": "RTL",
    "m8": true,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 29,
    "loop": true,
    "bound": null,
    "closure_insns": 29,
    "closure_loop": true,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8C821F",
-    "8C8214",
-    "8C821F"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
     "2142",
     "2140"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 4,
    "c_raw_io": 0,
    "pushes": [
     "PHP",
     "PHX",
     "PHX"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks",
-    "I/O registers 2142 2140 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8C82DC",
@@ -1155,6 +1077,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 7,
    "loop": false,
    "bound": 560,
@@ -1188,6 +1111,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 4,
    "loop": false,
    "bound": 320,
@@ -1214,26 +1138,22 @@
   {
    "name": "audio_music_fade_step",
    "file": "reconstructed-c/8C/8C8619_audio_music_fade_step.c",
-   "source_sha1": "aa8510d8d778c4c2",
+   "source_sha1": "25f6ed4fb8ec6705",
    "entry": "8C8619",
    "body": "8C861A",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 30,
    "loop": true,
    "bound": null,
    "closure_insns": 30,
    "closure_loop": true,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8C8623",
-    "8C863B",
-    "8C862E",
-    "8C862E"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8C81FD"
    ],
@@ -1245,9 +1165,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "font_shift_left_4",
@@ -1259,6 +1177,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 5,
    "loop": false,
    "bound": 400,
@@ -1288,6 +1207,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 480,
@@ -1317,6 +1237,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 7,
    "loop": false,
    "bound": 560,
@@ -1339,20 +1260,21 @@
   {
    "name": "font_metrics_table_setup",
    "file": "reconstructed-c/8C/8C9DAF_font_metrics_table_setup.c",
-   "source_sha1": "f93b7b381011db67",
+   "source_sha1": "fa3472e31fd94d62",
    "entry": "8C9DAF",
    "body": "8C9DB1",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 24,
    "loop": false,
    "bound": 1920,
    "closure_insns": 24,
    "closure_loop": false,
    "branches": 0,
-   "entry_marked": false,
+   "entry_marked": true,
    "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
@@ -1360,15 +1282,13 @@
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 4,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "dialogue_window_init_line_wrap_table",
@@ -1380,6 +1300,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 9,
    "loop": true,
    "bound": null,
@@ -1409,6 +1330,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 4,
    "loop": false,
    "bound": 320,
@@ -1438,6 +1360,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 3,
    "loop": false,
    "bound": 240,
@@ -1460,24 +1383,22 @@
   {
    "name": "window_tilemap_buffer_init",
    "file": "reconstructed-c/8C/8CAF2B_window_tilemap_buffer_init.c",
-   "source_sha1": "27b70536edf01b65",
+   "source_sha1": "7314dcead52bd74e",
    "entry": "8CAF2B",
    "body": "8CAF2E",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": true,
    "insns": 72,
    "loop": true,
    "bound": null,
    "closure_insns": 72,
    "closure_loop": true,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CAF45",
-    "8CAFBD"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "808650",
     "80858C"
@@ -1495,38 +1416,33 @@
     "4310",
     "420B"
    ],
-   "c_soe_io": 0,
-   "c_raw_io": 10,
+   "c_soe_io": 10,
+   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks",
-    "raw IO8/IO16 in the C (use soe_io_*)",
-    "I/O registers 4202 4216 2181 2183 4311 4312 4314 4315 4310 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "mode7_stream_dialogue_window_rows",
    "file": "reconstructed-c/8C/8CAFE6_mode7_stream_dialogue_window_rows.c",
-   "source_sha1": "c202ba2c0df08de7",
+   "source_sha1": "ee18472b3da71ab0",
    "entry": "8CAFE6",
    "body": "8CAFE9",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 42,
    "loop": true,
    "bound": null,
    "closure_insns": 42,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CB024"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
@@ -1541,37 +1457,33 @@
     "4311",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 11,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "I/O registers 211B 211C 4202 4216 4312 4315 4314 4310 4311 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "dialogue_window_arrow_cursor_draw",
    "file": "reconstructed-c/8C/8CAFEB_dialogue_window_arrow_cursor_draw.c",
-   "source_sha1": "4aed0f7c2fe7a597",
+   "source_sha1": "f994776ac6b574e9",
    "entry": "8CAFEB",
    "body": "8CAFEE",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 47,
    "loop": true,
    "bound": null,
    "closure_insns": 47,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CB024"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
@@ -1586,37 +1498,33 @@
     "4311",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 11,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "I/O registers 211B 211C 4202 4216 4312 4315 4314 4310 4311 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "mode7_tilemap_row_dma_stream",
    "file": "reconstructed-c/8C/8CAFFC_mode7_tilemap_row_dma_stream.c",
-   "source_sha1": "0f112c0a33557466",
+   "source_sha1": "fb00635a79e85f5c",
    "entry": "8CAFFC",
    "body": "8CAFFE",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 40,
    "loop": true,
    "bound": null,
    "closure_insns": 40,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CB024"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
@@ -1631,44 +1539,40 @@
     "4311",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 11,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "I/O registers 211B 211C 4202 4216 4312 4315 4314 4310 4311 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "dialogue_window_glyph_vram_buffer_alloc",
    "file": "reconstructed-c/8C/8CB5A4_dialogue_window_glyph_vram_buffer_alloc.c",
-   "source_sha1": "9a1b49d049f3c1fd",
+   "source_sha1": "019cf37156f972ea",
    "entry": "8CB5A4",
    "body": "8CB5A7",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": true,
    "insns": 31,
    "loop": false,
    "bound": 5920,
    "closure_insns": 74,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CB5AD"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 2,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
@@ -1676,32 +1580,27 @@
    "c_deps": [
     "vram_dma_upload_tile_block"
    ],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "I/O registers 4202 4216 not through soe_io_*",
-    "through vram_dma_upload_tile_block: I/O registers 2115 4315 2116 4312 4314 4310 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "cutscene_pause_activate",
    "file": "reconstructed-c/8C/8CC543_cutscene_pause_activate.c",
-   "source_sha1": "82e8729df79ba44c",
+   "source_sha1": "23320d3a0532018e",
    "entry": "8CC543",
    "body": "8CC546",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 12,
    "loop": false,
    "bound": 960,
    "closure_insns": 12,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CC556"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CADE5"
    ],
@@ -1716,48 +1615,31 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "field_transient_effects_and_particles_oam_render",
    "file": "reconstructed-c/8C/8CC6CB_field_transient_effects_and_particles_oam_render.c",
-   "source_sha1": "397fb5a3cc6dcb1e",
+   "source_sha1": "dd0ddff643e1a01b",
    "entry": "8CC6CB",
    "body": "8CC6CC",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 176,
    "loop": false,
-   "bound": null,
-   "closure_insns": 2456,
-   "closure_loop": true,
+   "bound": 14080,
+   "closure_insns": 176,
+   "closure_loop": false,
    "branches": 15,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CC705",
-    "8CC730",
-    "8CC750",
-    "8CC74D",
-    "8CC77A",
-    "8CC761",
-    "8CC777",
-    "8CC7C0",
-    "8CC7BD",
-    "8CC806",
-    "8CC803",
-    "8CC844",
-    "8CC841",
-    "8CC88A",
-    "8CC887"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "809033"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -1768,30 +1650,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "15 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "decode_dialogue_string_key",
    "file": "reconstructed-c/8C/8CCCF5_dialogue_window.c",
-   "source_sha1": "52c8c18ea82be423",
+   "source_sha1": "55fe764801d6b2ea",
    "entry": "8CCCF5",
    "body": "8CCCF7",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 29,
    "loop": false,
    "bound": 2320,
    "closure_insns": 29,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CCD17"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CCD84"
    ],
@@ -1803,9 +1682,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_spawn_room_enter_script",
@@ -1817,6 +1694,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 15,
    "loop": false,
    "bound": 1200,
@@ -1851,6 +1729,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 11,
    "loop": false,
    "bound": 880,
@@ -1873,20 +1752,21 @@
   {
    "name": "script_start_room_enter_script",
    "file": "reconstructed-c/8C/8CCE99_script_start_room_enter_script.c",
-   "source_sha1": "012489d2f4404cb7",
+   "source_sha1": "0e4772a1302527e2",
    "entry": "8CCE99",
    "body": "8CCE9A",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 29,
    "loop": false,
    "bound": 2320,
    "closure_insns": 29,
    "closure_loop": false,
    "branches": 0,
-   "entry_marked": false,
+   "entry_marked": true,
    "unmarked_targets": [],
    "calls": [
     "808D82",
@@ -1898,8 +1778,8 @@
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
-   "c_raw_io": 2,
+   "c_soe_io": 2,
+   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK"
@@ -1907,31 +1787,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "raw IO8/IO16 in the C (use soe_io_*)",
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "script_stop_all_threads",
    "file": "reconstructed-c/8C/8CCEE9_script_stop_all_threads.c",
-   "source_sha1": "bfd4b5390a202ccc",
+   "source_sha1": "f7379dca97f1b614",
    "entry": "8CCEE9",
    "body": "8CCEEA",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 21,
    "loop": true,
    "bound": null,
    "closure_insns": 21,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CCF05"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -1944,30 +1820,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_allocate_slot",
    "file": "reconstructed-c/8C/8CCF18_script_allocate_slot.c",
-   "source_sha1": "716598c66deab301",
+   "source_sha1": "7fc82d23ad36d678",
    "entry": "8CCF18",
    "body": "8CCF19",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 85,
    "loop": true,
    "bound": null,
    "closure_insns": 85,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CCF24"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -1980,9 +1853,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "wram_word_or_mask_at_x_plus_9",
@@ -1994,6 +1865,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 3,
    "loop": false,
    "bound": 240,
@@ -2016,23 +1888,22 @@
   {
    "name": "script_op_a8_sleep",
    "file": "reconstructed-c/8C/8CD20F_script_op_a8_sleep.c",
-   "source_sha1": "59e2783474a3b030",
+   "source_sha1": "cca6ed099859ddc7",
    "entry": "8CD20F",
    "body": "8CD211",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 20,
    "loop": false,
    "bound": 1600,
    "closure_insns": 20,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD242"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -2042,30 +1913,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_a7_sleep",
    "file": "reconstructed-c/8C/8CD217_script_op_a7_sleep.c",
-   "source_sha1": "a68605dd80395306",
+   "source_sha1": "aa9f6ec171e34925",
    "entry": "8CD217",
    "body": "8CD219",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 20,
    "loop": false,
    "bound": 1600,
    "closure_insns": 20,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD242"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -2075,9 +1943,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8CD224",
@@ -2089,6 +1955,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 16,
    "loop": false,
    "bound": 1280,
@@ -2118,6 +1985,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 4,
    "loop": false,
    "bound": 320,
@@ -2140,25 +2008,22 @@
   {
    "name": "script_op_00_end",
    "file": "reconstructed-c/8C/8CD2E1_script_op_00_end.c",
-   "source_sha1": "408fb66fde722fe2",
+   "source_sha1": "b664e4361a58b5cb",
    "entry": "8CD2E1",
    "body": "8CD2E3",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 29,
    "loop": true,
    "bound": null,
    "closure_insns": 29,
    "closure_loop": true,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD2EF",
-    "8CD30E",
-    "8CD2FA"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -2168,31 +2033,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_a6_call_back_far",
    "file": "reconstructed-c/8C/8CD340_opcode_a5_a6_call_back.c",
-   "source_sha1": "9fbe6ac7bd6d8773",
+   "source_sha1": "a1cdc8f052870c3c",
    "entry": "8CD340",
    "body": "8CD342",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 46,
    "loop": true,
    "bound": null,
    "closure_insns": 46,
    "closure_loop": true,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD38B",
-    "8CD3F1"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CCF18"
    ],
@@ -2204,37 +2065,32 @@
     "PHA",
     "PHX"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 2,
    "indirect_jumps": 0,
    "c_deps": [
     "script_op_a5_call_back"
    ],
-   "blockers": [
-    "2 branches and no SOE_AT marks",
-    "through script_op_a5_call_back: 2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_a5_call_back",
    "file": "reconstructed-c/8C/8CD340_opcode_a5_a6_call_back.c",
-   "source_sha1": "9fbe6ac7bd6d8773",
+   "source_sha1": "a1cdc8f052870c3c",
    "entry": "8CD35C",
    "body": "8CD35E",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 45,
    "loop": true,
    "bound": null,
    "closure_insns": 45,
    "closure_loop": true,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD38B",
-    "8CD3F1"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CCF18"
    ],
@@ -2246,36 +2102,32 @@
     "PHA",
     "PHX"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 2,
    "indirect_jumps": 0,
    "c_deps": [
     "script_op_a6_call_back_far"
    ],
-   "blockers": [
-    "2 branches and no SOE_AT marks",
-    "through script_op_a6_call_back_far: 2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_call_global",
    "file": "reconstructed-c/8C/8CD3A0_opcode_a3_call_global.c",
-   "source_sha1": "89085dc3386ad151",
+   "source_sha1": "801aa5e1fee8d1b8",
    "entry": "8CD3A0",
    "body": "8CD3A2",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 33,
    "loop": false,
    "bound": 2640,
    "closure_insns": 33,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD3F1"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CCF18"
    ],
@@ -2289,30 +2141,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_29_call",
    "file": "reconstructed-c/8C/8CD3C9_opcode_29_call.c",
-   "source_sha1": "f56ded5b5aaf2978",
+   "source_sha1": "9facd825af39707b",
    "entry": "8CD3C9",
    "body": "8CD3CB",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 26,
    "loop": false,
    "bound": 2080,
    "closure_insns": 26,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD3F1"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CCF18"
    ],
@@ -2328,31 +2177,27 @@
    "c_deps": [
     "sub_8CD3DA"
    ],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "through sub_8CD3DA: 1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8CD3DA",
    "file": "reconstructed-c/8C/8CD3C9_opcode_29_call.c",
-   "source_sha1": "f56ded5b5aaf2978",
+   "source_sha1": "9facd825af39707b",
    "entry": "8CD3DA",
    "body": "8CD3DE",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 18,
    "loop": false,
    "bound": 1440,
    "closure_insns": 18,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD3F1"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CCF18"
    ],
@@ -2368,31 +2213,27 @@
    "c_deps": [
     "script_op_29_call"
    ],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "through script_op_29_call: 1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_07_start_thread",
    "file": "reconstructed-c/8C/8CD400_script_op_07_start_thread.c",
-   "source_sha1": "454832da7e11e332",
+   "source_sha1": "6eafdc21a76e3bac",
    "entry": "8CD400",
    "body": "8CD402",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 19,
    "loop": false,
    "bound": 1520,
    "closure_insns": 19,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD422"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CCF18",
     "8CCE86"
@@ -2405,30 +2246,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_05_jump_back",
    "file": "reconstructed-c/8C/8CD428_script_op_05_jump_back.c",
-   "source_sha1": "00b0d4e2136c39b3",
+   "source_sha1": "2901fff83f7ebeb8",
    "entry": "8CD428",
    "body": "8CD42A",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 14,
    "loop": false,
    "bound": 1120,
    "closure_insns": 14,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD453"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -2438,33 +2276,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_jump_relative",
    "file": "reconstructed-c/8C/8CD434_script_jump_relative.c",
-   "source_sha1": "1bbbee31c78ef06e",
+   "source_sha1": "02f6514ad6d8650b",
    "entry": "8CD434",
    "body": "8CD436",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 27,
    "loop": false,
    "bound": 2160,
    "closure_insns": 27,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD43F",
-    "8CD457",
-    "8CD453",
-    "8CD461"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -2474,30 +2306,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8CD44A",
    "file": "reconstructed-c/8C/8CD44A_sub_8CD44A.c",
-   "source_sha1": "2385c6cf5c0dfed6",
+   "source_sha1": "8d0f063b3fa0ad45",
    "entry": "8CD44A",
    "body": "8CD44C",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 7,
    "loop": false,
    "bound": 560,
    "closure_insns": 7,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD453"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -2507,34 +2336,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_08_jump_if_true",
    "file": "reconstructed-c/8C/8CD434_opcode_08_09_jump_if.c",
-   "source_sha1": "00aa661f64f2368d",
+   "source_sha1": "cc4b708e0d4187b5",
    "entry": "8CD465",
    "body": "8CD469",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 34,
    "loop": true,
    "bound": null,
    "closure_insns": 34,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD43F",
-    "8CD457",
-    "8CD453",
-    "8CD461",
-    "8CD46E"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CEA43"
    ],
@@ -2548,35 +2370,27 @@
    "c_deps": [
     "script_op_09_jump_if_false"
    ],
-   "blockers": [
-    "5 branches and no SOE_AT marks",
-    "through script_op_09_jump_if_false: 5 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_09_jump_if_false",
    "file": "reconstructed-c/8C/8CD434_opcode_08_09_jump_if.c",
-   "source_sha1": "00aa661f64f2368d",
+   "source_sha1": "cc4b708e0d4187b5",
    "entry": "8CD474",
    "body": "8CD478",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 34,
    "loop": true,
    "bound": null,
    "closure_insns": 34,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD43F",
-    "8CD457",
-    "8CD453",
-    "8CD461",
-    "8CD47D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CEA43"
    ],
@@ -2590,31 +2404,27 @@
    "c_deps": [
     "script_op_08_jump_if_true"
    ],
-   "blockers": [
-    "5 branches and no SOE_AT marks",
-    "through script_op_08_jump_if_true: 5 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_30_32_play_sound",
    "file": "reconstructed-c/8C/8CD6A7_opcode_30_32_play_sound.c",
-   "source_sha1": "76747af89d361089",
+   "source_sha1": "cfe9773f300d6aa1",
    "entry": "8CD6A7",
    "body": "8CD6AB",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 21,
    "loop": false,
    "bound": 1680,
    "closure_insns": 21,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD6D3"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8C81FD",
     "8C82DC"
@@ -2630,31 +2440,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_ae_write_local_tile_pair",
    "file": "reconstructed-c/8C/8CD71F_script_op_ae_write_local_tile_pair.c",
-   "source_sha1": "ce5399904512dcf8",
+   "source_sha1": "14ab7a8bf7b5b9fa",
    "entry": "8CD71F",
    "body": "8CD721",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 45,
    "loop": false,
    "bound": 3600,
    "closure_insns": 45,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD731",
-    "8CD749"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -2664,9 +2470,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_1b_write_tile_pair",
@@ -2678,6 +2482,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 28,
    "loop": false,
    "bound": 2240,
@@ -2707,6 +2512,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 16,
    "loop": false,
    "bound": 1280,
@@ -2736,6 +2542,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 12,
    "loop": false,
    "bound": 960,
@@ -2758,23 +2565,22 @@
   {
    "name": "script_op_1a_1e_write_local_word",
    "file": "reconstructed-c/8C/8CD7B3_opcode_1a_1e_write_arg_word.c",
-   "source_sha1": "caa757d80325bf06",
+   "source_sha1": "5327c41c12894d5f",
    "entry": "8CD7B3",
    "body": "8CD7B5",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 20,
    "loop": false,
    "bound": 1600,
    "closure_insns": 20,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CD7C5"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CEA43"
    ],
@@ -2785,12 +2591,10 @@
    "pushes": [
     "PHA"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_19_1d_write_temp_word",
@@ -2802,6 +2606,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 12,
    "loop": false,
    "bound": 960,
@@ -2838,6 +2643,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 10,
    "loop": false,
    "bound": 800,
@@ -2874,6 +2680,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 480,
@@ -2910,6 +2717,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 11,
    "loop": false,
    "bound": 880,
@@ -2943,6 +2751,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 33,
    "loop": false,
    "bound": 2640,
@@ -2970,20 +2779,21 @@
   {
    "name": "script_window_record_operand",
    "file": "reconstructed-c/8C/8CD967_script_window_record_operand.c",
-   "source_sha1": "27d6afdf054b3532",
+   "source_sha1": "510b2d620b4ba426",
    "entry": "8CD967",
    "body": "8CD969",
    "ret": "RTS",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 9,
    "loop": false,
    "bound": 720,
    "closure_insns": 9,
    "closure_loop": false,
    "branches": 0,
-   "entry_marked": false,
+   "entry_marked": true,
    "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
@@ -2991,15 +2801,13 @@
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 2,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_51_text",
@@ -3011,6 +2819,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 15,
    "loop": false,
    "bound": 1200,
@@ -3039,25 +2848,22 @@
   {
    "name": "script_op_6f_walk_by_direct",
    "file": "reconstructed-c/8C/8CDA28_opcode_6f_walk_by_direct.c",
-   "source_sha1": "febc1359c13c0577",
+   "source_sha1": "2ea62a5fde18984a",
    "entry": "8CDA28",
    "body": "8CDA2B",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 42,
    "loop": false,
    "bound": 3360,
    "closure_insns": 42,
    "closure_loop": false,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDAB2",
-    "8CDABD",
-    "8CDABF"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CEC8E",
     "8CEA43",
@@ -3071,35 +2877,30 @@
    "pushes": [
     "PHA"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_6e_walk_to_tile_direct",
    "file": "reconstructed-c/8C/8CDA60_opcode_6e_walk_to_tile_direct.c",
-   "source_sha1": "bed59f11ccf4afb6",
+   "source_sha1": "5744201a2f5850f8",
    "entry": "8CDA60",
    "body": "8CDA63",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 33,
    "loop": false,
    "bound": 2640,
    "closure_insns": 33,
    "closure_loop": false,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDAB2",
-    "8CDABD",
-    "8CDABF"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CEC8E",
     "8FAA82",
@@ -3113,32 +2914,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8CDA69",
    "file": "reconstructed-c/8C/8CDAA6_script_face_target_or_jitter.c",
-   "source_sha1": "62668e52927d9b35",
+   "source_sha1": "657eafad373f5f77",
    "entry": "8CDA69",
    "body": "8CDA6D",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 30,
    "loop": false,
    "bound": 2400,
    "closure_insns": 30,
    "closure_loop": false,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDAB2",
-    "8CDABD",
-    "8CDABF"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CEC8E",
     "8FAA82",
@@ -3154,33 +2950,27 @@
    "c_deps": [
     "script_face_target_or_jitter"
    ],
-   "blockers": [
-    "3 branches and no SOE_AT marks",
-    "through script_face_target_or_jitter: 3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_face_target_or_jitter",
    "file": "reconstructed-c/8C/8CDAA6_script_face_target_or_jitter.c",
-   "source_sha1": "62668e52927d9b35",
+   "source_sha1": "657eafad373f5f77",
    "entry": "8CDAA6",
    "body": "8CDAA8",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 14,
    "loop": false,
    "bound": 1120,
    "closure_insns": 14,
    "closure_loop": false,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDAB2",
-    "8CDABD",
-    "8CDABF"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FAA82",
     "8FAAD3"
@@ -3193,33 +2983,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "unfreeze_dog",
    "file": "reconstructed-c/8C/8CDACA_unfreeze_dog.c",
-   "source_sha1": "964d61500fd8e23f",
+   "source_sha1": "2dc4004e9667a6ec",
    "entry": "8CDACA",
    "body": "8CDACD",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 24,
    "loop": false,
    "bound": 1920,
    "closure_insns": 24,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDAF1",
-    "8CDAF1",
-    "8CDB01",
-    "8CDB0F"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FCD4D"
    ],
@@ -3233,34 +3017,27 @@
    "c_deps": [
     "sub_8CDADB"
    ],
-   "blockers": [
-    "4 branches and no SOE_AT marks",
-    "through sub_8CDADB: 4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8CDADB",
    "file": "reconstructed-c/8C/8CDACA_unfreeze_dog.c",
-   "source_sha1": "964d61500fd8e23f",
+   "source_sha1": "2dc4004e9667a6ec",
    "entry": "8CDADB",
    "body": "8CDADD",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 22,
    "loop": false,
    "bound": 1760,
    "closure_insns": 22,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDAF1",
-    "8CDAF1",
-    "8CDB01",
-    "8CDB0F"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FCD4D"
    ],
@@ -3274,34 +3051,27 @@
    "c_deps": [
     "unfreeze_dog"
    ],
-   "blockers": [
-    "4 branches and no SOE_AT marks",
-    "through unfreeze_dog: 4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "freeze_boy_and_dog",
    "file": "reconstructed-c/8C/8CDB25_freeze_boy_and_dog.c",
-   "source_sha1": "210bd6eb7d4d0934",
+   "source_sha1": "0a713cf76c417e54",
    "entry": "8CDB25",
    "body": "8CDB28",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 27,
    "loop": false,
    "bound": 2160,
    "closure_insns": 27,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDB45",
-    "8CDB45",
-    "8CDB55",
-    "8CDB65"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FCD78"
    ],
@@ -3319,34 +3089,27 @@
    "c_deps": [
     "sub_8CDB31"
    ],
-   "blockers": [
-    "4 branches and no SOE_AT marks",
-    "through sub_8CDB31: 4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8CDB31",
    "file": "reconstructed-c/8C/8CDB25_freeze_boy_and_dog.c",
-   "source_sha1": "210bd6eb7d4d0934",
+   "source_sha1": "0a713cf76c417e54",
    "entry": "8CDB31",
    "body": "8CDB34",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 25,
    "loop": false,
    "bound": 2000,
    "closure_insns": 25,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDB45",
-    "8CDB45",
-    "8CDB55",
-    "8CDB65"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FCD78"
    ],
@@ -3362,9 +3125,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_freeze_entity",
@@ -3376,6 +3137,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 4,
    "loop": false,
    "bound": 320,
@@ -3408,6 +3170,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 4,
    "loop": false,
    "bound": 320,
@@ -3437,6 +3200,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 10,
    "loop": false,
    "bound": 800,
@@ -3463,30 +3227,29 @@
   {
    "name": "script_op_a2_spawn_at",
    "file": "reconstructed-c/8C/8CDC9A_script_op_a2_spawn_at.c",
-   "source_sha1": "8cbcfe21a727e0e9",
+   "source_sha1": "272ea15c5f4d7ef5",
    "entry": "8CDC9A",
    "body": "8CDC9C",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 32,
    "loop": false,
    "bound": null,
-   "closure_insns": 1493,
+   "closure_insns": 1439,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDD2D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CEA43",
     "8FA933",
     "8FB094",
     "8FDE98"
    ],
-   "c_calls_rom": 3,
+   "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -3495,33 +3258,32 @@
     "PHA",
     "PHA"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 2,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "script_spawn_commit"
+   ],
+   "blockers": []
   },
   {
    "name": "script_op_c2_spawn_spawner",
    "file": "reconstructed-c/8C/8CDCC3_opcode_3c_ba_c2_spawn.c",
-   "source_sha1": "d9d9d857fb99c7d1",
+   "source_sha1": "e747fcccddf730b0",
    "entry": "8CDCC3",
    "body": "8CDCC5",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 35,
    "loop": false,
    "bound": 2800,
    "closure_insns": 35,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDD2D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FA933",
     "8FB094",
@@ -3538,32 +3300,27 @@
     "script_op_3c_spawn",
     "script_op_ba_spawn"
    ],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "through script_op_3c_spawn: 1 branches and no SOE_AT marks",
-    "through script_op_ba_spawn: 1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_ba_spawn",
    "file": "reconstructed-c/8C/8CDCC3_opcode_3c_ba_c2_spawn.c",
-   "source_sha1": "d9d9d857fb99c7d1",
+   "source_sha1": "e747fcccddf730b0",
    "entry": "8CDCD9",
    "body": "8CDCDB",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 34,
    "loop": false,
    "bound": 2720,
    "closure_insns": 34,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDD2D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FA933",
     "8FB094",
@@ -3580,32 +3337,27 @@
     "script_op_3c_spawn",
     "script_op_c2_spawn_spawner"
    ],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "through script_op_3c_spawn: 1 branches and no SOE_AT marks",
-    "through script_op_c2_spawn_spawner: 1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_3c_spawn",
    "file": "reconstructed-c/8C/8CDCC3_opcode_3c_ba_c2_spawn.c",
-   "source_sha1": "d9d9d857fb99c7d1",
+   "source_sha1": "e747fcccddf730b0",
    "entry": "8CDCEC",
    "body": "8CDCEE",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 35,
    "loop": false,
    "bound": 2800,
    "closure_insns": 35,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDD2D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FA933",
     "8FB094",
@@ -3622,32 +3374,27 @@
     "script_op_ba_spawn",
     "script_op_c2_spawn_spawner"
    ],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "through script_op_ba_spawn: 1 branches and no SOE_AT marks",
-    "through script_op_c2_spawn_spawner: 1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8CDD01",
    "file": "reconstructed-c/8C/8CDD19_opcode_spawning.c",
-   "source_sha1": "0ff6167e9e343b6e",
+   "source_sha1": "81940ac91eca2289",
    "entry": "8CDD01",
    "body": "8CDD03",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 25,
    "loop": false,
    "bound": 2000,
    "closure_insns": 25,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDD2D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FA933",
     "8FB094",
@@ -3663,31 +3410,27 @@
    "c_deps": [
     "script_spawn_commit"
    ],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "through script_spawn_commit: 1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_spawn_commit",
    "file": "reconstructed-c/8C/8CDD19_opcode_spawning.c",
-   "source_sha1": "0ff6167e9e343b6e",
+   "source_sha1": "81940ac91eca2289",
    "entry": "8CDD19",
    "body": "8CDD1D",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 11,
    "loop": false,
    "bound": 880,
    "closure_insns": 11,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDD2D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FA933",
     "8FB094",
@@ -3701,9 +3444,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "release_entity_reference",
@@ -3715,6 +3456,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 480,
@@ -3747,6 +3489,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 9,
    "loop": false,
    "bound": 720,
@@ -3771,25 +3514,22 @@
   {
    "name": "script_op_3f_attach_script",
    "file": "reconstructed-c/8C/8CDD60_opcode_3f_attach_script.c",
-   "source_sha1": "3cd82b4b2ecbebb8",
+   "source_sha1": "41e0a69949ec2812",
    "entry": "8CDD60",
    "body": "8CDD64",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 41,
    "loop": false,
    "bound": 3280,
    "closure_insns": 41,
    "closure_loop": false,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDD8B",
-    "8CDD85",
-    "8CDDA4"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CEA43",
     "8CCE4D"
@@ -3802,9 +3542,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_5c_set_object_state",
@@ -3816,6 +3554,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 7,
    "loop": false,
    "bound": 560,
@@ -3843,23 +3582,22 @@
   {
    "name": "script_op_5d_set_object_state_by_flag",
    "file": "reconstructed-c/8C/8CDDFF_opcode_5d_object_state_by_flag.c",
-   "source_sha1": "14e4001c099e11ea",
+   "source_sha1": "22d27347e7a9bef4",
    "entry": "8CDDFF",
    "body": "8CDE03",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 24,
    "loop": false,
    "bound": 1920,
    "closure_insns": 24,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CDE27"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CEA43",
     "90A36D"
@@ -3874,9 +3612,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_74_face_0",
@@ -3888,6 +3624,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 5,
    "loop": false,
    "bound": 400,
@@ -3919,6 +3656,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 5,
    "loop": false,
    "bound": 400,
@@ -3950,6 +3688,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 5,
    "loop": false,
    "bound": 400,
@@ -3981,6 +3720,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 5,
    "loop": false,
    "bound": 400,
@@ -4012,6 +3752,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 15,
    "loop": false,
    "bound": 1200,
@@ -4036,24 +3777,22 @@
   {
    "name": "script_op_42_teleport_tile",
    "file": "reconstructed-c/8C/8CDFEE_opcode_42_43_teleport.c",
-   "source_sha1": "d38f802be6d5814d",
+   "source_sha1": "13be35fe80445f05",
    "entry": "8CDFEE",
    "body": "8CDFF2",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 33,
    "loop": false,
    "bound": 2640,
    "closure_insns": 33,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CE030",
-    "8CE032"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CEC8E",
     "8FC2D1",
@@ -4067,9 +3806,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "script_op_43_teleport",
@@ -4081,6 +3818,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 20,
    "loop": false,
    "bound": 1920,
@@ -4117,6 +3855,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 7,
    "loop": false,
    "bound": 560,
@@ -4150,6 +3889,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 4,
    "loop": false,
    "bound": 320,
@@ -4174,52 +3914,14 @@
   {
    "name": "restore_color_math_snapshot",
    "file": "reconstructed-c/8C/8CE20F_opcode_82_restore_screen_layers.c",
-   "source_sha1": "da5f334cee2b0d16",
+   "source_sha1": "fe0bf51bf2dca644",
    "entry": "8CE20F",
    "body": "8CE211",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
-   "insns": 19,
-   "loop": false,
-   "bound": 1520,
-   "closure_insns": 19,
-   "closure_loop": false,
-   "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8CE243"
-   ],
-   "calls": [],
-   "c_calls_rom": 0,
-   "io": [
-    "212C",
-    "212D",
-    "2131",
-    "2130"
-   ],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
-   "pushes": [],
-   "c_soe_push": 0,
-   "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "I/O registers 212C 212D 2131 2130 not through soe_io_*"
-   ]
-  },
-  {
-   "name": "apply_color_math_settings",
-   "file": "reconstructed-c/8C/8CE247_apply_color_math_settings.c",
-   "source_sha1": "c29e1600f55148f1",
-   "entry": "8CE247",
-   "body": "8CE249",
-   "ret": "RTS",
-   "m8": false,
-   "x8": false,
-   "wdb": false,
+   "sdb": false,
    "insns": 19,
    "loop": false,
    "bound": 1520,
@@ -4236,16 +3938,48 @@
     "2131",
     "2130"
    ],
-   "c_soe_io": 0,
-   "c_raw_io": 4,
+   "c_soe_io": 4,
+   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "raw IO8/IO16 in the C (use soe_io_*)",
-    "I/O registers 212C 212D 2131 2130 not through soe_io_*"
-   ]
+   "blockers": []
+  },
+  {
+   "name": "apply_color_math_settings",
+   "file": "reconstructed-c/8C/8CE247_apply_color_math_settings.c",
+   "source_sha1": "1f3f66600e799a4c",
+   "entry": "8CE247",
+   "body": "8CE249",
+   "ret": "RTS",
+   "m8": false,
+   "x8": false,
+   "wdb": false,
+   "sdb": false,
+   "insns": 19,
+   "loop": false,
+   "bound": 1520,
+   "closure_insns": 19,
+   "closure_loop": false,
+   "branches": 1,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [],
+   "c_calls_rom": 0,
+   "io": [
+    "212C",
+    "212D",
+    "2131",
+    "2130"
+   ],
+   "c_soe_io": 4,
+   "c_raw_io": 0,
+   "pushes": [],
+   "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [],
+   "blockers": []
   },
   {
    "name": "script_op_86_music_volume",
@@ -4257,6 +3991,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 13,
    "loop": false,
    "bound": 1040,
@@ -4292,6 +4027,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 480,
@@ -4325,6 +4061,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 12,
    "loop": false,
    "bound": 960,
@@ -4360,6 +4097,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 10,
    "loop": false,
    "bound": 800,
@@ -4389,6 +4127,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 28,
    "loop": false,
    "bound": 2240,
@@ -4426,6 +4165,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 4,
    "loop": false,
    "bound": 320,
@@ -4457,6 +4197,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 480,
@@ -4486,6 +4227,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 14,
    "loop": true,
    "bound": null,
@@ -4508,23 +4250,22 @@
   {
    "name": "sub_8DB481",
    "file": "reconstructed-c/8D/8DB481_sub_8DB481.c",
-   "source_sha1": "4f19ffe427211a7b",
+   "source_sha1": "ef521d48cfb388db",
    "entry": "8DB481",
    "body": "8DB482",
    "ret": "RTL",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 10,
    "loop": true,
    "bound": null,
    "closure_insns": 10,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8DB48F"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -4534,9 +4275,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sram_verify_all_save_slots",
@@ -4548,6 +4287,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 32,
    "loop": true,
    "bound": null,
@@ -4577,29 +4317,22 @@
   {
    "name": "init_equipment_screen_slots",
    "file": "reconstructed-c/8E/8E9A86_init_equipment_screen_slots.c",
-   "source_sha1": "42f7ccf752f1f7b3",
+   "source_sha1": "de03fcf6a12e1a1e",
    "entry": "8E9A86",
    "body": "8E9A89",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 70,
    "loop": true,
    "bound": null,
    "closure_insns": 70,
    "closure_loop": true,
    "branches": 7,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8E9AC0",
-    "8E9AD1",
-    "8E9AD9",
-    "8E9AEF",
-    "8E9B24",
-    "8E9B2D",
-    "8E9B39"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -4609,35 +4342,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "7 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8E9AC3",
    "file": "reconstructed-c/8E/8E9B16_sub_8E9B16.c",
-   "source_sha1": "a67ab1f5ff5e0daa",
+   "source_sha1": "8f00590e7290f759",
    "entry": "8E9AC3",
    "body": "8E9AC7",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 49,
    "loop": true,
    "bound": null,
    "closure_insns": 49,
    "closure_loop": true,
    "branches": 6,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8E9AD1",
-    "8E9AD9",
-    "8E9AEF",
-    "8E9B24",
-    "8E9B2D",
-    "8E9B39"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -4649,33 +4374,27 @@
    "c_deps": [
     "sub_8E9B16"
    ],
-   "blockers": [
-    "6 branches and no SOE_AT marks",
-    "through sub_8E9B16: 3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8E9B16",
    "file": "reconstructed-c/8E/8E9B16_sub_8E9B16.c",
-   "source_sha1": "a67ab1f5ff5e0daa",
+   "source_sha1": "8f00590e7290f759",
    "entry": "8E9B16",
    "body": "8E9B1A",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 15,
    "loop": true,
    "bound": null,
    "closure_insns": 15,
    "closure_loop": true,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8E9B24",
-    "8E9B2D",
-    "8E9B39"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -4685,31 +4404,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8EAD67",
    "file": "reconstructed-c/8E/8EAD67_sub_8EAD67.c",
-   "source_sha1": "f4d1273591f47c6b",
+   "source_sha1": "50dcd1e3567f55a0",
    "entry": "8EAD67",
    "body": "8EAD6A",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 31,
    "loop": false,
    "bound": 2480,
    "closure_insns": 31,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8EAD7F",
-    "8EADAA"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "90D020",
     "90CC69",
@@ -4723,27 +4438,26 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "mode7_flight_sprite_render",
    "file": "reconstructed-c/8E/8EB520_mode7_flight_sprite_projection.c",
-   "source_sha1": "3dddeb6350fe8e10",
+   "source_sha1": "c78df66c6305ee96",
    "entry": "8EB520",
    "body": "8EB523",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 27,
    "loop": false,
    "bound": 2160,
    "closure_insns": 27,
    "closure_loop": false,
    "branches": 0,
-   "entry_marked": false,
+   "entry_marked": true,
    "unmarked_targets": [],
    "calls": [
     "809033"
@@ -4753,39 +4467,37 @@
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
-   "c_raw_io": 2,
+   "c_soe_io": 2,
+   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "raw IO8/IO16 in the C (use soe_io_*)",
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "field_screen_ppu_layers_and_hud_vram_init",
    "file": "reconstructed-c/8E/8EE08B_field_screen_ppu_layers_and_hud_vram_init.c",
-   "source_sha1": "61122487e1761a33",
+   "source_sha1": "bdf2f40da62edc20",
    "entry": "8EE08B",
    "body": "8EE08E",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 35,
    "loop": false,
-   "bound": 16320,
-   "closure_insns": 204,
+   "bound": 2800,
+   "closure_insns": 35,
    "closure_loop": false,
    "branches": 0,
-   "entry_marked": false,
+   "entry_marked": true,
    "unmarked_targets": [],
    "calls": [
     "8F8710"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 1,
    "io": [
     "2100",
     "2101",
@@ -4802,15 +4514,13 @@
     "2131",
     "2130"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 14,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 2100 2101 2107 2108 2109 210B 210C 2105 212C 212D 212E 212F 2131 2130 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "audio_master_volume_fade_tick",
@@ -4822,6 +4532,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 24,
    "loop": false,
    "bound": 1920,
@@ -4844,29 +4555,26 @@
   {
    "name": "boy_load_weapon",
    "file": "reconstructed-c/8F/8F81C9_boy_load_weapon.c",
-   "source_sha1": "800fa37878e5ea3d",
+   "source_sha1": "cf88486f4bbb39a8",
    "entry": "8F81C9",
    "body": "8F81CC",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 60,
    "loop": false,
-   "bound": 14160,
-   "closure_insns": 177,
+   "bound": 4800,
+   "closure_insns": 60,
    "closure_loop": false,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F81DB",
-    "8F8251",
-    "8F8274"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "90CF3A"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -4874,46 +4582,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "character_defense_and_buff_rebuild",
    "file": "reconstructed-c/8F/8F8398_character_defense_and_buff_rebuild.c",
-   "source_sha1": "291d44314a82d2ab",
+   "source_sha1": "fe81d46188f4c335",
    "entry": "8F8398",
    "body": "8F8399",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 137,
    "loop": false,
    "bound": 10960,
    "closure_insns": 137,
    "closure_loop": false,
    "branches": 17,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F83B2",
-    "8F83BE",
-    "8F83C9",
-    "8F83D8",
-    "8F83F2",
-    "8F840C",
-    "8F8426",
-    "8F8436",
-    "8F8448",
-    "8F8458",
-    "8F84B4",
-    "8F8485",
-    "8F84B4",
-    "8F84C1",
-    "8F84CB",
-    "8F84D5",
-    "8F84EA"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -4926,42 +4615,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "17 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "companion_stats_scaling_and_form_rebuild",
    "file": "reconstructed-c/8F/8F857D_companion_stats_scaling_and_form_rebuild.c",
-   "source_sha1": "b5eef72a7f0b3a3e",
+   "source_sha1": "a435a46a2d4b949b",
    "entry": "8F857D",
    "body": "8F857E",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 105,
    "loop": false,
    "bound": 8400,
    "closure_insns": 105,
    "closure_loop": false,
    "branches": 13,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F8597",
-    "8F85A3",
-    "8F85AE",
-    "8F85BD",
-    "8F85D7",
-    "8F85F1",
-    "8F860B",
-    "8F861B",
-    "8F862D",
-    "8F863D",
-    "8F8664",
-    "8F8662",
-    "8F8687"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -4974,9 +4648,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "13 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "field_hud_weapon_stamina_gauge_vram_dma_upload",
@@ -4987,11 +4659,12 @@
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": false,
    "insns": 90,
    "loop": false,
-   "bound": 13520,
-   "closure_insns": 169,
+   "bound": 7200,
+   "closure_insns": 90,
    "closure_loop": false,
    "branches": 0,
    "entry_marked": false,
@@ -5000,7 +4673,7 @@
     "808650",
     "8085FA"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -5013,70 +4686,59 @@
   {
    "name": "equipment_weapon_equip_and_buff_sync",
    "file": "reconstructed-c/8F/8F9210_equipment_weapon_equip_and_buff_sync.c",
-   "source_sha1": "c666755ea813b91a",
+   "source_sha1": "215add23a9d397b5",
    "entry": "8F9210",
    "body": "8F9213",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 121,
    "loop": true,
    "bound": null,
-   "closure_insns": 718,
+   "closure_insns": 181,
    "closure_loop": true,
    "branches": 9,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F9240",
-    "8F9273",
-    "8F92EF",
-    "8F92B2",
-    "8F927D",
-    "8F935E",
-    "8F935D",
-    "8F934D",
-    "8F935D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8F8398",
     "8F857D",
     "8F9144",
     "90CF3A"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 11,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "9 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "boy_load_weapon"
+   ],
+   "blockers": []
   },
   {
    "name": "multipart_child_get_or_create_primary",
    "file": "reconstructed-c/8F/8F9877_multipart_child_get_or_create_primary.c",
-   "source_sha1": "01d7e95726f3c6e7",
+   "source_sha1": "30fdaf71e9be5b72",
    "entry": "8F9877",
    "body": "8F9879",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 21,
    "loop": false,
    "bound": 1680,
    "closure_insns": 21,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F9882",
-    "8F98A1"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8F9937"
    ],
@@ -5088,30 +4750,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "multipart_child_create_with_flag_1000",
    "file": "reconstructed-c/8F/8F98A4_multipart_child_create_with_flag_1000.c",
-   "source_sha1": "16a4512667151f00",
+   "source_sha1": "06c65f9a31769576",
    "entry": "8F98A4",
    "body": "8F98A8",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 7,
    "loop": false,
    "bound": 560,
    "closure_insns": 7,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F98B4"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8F9877"
    ],
@@ -5123,33 +4782,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "multipart_child_get_or_create_secondary",
    "file": "reconstructed-c/8F/8F98B5_multipart_child_get_or_create_secondary.c",
-   "source_sha1": "d54091a7eac36f3f",
+   "source_sha1": "837c41769e32cb7a",
    "entry": "8F98B5",
    "body": "8F98B7",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 35,
    "loop": true,
    "bound": null,
    "closure_insns": 35,
    "closure_loop": true,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F98C0",
-    "8F98DE",
-    "8F98F4",
-    "8F98DF"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8F9937"
    ],
@@ -5161,30 +4814,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "multipart_child_free_primary",
    "file": "reconstructed-c/8F/8F98FE_multipart_child_free_primary.c",
-   "source_sha1": "c012ef6fe2c426f7",
+   "source_sha1": "308dbcedc1b6bf0c",
    "entry": "8F98FE",
    "body": "8F9901",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 9,
    "loop": false,
    "bound": 720,
    "closure_insns": 9,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F9915"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -5194,9 +4844,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "waypoint_node_release",
@@ -5208,6 +4856,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 480,
@@ -5230,27 +4879,22 @@
   {
    "name": "companion_waypoint_anchor_init",
    "file": "reconstructed-c/8F/8F9937_companion_waypoint_anchor_init.c",
-   "source_sha1": "415e4f006ff5bbe0",
+   "source_sha1": "3f076ad2f951c459",
    "entry": "8F9937",
    "body": "8F9939",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 54,
    "loop": true,
    "bound": null,
    "closure_insns": 54,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FA74E",
-    "8FA73F",
-    "8FA769",
-    "8FA74A",
-    "8FA73F"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -5259,14 +4903,12 @@
    "pushes": [
     "PHY"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [
     "companion_waypoint_history_poll"
    ],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8F9D1A",
@@ -5278,6 +4920,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 3,
    "loop": false,
    "bound": 240,
@@ -5300,24 +4943,22 @@
   {
    "name": "sub_8F9D73",
    "file": "reconstructed-c/8F/8F9D73_sub_8F9D73.c",
-   "source_sha1": "e53a934c9461e6f2",
+   "source_sha1": "4561259f79d2eb64",
    "entry": "8F9D73",
    "body": "8F9D76",
    "ret": "RTL",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 12,
    "loop": false,
    "bound": 960,
    "closure_insns": 12,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F9D7F",
-    "8F9D86"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FA97D"
    ],
@@ -5329,9 +4970,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8F9D86",
@@ -5343,6 +4982,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 3,
    "loop": false,
    "bound": 240,
@@ -5365,23 +5005,22 @@
   {
    "name": "sub_8F9DA6",
    "file": "reconstructed-c/8F/8F9DA6_sub_8F9DA6.c",
-   "source_sha1": "885a55b3f8997830",
+   "source_sha1": "885e8c83660c902a",
    "entry": "8F9DA6",
    "body": "8F9DA8",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 9,
    "loop": false,
    "bound": 720,
    "closure_insns": 9,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F9DBC"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8F9DBD",
     "8FA8E2"
@@ -5394,39 +5033,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_cardinal_facing_direction_resolve",
    "file": "reconstructed-c/8F/8F9DBD_entity_cardinal_facing_direction_resolve.c",
-   "source_sha1": "db1acc10d7090657",
+   "source_sha1": "c2c1cae7ed78a72e",
    "entry": "8F9DBD",
    "body": "8F9DBE",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 65,
    "loop": false,
    "bound": 5200,
    "closure_insns": 65,
    "closure_loop": false,
    "branches": 10,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F9E0C",
-    "8F9DEE",
-    "8F9DE3",
-    "8F9DD9",
-    "8F9DFE",
-    "8F9E44",
-    "8F9E27",
-    "8F9E1D",
-    "8F9E3B",
-    "8F9E43"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -5436,31 +5063,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "10 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8F9E30",
    "file": "reconstructed-c/8F/8F9E30_companion_breadcrumb_step.c",
-   "source_sha1": "fed4e88e7326c0a3",
+   "source_sha1": "6c032dbd1e22ec4d",
    "entry": "8F9E30",
    "body": "8F9E33",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 9,
    "loop": false,
    "bound": 720,
    "closure_insns": 9,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F9E3B",
-    "8F9E43"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -5470,30 +5093,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8F9E3B",
    "file": "reconstructed-c/8F/8F9E30_companion_breadcrumb_step.c",
-   "source_sha1": "fed4e88e7326c0a3",
+   "source_sha1": "6c032dbd1e22ec4d",
    "entry": "8F9E3B",
    "body": "8F9E3E",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 4,
    "loop": false,
    "bound": 320,
    "closure_insns": 4,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F9E43"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -5503,71 +5123,59 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "companion_breadcrumb_fifo_delete_node",
    "file": "reconstructed-c/8F/8F9E49_companion_breadcrumb_fifo_delete_node.c",
-   "source_sha1": "4e0ae78d18345273",
+   "source_sha1": "5136ed28f1502a06",
    "entry": "8F9E49",
    "body": "8F9E4B",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
-   "insns": 52,
+   "sdb": false,
+   "insns": 26,
    "loop": false,
-   "bound": 4160,
-   "closure_insns": 52,
+   "bound": 2080,
+   "closure_insns": 26,
    "closure_loop": false,
-   "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F9E74",
-    "8F9E76",
-    "8F9E76",
-    "8F9EA0"
-   ],
+   "branches": 3,
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [
-    "PHY",
-    "PHA",
     "PHY"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks",
-    "STP (soe_stp): the host has no stopped CPU"
-   ]
+   "blockers": []
   },
   {
    "name": "companion_breadcrumb_fifo_insert_node",
    "file": "reconstructed-c/8F/8F9E77_companion_breadcrumb_fifo_insert_node.c",
-   "source_sha1": "1776c401c3d4cb02",
+   "source_sha1": "ffbfa025a84e258c",
    "entry": "8F9E77",
    "body": "8F9E79",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 26,
    "loop": false,
    "bound": 2080,
    "closure_insns": 26,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8F9EA0"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -5577,12 +5185,10 @@
     "PHA",
     "PHY"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 2,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "companion_waypoint_raycast_probe",
@@ -5594,6 +5200,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 18,
    "loop": false,
    "bound": null,
@@ -5619,9 +5226,7 @@
     "eval_tile_collision",
     "direction_index_from_signed_byte_pair"
    ],
-   "blockers": [
-    "through companion_metatile_raycast_line_stepper: I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "companion_metatile_raycast_line_stepper",
@@ -5633,6 +5238,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 33,
    "loop": false,
    "bound": null,
@@ -5649,7 +5255,7 @@
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 1,
    "c_raw_io": 0,
    "pushes": [
     "PHX",
@@ -5661,9 +5267,7 @@
     "update_entity_plane",
     "eval_tile_collision"
    ],
-   "blockers": [
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8FA463",
@@ -5675,6 +5279,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 29,
    "loop": false,
    "bound": 2320,
@@ -5708,6 +5313,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 30,
    "loop": false,
    "bound": 2400,
@@ -5741,6 +5347,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 29,
    "loop": false,
    "bound": 2320,
@@ -5774,6 +5381,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 28,
    "loop": false,
    "bound": 2240,
@@ -5807,6 +5415,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 26,
    "loop": false,
    "bound": 2080,
@@ -5840,6 +5449,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 36,
    "loop": true,
    "bound": null,
@@ -5864,29 +5474,24 @@
   {
    "name": "particle_emitter_bind_entity_coordinates",
    "file": "reconstructed-c/8F/8FA78A_particle_emitter_bind_entity_coordinates.c",
-   "source_sha1": "b978a2564ffbbbf6",
+   "source_sha1": "5bfda00ed7eda157",
    "entry": "8FA78A",
    "body": "8FA78C",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 47,
    "loop": true,
    "bound": null,
    "closure_insns": 47,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FA74E",
-    "8FA73F",
-    "8FA769",
-    "8FA74A",
-    "8FA73F"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
-   "c_calls_rom": 1,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -5895,37 +5500,32 @@
    ],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "companion_waypoint_history_poll"
+   ],
+   "blockers": []
   },
   {
    "name": "waypoint_set_target_coordinates",
    "file": "reconstructed-c/8F/8FA7AA_waypoint_set_target_coordinates.c",
-   "source_sha1": "7a7dc634f0bbc7ef",
+   "source_sha1": "5ad6d5fcd7fc86b1",
    "entry": "8FA7AA",
    "body": "8FA7AC",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 57,
    "loop": true,
    "bound": null,
    "closure_insns": 57,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FA74E",
-    "8FA73F",
-    "8FA769",
-    "8FA74A",
-    "8FA73F"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
-   "c_calls_rom": 1,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -5934,31 +5534,30 @@
    ],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "companion_waypoint_history_poll"
+   ],
+   "blockers": []
   },
   {
    "name": "sub_8FA8C0",
    "file": "reconstructed-c/8F/8FA8E2_entity_release_waypoint_node_and_signal.c",
-   "source_sha1": "d1c208300b66714c",
+   "source_sha1": "64803c0e3a393351",
    "entry": "8FA8C0",
    "body": "8FA8C1",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 14,
    "loop": false,
    "bound": 2400,
    "closure_insns": 30,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FA8CA"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 2,
    "io": [],
@@ -5970,32 +5569,27 @@
    "c_deps": [
     "entity_release_waypoint_node_and_signal"
    ],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "through entity_release_waypoint_node_and_signal: 2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_release_waypoint_node_and_signal",
    "file": "reconstructed-c/8F/8FA8E2_entity_release_waypoint_node_and_signal.c",
-   "source_sha1": "d1c208300b66714c",
+   "source_sha1": "64803c0e3a393351",
    "entry": "8FA8E2",
    "body": "8FA8E4",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 16,
    "loop": false,
    "bound": 1280,
    "closure_insns": 16,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FA902",
-    "8FA8FB"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CCFF4",
     "8F9916"
@@ -6008,9 +5602,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "update_entity_plane",
@@ -6022,6 +5614,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 14,
    "loop": false,
    "bound": 1120,
@@ -6051,6 +5644,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 12,
    "loop": true,
    "bound": null,
@@ -6075,23 +5669,22 @@
   {
    "name": "elevation_ramp_plane_project",
    "file": "reconstructed-c/8F/8FA93B_elevation_ramp_plane_project.c",
-   "source_sha1": "f651451d9a0e5cc7",
+   "source_sha1": "e52ff0f17d6ae6a1",
    "entry": "8FA93B",
    "body": "8FA93E",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 9,
    "loop": true,
    "bound": null,
    "closure_insns": 9,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FA924"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -6101,33 +5694,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "elevation_plane_transition_gate",
    "file": "reconstructed-c/8F/8FA946_elevation_plane_transition_gate.c",
-   "source_sha1": "33137724d5e2332f",
+   "source_sha1": "abfe691869c0e4ca",
    "entry": "8FA946",
    "body": "8FA947",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 24,
    "loop": true,
    "bound": null,
    "closure_insns": 24,
    "closure_loop": true,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FA92D",
-    "8FA91F",
-    "8FA959",
-    "8FA961"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -6137,9 +5724,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "elevation_vector_shear_step",
@@ -6151,6 +5736,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 15,
    "loop": false,
    "bound": 1200,
@@ -6180,6 +5766,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 17,
    "loop": true,
    "bound": null,
@@ -6209,6 +5796,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 14,
    "loop": false,
    "bound": 1120,
@@ -6238,6 +5826,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 23,
    "loop": false,
    "bound": 1840,
@@ -6267,6 +5856,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 39,
    "loop": false,
    "bound": 3120,
@@ -6296,6 +5886,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 32,
    "loop": false,
    "bound": 2560,
@@ -6318,25 +5909,22 @@
   {
    "name": "entity_dispatch_waypoint_movement_with_collision_check",
    "file": "reconstructed-c/8F/8FAA82_entity_dispatch_waypoint_movement_with_collision_check.c",
-   "source_sha1": "583e63e8fc3d4554",
+   "source_sha1": "32c2c169659cbb07",
    "entry": "8FAA82",
    "body": "8FAA83",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 34,
    "loop": false,
    "bound": 2720,
    "closure_insns": 34,
    "closure_loop": false,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FAAD1",
-    "8FAAD1",
-    "8FAAD1"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "909815",
     "8FA93B",
@@ -6356,30 +5944,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_dispatch_direct_waypoint_movement",
    "file": "reconstructed-c/8F/8FAAD3_entity_dispatch_direct_waypoint_movement.c",
-   "source_sha1": "c35501728d7af771",
+   "source_sha1": "988937e8fda151a2",
    "entry": "8FAAD3",
    "body": "8FAAD4",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 25,
    "loop": false,
    "bound": 2000,
    "closure_insns": 25,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FAB09"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8F98B5",
     "8FA7AA"
@@ -6396,36 +5981,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8FAB0B",
    "file": "reconstructed-c/8F/8FAB0B_companion_breadcrumb_distance.c",
-   "source_sha1": "f8ae87cd41d02886",
+   "source_sha1": "ea5625a5d07fca2d",
    "entry": "8FAB0B",
    "body": "8FAB0D",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 56,
    "loop": true,
    "bound": null,
    "closure_insns": 56,
    "closure_loop": true,
    "branches": 7,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FAB1A",
-    "8FAB61",
-    "8FAB3E",
-    "8FAB4E",
-    "8FAB54",
-    "8FAB69",
-    "8FAB32"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -6435,35 +6011,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "7 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_8FAB1E",
    "file": "reconstructed-c/8F/8FAB0B_companion_breadcrumb_distance.c",
-   "source_sha1": "f8ae87cd41d02886",
+   "source_sha1": "ea5625a5d07fca2d",
    "entry": "8FAB1E",
    "body": "8FAB20",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 46,
    "loop": true,
    "bound": null,
    "closure_insns": 46,
    "closure_loop": true,
    "branches": 6,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FAB61",
-    "8FAB3E",
-    "8FAB4E",
-    "8FAB54",
-    "8FAB69",
-    "8FAB32"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -6473,9 +6041,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "6 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "calc_8way_direction_with_random_jitter",
@@ -6487,6 +6053,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 15,
    "loop": false,
    "bound": 1200,
@@ -6519,6 +6086,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 40,
    "loop": false,
    "bound": 3200,
@@ -6546,50 +6114,34 @@
   {
    "name": "sub_8FAEEA",
    "file": "reconstructed-c/8F/8FAEEA_sub_8FAEEA.c",
-   "source_sha1": "2291b5ef26539e58",
+   "source_sha1": "8733f64085f0ce38",
    "entry": "8FAEEA",
    "body": "8FAEEC",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
-   "insns": 93,
+   "sdb": false,
+   "insns": 28,
    "loop": true,
    "bound": null,
-   "closure_insns": 563,
+   "closure_insns": 28,
    "closure_loop": true,
-   "branches": 9,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FAEF3",
-    "8FAF02",
-    "8FAEDE",
-    "8FC311",
-    "8FC324",
-    "8FC357",
-    "8FC364",
-    "8FC376",
-    "8FC376"
-   ],
+   "branches": 3,
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
-    "8FAF48",
-    "8FA7D3"
+    "8FAF48"
    ],
    "c_calls_rom": 2,
-   "io": [
-    "4202",
-    "4216"
-   ],
+   "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "9 branches and no SOE_AT marks",
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "collision_step_success_commit",
@@ -6601,6 +6153,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 4,
    "loop": false,
    "bound": 320,
@@ -6623,31 +6176,22 @@
   {
    "name": "probe_metatile_collision",
    "file": "reconstructed-c/8F/8FAF48_probe_metatile_collision.c",
-   "source_sha1": "c2e359148eea51e5",
+   "source_sha1": "712e8dbb5cd77ae1",
    "entry": "8FAF48",
    "body": "8FAF4B",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 41,
    "loop": false,
    "bound": 3280,
    "closure_insns": 41,
    "closure_loop": false,
    "branches": 9,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FAF67",
-    "8FAF8E",
-    "8FAF77",
-    "8FAFAB",
-    "8FAFAB",
-    "8FAFAB",
-    "8FAFAB",
-    "8FAFAB",
-    "8FAFAB"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "909545",
     "909815",
@@ -6664,9 +6208,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "9 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "projectile_spawn_master",
@@ -6678,6 +6220,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 8,
    "loop": false,
    "bound": 640,
@@ -6713,6 +6256,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 49,
    "loop": true,
    "bound": null,
@@ -6743,24 +6287,22 @@
   {
    "name": "combat_hitbox_bounds_overlap_test",
    "file": "reconstructed-c/8F/8FB229_combat_hitbox_bounds_overlap_test.c",
-   "source_sha1": "0f6df904d648c1a3",
+   "source_sha1": "549c1f9a678ce3a8",
    "entry": "8FB229",
    "body": "8FB22A",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 42,
    "loop": true,
    "bound": null,
    "closure_insns": 42,
    "closure_loop": true,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB25D",
-    "8FB274"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -6773,9 +6315,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "dog_forage_random_timer_reset",
@@ -6787,6 +6327,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 5,
    "loop": false,
    "bound": 400,
@@ -6818,10 +6359,11 @@
    "m8": false,
    "x8": false,
    "wdb": true,
-   "insns": 19,
+   "sdb": false,
+   "insns": 17,
    "loop": true,
    "bound": null,
-   "closure_insns": 19,
+   "closure_insns": 17,
    "closure_loop": true,
    "branches": 3,
    "entry_marked": true,
@@ -6837,75 +6379,57 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "STP (soe_stp): the host has no stopped CPU"
-   ]
+   "blockers": []
   },
   {
    "name": "alloc_entity_slot_from_free_list",
    "file": "reconstructed-c/8F/8FB2BE_alloc_entity_slot_from_free_list.c",
-   "source_sha1": "a6ba873997c03bf6",
+   "source_sha1": "f32830bb386c60fe",
    "entry": "8FB2BE",
    "body": "8FB2C1",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
-   "insns": 39,
+   "sdb": false,
+   "insns": 13,
    "loop": false,
-   "bound": null,
-   "closure_insns": 153,
-   "closure_loop": true,
-   "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB2DD",
-    "8FB2F7",
-    "8FB30B",
-    "8FB31C"
-   ],
-   "calls": [
-    "8CCFF4",
-    "8FA8E2",
-    "8FB31E",
-    "8FC514"
-   ],
+   "bound": 1040,
+   "closure_insns": 13,
+   "closure_loop": false,
+   "branches": 1,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [],
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
-   "pushes": [
-    "PEA"
-   ],
+   "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "alloc_entity_slot_from_free_list_alt",
    "file": "reconstructed-c/8F/8FB2DE_alloc_entity_slot_from_free_list_alt.c",
-   "source_sha1": "3319d203e90dc378",
+   "source_sha1": "9f82537d3f7d5295",
    "entry": "8FB2DE",
    "body": "8FB2DF",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 27,
    "loop": false,
    "bound": 2160,
    "closure_insns": 27,
    "closure_loop": false,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB2F7",
-    "8FB30B",
-    "8FB31C"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CCFF4",
     "8FA8E2",
@@ -6923,34 +6447,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_collision_slot_deactivate_and_detach",
    "file": "reconstructed-c/8F/8FB31E_entity_collision_slot_deactivate_and_detach.c",
-   "source_sha1": "521be9b5d03a2c81",
+   "source_sha1": "6c7d64ba57cfeeaf",
    "entry": "8FB31E",
    "body": "8FB31F",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 46,
    "loop": true,
    "bound": null,
    "closure_insns": 46,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB332",
-    "8FB33D",
-    "8FB367",
-    "8FB383",
-    "8FB37D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8F9916",
     "8FC514"
@@ -6968,32 +6485,27 @@
    "c_deps": [
     "entity_wake_up_and_resume_ai"
    ],
-   "blockers": [
-    "5 branches and no SOE_AT marks",
-    "through entity_wake_up_and_resume_ai: 5 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entities_frame_tick_update",
    "file": "reconstructed-c/8F/8FB38E_entities_frame_tick_update.c",
-   "source_sha1": "36155775f7bcfe71",
+   "source_sha1": "07fec26d96ee4147",
    "entry": "8FB38E",
    "body": "8FB38F",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 28,
    "loop": true,
    "bound": null,
    "closure_insns": 28,
    "closure_loop": true,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB3BA",
-    "8FB3AC"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FB3D4",
     "8FB31E",
@@ -7012,9 +6524,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "party_member_entity_state_reset",
@@ -7026,6 +6536,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 33,
    "loop": false,
    "bound": 2640,
@@ -7051,24 +6562,22 @@
   {
    "name": "spawn_characters_and_position_camera",
    "file": "reconstructed-c/8F/8FB434_opcode_camera_room.c",
-   "source_sha1": "73fa3e471e742512",
+   "source_sha1": "589ee8611e19b3fa",
    "entry": "8FB434",
    "body": "8FB435",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 16,
    "loop": false,
    "bound": 1280,
    "closure_insns": 16,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB44E",
-    "8FB456"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "909815",
     "8FA93B",
@@ -7085,9 +6594,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "character_spawn_stream_vram",
@@ -7099,6 +6606,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 8,
    "loop": false,
    "bound": 640,
@@ -7124,27 +6632,22 @@
   {
    "name": "entity_collision_check",
    "file": "reconstructed-c/8F/8FB46D_hitbox_intersections.c",
-   "source_sha1": "956119e556c703ab",
+   "source_sha1": "4a4daa5de42b1b3d",
    "entry": "8FB46D",
    "body": "8FB46F",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 28,
    "loop": true,
    "bound": null,
    "closure_insns": 92,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB495",
-    "8FB497",
-    "8FB48E",
-    "8FB4A2",
-    "8FB49A"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FB4AB"
    ],
@@ -7155,35 +6658,30 @@
    "pushes": [
     "PHA"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "attack_proc_melee_boy_kill_xp",
    "file": "reconstructed-c/8F/8FB75A_attack_proc_melee_boy_kill_xp.c",
-   "source_sha1": "c111a6dc62c8db73",
+   "source_sha1": "2fbb1b3fc7f48d57",
    "entry": "8FB75A",
    "body": "8FB75E",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 13,
    "loop": false,
    "bound": 1040,
    "closure_insns": 13,
    "closure_loop": false,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB77B",
-    "8FB77B",
-    "8FB77B"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FBA06",
     "8FC067",
@@ -7199,32 +6697,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "attack_proc_melee_dog_kill_xp",
    "file": "reconstructed-c/8F/8FB77D_attack_proc_melee_dog_kill_xp.c",
-   "source_sha1": "d8266e7d5ac97ace",
+   "source_sha1": "fe215336d7794f39",
    "entry": "8FB77D",
    "body": "8FB781",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 13,
    "loop": false,
    "bound": 1040,
    "closure_insns": 13,
    "closure_loop": false,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB79E",
-    "8FB79E",
-    "8FB79E"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FBA06",
     "8FC067",
@@ -7240,38 +6733,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "combat_weapon_charge_attack_hit_detection",
    "file": "reconstructed-c/8F/8FB8F0_combat_weapon_charge_attack_hit_detection.c",
-   "source_sha1": "b9e39e4f6d62ab8b",
+   "source_sha1": "51125b7173c6f853",
    "entry": "8FB8F0",
    "body": "8FB8F2",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 119,
    "loop": false,
    "bound": 9520,
    "closure_insns": 119,
    "closure_loop": false,
    "branches": 9,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB909",
-    "8FB90B",
-    "8FB91B",
-    "8FB942",
-    "8FB96C",
-    "8FB9E5",
-    "8FB9CB",
-    "8FB9E5",
-    "8FB9F5"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8C82DC"
    ],
@@ -7280,8 +6762,8 @@
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
-   "c_raw_io": 4,
+   "c_soe_io": 6,
+   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK"
@@ -7289,37 +6771,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "9 branches and no SOE_AT marks",
-    "raw IO8/IO16 in the C (use soe_io_*)",
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "scale_damage_by_stamina",
    "file": "reconstructed-c/8F/8FC02B_scale_damage_by_stamina.c",
-   "source_sha1": "2e612a8dabdebaae",
+   "source_sha1": "8ffee1fc71813bb8",
    "entry": "8FC02B",
    "body": "8FC02E",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 29,
    "loop": false,
    "bound": 2320,
    "closure_insns": 29,
    "closure_loop": false,
    "branches": 6,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FC03D",
-    "8FC03D",
-    "8FC063",
-    "8FC064",
-    "8FC065",
-    "8FC060"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -7332,9 +6804,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "6 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "physical_damage_into_pending_0x76",
@@ -7346,6 +6816,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 26,
    "loop": false,
    "bound": 2080,
@@ -7373,27 +6844,26 @@
   {
    "name": "calc_damage_with_defense_and_variance",
    "file": "reconstructed-c/8F/8FC06D_calc_damage_with_defense_and_variance.c",
-   "source_sha1": "9f3ae4b7f6df9cef",
+   "source_sha1": "47585c5ad377cf12",
    "entry": "8FC06D",
    "body": "8FC06F",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 24,
    "loop": false,
    "bound": 9280,
    "closure_insns": 116,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FC086"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "80AD62"
    ],
-   "c_calls_rom": 1,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -7402,31 +6872,30 @@
    ],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "combat_calculate_damage_jitter"
+   ],
+   "blockers": []
   },
   {
    "name": "combat_calculate_damage_jitter",
    "file": "reconstructed-c/8F/8FC07E_combat_calculate_damage_jitter.c",
-   "source_sha1": "76c116ad6e6641a7",
+   "source_sha1": "4e8b8e65f1fe8b14",
    "entry": "8FC07E",
    "body": "8FC081",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 16,
    "loop": false,
    "bound": 1280,
    "closure_insns": 16,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FC086"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "80AD62"
    ],
@@ -7440,9 +6909,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_hp_add_clamped",
@@ -7454,6 +6921,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 19,
    "loop": false,
    "bound": 1520,
@@ -7487,6 +6955,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 30,
    "loop": false,
    "bound": 2400,
@@ -7516,6 +6985,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 28,
    "loop": true,
    "bound": null,
@@ -7541,59 +7011,51 @@
   {
    "name": "entity_set_position",
    "file": "reconstructed-c/8F/8FC2D1_entity_set_position.c",
-   "source_sha1": "8859791c2212b9ad",
+   "source_sha1": "aa6e3c8ccf1ca84d",
    "entry": "8FC2D1",
    "body": "8FC2D3",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 72,
    "loop": false,
-   "bound": null,
-   "closure_insns": 575,
-   "closure_loop": true,
+   "bound": 5760,
+   "closure_insns": 72,
+   "closure_loop": false,
    "branches": 6,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FC311",
-    "8FC324",
-    "8FC357",
-    "8FC364",
-    "8FC376",
-    "8FC376"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "909815",
     "8FA914",
     "8FA7D3"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 5,
    "io": [
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 2,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "6 branches and no SOE_AT marks",
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_sleep_wake",
    "file": "reconstructed-c/8F/8FC40F_entity_sleep_wake.c",
-   "source_sha1": "b663a6a5efa7cf6e",
+   "source_sha1": "fa672092761e24f5",
    "entry": "8FC40F",
    "body": "8FC411",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 132,
    "loop": true,
    "bound": null,
@@ -7601,24 +7063,7 @@
    "closure_loop": true,
    "branches": 26,
    "entry_marked": true,
-   "unmarked_targets": [
-    "8FC450",
-    "8FC450",
-    "8FC450",
-    "8FC450",
-    "8FC450",
-    "8FC450",
-    "8FC4AE",
-    "8FC4AE",
-    "8FC4AE",
-    "8FC4AE",
-    "8FC450",
-    "8FC450",
-    "8FC450",
-    "8FC450",
-    "8FC528",
-    "8FC534"
-   ],
+   "unmarked_targets": [],
    "calls": [
     "8FDF41",
     "8FB31E",
@@ -7627,17 +7072,17 @@
     "90817B",
     "8F9916"
    ],
-   "c_calls_rom": 6,
+   "c_calls_rom": 5,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "branch targets without a mark: 8FC450 8FC450 8FC450 8FC450 8FC450 8FC450 8FC4AE 8FC4AE 8FC4AE 8FC4AE 8FC450 8FC450 8FC450 8FC450 8FC528 8FC534"
-   ]
+   "c_deps": [
+    "entity_go_to_sleep"
+   ],
+   "blockers": []
   },
   {
    "name": "entity_go_to_sleep",
@@ -7649,6 +7094,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 24,
    "loop": false,
    "bound": 1920,
@@ -7681,6 +7127,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 62,
    "loop": true,
    "bound": null,
@@ -7716,6 +7163,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 78,
    "loop": false,
    "bound": 6240,
@@ -7738,26 +7186,22 @@
   {
    "name": "sub_8FC7C4",
    "file": "reconstructed-c/8F/8FC7C4_sub_8FC7C4.c",
-   "source_sha1": "c37ec81a7d2b7c07",
+   "source_sha1": "3b2f46903833ee7b",
    "entry": "8FC7C4",
    "body": "8FC7C6",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 44,
    "loop": false,
    "bound": 3520,
    "closure_insns": 44,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FC7CE",
-    "8FC805",
-    "8FC804",
-    "8FC81D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -7767,31 +7211,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_unfreeze_mobilize",
    "file": "reconstructed-c/8F/8FCD4D_entity_unfreeze_mobilize.c",
-   "source_sha1": "c3d5afd06cb8ae4d",
+   "source_sha1": "b31db5d8a7268cf1",
    "entry": "8FCD4D",
    "body": "8FCD51",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 16,
    "loop": false,
    "bound": 1280,
    "closure_insns": 16,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FCD77",
-    "8FCD77"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FA8E2",
     "8F9937"
@@ -7804,9 +7244,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_freeze_immobilize",
@@ -7818,6 +7256,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 1200,
@@ -7839,9 +7278,7 @@
    "c_deps": [
     "multipart_child_free_primary"
    ],
-   "blockers": [
-    "through multipart_child_free_primary: 1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "ai_companion_pick_target",
@@ -7853,6 +7290,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 71,
    "loop": true,
    "bound": null,
@@ -7884,6 +7322,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 34,
    "loop": false,
    "bound": 2720,
@@ -7906,32 +7345,22 @@
   {
    "name": "ai_pick_target",
    "file": "reconstructed-c/8F/8FD879_ai_pick_target.c",
-   "source_sha1": "498f6613c93fb913",
+   "source_sha1": "b381776d18aef89a",
    "entry": "8FD879",
    "body": "8FD87C",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 74,
    "loop": false,
    "bound": 5920,
    "closure_insns": 74,
    "closure_loop": false,
    "branches": 10,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FD88B",
-    "8FD89C",
-    "8FD8F9",
-    "8FD8B8",
-    "8FD8C7",
-    "8FD8F9",
-    "8FD911",
-    "8FD911",
-    "8FD911",
-    "8FD911"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -7941,34 +7370,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "10 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "ai_wander_step",
    "file": "reconstructed-c/8F/8FD917_ai_wander_step.c",
-   "source_sha1": "a8ea33d9e3d9b89d",
+   "source_sha1": "44c561f760bab4fe",
    "entry": "8FD917",
    "body": "8FD91A",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 39,
    "loop": false,
    "bound": 3120,
    "closure_insns": 39,
    "closure_loop": false,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FD923",
-    "8FD939",
-    "8FD942",
-    "8FD965",
-    "8FD94B"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8F9916",
     "80859B"
@@ -7981,40 +7403,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "enemy_attack_reach_test",
    "file": "reconstructed-c/8F/8FD9D1_enemy_attack_reach_test.c",
-   "source_sha1": "3bb257ec4c329365",
+   "source_sha1": "500dc99f77357e9f",
    "entry": "8FD9D1",
    "body": "8FD9D4",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 56,
    "loop": false,
    "bound": 4480,
    "closure_insns": 56,
    "closure_loop": false,
    "branches": 11,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FDA47",
-    "8FD9F4",
-    "8FD9F4",
-    "8FDA49",
-    "8FDA07",
-    "8FDA48",
-    "8FDA25",
-    "8FDA48",
-    "8FDA3C",
-    "8FDA37",
-    "8FDA44"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -8024,9 +7433,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "11 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "companion_dog_sniff_and_forage_timer_tick",
@@ -8038,6 +7445,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 62,
    "loop": true,
    "bound": null,
@@ -8066,24 +7474,22 @@
   {
    "name": "spawn_stage_deferred_entity",
    "file": "reconstructed-c/8F/8FDE98_spawn_stage_deferred_entity.c",
-   "source_sha1": "473f354be9f1335f",
+   "source_sha1": "d7fa0ac5d78b94bb",
    "entry": "8FDE98",
    "body": "8FDE9B",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 35,
    "loop": false,
    "bound": 2800,
    "closure_insns": 35,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FDEE2",
-    "8FDEB5"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 1,
    "io": [],
@@ -8093,9 +7499,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sound_or_event_queue_init",
@@ -8107,6 +7511,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 18,
    "loop": true,
    "bound": null,
@@ -8129,27 +7534,22 @@
   {
    "name": "entity_wake_up_and_resume_ai",
    "file": "reconstructed-c/8F/8FB31E_entity_collision_slot_deactivate_and_detach.c",
-   "source_sha1": "521be9b5d03a2c81",
+   "source_sha1": "6c7d64ba57cfeeaf",
    "entry": "8FDF41",
    "body": "8FDF43",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 51,
    "loop": true,
    "bound": null,
    "closure_insns": 51,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "8FB332",
-    "8FB33D",
-    "8FB367",
-    "8FB383",
-    "8FB37D"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8F9916",
     "8FC514"
@@ -8167,34 +7567,27 @@
    "c_deps": [
     "entity_collision_slot_deactivate_and_detach"
    ],
-   "blockers": [
-    "5 branches and no SOE_AT marks",
-    "through entity_collision_slot_deactivate_and_detach: 5 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "anim_vm_tick",
    "file": "reconstructed-c/90/9080CE_animation_vm.c",
-   "source_sha1": "0bdf6abce0e77007",
+   "source_sha1": "2253f62e6217c693",
    "entry": "9080CE",
    "body": "9080D2",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 36,
    "loop": true,
    "bound": null,
    "closure_insns": 36,
    "closure_loop": true,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "9080FC",
-    "9080F9",
-    "9080EC",
-    "908108"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "90817B",
     "(908000,x)"
@@ -8207,45 +7600,39 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_set_flag_0040",
    "file": "reconstructed-c/90/90811B_entity_set_flag_0040.c",
-   "source_sha1": "c83a5c1b31939297",
+   "source_sha1": "bc9cb0cdc95983f4",
    "entry": "90811B",
    "body": "90811E",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 39,
    "loop": true,
    "bound": null,
    "closure_insns": 39,
    "closure_loop": true,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908150",
-    "908139",
-    "90817F",
-    "90817B"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
-   "c_calls_rom": 1,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "anim_start_record"
+   ],
+   "blockers": []
   },
   {
    "name": "anim_start_record",
@@ -8257,6 +7644,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 36,
    "loop": true,
    "bound": null,
@@ -8279,36 +7667,34 @@
   {
    "name": "anim_record_check_script_ref_matches",
    "file": "reconstructed-c/90/908139_anim_record_check_script_ref_matches.c",
-   "source_sha1": "7781f7e6a15ddf04",
+   "source_sha1": "823d57e41b7f1510",
    "entry": "908139",
    "body": "90813D",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 21,
    "loop": false,
    "bound": 1680,
    "closure_insns": 21,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90817F",
-    "90817B"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
-   "c_calls_rom": 2,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "anim_record_init_from_script_ref"
+   ],
+   "blockers": []
   },
   {
    "name": "anim_record_init_from_script_ref",
@@ -8320,6 +7706,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 12,
    "loop": false,
    "bound": 960,
@@ -8342,232 +7729,197 @@
   {
    "name": "entity_anim_set_walk",
    "file": "reconstructed-c/90/90824B_entity_anim_set_walk.c",
-   "source_sha1": "85e8f4dee996a36c",
+   "source_sha1": "2f86a9c2e7c05ec5",
    "entry": "90824B",
    "body": "90824D",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 47,
    "loop": true,
    "bound": null,
    "closure_insns": 47,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908150",
-    "908139",
-    "90817F",
-    "90817B",
-    "908293"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
-   "c_calls_rom": 1,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "anim_start_record"
+   ],
+   "blockers": []
   },
   {
    "name": "sub_908260",
    "file": "reconstructed-c/90/908260_sub_908260.c",
-   "source_sha1": "499a814ca57df3d5",
+   "source_sha1": "212790a974bfa653",
    "entry": "908260",
    "body": "908262",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 43,
    "loop": true,
    "bound": null,
    "closure_insns": 43,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908150",
-    "908139",
-    "90817F",
-    "90817B",
-    "90826E"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
-   "c_calls_rom": 1,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "anim_start_record"
+   ],
+   "blockers": []
   },
   {
    "name": "sub_908279",
    "file": "reconstructed-c/90/908279_sub_908279.c",
-   "source_sha1": "e47f0bb541202c79",
+   "source_sha1": "21acd4a4d85443f5",
    "entry": "908279",
    "body": "90827B",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 47,
    "loop": true,
    "bound": null,
    "closure_insns": 47,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908150",
-    "908139",
-    "90817F",
-    "90817B",
-    "908293"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
-   "c_calls_rom": 1,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "anim_start_record"
+   ],
+   "blockers": []
   },
   {
    "name": "entity_start_default_action_anim",
    "file": "reconstructed-c/90/90828E_entity_start_default_action_anim.c",
-   "source_sha1": "5fdfc041d4cefd4c",
+   "source_sha1": "8aed8ac8d380de21",
    "entry": "90828E",
    "body": "908290",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 41,
    "loop": true,
    "bound": null,
    "closure_insns": 41,
    "closure_loop": true,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908150",
-    "908139",
-    "90817F",
-    "90817B"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
-   "c_calls_rom": 1,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "anim_start_record"
+   ],
+   "blockers": []
   },
   {
    "name": "select_attack_level_by_stamina",
    "file": "reconstructed-c/90/9082D8_select_attack_level_by_stamina.c",
-   "source_sha1": "cfacce20e305bcf2",
+   "source_sha1": "ca2546cc3367693d",
    "entry": "9082D8",
    "body": "9082DA",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 89,
    "loop": true,
    "bound": null,
    "closure_insns": 89,
    "closure_loop": true,
    "branches": 11,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908150",
-    "908139",
-    "90817F",
-    "90817B",
-    "908313",
-    "90830D",
-    "9082FE",
-    "908359",
-    "90833E",
-    "908333",
-    "908356"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
-   "c_calls_rom": 1,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "11 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "anim_select_attack_tier3",
+    "entity_set_flag_0040",
+    "anim_start_record"
+   ],
+   "blockers": []
   },
   {
    "name": "anim_select_attack_tier3",
    "file": "reconstructed-c/90/908317_anim_select_attack_tier3.c",
-   "source_sha1": "1dc7cc0054190c3e",
+   "source_sha1": "d245eaa98876cbc1",
    "entry": "908317",
    "body": "908319",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 67,
    "loop": true,
    "bound": null,
    "closure_insns": 67,
    "closure_loop": true,
    "branches": 8,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908150",
-    "908139",
-    "90817F",
-    "90817B",
-    "908359",
-    "90833E",
-    "908333",
-    "908356"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
-   "c_calls_rom": 1,
+   "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "8 branches and no SOE_AT marks"
-   ]
+   "c_deps": [
+    "entity_set_flag_0040",
+    "anim_start_record"
+   ],
+   "blockers": []
   },
   {
    "name": "animation_script_write_frame_duration",
@@ -8579,6 +7931,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 9,
    "loop": false,
    "bound": 720,
@@ -8608,6 +7961,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 8,
    "loop": false,
    "bound": 640,
@@ -8637,6 +7991,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 3,
    "loop": false,
    "bound": 240,
@@ -8659,23 +8014,22 @@
   {
    "name": "animation_script_random_frame_duration",
    "file": "reconstructed-c/90/90837C_animation_script_random_frame_duration.c",
-   "source_sha1": "3d00086a26e3c9ce",
+   "source_sha1": "f552529bd125546d",
    "entry": "90837C",
    "body": "90837E",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 21,
    "loop": false,
    "bound": 1680,
    "closure_insns": 21,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908394"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "80859B"
    ],
@@ -8685,49 +8039,39 @@
     "4203",
     "4217"
    ],
-   "c_soe_io": 0,
-   "c_raw_io": 3,
+   "c_soe_io": 3,
+   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "raw IO8/IO16 in the C (use soe_io_*)",
-    "I/O registers 4202 4203 4217 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_anim_script_end_handler",
    "file": "reconstructed-c/90/9083AC_entity_anim_script_end_handler.c",
-   "source_sha1": "70fe846d971e3683",
+   "source_sha1": "c0aa9c2910048572",
    "entry": "9083AC",
    "body": "9083AE",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 42,
    "loop": false,
-   "bound": null,
-   "closure_insns": 305,
-   "closure_loop": true,
+   "bound": 3360,
+   "closure_insns": 42,
+   "closure_loop": false,
    "branches": 6,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "9083C1",
-    "90840D",
-    "908401",
-    "9083F5",
-    "9083E8",
-    "9083F5"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CCFF4",
     "8CCE4D",
     "8FB2DE"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -8735,9 +8079,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "6 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "anim_op_sprite",
@@ -8749,6 +8091,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 13,
    "loop": false,
    "bound": 1040,
@@ -8778,6 +8121,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 13,
    "loop": false,
    "bound": 1040,
@@ -8800,13 +8144,14 @@
   {
    "name": "animation_script_write_offset_82_byte",
    "file": "reconstructed-c/90/908447_animation_script_write_offset_82_byte.c",
-   "source_sha1": "1c70ec4a248f2b76",
+   "source_sha1": "576f56fc5f218c56",
    "entry": "908447",
    "body": "908449",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 480,
@@ -8814,9 +8159,7 @@
    "closure_loop": false,
    "branches": 1,
    "entry_marked": true,
-   "unmarked_targets": [
-    "908452"
-   ],
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -8826,9 +8169,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "branch targets without a mark: 908452"
-   ]
+   "blockers": []
   },
   {
    "name": "anim_op_reset",
@@ -8840,6 +8181,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 19,
    "loop": false,
    "bound": 1520,
@@ -8869,6 +8211,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 9,
    "loop": false,
    "bound": 720,
@@ -8898,6 +8241,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 8,
    "loop": false,
    "bound": 640,
@@ -8927,6 +8271,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 14,
    "loop": false,
    "bound": 1120,
@@ -8949,23 +8294,22 @@
   {
    "name": "animation_step_direction_dispatch",
    "file": "reconstructed-c/90/90866C_animation_step_direction_dispatch.c",
-   "source_sha1": "9777d88a67a487b7",
+   "source_sha1": "9071739837e8d6ac",
    "entry": "90866C",
    "body": "90866E",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 31,
    "loop": false,
    "bound": 2480,
    "closure_insns": 31,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90868B"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FAD51"
    ],
@@ -8977,9 +8321,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "animation_step_direction_if_flag_2000",
@@ -8991,6 +8333,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 11,
    "loop": false,
    "bound": 880,
@@ -9015,23 +8358,22 @@
   {
    "name": "animation_script_inc_duration_if_above_e96",
    "file": "reconstructed-c/90/9086D4_animation_script_inc_duration_if_above_e96.c",
-   "source_sha1": "39c0550562740bc7",
+   "source_sha1": "7f4786dd3384e967",
    "entry": "9086D4",
    "body": "9086D6",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 8,
    "loop": false,
    "bound": 640,
    "closure_insns": 8,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "9086E2"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -9041,30 +8383,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "animation_script_branch_if_elevation_threshold",
    "file": "reconstructed-c/90/9086E5_animation_script_branch_if_elevation_threshold.c",
-   "source_sha1": "13042b4d9a90eb23",
+   "source_sha1": "3b8aa0a93876862d",
    "entry": "9086E5",
    "body": "9086E7",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 13,
    "loop": false,
    "bound": 1040,
    "closure_insns": 13,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "9086F2"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -9074,9 +8413,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "anim_op_loop",
@@ -9088,6 +8425,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 480,
@@ -9110,24 +8448,22 @@
   {
    "name": "melee_weapon_strike_hitbox_offset_and_collision_test",
    "file": "reconstructed-c/90/9087BA_melee_weapon_strike_hitbox_offset_and_collision_test.c",
-   "source_sha1": "6b4b279d3d3babcb",
+   "source_sha1": "ed88cdc33f218114",
    "entry": "9087BA",
    "body": "9087BC",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 40,
    "loop": false,
    "bound": 3200,
    "closure_insns": 40,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "9087C8",
-    "9087DC"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FB5E6"
    ],
@@ -9141,27 +8477,26 @@
    "c_deps": [
     "sub_9087DF"
    ],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_9087DF",
    "file": "reconstructed-c/90/9087BA_melee_weapon_strike_hitbox_offset_and_collision_test.c",
-   "source_sha1": "6b4b279d3d3babcb",
+   "source_sha1": "ed88cdc33f218114",
    "entry": "9087DF",
    "body": "9087E0",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 24,
    "loop": false,
    "bound": 1920,
    "closure_insns": 24,
    "closure_loop": false,
    "branches": 0,
-   "entry_marked": false,
+   "entry_marked": true,
    "unmarked_targets": [],
    "calls": [
     "8FB5E6"
@@ -9176,30 +8511,27 @@
    "c_deps": [
     "melee_weapon_strike_hitbox_offset_and_collision_test"
    ],
-   "blockers": [
-    "through melee_weapon_strike_hitbox_offset_and_collision_test: 2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_trigger_action_animation_sequence",
    "file": "reconstructed-c/90/908810_entity_trigger_action_animation_sequence.c",
-   "source_sha1": "98232f6555f5d5fd",
+   "source_sha1": "c35ab926d5925634",
    "entry": "908810",
    "body": "908812",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 12,
    "loop": false,
    "bound": 960,
    "closure_insns": 12,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908828"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FB8F0",
     "90828E"
@@ -9212,9 +8544,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "animation_script_bind_palette_resource",
@@ -9226,6 +8556,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 10,
    "loop": false,
    "bound": 800,
@@ -9250,26 +8581,22 @@
   {
    "name": "animation_script_send_panned_sfx_command",
    "file": "reconstructed-c/90/9088BC_animation_script_send_panned_sfx_command.c",
-   "source_sha1": "a6b9be8799747543",
+   "source_sha1": "24a1fb231ad9865b",
    "entry": "9088BC",
    "body": "9088BF",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 29,
    "loop": false,
    "bound": 2320,
    "closure_insns": 29,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "9088CD",
-    "9088CD",
-    "9088F2",
-    "9088E8"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8C81FD"
    ],
@@ -9285,33 +8612,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "animation_script_send_apu_command_30",
    "file": "reconstructed-c/90/9088F3_animation_script_send_apu_command_30.c",
-   "source_sha1": "6574b9efe572eb1c",
+   "source_sha1": "db55ec19fc03bb57",
    "entry": "9088F3",
    "body": "9088F6",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 25,
    "loop": false,
    "bound": 2000,
    "closure_insns": 25,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908904",
-    "908904",
-    "908920",
-    "908916"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8C81FD"
    ],
@@ -9327,33 +8648,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "animation_script_play_direct_sfx",
    "file": "reconstructed-c/90/908921_animation_script_play_direct_sfx.c",
-   "source_sha1": "026423c9b4634844",
+   "source_sha1": "96ca498e7a302521",
    "entry": "908921",
    "body": "908924",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 24,
    "loop": false,
    "bound": 1920,
    "closure_insns": 24,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908932",
-    "908932",
-    "90894D",
-    "908949"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8C82DC"
    ],
@@ -9369,34 +8684,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "play_random_environmental_sfx_from_script",
    "file": "reconstructed-c/90/90894E_play_random_environmental_sfx_from_script.c",
-   "source_sha1": "1beca0d24d315034",
+   "source_sha1": "4648d1693038c93e",
    "entry": "90894E",
    "body": "908951",
    "ret": "RTS",
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 27,
    "loop": false,
    "bound": 2160,
    "closure_insns": 27,
    "closure_loop": false,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90895F",
-    "90895F",
-    "908983",
-    "90897F",
-    "90897F"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "80859B",
     "8C82DC"
@@ -9413,9 +8721,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "animation_script_loop_counter_branch",
@@ -9427,6 +8733,7 @@
    "m8": true,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 21,
    "loop": false,
    "bound": 1680,
@@ -9449,23 +8756,22 @@
   {
    "name": "room_header_reader_entry_stub",
    "file": "reconstructed-c/90/908E80_room_header_reader_entry_stub.c",
-   "source_sha1": "a7ab3365f03ade0d",
+   "source_sha1": "3cbaf0b6cfe99412",
    "entry": "908E80",
    "body": "908E81",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 12,
    "loop": true,
    "bound": null,
    "closure_insns": 12,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "908E85"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -9475,36 +8781,31 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "vram_stream_16x16_tile_column_batch",
    "file": "reconstructed-c/90/90934B_vram_stream_16x16_tile_column_batch.c",
-   "source_sha1": "5757d17659df8fb2",
+   "source_sha1": "627a0b4ba914dec0",
    "entry": "90934B",
    "body": "90934C",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": false,
    "insns": 27,
    "loop": true,
    "bound": null,
-   "closure_insns": 254,
+   "closure_insns": 27,
    "closure_loop": true,
    "branches": 3,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "909377",
-    "90936E",
-    "909357"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8CC88C"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -9517,34 +8818,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "3 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "calc_visible_tilemap_bounds_from_scroll",
    "file": "reconstructed-c/90/909379_calc_visible_tilemap_bounds_from_scroll.c",
-   "source_sha1": "6fe2cefda829d991",
+   "source_sha1": "46661d91dffe60d6",
    "entry": "909379",
    "body": "90937B",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": true,
    "insns": 116,
    "loop": true,
    "bound": null,
    "closure_insns": 116,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90943A",
-    "909460",
-    "90948D",
-    "90947E",
-    "9094A9"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
@@ -9559,7 +8853,7 @@
     "2115",
     "2118"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 13,
    "c_raw_io": 0,
    "pushes": [
     "PHB",
@@ -9568,35 +8862,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks",
-    "I/O registers 2116 4310 4315 4312 4314 420B 4202 4216 2115 2118 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "room_tilemap_camera_scroll_seam_update",
    "file": "reconstructed-c/90/9093AA_room_tilemap_camera_scroll_seam_update.c",
-   "source_sha1": "856964a42f0890be",
+   "source_sha1": "a39c42a750073076",
    "entry": "9093AA",
    "body": "9093AD",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": true,
    "insns": 117,
    "loop": true,
    "bound": null,
    "closure_insns": 117,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90943A",
-    "909460",
-    "90948D",
-    "90947E",
-    "9094A9"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
@@ -9611,7 +8897,7 @@
     "2115",
     "2118"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 13,
    "c_raw_io": 0,
    "pushes": [
     "PHB",
@@ -9620,21 +8906,19 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks",
-    "I/O registers 2116 4310 4315 4312 4314 420B 4202 4216 2115 2118 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "tile_property_at_pixel_xy",
    "file": "reconstructed-c/90/909815_tile_property_at_pixel_xy.c",
-   "source_sha1": "b8fe4a20270ecaa6",
+   "source_sha1": "e5c94899a725e092",
    "entry": "909815",
    "body": "909816",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 19,
    "loop": false,
    "bound": 1520,
@@ -9649,67 +8933,61 @@
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
-   "c_raw_io": 2,
-   "pushes": [],
-   "c_soe_push": 0,
-   "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "raw IO8/IO16 in the C (use soe_io_*)",
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
-  },
-  {
-   "name": "screen_shake_jitter",
-   "file": "reconstructed-c/90/9098A5_screen_shake_jitter.c",
-   "source_sha1": "b3d63c8e68f2c88f",
-   "entry": "9098A5",
-   "body": "9098A7",
-   "ret": "RTL",
-   "m8": false,
-   "x8": false,
-   "wdb": true,
-   "insns": 31,
-   "loop": false,
-   "bound": 4480,
-   "closure_insns": 56,
-   "closure_loop": false,
-   "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "9098EC"
-   ],
-   "calls": [
-    "80859B"
-   ],
-   "c_calls_rom": 0,
-   "io": [
-    "4202",
-    "4203",
-    "4216"
-   ],
-   "c_soe_io": 0,
+   "c_soe_io": 2,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "I/O registers 4202 4203 4216 not through soe_io_*"
-   ]
+   "blockers": []
+  },
+  {
+   "name": "screen_shake_jitter",
+   "file": "reconstructed-c/90/9098A5_screen_shake_jitter.c",
+   "source_sha1": "72d8075f0b8acc3e",
+   "entry": "9098A5",
+   "body": "9098A7",
+   "ret": "RTL",
+   "m8": false,
+   "x8": false,
+   "wdb": false,
+   "sdb": true,
+   "insns": 31,
+   "loop": false,
+   "bound": 2480,
+   "closure_insns": 31,
+   "closure_loop": false,
+   "branches": 1,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [
+    "80859B"
+   ],
+   "c_calls_rom": 1,
+   "io": [
+    "4202",
+    "4203",
+    "4216"
+   ],
+   "c_soe_io": 6,
+   "c_raw_io": 0,
+   "pushes": [],
+   "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [],
+   "blockers": []
   },
   {
    "name": "screen_flash_effect_timer_tick",
    "file": "reconstructed-c/90/9098ED_screen_flash_effect_timer_tick.c",
-   "source_sha1": "6f83e9707e662fbb",
+   "source_sha1": "eca74a10f9aa4b76",
    "entry": "9098ED",
    "body": "9098EF",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 12,
    "loop": true,
    "bound": null,
@@ -9717,169 +8995,6 @@
    "closure_loop": true,
    "branches": 2,
    "entry_marked": true,
-   "unmarked_targets": [
-    "9098F7"
-   ],
-   "calls": [],
-   "c_calls_rom": 0,
-   "io": [],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
-   "pushes": [],
-   "c_soe_push": 0,
-   "indirect_jumps": 0,
-   "c_deps": [],
-   "blockers": [
-    "branch targets without a mark: 9098F7"
-   ]
-  },
-  {
-   "name": "room_tilemap_layer2_parallax_offset_calc",
-   "file": "reconstructed-c/90/909A58_sub_909A58.c",
-   "source_sha1": "ccb6bc9ac39adc44",
-   "entry": "90999C",
-   "body": "90999E",
-   "ret": "RTS",
-   "m8": false,
-   "x8": false,
-   "wdb": true,
-   "insns": 68,
-   "loop": true,
-   "bound": null,
-   "closure_insns": 68,
-   "closure_loop": true,
-   "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90999B",
-    "9099A8",
-    "9099EA",
-    "9099CE"
-   ],
-   "calls": [],
-   "c_calls_rom": 0,
-   "io": [
-    "4202",
-    "4216"
-   ],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
-   "pushes": [
-    "PHY"
-   ],
-   "c_soe_push": 0,
-   "indirect_jumps": 0,
-   "c_deps": [
-    "sub_9099CE",
-    "sub_909A58"
-   ],
-   "blockers": [
-    "4 branches and no SOE_AT marks",
-    "I/O registers 4202 4216 not through soe_io_*",
-    "through sub_9099CE: 2 branches and no SOE_AT marks"
-   ]
-  },
-  {
-   "name": "sub_9099CE",
-   "file": "reconstructed-c/90/909A58_sub_909A58.c",
-   "source_sha1": "ccb6bc9ac39adc44",
-   "entry": "9099CE",
-   "body": "9099D2",
-   "ret": "RTS",
-   "m8": false,
-   "x8": false,
-   "wdb": true,
-   "insns": 42,
-   "loop": true,
-   "bound": null,
-   "closure_insns": 42,
-   "closure_loop": true,
-   "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "9099EA",
-    "9099CE"
-   ],
-   "calls": [],
-   "c_calls_rom": 0,
-   "io": [],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
-   "pushes": [
-    "PHY"
-   ],
-   "c_soe_push": 0,
-   "indirect_jumps": 0,
-   "c_deps": [
-    "sub_909A58"
-   ],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
-  },
-  {
-   "name": "room_collision_word_fetch_at_pixel_coords",
-   "file": "reconstructed-c/90/909A58_sub_909A58.c",
-   "source_sha1": "ccb6bc9ac39adc44",
-   "entry": "9099FB",
-   "body": "9099FD",
-   "ret": "RTS",
-   "m8": false,
-   "x8": false,
-   "wdb": true,
-   "insns": 66,
-   "loop": true,
-   "bound": null,
-   "closure_insns": 66,
-   "closure_loop": true,
-   "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "9099FA",
-    "909A08",
-    "909A50",
-    "909A30"
-   ],
-   "calls": [],
-   "c_calls_rom": 0,
-   "io": [
-    "4202",
-    "4216"
-   ],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
-   "pushes": [
-    "PHY"
-   ],
-   "c_soe_push": 0,
-   "indirect_jumps": 0,
-   "c_deps": [
-    "sub_9099CE",
-    "sub_909A58"
-   ],
-   "blockers": [
-    "4 branches and no SOE_AT marks",
-    "I/O registers 4202 4216 not through soe_io_*",
-    "through sub_9099CE: 2 branches and no SOE_AT marks"
-   ]
-  },
-  {
-   "name": "sub_909A58",
-   "file": "reconstructed-c/90/909A58_sub_909A58.c",
-   "source_sha1": "ccb6bc9ac39adc44",
-   "entry": "909A58",
-   "body": "909A5B",
-   "ret": "RTS",
-   "m8": false,
-   "x8": false,
-   "wdb": true,
-   "insns": 17,
-   "loop": false,
-   "bound": 1360,
-   "closure_insns": 17,
-   "closure_loop": false,
-   "branches": 0,
-   "entry_marked": false,
    "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
@@ -9889,12 +9004,150 @@
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
+   "c_deps": [],
+   "blockers": []
+  },
+  {
+   "name": "room_tilemap_layer2_parallax_offset_calc",
+   "file": "reconstructed-c/90/909A58_sub_909A58.c",
+   "source_sha1": "774eef38f31c0892",
+   "entry": "90999C",
+   "body": "90999E",
+   "ret": "RTS",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "sdb": true,
+   "insns": 68,
+   "loop": true,
+   "bound": null,
+   "closure_insns": 68,
+   "closure_loop": true,
+   "branches": 4,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [],
+   "c_calls_rom": 0,
+   "io": [
+    "4202",
+    "4216"
+   ],
+   "c_soe_io": 4,
+   "c_raw_io": 0,
+   "pushes": [
+    "PHY"
+   ],
+   "c_soe_push": 2,
+   "indirect_jumps": 0,
+   "c_deps": [
+    "sub_9099CE",
+    "sub_909A58"
+   ],
+   "blockers": []
+  },
+  {
+   "name": "sub_9099CE",
+   "file": "reconstructed-c/90/909A58_sub_909A58.c",
+   "source_sha1": "774eef38f31c0892",
+   "entry": "9099CE",
+   "body": "9099D2",
+   "ret": "RTS",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "sdb": false,
+   "insns": 42,
+   "loop": true,
+   "bound": null,
+   "closure_insns": 42,
+   "closure_loop": true,
+   "branches": 2,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [],
+   "c_calls_rom": 0,
+   "io": [],
+   "c_soe_io": 4,
+   "c_raw_io": 0,
+   "pushes": [
+    "PHY"
+   ],
+   "c_soe_push": 2,
+   "indirect_jumps": 0,
+   "c_deps": [
+    "sub_909A58"
+   ],
+   "blockers": []
+  },
+  {
+   "name": "room_collision_word_fetch_at_pixel_coords",
+   "file": "reconstructed-c/90/909A58_sub_909A58.c",
+   "source_sha1": "774eef38f31c0892",
+   "entry": "9099FB",
+   "body": "9099FD",
+   "ret": "RTS",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "sdb": true,
+   "insns": 66,
+   "loop": true,
+   "bound": null,
+   "closure_insns": 66,
+   "closure_loop": true,
+   "branches": 4,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [],
+   "c_calls_rom": 0,
+   "io": [
+    "4202",
+    "4216"
+   ],
+   "c_soe_io": 4,
+   "c_raw_io": 0,
+   "pushes": [
+    "PHY"
+   ],
+   "c_soe_push": 2,
+   "indirect_jumps": 0,
+   "c_deps": [
+    "sub_9099CE",
+    "sub_909A58"
+   ],
+   "blockers": []
+  },
+  {
+   "name": "sub_909A58",
+   "file": "reconstructed-c/90/909A58_sub_909A58.c",
+   "source_sha1": "774eef38f31c0892",
+   "entry": "909A58",
+   "body": "909A5B",
+   "ret": "RTS",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "sdb": false,
+   "insns": 17,
+   "loop": false,
+   "bound": 1360,
+   "closure_insns": 17,
+   "closure_loop": false,
+   "branches": 0,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [],
+   "c_calls_rom": 0,
+   "io": [],
+   "c_soe_io": 4,
+   "c_raw_io": 0,
+   "pushes": [],
+   "c_soe_push": 2,
+   "indirect_jumps": 0,
    "c_deps": [
     "sub_9099CE"
    ],
-   "blockers": [
-    "through sub_9099CE: 2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "screen_shake_init_light_profile",
@@ -9906,6 +9159,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 9,
    "loop": false,
    "bound": 720,
@@ -9935,6 +9189,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 8,
    "loop": false,
    "bound": 640,
@@ -9964,6 +9219,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 11,
    "loop": false,
    "bound": 880,
@@ -9993,6 +9249,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 62,
    "loop": true,
    "bound": null,
@@ -10015,26 +9272,22 @@
   {
    "name": "camera_deadzone_window_filter",
    "file": "reconstructed-c/90/909FC9_camera_deadzone_window_filter.c",
-   "source_sha1": "5c5f45a442fd5147",
+   "source_sha1": "d333b07d3bea39e7",
    "entry": "909FC9",
    "body": "909FCA",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 24,
    "loop": false,
    "bound": 1920,
    "closure_insns": 24,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "909FE2",
-    "909FE4",
-    "909FFE",
-    "90A000"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -10044,35 +9297,31 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "room_canopy_terrain_tilemap_row_stride_index",
    "file": "reconstructed-c/90/90A0B2_room_canopy_terrain_tilemap_row_stride_index.c",
-   "source_sha1": "37508d08b2cc918b",
+   "source_sha1": "1b6b8ee61e898f6f",
    "entry": "90A0B2",
    "body": "90A0B3",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 77,
    "loop": true,
    "bound": null,
-   "closure_insns": 331,
+   "closure_insns": 77,
    "closure_loop": true,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90A0F8",
-    "90A0E0"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "90934B"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -10083,9 +9332,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "map_anim_tile_channel_tick_and_vram_stream",
@@ -10097,6 +9344,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 114,
    "loop": true,
    "bound": null,
@@ -10122,27 +9370,26 @@
    "c_deps": [
     "vram_dma_upload_tile_block"
    ],
-   "blockers": [
-    "through vram_dma_upload_tile_block: I/O registers 2115 4315 2116 4312 4314 4310 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "map_tile_anim_and_cuttable_terrain_init",
    "file": "reconstructed-c/90/90A320_tile_anim_init.c",
-   "source_sha1": "48b9517c5f3fd86f",
+   "source_sha1": "683a40b95ff9b686",
    "entry": "90A320",
    "body": "90A323",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 29,
    "loop": false,
    "bound": 2320,
    "closure_insns": 29,
    "closure_loop": false,
    "branches": 0,
-   "entry_marked": false,
+   "entry_marked": true,
    "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
@@ -10155,54 +9402,33 @@
     "2183",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 11,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4315 4310 4312 4314 2181 2183 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "hud_minimap_vram_blit",
    "file": "reconstructed-c/90/90A4A6_hud_minimap_vram_blit.c",
-   "source_sha1": "3a5164a0cd453b43",
+   "source_sha1": "fb60c113dfc051a1",
    "entry": "90A4A6",
    "body": "90A4A8",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 117,
    "loop": true,
    "bound": null,
    "closure_insns": 117,
    "closure_loop": true,
    "branches": 19,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90A4B7",
-    "90A4AC",
-    "90A4B4",
-    "90A4D9",
-    "90A4B4",
-    "90A52F",
-    "90A52F",
-    "90A52F",
-    "90A52F",
-    "90A52F",
-    "90A52C",
-    "90A56D",
-    "90A56D",
-    "90A56D",
-    "90A56D",
-    "90A56D",
-    "90A56A",
-    "90A582",
-    "90A5B0"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -10212,20 +9438,19 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "19 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "minimap_cell_stride_and_palette_calc",
    "file": "reconstructed-c/90/90A5D0_minimap_cell_stride_and_palette_calc.c",
-   "source_sha1": "cc918024852cb742",
+   "source_sha1": "b23677f972e7304e",
    "entry": "90A5D0",
    "body": "90A5D3",
    "ret": "RTS",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 62,
    "loop": false,
    "bound": 4960,
@@ -10240,64 +9465,50 @@
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 4,
    "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "minimap_poi_blip_project",
    "file": "reconstructed-c/90/90A650_minimap_poi_blip_project.c",
-   "source_sha1": "8b9eda01358b5ccc",
+   "source_sha1": "7714ae698c222c77",
    "entry": "90A650",
    "body": "90A653",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 81,
    "loop": true,
    "bound": null,
    "closure_insns": 81,
    "closure_loop": true,
    "branches": 9,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90A68A",
-    "90A687",
-    "90A6B3",
-    "90A6B3",
-    "90A6B4",
-    "90A6CB",
-    "90A6C0",
-    "90A6DE",
-    "90A6D2"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 2,
    "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "9 branches and no SOE_AT marks",
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "cuttable_grass_drain_pending_swaps",
@@ -10309,6 +9520,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 34,
    "loop": true,
    "bound": null,
@@ -10342,6 +9554,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 7,
    "loop": false,
    "bound": null,
@@ -10370,13 +9583,14 @@
   {
    "name": "cgram_dma_commit_15_palettes",
    "file": "reconstructed-c/90/90CBC8_cgram_dma_commit_15_palettes.c",
-   "source_sha1": "8556ade0bf1008a7",
+   "source_sha1": "d57ec6ece3f658ae",
    "entry": "90CBC8",
    "body": "90CBCA",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": true,
    "insns": 32,
    "loop": true,
    "bound": null,
@@ -10396,15 +9610,13 @@
     "4310",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 7,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "I/O registers 4312 4314 2121 4311 4315 4310 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "tile_family_animation_reset_and_init",
@@ -10416,10 +9628,11 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 29,
    "loop": false,
-   "bound": 11680,
-   "closure_insns": 146,
+   "bound": 2320,
+   "closure_insns": 29,
    "closure_loop": false,
    "branches": 0,
    "entry_marked": false,
@@ -10427,7 +9640,7 @@
    "calls": [
     "90CF3A"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -10443,31 +9656,27 @@
   {
    "name": "combat_enemy_defeated_soul_vapor_fx_init",
    "file": "reconstructed-c/90/90CCF6_combat_enemy_defeated_soul_vapor_fx_init.c",
-   "source_sha1": "12e0839adf104610",
+   "source_sha1": "c6cacb4df22ac17d",
    "entry": "90CCF6",
    "body": "90CCF7",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 58,
    "loop": false,
-   "bound": null,
-   "closure_insns": 344,
-   "closure_loop": true,
+   "bound": 4640,
+   "closure_insns": 58,
+   "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90CD44",
-    "90CD1B",
-    "90CD2E",
-    "90CD58"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "90CF3A",
     "90CD80"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
@@ -10480,9 +9689,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "entity_alloc_and_assign_sprite_palette",
@@ -10494,6 +9701,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 18,
    "loop": false,
    "bound": 1440,
@@ -10521,59 +9729,37 @@
   {
    "name": "sprite_palette_allocator",
    "file": "reconstructed-c/90/90CD80_sprite_palette_allocator.c",
-   "source_sha1": "510ba85242b95d8f",
+   "source_sha1": "d42f75fc46723c9e",
    "entry": "90CD80",
    "body": "90CD83",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
-   "insns": 105,
+   "sdb": false,
+   "insns": 38,
    "loop": false,
-   "bound": null,
-   "closure_insns": 286,
-   "closure_loop": true,
-   "branches": 10,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90CDA8",
-    "90CDA8",
-    "90CDA8",
-    "90CDA8",
-    "90CDA9",
-    "90CDCF",
-    "90CDCF",
-    "90CDCF",
-    "90CDD7",
-    "90CEA3"
-   ],
+   "bound": 3040,
+   "closure_insns": 38,
+   "closure_loop": false,
+   "branches": 9,
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
-    "90CE20",
-    "90CEB6",
-    "90CF3A",
-    "90CFB8"
+    "90CE20"
    ],
-   "c_calls_rom": 0,
+   "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
    "c_raw_io": 0,
    "pushes": [
     "PHY",
-    "PHA",
-    "PHB",
-    "PEA",
-    "PHA",
-    "PHB",
-    "PHK",
-    "PHY",
-    "PHX"
+    "PHA"
    ],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "10 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "oam_dynamic_sprite_palette_slot_release",
@@ -10585,6 +9771,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 36,
    "loop": true,
    "bound": null,
@@ -10614,6 +9801,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 48,
    "loop": false,
    "bound": 3840,
@@ -10650,6 +9838,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 33,
    "loop": false,
    "bound": 5520,
@@ -10676,33 +9865,27 @@
    "c_deps": [
     "cgram_palette_dma_enqueue_or_immediate"
    ],
-   "blockers": [
-    "through cgram_palette_dma_enqueue_or_immediate: I/O registers 2121 4315 4312 4314 4310 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "load_up_to_7_tile_families_from_map_palette",
    "file": "reconstructed-c/90/90D020_palette_families.c",
-   "source_sha1": "d35a74b183f4096f",
+   "source_sha1": "b5602a790ce6942f",
    "entry": "90D020",
    "body": "90D024",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 65,
    "loop": true,
    "bound": null,
    "closure_insns": 65,
    "closure_loop": true,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90D0A3",
-    "90D0A3",
-    "90D03F",
-    "90D05C"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8085FA"
    ],
@@ -10716,43 +9899,35 @@
     "4314",
     "420B"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 7,
    "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks",
-    "I/O registers 2181 2183 4312 4315 4310 4314 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "graphics_color_555_linear_blend_lerp",
    "file": "reconstructed-c/90/90D2A6_graphics_color_555_linear_blend_lerp.c",
-   "source_sha1": "1340b04bacb236a5",
+   "source_sha1": "b891d243fb190736",
    "entry": "90D2A6",
    "body": "90D2A8",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 84,
    "loop": false,
    "bound": 6720,
    "closure_insns": 84,
    "closure_loop": false,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90D2B8",
-    "90D2B5",
-    "90D2E8",
-    "90D310",
-    "90D334"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
@@ -10760,91 +9935,79 @@
     "4203",
     "4217"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 13,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks",
-    "I/O registers 4202 4203 4217 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_90D2F4",
    "file": "reconstructed-c/90/90D2F4_sub_90D2F4.c",
-   "source_sha1": "af64e4d454ca51ea",
+   "source_sha1": "444e600982f05338",
    "entry": "90D2F4",
    "body": "90D2F6",
    "ret": "RTL",
    "m8": true,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 45,
    "loop": false,
    "bound": 3600,
    "closure_insns": 45,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90D310",
-    "90D334"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
     "4203",
     "4217"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 8,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks",
-    "I/O registers 4203 4217 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_90D31E",
    "file": "reconstructed-c/90/90D31E_sub_90D31E.c",
-   "source_sha1": "4acdf14412826504",
+   "source_sha1": "dab525eae1889378",
    "entry": "90D31E",
    "body": "90D320",
    "ret": "RTL",
    "m8": true,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 24,
    "loop": false,
    "bound": 1920,
    "closure_insns": 24,
    "closure_loop": false,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90D334"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
     "4203",
     "4217"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 4,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks",
-    "I/O registers 4203 4217 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_90D342",
@@ -10856,6 +10019,7 @@
    "m8": true,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 480,
@@ -10878,13 +10042,14 @@
   {
    "name": "memory_block_copy_indirect_words",
    "file": "reconstructed-c/90/90D34C_memory_block_copy_indirect_words.c",
-   "source_sha1": "85e7b8e61e5e1d35",
+   "source_sha1": "dbfa0ba40a3a54cc",
    "entry": "90D34C",
    "body": "90D34E",
    "ret": "RTL",
    "m8": false,
    "x8": false,
-   "wdb": true,
+   "wdb": false,
+   "sdb": true,
    "insns": 104,
    "loop": true,
    "bound": null,
@@ -10892,50 +10057,40 @@
    "closure_loop": true,
    "branches": 6,
    "entry_marked": true,
-   "unmarked_targets": [
-    "90D407"
-   ],
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [
     "4202",
     "4216"
    ],
-   "c_soe_io": 0,
+   "c_soe_io": 12,
    "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "branch targets without a mark: 90D407",
-    "I/O registers 4202 4216 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "palette_cycle_setup",
    "file": "reconstructed-c/90/90D50F_palette_cycle_setup.c",
-   "source_sha1": "9af546bc6352e992",
+   "source_sha1": "185553bc055c7a84",
    "entry": "90D50F",
    "body": "90D510",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 42,
    "loop": false,
    "bound": 3360,
    "closure_insns": 42,
    "closure_loop": false,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90D534",
-    "90D534",
-    "90D534",
-    "90D534",
-    "90D54C"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [],
    "c_calls_rom": 0,
    "io": [],
@@ -10948,9 +10103,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "palette_family_reload_queue_process",
@@ -10962,6 +10115,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 22,
    "loop": true,
    "bound": null,
@@ -10988,28 +10142,22 @@
   {
    "name": "cgram_animated_palette_timer_tick_and_step",
    "file": "reconstructed-c/90/90D58C_cgram_animated_palette_timer_tick_and_step.c",
-   "source_sha1": "16c43ba7778ccbf9",
+   "source_sha1": "202dd72eca3ad1ff",
    "entry": "90D58C",
    "body": "90D58E",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 63,
    "loop": false,
    "bound": 7920,
    "closure_insns": 99,
    "closure_loop": false,
    "branches": 6,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90D596",
-    "90D5B1",
-    "90D5C8",
-    "90D5C8",
-    "90D5F4",
-    "90D61C"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8085FA"
    ],
@@ -11026,10 +10174,7 @@
    "c_deps": [
     "cgram_palette_dma_enqueue_or_immediate"
    ],
-   "blockers": [
-    "6 branches and no SOE_AT marks",
-    "through cgram_palette_dma_enqueue_or_immediate: I/O registers 2121 4315 4312 4314 4310 420B not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "projectile_cluster_sync_master_id",
@@ -11041,6 +10186,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 22,
    "loop": true,
    "bound": null,
@@ -11070,6 +10216,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 6,
    "loop": false,
    "bound": 480,
@@ -11099,6 +10246,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 7,
    "loop": false,
    "bound": 560,
@@ -11128,6 +10276,7 @@
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 4,
    "loop": false,
    "bound": 320,
@@ -11150,27 +10299,22 @@
   {
    "name": "projectile_cluster_inc_decay_timer_if_even",
    "file": "reconstructed-c/90/90D6EB_projectile_cluster_inc_decay_timer_if_even.c",
-   "source_sha1": "2d5e692fd9c5d50c",
+   "source_sha1": "93c7729e34c5588c",
    "entry": "90D6EB",
    "body": "90D6ED",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 32,
    "loop": true,
    "bound": null,
    "closure_insns": 32,
    "closure_loop": true,
    "branches": 5,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90D6FB",
-    "90D71F",
-    "90D71A",
-    "90D71C",
-    "90D700"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "90D749"
    ],
@@ -11184,33 +10328,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "5 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_90D6FB",
    "file": "reconstructed-c/90/90D732_projectile_particle_frame_tick_or_expire.c",
-   "source_sha1": "e4970cc97d66141d",
+   "source_sha1": "d162d0f393c983e4",
    "entry": "90D6FB",
    "body": "90D6FC",
    "ret": "RTS",
    "m8": true,
    "x8": true,
    "wdb": true,
+   "sdb": false,
    "insns": 25,
    "loop": true,
    "bound": null,
    "closure_insns": 25,
    "closure_loop": true,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90D71F",
-    "90D71A",
-    "90D71C",
-    "90D700"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "90D749"
    ],
@@ -11226,33 +10364,27 @@
    "c_deps": [
     "projectile_particle_frame_tick_or_expire"
    ],
-   "blockers": [
-    "8-bit X at the entry (the generic helper binds 16-bit X only)",
-    "4 branches and no SOE_AT marks",
-    "through projectile_particle_frame_tick_or_expire: 2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "projectile_particle_frame_tick_or_expire",
    "file": "reconstructed-c/90/90D732_projectile_particle_frame_tick_or_expire.c",
-   "source_sha1": "e4970cc97d66141d",
+   "source_sha1": "d162d0f393c983e4",
    "entry": "90D732",
    "body": "90D733",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 12,
    "loop": true,
    "bound": null,
    "closure_insns": 12,
    "closure_loop": true,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90D72C",
-    "90D72C"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "90D749"
    ],
@@ -11264,9 +10396,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "2 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "alchemy_projectile_slot_array_clear",
@@ -11278,6 +10408,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 9,
    "loop": true,
    "bound": null,
@@ -11307,6 +10438,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 9,
    "loop": true,
    "bound": null,
@@ -11329,26 +10461,22 @@
   {
    "name": "projectile_entity_slot_allocate_and_init",
    "file": "reconstructed-c/90/90DC35_projectile_entity_slot_allocate_and_init.c",
-   "source_sha1": "2362aef42a30ea05",
+   "source_sha1": "9ffd60c91fe02cb5",
    "entry": "90DC35",
    "body": "90DC38",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 43,
    "loop": false,
    "bound": 3440,
    "closure_insns": 43,
    "closure_loop": false,
    "branches": 4,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90DC45",
-    "90DC77",
-    "90DC93",
-    "90DCA3"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "8FC02B",
     "90819A",
@@ -11362,9 +10490,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "4 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "sub_90DD26",
@@ -11376,6 +10502,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 3,
    "loop": false,
    "bound": 240,
@@ -11405,6 +10532,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 3,
    "loop": false,
    "bound": 240,
@@ -11427,23 +10555,22 @@
   {
    "name": "projectile_motion_and_trail_render_tick",
    "file": "reconstructed-c/90/90DFA9_projectile_motion_and_trail_render_tick.c",
-   "source_sha1": "2d4a654d23a57f15",
+   "source_sha1": "48ac9d0dc4a9377f",
    "entry": "90DFA9",
    "body": "90DFAA",
    "ret": "RTS",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 28,
    "loop": true,
    "bound": null,
    "closure_insns": 28,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "90DFB2"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "91CB9A"
    ],
@@ -11455,9 +10582,7 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "alchemy_all_slots_clear",
@@ -11469,6 +10594,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 20,
    "loop": true,
    "bound": null,
@@ -11501,6 +10627,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 32,
    "loop": true,
    "bound": null,
@@ -11535,6 +10662,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 16,
    "loop": true,
    "bound": null,
@@ -11563,23 +10691,22 @@
   {
    "name": "render_alchemy_particle_spray_to_oam",
    "file": "reconstructed-c/91/91CB9A_render_alchemy_particle_spray_to_oam.c",
-   "source_sha1": "6b8621f023679ccb",
+   "source_sha1": "44fa9ef48f86d0bf",
    "entry": "91CB9A",
    "body": "91CB9D",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": false,
+   "sdb": false,
    "insns": 9,
    "loop": true,
    "bound": null,
    "closure_insns": 9,
    "closure_loop": true,
    "branches": 1,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "91CBB0"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "91CBB1",
     "809033"
@@ -11592,31 +10719,27 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
-   "blockers": [
-    "1 branches and no SOE_AT marks"
-   ]
+   "blockers": []
   },
   {
    "name": "spell_projectile_polar_to_cartesian_trajectory_calc",
    "file": "reconstructed-c/91/91CBB1_spell_projectile_polar_to_cartesian_trajectory_calc.c",
-   "source_sha1": "36647701d58ecd87",
+   "source_sha1": "9a8e6c38e881471c",
    "entry": "91CBB1",
    "body": "91CBB3",
    "ret": "RTL",
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 55,
    "loop": false,
    "bound": 20880,
    "closure_insns": 261,
    "closure_loop": false,
    "branches": 2,
-   "entry_marked": false,
-   "unmarked_targets": [
-    "91CBCD",
-    "91CBD4"
-   ],
+   "entry_marked": true,
+   "unmarked_targets": [],
    "calls": [
     "80AEAC",
     "80859B"
@@ -11632,11 +10755,7 @@
     "random_number_generator",
     "math_vector_2d_angle_and_distance_calc"
    ],
-   "blockers": [
-    "2 branches and no SOE_AT marks",
-    "through random_number_generator: 4 branches and no SOE_AT marks",
-    "through math_vector_2d_angle_and_distance_calc: I/O registers 4204 4206 4214 not through soe_io_*"
-   ]
+   "blockers": []
   },
   {
    "name": "alchemy_inventory_slots_clear",
@@ -11648,6 +10767,7 @@
    "m8": false,
    "x8": false,
    "wdb": true,
+   "sdb": false,
    "insns": 8,
    "loop": true,
    "bound": null,

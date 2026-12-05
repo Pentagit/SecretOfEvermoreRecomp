@@ -13,7 +13,7 @@
  * - Compiled C ASM:   137 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   7.2x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      5c3db77aa18ed6e5
+ * - Rating Hash:      c7b0306464f1fd3b
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -24,11 +24,12 @@ SOE_BIND(restore_color_math_snapshot, 0x8CE20F, RTS) {
     uint8_t flags_22ea;
     uint8_t a8;
 
+    SOE_AT(0xE20F);
     /* SEP #$20: copy 4 saved PPU display/color-math bytes to hardware regs */
-    LONG8(0x00212Cu) = RAM8(0x235Bu);
-    LONG8(0x00212Du) = RAM8(0x235Cu);
-    LONG8(0x002131u) = RAM8(0x235Du);
-    LONG8(0x002130u) = RAM8(0x235Eu);
+    soe_io_write8(0x00212Cu, RAM8(0x235Bu));
+    soe_io_write8(0x00212Du, RAM8(0x235Cu));
+    soe_io_write8(0x002131u, RAM8(0x235Du));
+    soe_io_write8(0x002130u, RAM8(0x235Eu));
 
     /* TRB $0B29 clears bit 0 of HUD dirty flags */
     hud_flags = ABS8(r, HUD_DIRTY_UPDATE_FLAGS_ADDR);
@@ -39,6 +40,8 @@ SOE_BIND(restore_color_math_snapshot, 0x8CE20F, RTS) {
     if (a8 != 0u) {
         a8 = 0x01u;
         ABS8(r, HUD_DIRTY_UPDATE_FLAGS_ADDR) = a8;
+    } else {
+        SOE_AT(0xE243);
     }
 
     soe_set_a8(r, a8);

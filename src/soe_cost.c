@@ -484,6 +484,21 @@ void soe_cost_io(uint16_t addr, uint32_t *pc_out, unsigned *cycles, unsigned *le
         walk_traced();
     }
 }
+/* The C's MVN/MVP (soe_block_move): the walk goes to the move, takes A, X and Y from the C (it loses them through
+ * memory loads) and walks the move itself, 7 cycles a byte. */
+void soe_cost_move(uint16_t a, uint16_t x, uint16_t y) {
+    for (int n = 0;; n++) {
+        const uint8_t op = rom8(s_t.pc);
+        if (op == 0x54 || op == 0x44) break;
+        if (s_t.done || n > 512) stop_at("block move not reached", s_t.pc);
+        s_t.landed = false;
+        walk_traced();
+    }
+    s_t.a = a; s_t.x = x; s_t.y = y;
+    s_t.ka = s_t.kx = s_t.ky = true;
+    s_t.landed = false;
+    walk_traced();
+}
 uint32_t soe_cost_to_stp(void) {
     for (int n = 0;; n++) {
         if (rom8(s_t.pc) == 0xDB) return s_t.pc;
