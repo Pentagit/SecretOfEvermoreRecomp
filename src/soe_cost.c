@@ -405,6 +405,8 @@ void soe_cost_call(uint32_t target, uint32_t *site, unsigned *frame) {
     for (int n = 0;; n++) {
         const uint32_t pc = s_t.pc;
         const uint8_t op = rom8(pc);
+        /* at the target: a tail it fell into, or one a branch reached (the C marked the target, so the walk landed there) */
+        if ((n > 0 || s_t.landed) && same_code(pc, target)) { s_t.landed = false; *site = pc; *frame = 0; return; }
         if (op == 0x22 && same_code(rom16(pc + 1) | (uint32_t)rom8(pc + 3) << 16, target)) {
             g_soe_cost_insns++;
             step(8, 4); wram(3);
@@ -422,6 +424,18 @@ void soe_cost_call(uint32_t target, uint32_t *site, unsigned *frame) {
             push_byte((uint8_t)(pc + 2));
             *site = pc; *frame = 2;
             s_t.pc = pc + 3;
+            return;
+        }
+        /* a tail: JMP, JML, BRA or BRL to the target. Charged; frame 0 tells the caller the C ends here (also when the walk
+         * reaches the target itself, above). */
+        const uint32_t bank = pc & 0xFF0000u;
+        const bool tail = (op == 0x4C && same_code(bank | rom16(pc + 1), target))
+            || (op == 0x5C && same_code(rom16(pc + 1) | (uint32_t)rom8(pc + 3) << 16, target))
+            || (op == 0x80 && same_code(bank | (uint16_t)(pc + 2 + (int8_t)rom8(pc + 1)), target))
+            || (op == 0x82 && same_code(bank | (uint16_t)(pc + 3 + (int16_t)rom16(pc + 1)), target));
+        if (tail) {
+            walk_traced();
+            *site = pc; *frame = 0;
             return;
         }
         if (s_t.done || n > 512) stop_at("call not reached", pc);

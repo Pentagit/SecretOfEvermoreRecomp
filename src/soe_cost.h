@@ -29,6 +29,7 @@ void soe_cost_begin(uint32_t pc24, uint16_t d, uint8_t db, bool m16, bool x16, u
 void soe_cost_regs(uint16_t a, uint16_t x, uint16_t y, uint8_t p);
 /* A call from C to ROM code: walks to the JSL/JSR to target in the current block, charges it and writes its return
  * frame, without walking the callee. *site = its PC, *frame = 3 (JSL) or 2 (JSR). Then soe_cost_returned. */
+/* frame 3 (JSL) or 2 (JSR); 0 for a tail (JMP, JML, BRA, BRL to the target): the ROM code finishes the routine. */
 void soe_cost_call(uint32_t target, uint32_t *site, unsigned *frame);
 /* After the callee: S, widths, DB, D and the registers as the callee left them, on at the instruction behind the call. */
 void soe_cost_returned(uint16_t s, bool m16, bool x16, uint8_t db, uint16_t d, uint16_t a, uint16_t x, uint16_t y, uint8_t p);
