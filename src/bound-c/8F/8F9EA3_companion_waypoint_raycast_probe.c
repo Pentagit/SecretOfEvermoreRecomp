@@ -13,7 +13,7 @@
  * - Compiled C ASM:   228 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   12.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      8ec0c96183109cbb
+ * - Rating Hash:      d76cc9f1641c2d1a
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -45,8 +45,9 @@ SOE_BIND(companion_waypoint_raycast_probe, 0x8F9EA3, RTL)
             r->p |= SOE_C;
         } else {
             SOE_AT(0x9EC1);
-            r->p &= ~SOE_C;
+            r->p &= ~SOE_C;                                  /* CLC, then on into the RTL at $9EC2: no mark */
         }
+    } else {
+        SOE_AT(0x9EC2);                                      /* BCC taken; a mark after the RTL at $9EC0 would walk on */
     }
-    SOE_AT(0x9EC2);
 }

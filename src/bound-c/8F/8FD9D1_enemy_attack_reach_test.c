@@ -18,7 +18,7 @@
  * - Compiled C ASM:   518 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   9.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      e7cfe00ffcf001c3
+ * - Rating Hash:      40f00ebdc4faba24
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -88,6 +88,7 @@ SOE_BIND(enemy_attack_reach_test, 0x8FD9D1, RTS)
         SOE_AT(0xDA48);
         return;
     }
+    SOE_AT(0xDA0C);                                          /* not taken: the BCS at $DA29 has the same target */
     x = ABSI16(r, ENTITY_RECORD_CHARACTER_OFF, x);
     a = LONG16(0x8E000DUL + x);
     soe_carry(r, a & 1);                                     /* LSR A */

@@ -198,6 +198,10 @@ target is the next mark, so a mark stands at each target the C takes, and on the
 the same target. `run_checked` holds the marks' cost against the hand-written cost of the older bindings on every call (it agreed on
 all 1,923,901 calls of replay 01). The walk also writes the return addresses a `JSL` leaves below S, which the replays hash.
 `SOE_COST_TRACE=1` prints the marks and each walked instruction with its cost.
+Registers the walk follows: entry values, immediates, transfers, pulls, returned calls. A load from memory makes its register
+unknown but leaves a guess (the value there after the C's block), taken only for an indexed operand whose base says nothing, a
+system bank's low half (`LDA $8E000D,x`, X a ROM template pointer: FastROM, not the WRAM mirror of the base). A call from C may
+stand at a `JSR (abs,x)` (the C names the entry); `soe_stp` hands over at the asm's BRK, COP or STP.
 
 **Routines longer than a slice.** The raycast's C runs a step at a time (`raycast_start`, `raycast_step`). Everything a step carries
 over lives in WRAM and on the stack as the asm keeps it, so when the next step might not fit the compiled ROM code takes over at

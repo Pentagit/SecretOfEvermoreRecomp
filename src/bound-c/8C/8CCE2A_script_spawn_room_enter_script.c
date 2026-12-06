@@ -13,31 +13,30 @@
  * - Target Routine:   script_spawn_room_enter_script ($8CCE2A) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  15 instructions (35 bytes)
- * - Compiled C ASM:   84 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   5.6x instructions vs ROM
+ * - Compiled C ASM:   111 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   7.4x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      53d585aae5c55e92
+ * - Rating Hash:      c3692fcedfd4c551
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(script_spawn_room_enter_script, 0x8CCE2A, RTL)
 {
-    /* Load 24-bit packed enter script pointer from room header at $92:800C into DP $26-$28 */
+    const uint8_t caller_db = r->db;                         /* PHB */
+
+    r->db = 0x7E;                                            /* PEA $7E7E; PLB; PLB: the callee runs with DB $7E */
+    /* the 24-bit enter script pointer of the room header at $92:800C into DP $26-$28 */
     DP16(r, 0x26) = ROM16(0x92800CUL);
-    DP16(r, 0x27) = ROM16(0x92800DUL);
+    r->a = ROM16(0x92800DUL);
+    DP16(r, 0x27) = r->a;
+    soe_nz16(r, r->a);                                       /* LDA: A and N Z as the JSL finds them */
+    soe_call_rtl(0x8CCF18UL, r);                             /* script_allocate_slot: X = the slot */
 
-    /* Allocate script slot */
-    soe_call_rtl(0x8CCF18UL, r);
-
-    /* Queue allocated slot into thread run list */
-    RAM16(0x2F28) = r->x;
+    RAM16(0x2F28) = r->x;                                    /* the thread run list (DB $7E) */
     RAM16(0x2F2A) = 0;
-
-    /* Set active script state flag */
-    DP16(r, 0x86) = 0x0002;
     r->a = 0x0002;
-
-    /* PLB exit flags */
+    DP16(r, 0x86) = r->a;                                    /* the script state: active */
+    r->db = caller_db;                                       /* PLB: N Z from the caller's DB */
     soe_nz8(r, r->db);
 }

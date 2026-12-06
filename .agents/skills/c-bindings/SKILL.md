@@ -57,6 +57,10 @@ the stepped raycast, the RNG's combat-mod hook and the mod hook points. Do not a
   failure, but a routine that is always left there never proves its C after the call.
 - A hand-written helper whose C has `SOE_AT` marks must run it through `run_checked` (`run_c` starts no walk).
 - Never use replay 03 (it does not sync). Iterate with replay 01; run 02 (ctest) before committing a batch.
+- "Used" means the C ran: `run-stats.mts --stats` counts "N in C (M across a refresh stop)", both are runs. A row can be
+  bound and never run: parked (`bound=999999`), declined on every entry ("declined: DB"), or never entered.
+- `SOE_HLE_MEASURE=1` runs parked rows for the first time: an abort there is usually the C's marks. It is not exact; judge
+  bounds in the exact replays afterwards ("PAST ITS BOUND": measure mode may have seen only short paths).
 
 ## 4. Prove
 

@@ -64,7 +64,7 @@ sub_8FA47F
 # 2026-12-05: every routine the manifest admitted that had no binding yet (bound=999999: a loop not yet measured, never admitted; the rest measured with SOE_HLE_MEASURE)
 joypad_acknowledge_or_clear_buttons
 joypad_button_typematic_repeat
-oam_finalize_and_blank_unused bound=999999
+oam_finalize_and_blank_unused bound=11920  # 2026-12-06: measure mode saw 2898 clocks; the exact replay 01 ran 7944 (PAST ITS BOUND at 4400): x1.5
 face_cardinal bound=480  # loops: twice the longest path measured on 01 and 02 (SOE_HLE_MEASURE, 2026-12-05)
 sub_8C82DC
 apu_send_sfx_command
@@ -101,7 +101,7 @@ waypoint_node_release
 projectile_spawn_master
 character_spawn_stream_vram
 combat_attacker_attribution_bind bound=3200  # loops: twice the longest path measured on 01 and 02 (SOE_HLE_MEASURE, 2026-12-05)
-companion_dog_sniff_and_forage_timer_tick bound=999999  # parked 2026-12-05: with bound=4000 (measured on 1 call of 01, 25 of 02) replay 01 parted at key 1740 (one stack byte, $7E1FDD); measure on more calls
+companion_dog_sniff_and_forage_timer_tick bound=999999  # parked 2026-12-06: with bound=2960 (longest 1944 clocks over 2 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs with it (the bisect's first culprit; key not printed); to diagnose
 sound_or_event_queue_init bound=14400  # loops: twice the longest path measured on 01 and 02 (SOE_HLE_MEASURE, 2026-12-05)
 animation_script_write_frame_duration
 animation_script_store_scaled_duration
@@ -129,42 +129,42 @@ entities_active_list_dirty_refresh bound=999999
 # block of seed-exclusions.txt: RNG, raycast, sprite sort, ...); tools/bindings.mts refuses them.
 enable_nmi_auto_joypad
 cgram_palette_dma_enqueue_or_immediate
-format_16bit_integer_to_decimal_digits bound=999999
-vram_dma_stream_rectangular_tile_matrix bound=999999
+format_16bit_integer_to_decimal_digits bound=320  # measured 2026-12-06: longest 196 clocks over 86 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+vram_dma_stream_rectangular_tile_matrix bound=400  # measured 2026-12-06: longest 250 clocks over 2 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 wram_game_state_dma_zero_fill
 room_temp_ram_dma_zero_clear
-map_decompression_terrain_collision_words_dma bound=999999
+map_decompression_terrain_collision_words_dma bound=46000  # measured 2026-12-06: longest 30634 clocks over 16 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 vram_tile_lru_queues_reset
 update_entity_physics bound=999999
 math_vector_2d_angle_and_distance_calc
-strcpy_24bit_pointers bound=999999
+strcpy_24bit_pointers bound=1600  # measured 2026-12-06: longest 1024 clocks over 4 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 sub_80B151 bound=999999
 format_32bit_integer_to_decimal_ascii bound=999999
 title_screen_ppu_layer_registers_init
 title_screen_background_graphics_and_palette_dma bound=999999
-spc700_ipl_stream_uploader bound=999999
+spc700_ipl_stream_uploader bound=999999  # parked 2026-12-06: with bound=320 (longest 178 clocks over 15 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs at key 360 with it; to diagnose
 spc700_stream_advance_bank_pointer_short
 spc700_stream_advance_bank_pointer
-apu_wait_ready_timeout bound=999999
-apu_command_handshake bound=999999
-audio_music_fade_step bound=999999
+apu_wait_ready_timeout bound=999999  # parked 2026-12-06: with bound=240 (longest 144 clocks over 30 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs at key 420 with it; to diagnose
+apu_command_handshake bound=400  # measured 2026-12-06: longest 226 clocks over 10 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+audio_music_fade_step bound=240  # measured 2026-12-06: longest 122 clocks over 23706 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 font_metrics_table_setup
 window_tilemap_buffer_init bound=999999
-mode7_stream_dialogue_window_rows bound=999999
-dialogue_window_arrow_cursor_draw bound=999999
+mode7_stream_dialogue_window_rows bound=240  # measured 2026-12-06: longest 138 clocks over 21 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+dialogue_window_arrow_cursor_draw bound=999999  # parked 2026-12-06: with bound=240 (longest 138 clocks over 20 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs at key 6360 with it; to diagnose
 mode7_tilemap_row_dma_stream bound=999999
 dialogue_window_glyph_vram_buffer_alloc
 cutscene_pause_activate
 field_transient_effects_and_particles_oam_render
 decode_dialogue_string_key
 script_start_room_enter_script
-script_stop_all_threads bound=999999
-script_allocate_slot bound=999999
+script_stop_all_threads bound=3840  # measured 2026-12-06: longest 2552 clocks over 10 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+script_allocate_slot bound=4800  # measured 2026-12-06: longest 3192 clocks over 101 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 script_op_a8_sleep
 script_op_a7_sleep
-script_op_00_end bound=999999
-script_op_a6_call_back_far bound=999999
-script_op_a5_call_back bound=999999
+script_op_00_end bound=1040  # measured 2026-12-06: longest 668 clocks over 90 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+script_op_a6_call_back_far bound=640  # measured 2026-12-06: longest 424 clocks over 23 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+script_op_a5_call_back bound=640  # measured 2026-12-06: longest 424 clocks over 11 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 script_op_call_global
 script_op_29_call
 sub_8CD3DA
@@ -172,8 +172,8 @@ script_op_07_start_thread
 script_op_05_jump_back
 script_jump_relative
 sub_8CD44A
-script_op_08_jump_if_true bound=999999
-script_op_09_jump_if_false bound=999999
+script_op_08_jump_if_true bound=640  # measured 2026-12-06: longest 412 clocks over 3 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+script_op_09_jump_if_false bound=640  # measured 2026-12-06: longest 412 clocks over 665 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 script_op_30_32_play_sound
 script_op_ae_write_local_tile_pair
 script_op_1a_1e_write_local_word
@@ -200,47 +200,47 @@ apply_color_math_settings
 sub_8DB481 bound=999999
 init_equipment_screen_slots bound=999999
 sub_8E9AC3 bound=999999
-sub_8E9B16 bound=999999
+sub_8E9B16 bound=720  # measured 2026-12-06: longest 452 clocks over 4 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 sub_8EAD67
 mode7_flight_sprite_render
 field_screen_ppu_layers_and_hud_vram_init
 boy_load_weapon
 character_defense_and_buff_rebuild
 companion_stats_scaling_and_form_rebuild
-equipment_weapon_equip_and_buff_sync bound=999999
+equipment_weapon_equip_and_buff_sync bound=560  # measured 2026-12-06: longest 336 clocks over 22075 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 multipart_child_get_or_create_primary
 multipart_child_create_with_flag_1000
-multipart_child_get_or_create_secondary bound=999999
+multipart_child_get_or_create_secondary bound=320  # measured 2026-12-06: longest 162 clocks over 70 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 multipart_child_free_primary
-companion_waypoint_anchor_init bound=999999
+companion_waypoint_anchor_init bound=1600  # measured 2026-12-06: longest 1054 clocks over 281 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 sub_8F9D73
 sub_8F9DA6
 entity_cardinal_facing_direction_resolve
 sub_8F9E30
 sub_8F9E3B
-companion_breadcrumb_fifo_delete_node
-companion_breadcrumb_fifo_insert_node
-companion_waypoint_raycast_probe bound=999999
-particle_emitter_bind_entity_coordinates bound=999999
-waypoint_set_target_coordinates bound=999999
+companion_breadcrumb_fifo_delete_node bound=3680  # 2026-12-06: ran past the manifest's 2080 (longest 2404 on replay 02): x1.5
+companion_breadcrumb_fifo_insert_node bound=3960  # 2026-12-06: ran past the manifest's 2080 (longest 2618 on replay 02): x1.5
+companion_waypoint_raycast_probe bound=999999  # parked 2026-12-06: with bound=216800 (longest 144528 clocks over 28472 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 02 differs at key 13800 with it; to diagnose
+particle_emitter_bind_entity_coordinates bound=1440  # measured 2026-12-06: longest 908 clocks over 1366 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+waypoint_set_target_coordinates bound=1600  # measured 2026-12-06: longest 1044 clocks over 137 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 sub_8FA8C0
 entity_release_waypoint_node_and_signal
-elevation_ramp_plane_project bound=999999
-elevation_plane_transition_gate bound=999999
+elevation_ramp_plane_project bound=240  # measured 2026-12-06: longest 142 clocks over 77 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+elevation_plane_transition_gate bound=400  # measured 2026-12-06: longest 222 clocks over 14700 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 entity_dispatch_waypoint_movement_with_collision_check
 entity_dispatch_direct_waypoint_movement
-sub_8FAB0B bound=999999
+sub_8FAB0B bound=999999  # parked 2026-12-06: with bound=3200 (longest 2126 clocks over 912 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs at key 3300 with it; to diagnose
 sub_8FAB1E bound=999999
 sub_8FAEEA bound=999999
 probe_metatile_collision
 combat_hitbox_bounds_overlap_test bound=999999
-entity_linked_list_validate_entity bound=999999
+entity_linked_list_validate_entity bound=999999  # parked 2026-12-06: with bound=2640 (longest 1732 clocks over 83 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs at key 3240 with it; to diagnose
 alloc_entity_slot_from_free_list
 alloc_entity_slot_from_free_list_alt
-entity_collision_slot_deactivate_and_detach bound=999999
-entities_frame_tick_update bound=999999
+entity_collision_slot_deactivate_and_detach bound=4800  # measured 2026-12-06: longest 3190 clocks over 42 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+entities_frame_tick_update bound=160  # measured 2026-12-06: longest 68 clocks over 10 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 spawn_characters_and_position_camera
-entity_collision_check bound=999999
+entity_collision_check bound=999999  # parked 2026-12-06: with bound=4240 (longest 2824 clocks over 6851 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs at key 2880 with it; to diagnose
 attack_proc_melee_boy_kill_xp
 attack_proc_melee_dog_kill_xp
 combat_weapon_charge_attack_hit_detection
@@ -254,15 +254,15 @@ entity_freeze_immobilize
 ai_wander_step
 enemy_attack_reach_test
 spawn_stage_deferred_entity
-entity_wake_up_and_resume_ai bound=999999
-anim_vm_tick bound=999999
-entity_set_flag_0040 bound=999999
+entity_wake_up_and_resume_ai bound=4160  # measured 2026-12-06: longest 2740 clocks over 1 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+anim_vm_tick bound=400  # measured 2026-12-06: longest 248 clocks over 26 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+entity_set_flag_0040 bound=1120  # measured 2026-12-06: longest 698 clocks over 4 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 anim_record_check_script_ref_matches
-entity_anim_set_walk bound=999999
-sub_908260 bound=999999
-sub_908279 bound=999999
-entity_start_default_action_anim bound=999999
-select_attack_level_by_stamina bound=999999
+entity_anim_set_walk bound=1280  # measured 2026-12-06: longest 814 clocks over 4760 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+sub_908260 bound=1200  # measured 2026-12-06: longest 750 clocks over 62 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+sub_908279 bound=1280  # measured 2026-12-06: longest 808 clocks over 617 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+entity_start_default_action_anim bound=1120  # measured 2026-12-06: longest 738 clocks over 54208 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+select_attack_level_by_stamina bound=2240  # measured 2026-12-06: longest 1490 clocks over 19 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 anim_select_attack_tier3 bound=999999
 animation_script_random_frame_duration
 entity_anim_script_end_handler
@@ -277,38 +277,38 @@ animation_script_send_panned_sfx_command
 animation_script_send_apu_command_30
 animation_script_play_direct_sfx
 play_random_environmental_sfx_from_script
-room_header_reader_entry_stub bound=999999
-vram_stream_16x16_tile_column_batch bound=999999
-calc_visible_tilemap_bounds_from_scroll bound=999999
-room_tilemap_camera_scroll_seam_update bound=999999
+room_header_reader_entry_stub bound=57600  # measured 2026-12-06: longest 38368 clocks over 14 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+vram_stream_16x16_tile_column_batch bound=400  # measured 2026-12-06: longest 222 clocks over 3 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+calc_visible_tilemap_bounds_from_scroll bound=999999  # parked 2026-12-06: with bound=800 (longest 494 clocks over 31 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs at key 3900 with it; to diagnose
+room_tilemap_camera_scroll_seam_update bound=999999  # parked 2026-12-06: with bound=800 (longest 494 clocks over 31 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 02 differs at key 840 with it; to diagnose
 tile_property_at_pixel_xy
 screen_shake_jitter
-screen_flash_effect_timer_tick bound=999999
-room_tilemap_layer2_parallax_offset_calc bound=999999
+screen_flash_effect_timer_tick bound=160  # measured 2026-12-06: longest 88 clocks over 22087 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+room_tilemap_layer2_parallax_offset_calc bound=10480  # measured 2026-12-06: longest 6978 clocks over 44174 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 sub_9099CE bound=999999
-room_collision_word_fetch_at_pixel_coords bound=999999
+room_collision_word_fetch_at_pixel_coords bound=10240  # measured 2026-12-06: longest 6804 clocks over 44174 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 sub_909A58
 camera_deadzone_window_filter
 room_canopy_terrain_tilemap_row_stride_index bound=999999
 map_tile_anim_and_cuttable_terrain_init
 hud_minimap_vram_blit bound=999999
 minimap_cell_stride_and_palette_calc
-minimap_poi_blip_project bound=999999
-cgram_dma_commit_15_palettes bound=999999
+minimap_poi_blip_project bound=160  # measured 2026-12-06: longest 94 clocks over 22089 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+cgram_dma_commit_15_palettes bound=2640  # measured 2026-12-06: longest 1724 clocks over 14 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 combat_enemy_defeated_soul_vapor_fx_init
 sprite_palette_allocator
 sprite_tile_vram_dma_enqueue
-load_up_to_7_tile_families_from_map_palette bound=999999
+load_up_to_7_tile_families_from_map_palette bound=999999  # parked 2026-12-06: with bound=160 (longest 76 clocks over 14 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs at key 2520 with it; to diagnose
 graphics_color_555_linear_blend_lerp
 sub_90D2F4
 sub_90D31E
-memory_block_copy_indirect_words bound=999999
+memory_block_copy_indirect_words bound=999999  # parked 2026-12-06: with bound=560 (longest 340 clocks over 15085 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs at key 1740 with it; to diagnose
 palette_cycle_setup
 cgram_animated_palette_timer_tick_and_step
 projectile_cluster_inc_decay_timer_if_even bound=999999
 sub_90D6FB bound=999999
 projectile_particle_frame_tick_or_expire bound=999999
 projectile_entity_slot_allocate_and_init
-projectile_motion_and_trail_render_tick bound=999999
+projectile_motion_and_trail_render_tick bound=320  # measured 2026-12-06: longest 196 clocks over 1607 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 render_alchemy_particle_spray_to_oam bound=999999
 spell_projectile_polar_to_cartesian_trajectory_calc

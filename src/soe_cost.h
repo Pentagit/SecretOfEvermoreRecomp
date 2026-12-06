@@ -18,6 +18,10 @@ typedef struct {
     uint16_t a, x, y;
     uint8_t p;
     bool ka, kx, ky, kp;
+    /* A load from memory leaves its register unknown (the C may have written that memory since), but the value the walk
+     * reads there after the C's block is the one the asm loaded unless the C did: a guess, used only to find which region
+     * an indexed operand hits (its speed), never for pushes, flags or branches. */
+    bool ga, gx, gy;
     unsigned unknown_pushes;
     bool landed;
     uint16_t note_pc[4], note_val[4];   /* SOE_PUSH: values the C gives for pushes the walk cannot know */

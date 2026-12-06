@@ -345,21 +345,36 @@ charging indexed operands at their base address (an `LDA $0002,y` into ROM charg
 Refused by the generator through a C dependency or `STP`: `companion_waypoint_raycast_probe`,
 `entity_linked_list_validate_entity`, `entity_freeze_immobilize`, `sub_9087DF`, `sub_909A58`, `sprite_tile_vram_dma_enqueue`.
 
-### All 321 manifest rows (2026-12-06, in progress on branch `c-binding`)
+### All 321 manifest rows (2026-12-06): every row bound, 248 run as C, replays in sync
 
-everscript-vscode 0.501.0's manifest has no blocker left (321 rows). `recomp/bindings.txt` on `c-binding` names all of
-them except the 19 a hand-written helper above already binds (RNG, raycast, sprite sort, ...: `tools/bindings.mts` now
-refuses a name whose entry has a hand `hle` line, one binding per entry): **302 generic rows** (117 before, 185 new; 70
-of the new ones loop and are parked at `bound=999999` until `SOE_HLE_MEASURE` gives them a bound).
+everscript-vscode 0.502.1's manifest: 321 rows, no blocker. All of them are bound: 19 by a hand-written helper, the
+other **302 generic rows** in `recomp/bindings.txt` (`tools/bindings.mts` refuses a name that has a hand `hle` line).
+With all of them on: **ctest 9/9** (01 and 02, plain and widescreen), **replay 01 in sync with MesenCE itself** (8592
+keys), no row past its bound (`run-stats.mts --stats` on 01 and 02). Mutation controls (`bindings-proof.mts mutate`)
+were not run for the new rows: they are "bound, in sync, unproven".
 
-Regen and build pass. Replay 01 (stored MesenCE run) with all 302 on: **differs at key 1500** (last good 1440). Fixed on
-the way (bugs-and-todos.md §2): a body at another routine's entry (regen not link-closed), the hand helpers' marked C
-without a walk, `STZ $2F28` under DB `$80`, block moves the walk could not count. Not done yet:
+Which rows ran their C on 01 or 02 (`SOE_HLE_STATS`; a C run counts both "in C" and "across a refresh stop"):
 
-1. Bisect key 1500: `bindings-proof.mts bisect <rom> --jobs 4` (stopped before it named a culprit).
-2. Measure the 70 parked loops (`SOE_HLE_MEASURE=1`, `run-stats.mts --stats` on 01 and 02), set `bound=`, rebuild.
-3. ctest (01 + 02), then `bindings-proof.mts mutate` on 01 (02 for rows whose C never ran on 01); one row per binding here.
-4. Merge `c-binding` into `develop` only when ctest passes (AGENTS.md rule 8).
+| | Rows | |
+|---|---|---|
+| C ran | 248 | 200 before this pass |
+| parked, to diagnose (`bound=999999`, the note names the key) | 12 | each breaks 01 or 02 when admitted: `companion_dog_sniff_and_forage_timer_tick`, `spc700_ipl_stream_uploader` (01: 360), `apu_wait_ready_timeout` (420), `memory_block_copy_indirect_words` (1740), `load_up_to_7_tile_families_from_map_palette` (2520), `entity_collision_check` (2880), `entity_linked_list_validate_entity` (3240), `sub_8FAB0B` (3300), `calc_visible_tilemap_bounds_from_scroll` (3900), `dialogue_window_arrow_cursor_draw` (6360); 02: `room_tilemap_camera_scroll_seam_update` (840), `companion_waypoint_raycast_probe` (13800) |
+| parked, not measurable here | 26 | loops that 01/02 never run to the end in C: always declined by the DB gate or left to the ROM at a call, or never entered |
+| declined by the DB gate on every entry | 12 | `wdb` rows the game enters with DB `$80`: `cuttable_grass_drain_pending_swaps`, `palette_family_reload_queue_process`, `cgram_animated_palette_timer_tick_and_step`, `sprite_tile_vram_dma_enqueue`, `sub_8CA58A`, `sub_909A58`, ... (their C would need to follow `r->db` through every operand) |
+| never entered on 01 or 02 | 4 | `sub_90D342`, `apu_send_sfx_command`, `sub_8EAD67`, `mode7_flight_sprite_render` |
+
+Bounds: 41 parked loops got `bound=` from `SOE_HLE_MEASURE` (1.5 x the longest path on 01 + 02, the run count in the
+note); three rows ran past their bound in the exact replays and were raised (`oam_finalize_and_blank_unused`: measure
+mode saw 2898 clocks, the exact run 7944). Seven rows lost the DB gate through everscript-vscode's new manifest rule
+(a routine that sets its own DB at the entry and gives it back only before its return: `ownDb`).
+
+Fixed on the way (bugs-and-todos.md §2, 2026-12-06): four gaps of the cost walk (`soe_cost.c`) and C faults in eight
+routines (everscript-vscode 0.502.1). Open: the measure probe (`SOE_HLE_MEASURE=1`, all rows) runs replay 01 into
+data at `$90:BB80` (`interp_cap`) after key ~7600; it takes rows from both halves of the parked set, no single row
+alone; the exact replays never do it.
+
+Next: diagnose the 12 parked rows (`SOE_HLE_ONLY=<row>`, compare against MesenCE for the bytes, `SOE_HLE_LOG=1`), a
+replay that reaches the 26 unmeasured ones (shops, menus, saves, Mode 7), `bindings-proof.mts mutate` on 01 and 02.
 
 ## What it took
 

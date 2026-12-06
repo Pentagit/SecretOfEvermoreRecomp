@@ -17,60 +17,52 @@
  * Routine Rating & Verification:
  * - Target Routine:   entity_linked_list_validate_entity ($8FB29B) [RTS]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  19 instructions (42 bytes)
- * - Compiled C ASM:   228 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   12.0x instructions vs ROM
+ * - Initial ROM ASM:  17 instructions (36 bytes)
+ * - Compiled C ASM:   267 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   15.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      674387e6177477eb
+ * - Rating Hash:      6452927555c869b7
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(entity_linked_list_validate_entity, 0x8FB29B, RTS)
 {
-    uint16_t anchor = r->y;
-    uint16_t prev = r->x;
-    uint16_t curr;
-    uint16_t target = DP16(r, 0x4C);
+    const uint16_t anchor = r->y;                            /* PHY: pulled into X at the end */
+    const uint16_t target = DP16(r, 0x4C);
+    uint16_t prev = r->x, curr;
 
     SOE_AT(0xB29B);
     curr = ABSI16(r, 0x005E, prev);
     r->y = curr;
     soe_nz16(r, curr);
-
-    while (curr != target) {
-        if (curr == 0) {
-            SOE_AT(0xB2AB);
-            soe_stp();
-            return;
+    if (curr == 0) {                                         /* an empty list: the asm's BRK */
+        SOE_AT(0xB2AB);
+        soe_stp();
+        return;
+    }
+    for (;;) {                                               /* $B2A1 */
+        soe_cmp16(r, curr, target);                          /* CPY $4C */
+        if (curr == target) {
+            SOE_AT(0xB2AC);
+            break;
         }
-        SOE_AT(0xB2A5);
-        prev = curr;
+        prev = curr;                                         /* TYX */
         r->x = prev;
         curr = ABSI16(r, 0x005E, prev);
         r->y = curr;
         soe_nz16(r, curr);
+        if (curr == 0) {                                     /* $4C is not in the list: BRK */
+            soe_stp();
+            return;
+        }
+        SOE_AT(0xB2A1);
     }
 
-    SOE_AT(0xB2A1);
-    /* CPY $4C sets Carry because curr == target (curr >= target) */
-    soe_carry(r, true);
-
-    SOE_AT(0xB2AC);
-    /* prev->next = curr->next */
-    ABSI16(r, 0x005E, prev) = ABSI16(r, 0x005E, curr);
-
-    SOE_AT(0xB2B2);
-    /* PLX pulls original anchor into X */
-    r->x = anchor;
-
-    /* curr->next = anchor->next */
-    ABSI16(r, 0x005E, curr) = ABSI16(r, 0x005E, anchor);
-
-    SOE_AT(0xB2B9);
-    /* TYA sets N Z from curr; anchor->next = curr */
-    r->a = curr;
-    r->y = curr;
+    ABSI16(r, 0x005E, prev) = ABSI16(r, 0x005E, curr);       /* prev->next = curr->next */
+    r->x = anchor;                                           /* PLX */
+    ABSI16(r, 0x005E, curr) = ABSI16(r, 0x005E, anchor);     /* curr->next = anchor->next */
+    r->a = curr;                                             /* TYA: N Z from curr; C stays CPY's (set) */
     soe_nz16(r, curr);
-    ABSI16(r, 0x005E, anchor) = curr;
+    ABSI16(r, 0x005E, anchor) = curr;                        /* anchor->next = curr */
 }

@@ -7,10 +7,10 @@
  * - Target Routine:   projectile_entity_slot_allocate_and_init ($90DC35) [RTS]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  43 instructions (111 bytes)
- * - Compiled C ASM:   401 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   9.3x instructions vs ROM
+ * - Compiled C ASM:   419 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   9.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      d601bca35fdb330f
+ * - Rating Hash:      b5b2d2dd98fd4400
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -22,13 +22,13 @@ void projectile_entity_slot_allocate_and_init_bind(soe_regs r)
     uint16_t slot = RAM16(0x0EC2u);
     r->y = slot;
     uint16_t next = (uint16_t)(slot + 0x002Cu);
-    if (next >= 0x64E7u) {
+    if (next >= 0x64E7u) {                                  /* BCC not taken: no mark at $DC45, or the walk takes it */
         r->p |= SOE_C;
         next = 0x6387u;
     } else {
+        SOE_AT(0xDC45);
         r->p &= (uint8_t)~SOE_C;
     }
-    SOE_AT(0xDC45);
     RAM16(0x0EC2u) = next;
 
     uint16_t owner = DP16(r, 0x4C);
@@ -59,6 +59,7 @@ void projectile_entity_slot_allocate_and_init_bind(soe_regs r)
         r->x = v0;
         r->a = RAM16((uint16_t)(slot + 0x001Au));
         soe_call_rtl(0x90819Au, r);
+        tbl = DP16(r, 0x06);                                 /* LDX $06: read again after the call */
         r->x = tbl;
     }
     SOE_AT(0xDC93);
@@ -69,7 +70,7 @@ void projectile_entity_slot_allocate_and_init_bind(soe_regs r)
         soe_call_rtl(0x90CD80u, r);
         r->a = r->x;
         RAM16((uint16_t)(slot + 0x000Cu)) = r->x;
-        r->x = tbl;
+        r->x = DP16(r, 0x06);                                /* LDX $06 */
         soe_nz16(r, r->x);
     } else {
         SOE_AT(0xDCA3);
