@@ -5,13 +5,13 @@
 
 /*
  * Routine Rating & Verification:
- * - Target Routine:   script_op_a5_call_back ($8CD35C) [RTS]
+ * - Target Routine:   script_op_a6_call_back_far ($8CD340) [RTS]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  45 instructions (89 bytes)
- * - Compiled C ASM:   74 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   1.6x instructions vs ROM
+ * - Initial ROM ASM:  46 instructions (90 bytes)
+ * - Compiled C ASM:   147 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   3.2x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      444fbdb4b4c419a1
+ * - Rating Hash:      c5d422e0b6dca17c
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -52,8 +52,9 @@ static void call_back_finish(soe_regs r, uint16_t off, uint16_t base_pc)
     uint16_t slot = r->x;
     if (next != 0) {
         RAM16((uint16_t)(next + 0x003Eu)) = (uint16_t)(RAM16((uint16_t)(next + 0x003Eu)) + 1u);
+    } else {
+        SOE_AT(0xD3F1);   /* only when the BEQ skips the INC: a mark at $D3F1 on both paths would charge the skip */
     }
-    SOE_AT(0xD3F1);
     r->y = DP16(r, 0x80);
     RAM16((uint16_t)(0x2F28u + r->y)) = slot;
     r->y = (uint16_t)(r->y - 2u);

@@ -21,7 +21,7 @@
  * - Compiled C ASM:   437 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   7.0x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      b118303b2d2e7c63
+ * - Rating Hash:      9c7bca469d286588
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -84,10 +84,12 @@ SOE_BIND(companion_dog_sniff_and_forage_timer_tick, 0x8FDC34, RTS)
         if (r->p & SOE_C) {
             goto frame_update;
         }
+        SOE_AT(0xDC93);   /* each fall-through is marked: both branches go to $DC9B */
         soe_cmp16(r, a, 0x0005);
         if (!(r->p & SOE_C)) {
             goto frame_update;
         }
+        SOE_AT(0xDC98);
         RAM16(0x1076) = a;
         goto frame_update;
     }
@@ -113,6 +115,7 @@ SOE_BIND(companion_dog_sniff_and_forage_timer_tick, 0x8FDC34, RTS)
     if (r->p & SOE_C) {
         goto frame_update;
     }
+    SOE_AT(0xDC73);   /* the BCS falls through: INC, STA, BRA to $DC9B */
     a++;
     RAM16(0x1076) = a;
     r->a = a;

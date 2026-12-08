@@ -11,7 +11,7 @@
  * - Compiled C ASM:   3 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   0.1x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      1ad03f0462ea19a9
+ * - Rating Hash:      d7d93419d32b1f4f
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -32,21 +32,27 @@ static void companion_distance_walk(soe_regs r, uint8_t a_init) {
         SOE_AT(0xAB32);
         uint8_t diff_y = (uint8_t)(ABSI8(r, 0x3BC9u, x) - ABSI8(r, 0x3BCCu, x));
         if ((diff_y & 0x80u) == 0u) {
+            SOE_AT(0xAB3B);            /* the BMI falls through: each path has its own mark, or the walk takes the BMI */
             diff_y = (uint8_t)((uint8_t)(~diff_y) + 1u);
         }
-        SOE_AT(0xAB3E);                /* BMI here, or EOR/INC falling in: the same block either way */
+        SOE_AT(0xAB3E);
         diff_y = (uint8_t)(diff_y << 1);
         DP8(r, 0x13u) = diff_y;
 
         x = (uint16_t)(x - 1u);
         uint8_t diff_x = (uint8_t)(ABSI8(r, 0x3BC9u, x) - ABSI8(r, 0x3BCCu, x));
         if ((diff_x & 0x80u) == 0u) {
+            SOE_AT(0xAB4B);
             diff_x = (uint8_t)((uint8_t)(~diff_x) + 1u);
         }
         SOE_AT(0xAB4E);
 
         uint8_t cmp_res = (uint8_t)(diff_x - diff_y);
-        uint8_t term = (cmp_res & 0x80u) ? diff_x : diff_y;
+        uint8_t term = diff_x;
+        if ((cmp_res & 0x80u) == 0u) {
+            SOE_AT(0xAB52);            /* LDA $13 */
+            term = diff_y;
+        }
         SOE_AT(0xAB54);
 
         r->p &= (uint8_t)~SOE_C;

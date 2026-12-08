@@ -36,6 +36,10 @@
 #ifdef SOE_COST
 void soe_at(uint16_t pc);
 #define SOE_AT(pc) soe_at(pc)
+#elif defined(SOE_MARK_TRACE)
+/* tools/c-to-rom/walk-check.mts: a ROM build whose marks are stores to an unused B-bus address, so an emulator run of the
+ * C lists them in order with its I/O and its calls */
+#define SOE_AT(pc) ((void)(IO16(0x21FCUL) = (uint16_t)(pc)))
 #else
 #define SOE_AT(pc) ((void)0)
 #endif

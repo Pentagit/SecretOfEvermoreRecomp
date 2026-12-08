@@ -15,7 +15,7 @@
  * - Compiled C ASM:   296 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   9.9x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      c2238472e2ef4c39
+ * - Rating Hash:      403281226d0e46a9
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -29,6 +29,7 @@ SOE_BIND(update_entity_physics, 0x8096BB, RTL) {
     x = wram_u16(0x5127);
 
     for (;;) {
+        SOE_AT(0x96C4);   /* the loop head: without it the walk to the JSL takes the BMI back to the last $96ED mark */
         status = wram_u16((uint16_t)(x + 0x0004));
         if ((status & 0x8000u) == 0) {
             dp_u16(r, 0x02) = wram_u16((uint16_t)(x + 0x0006));

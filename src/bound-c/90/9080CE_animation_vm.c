@@ -9,10 +9,10 @@
  * - Target Routine:   anim_vm_tick ($9080CE) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  36 instructions (71 bytes)
- * - Compiled C ASM:   392 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   10.9x instructions vs ROM
+ * - Compiled C ASM:   403 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   11.2x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      bd83dc9669cb40f8
+ * - Rating Hash:      e6538dae7cac4f96
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -51,7 +51,10 @@ void anim_vm_tick_bind(soe_regs r) {
         uint8_t cmd = LONG8(bus_pc);
         DP16(r, ANIM_PC_DP) = (uint16_t)(DP16(r, ANIM_PC_DP) + 1u);
         if (!first) {
-            SOE_AT(0x80F9);            /* BNE here, or INC $5E falling in: the same block either way */
+            if ((DP16(r, ANIM_PC_DP) & 0x00FFu) == 0u) {
+                SOE_AT(0x80F7);        /* INC $5D wrapped: the BNE falls through to INC $5E */
+            }
+            SOE_AT(0x80F9);
         }
         first = false;
 

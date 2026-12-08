@@ -175,7 +175,11 @@ itself is never edited for the recomp. Most bindings are generated (below, "Gene
 A binding must not be told apart from the ROM routine, so the helper runs the C only when it can prove that:
 - **Nothing observable inside it.** The C runs in one step, so the routine must end before the slice's deadline
   (`soe_frame_driver_deadline()`), or cross only a DRAM refresh stop: the frame driver charges refreshes after
-  the slice from the points it crossed, which a WRAM-only routine cannot tell apart. Then it must still end before
+  the slice from the points it crossed, which a WRAM-only routine cannot tell apart. A C that does I/O or calls ROM
+  code pays the refreshes crossed so far first (`soe_frame_driver_settle_refresh()` in `io_begin` and `call_rom`): a
+  DMA aligns to the absolute clock and a callee's I/O would otherwise run early by the refreshes not yet charged
+  (`load_up_to_7_tile_families_from_map_palette`, 2026-12-07: four refreshes behind, one DMA alignment off for good).
+  The deadline check counts the refreshes a run will cross in (40 clocks per 1,324 of the bound). Then it must still end before
   the next stop that is not a refresh (`soe_frame_driver_hard_deadline()`: the field end, a watched step, an
   interrupt run's end), with no IRQ possible (the driver takes IRQs between slices). Otherwise the ROM bytes run:
   the helper does the first instruction and yields at the second, a compiled root (`body=` on the `hle` line,
@@ -221,10 +225,19 @@ compile (`src/soe_leaves.cmake`) and the `hle <pc24> HleLeaf_<name> body=<pc24>`
 entry) or one that loops without a `bound=` in `bindings.txt`. The bound is the routine's instructions × 10 cycles × 8 clocks,
 callees included except those the C runs as ROM code (`soe_call_*`, checked again after each call); a loop's is measured
 (`SOE_HLE_MEASURE=1`, a probe that ignores the deadline, then the stats' "longest N clocks") and set by hand with a margin.
+"Longest" is the C's longest stretch on the master clock between its entry, its calls and its return, I/O and DMA included
+(before 2026-12-07 it counted only the walk after the last I/O or call, `soe_cost_take` restarts it: bounds of I/O rows were
+up to 80x too small). `SOE_HLE_BOUND=<name>=<clocks>,…` overrides a bound for one run (diagnosing a parked row without a build).
 `bound=999999` binds a routine that never fits a slice, safe until measured.
 
-The C runs at the row's A width, 16-bit X, binary mode, D in low WRAM, DB `$7E`/`$7F` when the row says so, and when its bound
-fits; otherwise the helper yields at the entry and the ROM code runs (interpreted from the entry: no generic `first` yet).
+The C runs at the row's A width, 16-bit X, binary mode, D in low WRAM, DB `$7E`/`$7F` when the row says so (`wdb`), a
+system bank when it reaches I/O or an unmapped address through DB (`sdb`), and when its bound fits. everscript-vscode's
+manifest sets `wdb` only for operands DB could move into `$2000-$7FFF`: `abs,X`/`abs,Y` on a base below `$2000` are left to
+`soe_bus`, which stops loudly should an index get there, and code behind a callee's own `PHB; PHK; PLB` or a `soe_call_*`
+does not count. `y_ptr_span` (an `abs,Y` pointer nothing changes) admits a system-bank DB when Y + span ≤ `$2000`;
+`db_risky` names what keeps a row gated. Otherwise the helper yields at the entry and the ROM code runs (interpreted from the
+entry: no generic `first` yet). With `SOE_HLE_LOG=1` a run that leaves at a call says why: "callee yielded" (the slice's
+deadline, often a refresh stop the C crossed, came inside the ROM callee) or "no time after a call".
 At the RTL the helper puts back the S the routine was entered with (a call leaves `cpu->S` where the C's pushes put it) and
 aborts when the walk's S disagrees. `SOE_HLE_STATS` flags a row whose path went past its bound ("PAST ITS BOUND");
 `SOE_HLE_ONLY=<name>,…` admits only those rows, for bisecting without a rebuild (`tools/compare/bindings-proof.mts bisect`).
@@ -242,7 +255,10 @@ at the asm's instruction for that address, the path before it is charged, and th
 runs one (`interp_bridge_aot_io_begin`, the paced bus access, `_end`). The walk models every opcode the game's code uses but
 `BRK`, `COP`, `RTI`, `WAI`, `STP`, `XCE` and `WDM`; indirect jumps follow the pointer in memory (`JSR (abs,x)` with an unknown X
 goes to the next mark), block moves need A, X and Y known. Not covered: a routine whose C has no `SOE_AT` marks (the manifest's
-blockers), and C that changes S itself. `SOE_HLE_LOG=1` prints each C run (frame counter: enter, done or left at a call).
+blockers), and C that changes S itself. `SOE_HLE_LOG=1` prints each C run (frame counter: enter, done or left at a call); `SOE_HLE_LOG=2` also every entry of a generic
+row, admitted or not, with the master clock and registers: diff a run with `SOE_HLE_ONLY=none` against one with the row to
+find the first entry where time parts. The marks themselves are proven in everscript-vscode (`tools/c-to-rom/walk-check.mts`,
+gate G1w): the walk replayed over the ROM's path from G1's entry states.
 
 The C is always compiled in (`soe_reference_c` also compiles every other file the manifest names, gate G0, never linked).
 `SOE_HLE_STATS=1` counts both paths; `SOE_HLE_MUTATE=<helper's name>` (`1`: all) is the control that shows the sync replays

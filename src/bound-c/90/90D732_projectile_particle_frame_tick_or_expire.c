@@ -12,7 +12,7 @@
  * - Compiled C ASM:   445 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   37.1x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      6f3b04ba83056bb9
+ * - Rating Hash:      b43f27ba1e69d9cd
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -33,6 +33,7 @@ void projectile_particle_frame_tick_or_expire_bind(soe_regs r) {
         soe_carry(r, false);
         return;
     }
+    SOE_AT(0xD739);   /* the BCS falls through; the BPL below has the same target */
     uint16_t ttl = (uint16_t)(ABSI16(r, 0x0ECFu, r->x) - 1u);
     ABSI16(r, 0x0ECFu, r->x) = ttl;
     soe_nz16(r, ttl);

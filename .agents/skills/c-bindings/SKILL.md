@@ -51,7 +51,9 @@ the stepped raycast, the RNG's combat-mod hook and the mod hook points. Do not a
 - `ABS16`, `DP16`, `LONG16` are macros that evaluate their arguments more than once: store an index in a local first.
   `ROM8/16` are functions.
 - A DB-relative operand (`LDA $0E94`) must be `ABS16(r, 0x0E94)`, not `RAM16(0x0E94)`: with DB `$7F` they differ. The
-  manifest sets `wdb` (DB `$7E`/`$7F` only) for any DB-relative operand in the routine or its callees.
+  manifest sets `wdb` (DB `$7E`/`$7F` only) for a DB-relative operand DB could move into `$2000-$7FFF` (`db_risky` lists
+  them); `y_ptr_span` and `sdb` are the other gates (`docs/game-rtl.md`, generic bindings). A store the game makes through
+  DB into an unmapped address is a dead write: the C does it through `soe_io_*` (`screen_shake_init_*`, DB `$90`).
 - `TDC` is `r->a = r->d`, not 0.
 - A callee that yields hands the rest of the routine to the ROM ("left to the ROM at a call" in the stats): not a
   failure, but a routine that is always left there never proves its C after the call.
@@ -59,6 +61,11 @@ the stepped raycast, the RNG's combat-mod hook and the mod hook points. Do not a
 - Never use replay 03 (it does not sync). Iterate with replay 01; run 02 (ctest) before committing a batch.
 - "Used" means the C ran: `run-stats.mts --stats` counts "N in C (M across a refresh stop)", both are runs. A row can be
   bound and never run: parked (`bound=999999`), declined on every entry ("declined: DB"), or never entered.
+- A desync with only stack bytes below S different is timing: diff `SOE_HLE_LOG=2` (every row entry, master clock) without
+  and with the row; `SNESRECOMP_CYC_WATCH=<lo>-<hi>` gives the start clock of each I/O instruction in both runs. Marks are
+  proven in everscript-vscode first (`walk-check.mts`, `--explain`). Stack bytes the ROM pushes from a register the walk
+  lost (loaded from memory in a C callee) need `SOE_PUSH` in the C (the raycast's `PHX; PHY`, replay 02 key 13800).
+- `SOE_HLE_BOUND=<name>=<clocks>` admits a parked row for one run, no build needed.
 - `SOE_HLE_MEASURE=1` runs parked rows for the first time: an abort there is usually the C's marks. It is not exact; judge
   bounds in the exact replays afterwards ("PAST ITS BOUND": measure mode may have seen only short paths).
 

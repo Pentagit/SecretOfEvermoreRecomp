@@ -25,7 +25,7 @@
  * - Compiled C ASM:   42 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   1.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      9065a514ce1a5670
+ * - Rating Hash:      d9fc8eeb33ea5589
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -273,6 +273,8 @@ bool raycast_start(soe_regs r, RaycastLoop SOE_FAR *l)
     }
     SOE_AT(0x9F0F);
     r->y = steps;
+    SOE_PUSH(0x9F12, direction);                             /* PHX, PHY: the walk lost A in the caller's direction C */
+    SOE_PUSH(0x9F13, steps);
     l->direction = direction;
     l->steps = steps;
     a = (uint16_t)((DP16(r, 0x66) & 0xFF00) | ABS16(r, 0x08EE));

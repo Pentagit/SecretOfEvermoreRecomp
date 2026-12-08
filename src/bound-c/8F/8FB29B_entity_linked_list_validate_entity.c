@@ -21,7 +21,7 @@
  * - Compiled C ASM:   267 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   15.7x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      6452927555c869b7
+ * - Rating Hash:      82757f6b6d8a21a7
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -41,7 +41,9 @@ SOE_BIND(entity_linked_list_validate_entity, 0x8FB29B, RTS)
         soe_stp();
         return;
     }
-    for (;;) {                                               /* $B2A1 */
+    for (;;) {
+        SOE_AT(0xB2A1);   /* at the top: the entry falls into $B2A1, so a mark at the end of the body would stand for
+                           * that fall-in and the walk would charge one pass too few */
         soe_cmp16(r, curr, target);                          /* CPY $4C */
         if (curr == target) {
             SOE_AT(0xB2AC);
@@ -53,10 +55,10 @@ SOE_BIND(entity_linked_list_validate_entity, 0x8FB29B, RTS)
         r->y = curr;
         soe_nz16(r, curr);
         if (curr == 0) {                                     /* $4C is not in the list: BRK */
+            SOE_AT(0xB2AB);
             soe_stp();
             return;
         }
-        SOE_AT(0xB2A1);
     }
 
     ABSI16(r, 0x005E, prev) = ABSI16(r, 0x005E, curr);       /* prev->next = curr->next */

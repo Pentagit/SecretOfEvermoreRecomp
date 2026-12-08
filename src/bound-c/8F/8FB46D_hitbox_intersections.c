@@ -12,19 +12,18 @@
  * - Compiled C ASM:   239 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   8.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      d49034f43ec25d85
+ * - Rating Hash:      59c4a16d560de343
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
 
 SOE_BIND(entity_collision_check, 0x8FB46D, RTL);
 
-static uint16_t abs_diff16(uint16_t a, uint16_t b) {
-    uint16_t d = (uint16_t)(a - b);
-    if (d & 0x8000u) {
-        d = (uint16_t)((uint16_t)(d - 1u) ^ 0xFFFFu);
-    }
-    return d;
+/* SBC; BPL join; DEC A; EOR #$FFFF; join: the magnitude of a negative difference. Each caller marks the DEC when the
+ * BPL falls through: the walk takes a branch whenever its target is the next mark, so a mark at the join alone would
+ * charge the short path every time. */
+static uint16_t magnitude_of_negative(uint16_t d) {
+    return (uint16_t)((uint16_t)(d - 1u) ^ 0xFFFFu);
 }
 
 static bool check_entity_pair(soe_regs r, uint16_t saved_elev) {
@@ -41,8 +40,10 @@ static bool check_entity_pair(soe_regs r, uint16_t saved_elev) {
     uint16_t sum_r = soe_adc16(r, other_r, DP16(r, 0x16u));
     DP16(r, 0x18u) = sum_r;
 
-    uint16_t dy2 = (uint16_t)(abs_diff16(ABSI16(r, 0x001Cu, r->y), DP16(r, 0x48u)) << 1);
-    SOE_AT(0xB4C5);                    /* BPL here, or DEC/EOR falling in: the same block either way */
+    uint16_t dy = (uint16_t)(ABSI16(r, 0x001Cu, r->y) - DP16(r, 0x48u));
+    if (dy & 0x8000u) { SOE_AT(0xB4C1); dy = magnitude_of_negative(dy); }
+    uint16_t dy2 = (uint16_t)(dy << 1);
+    SOE_AT(0xB4C5);
     r->a = dy2;
     soe_cmp16(r, dy2, sum_r);
     if (r->p & SOE_C) {
@@ -50,7 +51,8 @@ static bool check_entity_pair(soe_regs r, uint16_t saved_elev) {
         return false;
     }
 
-    uint16_t dx = abs_diff16(ABSI16(r, 0x001Au, r->y), DP16(r, 0x46u));
+    uint16_t dx = (uint16_t)(ABSI16(r, 0x001Au, r->y) - DP16(r, 0x46u));
+    if (dx & 0x8000u) { SOE_AT(0xB4D2); dx = magnitude_of_negative(dx); }
     SOE_AT(0xB4D6);
     r->a = dx;
     soe_cmp16(r, dx, sum_r);
@@ -59,7 +61,8 @@ static bool check_entity_pair(soe_regs r, uint16_t saved_elev) {
         return false;
     }
 
-    uint16_t dz = abs_diff16(ABSI16(r, 0x001Eu, r->y), saved_elev);
+    uint16_t dz = (uint16_t)(ABSI16(r, 0x001Eu, r->y) - saved_elev);
+    if (dz & 0x8000u) { SOE_AT(0xB4E2); dz = magnitude_of_negative(dz); }
     SOE_AT(0xB4E6);
     r->a = dz;
     soe_cmp16(r, dz, 0x0230u);
@@ -86,7 +89,9 @@ static bool check_entity_pair(soe_regs r, uint16_t saved_elev) {
 
     SOE_AT(0xB4FD);
     r->x = DP16(r, 0x4Cu);
-    uint16_t cur_dy2 = (uint16_t)(abs_diff16(ABSI16(r, 0x001Cu, r->y), ABSI16(r, 0x001Cu, r->x)) << 1);
+    uint16_t cur_dy = (uint16_t)(ABSI16(r, 0x001Cu, r->y) - ABSI16(r, 0x001Cu, r->x));
+    if (cur_dy & 0x8000u) { SOE_AT(0xB508); cur_dy = magnitude_of_negative(cur_dy); }
+    uint16_t cur_dy2 = (uint16_t)(cur_dy << 1);
     SOE_AT(0xB50C);
     r->a = cur_dy2;
     soe_cmp16(r, cur_dy2, sum_r);
@@ -98,7 +103,8 @@ static bool check_entity_pair(soe_regs r, uint16_t saved_elev) {
         return true;
     }
 
-    uint16_t cur_dx = abs_diff16(ABSI16(r, 0x001Au, r->y), ABSI16(r, 0x001Au, r->x));
+    uint16_t cur_dx = (uint16_t)(ABSI16(r, 0x001Au, r->y) - ABSI16(r, 0x001Au, r->x));
+    if (cur_dx & 0x8000u) { SOE_AT(0xB51A); cur_dx = magnitude_of_negative(cur_dx); }
     SOE_AT(0xB51E);
     r->a = cur_dx;
     soe_cmp16(r, cur_dx, sum_r);

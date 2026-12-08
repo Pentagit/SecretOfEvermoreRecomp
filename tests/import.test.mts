@@ -72,8 +72,8 @@ test('bindings: a row, an hle line and the file per selected name; blockers, loo
     const sel = parseSelection('# c\ndog\nloop bound=900  # measured\nnoloop\nblocked\nghost\n');
     const g = generate([row({}), row({ name: 'loop', entry: '90A000', body: '90A002', ret: 'RTS', m8: true, wdb: false, bound: null, file: 'reconstructed-c/90/90A000_loop.c' }),
         row({ name: 'noloop', bound: null }), row({ name: 'blocked', blockers: ['3 branches and no SOE_AT marks'] })], sel);
-    assert.ok(g.inc.includes('X(LEAF_DOG, dog, 0xAB92, 0xAB94, true, false, false, true, false, 3200)'));
-    assert.ok(g.inc.includes('X(LEAF_LOOP, loop, 0xA000, 0xA002, false, true, false, false, false, 900)'));
+    assert.ok(g.inc.includes('X(LEAF_DOG, dog, 0xAB92, 0xAB94, true, false, false, true, false, 0, 3200)'));
+    assert.ok(g.inc.includes('X(LEAF_LOOP, loop, 0xA000, 0xA002, false, true, false, false, false, 0, 900)'));
     assert.deepStrictEqual(g.hle.map(l => l.split(' ').slice(0, 4).join(' ')), ['hle 8FAB92 HleLeaf_dog body=8FAB94', 'hle 90A000 HleLeaf_loop body=90A002']);
     assert.ok(g.hle[1].endsWith('(measured)'));
     assert.ok(g.cmake.includes('set(SOE_GENERIC_C\n    8F/8FAB92_dog.c\n    90/90A000_loop.c)'));

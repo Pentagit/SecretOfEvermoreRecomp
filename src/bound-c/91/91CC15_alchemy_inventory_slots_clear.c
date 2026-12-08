@@ -11,10 +11,10 @@
  * - Target Routine:   alchemy_inventory_slots_clear ($91CC15) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  8 instructions (16 bytes)
- * - Compiled C ASM:   102 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   12.8x instructions vs ROM
+ * - Compiled C ASM:   104 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   13.0x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      75f6afac8ac69a21
+ * - Rating Hash:      3fb5281b545178c9
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -32,12 +32,10 @@ SOE_BIND(alchemy_inventory_slots_clear, 0x91CC15, RTL)
     SOE_AT(0xCC18);
     r->p |= SOE_M;
 
-    SOE_AT(0xCC1A);
-    soe_set_a8(r, 0xFF);
-    soe_nz8(r, 0xFF);
-
     do {
-        SOE_AT(0xCC1C);
+        SOE_AT(0xCC1A);                 /* the BPL goes back to the LDA #$FF */
+        soe_set_a8(r, 0xFF);
+        soe_nz8(r, 0xFF);
         ABS8(r, (uint16_t)(0x0AD2 + x)) = 0xFF;
 
         SOE_AT(0xCC1F);

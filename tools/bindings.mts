@@ -21,7 +21,7 @@ export const HLE_END = '# <<< generic C bindings';
 
 export interface ManifestRow {
     name: string; file: string; entry: string; body: string; ret: 'RTL' | 'RTS';
-    m8: boolean | null; x8: boolean | null; wdb: boolean; sdb?: boolean; bound: number | null; blockers: string[];
+    m8: boolean | null; x8: boolean | null; wdb: boolean; sdb?: boolean; y_ptr_span?: number; bound: number | null; blockers: string[];
     /** Other bindings whose C this C calls directly: their files are compiled with it. */
     c_deps?: string[];
 }
@@ -73,7 +73,7 @@ export function generate(manifest: ManifestRow[], selection: Selected[], hand: M
         const e = parseInt(r.entry, 16), b = parseInt(r.body, 16);
         const id = 'LEAF_' + r.name.toUpperCase();
         const h4 = (v: number) => '0x' + (v & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
-        rows.push(`    X(${id}, ${r.name}, ${h4(e)}, ${h4(b)}, ${r.ret === 'RTL'}, ${!!r.m8}, ${!!r.x8}, ${r.wdb}, ${!!r.sdb}, ${bound})`);
+        rows.push(`    X(${id}, ${r.name}, ${h4(e)}, ${h4(b)}, ${r.ret === 'RTL'}, ${!!r.m8}, ${!!r.x8}, ${r.wdb}, ${!!r.sdb}, ${r.y_ptr_span ?? 0}, ${bound})`);
         hle.push(`hle ${r.entry} HleLeaf_${r.name} body=${r.body} ${r.name}, reconstructed-c/${r.file.replace(/^reconstructed-c\//, '')}`
             + `; generic binding, C when it fits before the slice deadline${s.note ? ' (' + s.note + ')' : ''}`);
         files.add(r.file.replace(/^reconstructed-c\//, ''));

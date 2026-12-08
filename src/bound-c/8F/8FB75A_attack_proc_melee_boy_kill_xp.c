@@ -12,7 +12,7 @@
  * - Compiled C ASM:   140 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   10.8x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      61c6462142f3981d
+ * - Rating Hash:      18f47fe7dce9d35d
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -30,6 +30,7 @@ void attack_proc_melee_boy_kill_xp_bind(soe_regs r) {
         r->a = hp;
         soe_nz16(r, hp);
         if (hp != 0u) {
+            SOE_AT(0xB771);   /* the BEQ falls through; the BMI below has the same target */
             r->p |= SOE_C;
             uint16_t diff = soe_sbc16(r, hp, ABSI16(r, 0x002Au, r->y));
             r->a = diff;

@@ -127,6 +127,13 @@ static uint32_t indexed(uint32_t base24, bool known, bool guessed, uint16_t inde
     const bool low_half = bank != 0x7E && bank != 0x7F && !(bank & 0x40) && off < 0x8000;
     return known || (guessed && low_half) ? ((base24 + index) & 0xFFFFFFu) : base24;
 }
+/* The extra cycle of an indexed read: always with a 16-bit index, with an 8-bit one only when base + index leaves the
+ * base's page (a store always takes it; the callers add that). An 8-bit index the walk does not know stops it. */
+static unsigned page_cross(uint16_t base, bool known, uint16_t index, uint32_t pc) {
+    if (s_t.x16) return 1;
+    if (!known) stop_at("8-bit index: its page cross needs the index", pc);
+    return ((base & 0xFF) + (index & 0xFF)) > 0xFF ? 1u : 0u;
+}
 /* The read/write group: ORA AND EOR ADC STA LDA CMP SBC by the low bits of the opcode. */
 static void alu(uint8_t op, uint32_t pc, unsigned w) {
     const bool store = (op & 0xE0) == 0x80;
@@ -150,8 +157,7 @@ static void alu(uint8_t op, uint32_t pc, unsigned w) {
     case 0x0D: step(4 + m, 3); data(db | rom16(pc + 1), w); break;                       /* abs */
     case 0x0F: step(5 + m, 4); data(rom16(pc + 1) | (uint32_t)rom8(pc + 3) << 16, w); break;   /* long */
     case 0x11:                                                                           /* (dp),y */
-        if (!s_t.x16 && !store) stop_at("8-bit index: its page cross needs the index", pc);
-        step(6 + m + dl(), 2); wram(2);
+        step(5 + m + dl() + (store ? 1u : page_cross(dp_word(rom8(pc + 1)), s_t.ky, s_t.y, pc)), 2); wram(2);
         if (s_t.ky) data(((db | dp_word(rom8(pc + 1))) + s_t.y) & 0xFFFFFFu, w); else wram(w);
         break;
     case 0x12: step(5 + m + dl(), 2); wram(2); data(db | dp_word(rom8(pc + 1)), w); break;   /* (dp) */
@@ -164,8 +170,8 @@ static void alu(uint8_t op, uint32_t pc, unsigned w) {
     }
     case 0x15: step(4 + m + dl(), 2); wram(w); break;                                    /* dp,x */
     case 0x19: case 0x1D:                                                                /* abs,y abs,x */
-        if (!s_t.x16 && !store) stop_at("8-bit index: its page cross needs the index", pc);
-        step(5 + m, 3);
+        step(4 + m + (store ? 1u : (op & 0x1F) == 0x19 ? page_cross(rom16(pc + 1), s_t.ky, s_t.y, pc)
+                                                       : page_cross(rom16(pc + 1), s_t.kx, s_t.x, pc)), 3);
         data((op & 0x1F) == 0x19 ? indexed(db | rom16(pc + 1), s_t.ky, s_t.gy, s_t.y) : indexed(db | rom16(pc + 1), s_t.kx, s_t.gx, s_t.x), w);
         break;
     case 0x1F: step(5 + m, 4); data(indexed(rom16(pc + 1) | (uint32_t)rom8(pc + 3) << 16, s_t.kx, s_t.gx, s_t.x), w); break;   /* long,x */
@@ -319,8 +325,7 @@ other:
     case 0xAE: case 0xAC: case 0x8E: case 0x8C: case 0xEC: case 0xCC:                    /* the same, abs */
         step(4 + xw - 1, 3); data(db | rom16(pc + 1), xw); break;
     case 0xBC: case 0xBE:                                                                /* LDY abs,x LDX abs,y */
-        if (!s_t.x16) stop_at("8-bit index: its page cross needs the index", pc);
-        step(5 + xw - 1, 3);
+        step(4 + xw - 1 + (op == 0xBC ? page_cross(rom16(pc + 1), s_t.kx, s_t.x, pc) : page_cross(rom16(pc + 1), s_t.ky, s_t.y, pc)), 3);
         data(op == 0xBC ? indexed(db | rom16(pc + 1), s_t.kx, s_t.gx, s_t.x) : indexed(db | rom16(pc + 1), s_t.ky, s_t.gy, s_t.y), xw); break;
     case 0x24: step(3 + w - 1 + dl(), 2); wram(w); break;                                /* BIT dp */
     case 0x2C: step(4 + w - 1, 3); data(db | rom16(pc + 1), w); break;                   /* BIT abs */
@@ -331,8 +336,7 @@ other:
         step(4 + xw - 1 + dl(), 2); wram(xw); break;
     case 0x34: step(4 + w - 1 + dl(), 2); wram(w); break;                                /* BIT dp,x */
     case 0x3C:                                                                           /* BIT abs,x */
-        if (!s_t.x16) stop_at("8-bit index: its page cross needs the index", pc);
-        step(5 + w - 1, 3); data(indexed(db | rom16(pc + 1), s_t.kx, s_t.gx, s_t.x), w); break;
+        step(4 + w - 1 + page_cross(rom16(pc + 1), s_t.kx, s_t.x, pc), 3); data(indexed(db | rom16(pc + 1), s_t.kx, s_t.gx, s_t.x), w); break;
     case 0x16: case 0x36: case 0x56: case 0x76: case 0xD6: case 0xF6:                    /* RMW dp,x */
         step(6 + 2 * (w - 1) + dl(), 2); wram(2 * w); break;
     case 0x9C: step(4 + w - 1, 3); data(db | rom16(pc + 1), w); break;                   /* STZ abs */
