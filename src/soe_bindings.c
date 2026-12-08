@@ -195,6 +195,25 @@ static RecompReturn leave_rts(CpuState *cpu) {
         return interp_bridge_lle_yield_unwind(cpu, (uint32_t)cpu->PB << 16 | rpc);
     return RECOMP_RETURN_NORMAL;
 }
+#ifdef SOE_RECONSTRUCTED_C
+/* The generic helper returns RECOMP_RETURN_NORMAL to the host code that called it, which is right only when the frame
+ * its RTL/RTS pops is that call's: pushed by a JSL/JSR to this routine (the bytes before the return address), or the
+ * entry frame of the compiled routine that jumped here (a JMP/JML tail shares its caller's frame). Anything else (ai_keep_going
+ * pops its own JSR frame and jumps to entity_anim_set_walk, whose RTL then returns from ai_wander) is a non-local return:
+ * generated code resolves it against the live frames, which needs to know whether the helper was entered by a tail (its
+ * framework wrapper drops that), so the ROM's own RTL/RTS takes it instead (leave_by_rom_return). */
+static bool return_paired(const CpuState *cpu, uint16_t s0, bool rtl, uint16_t entry) {
+    const uint16_t ret = (uint16_t)(g_ram[(uint16_t)(s0 + 1)] | g_ram[(uint16_t)(s0 + 2)] << 8);   /* the call's last byte */
+    const uint32_t bank = rtl ? (uint32_t)g_ram[(uint16_t)(s0 + 3)] << 16 : (uint32_t)cpu->PB << 16;
+    const uint32_t op = bank | (uint16_t)(ret - (rtl ? 3 : 2));
+    const uint8_t code = soe_bus_rom8(op);
+    const uint16_t target = (uint16_t)(soe_bus_rom8((op + 1) & 0xFFFFFFu) | soe_bus_rom8((op + 2) & 0xFFFFFFu) << 8);
+    if (rtl ? code == 0x22 && target == entry : (code == 0x20 && target == entry) || code == 0xFC) return true;
+    uint16_t es; uint8_t hrv; int tail;   /* the compiled frame right under this helper's wrapper */
+    if (g_recomp_stack_top >= 2 && cpu_entry_frame(g_recomp_stack_top - 2, &es, &hrv, &tail)) return es == s0;
+    return true;                          /* under the interpreter: leave_rtl's own checks, as before */
+}
+#endif
 static void set_nz16(CpuState *cpu, uint16_t v) {
     cpu->P = (uint8_t)((cpu->P & ~(CPU_P_N | CPU_P_Z)) | (v ? 0 : CPU_P_Z) | (v & 0x8000 ? CPU_P_N : 0));
 }
@@ -1702,6 +1721,32 @@ void soe_stp(void) {
     }
     c_leave(interp_bridge_lle_yield_unwind(cpu, (uint32_t)cpu->PB << 16 | (pc & 0xFFFF)));
 }
+/* TCS from C (soe.h soe_tcs: S onto a stack the routine did not enter on). The walk moves S at the asm's TCS and the C
+ * goes on on that stack; its RTL then returns through a frame no compiled caller pushed, so the helper hands the ROM's
+ * own RTL the return (leave_by_rom_return), as generated code's non-local return would take it. */
+void soe_tcs(uint32_t at, soe_regs r) {
+    if (!s_run) { fprintf(stderr, "soe_bindings: TCS from C outside the generic helper (SOE_LEAVES)\n"); abort(); }
+    soe_cost_tcs((uint16_t)at, r->a);
+}
+/* The C's return handed to the ROM: its path up to the routine's own RTL/RTS is charged, then the ROM code runs that
+ * return, as generated code takes a return it cannot pair with its host caller (leave_rtl_paired). */
+static void leave_by_rom_return(CRun *run, const soe_regs_t *r, const char *why) {
+    CpuState *cpu = run->cpu;
+    const uint32_t pc = soe_cost_to_return();
+    SoeCostTrace t;
+    soe_cost_take(&t);
+    const Cost c = { t.cycles, t.fetches, t.data };
+    charge(cpu, &c);
+    take_regs(cpu, r);
+    cpu->D = r->d; cpu->DB = r->db;
+    cpu->S = t.s;
+    if (!interp_bridge_in_lle_scheduler()) {
+        fprintf(stderr, "soe_bindings: %s: %s outside the scheduler\n", s_bind[run->which].name, why);
+        abort();
+    }
+    run_log(run->which, why);
+    c_leave(interp_bridge_lle_yield_unwind(cpu, (uint32_t)cpu->PB << 16 | (pc & 0xFFFF)));
+}
 void soe_call_rtl(uint32_t target, soe_regs r) { call_rom(target, r); }
 void soe_call_rts(uint32_t target, soe_regs r) { call_rom(target, r); }
 
@@ -1806,6 +1851,9 @@ static RecompReturn hle_leaf(CpuState *cpu, int which, const Leaf *leaf, void (*
         static uint8_t *snap;                     /* the mutation control: the C's WRAM writes are dropped */
         if (s_bind[which].mutate) { if (!snap) snap = malloc(0x20000); memcpy(snap, g_ram, 0x20000); }
         bind(&r);
+        soe_cost_save(&t);
+        if (t.moved_s) leave_by_rom_return(&run, &r, "return on a moved stack");   /* does not return */
+        if (!return_paired(cpu, entry_s, l->rtl, l->entry)) leave_by_rom_return(&run, &r, "return not to its host caller");
         soe_cost_end(&t);
         s_run = outer;
         if (s_bind[which].mutate) {               /* keep the stack page below S: what the asm's pushes leave there */

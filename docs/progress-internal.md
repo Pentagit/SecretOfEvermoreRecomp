@@ -376,6 +376,28 @@ alone; the exact replays never do it.
 Next: diagnose the 12 parked rows (`SOE_HLE_ONLY=<row>`, compare against MesenCE for the bytes, `SOE_HLE_LOG=1`), a
 replay that reaches the 26 unmeasured ones (shops, menus, saves, Mode 7), `bindings-proof.mts mutate` on 01 and 02.
 
+### Local replays (2026-12-08): four wrong rows fixed, 290 of 302 run as C
+
+Replays 01 and 02 reach no ring menu, alchemy or raptor fight. The local recordings `05-flowers-from-state`,
+`06-flowers-raptors` and `07-alchemy-boy-dog-from-state` (`tools/compare/replays/local/`, not committed) got MesenCE
+references (`compare.mts mesen --record tests/recorded/local/<name>.crc`, CRCs only, not committed), so
+`bindings-proof.mts bisect --replay local/<name>` works on them. With no generic row each is identical to MesenCE to its
+end; with all rows four broke them (bugs-and-todos.md §2): `sub_8EAD67`, `alchemy_all_slots_frame_tick`,
+`combat_attacker_attribution_bind`, `entity_anim_set_walk`. After the fixes (everscript-vscode 0.530.0 and the glue's
+`return_paired`): **05, 06 and 07 identical to MesenCE with all 302 rows**, ctest 9/9, native 99.87 % on 01, 99.88 % on 02.
+`08-mode7-from-state` differs at key 60 with no binding at all: no proof there.
+
+Rows whose C ran (`SOE_HLE_STATS`, a run left to the ROM at a call or at a non-local return included): **290 of 302**
+over 01, 02, 05, 06 and 07 (288 on 01 + 02). `sub_8EAD67` ran 19 times on 07, `mode7_flight_sprite_render` on 05-07.
+The 12 that never do:
+
+| Why | Rows |
+|---|---|
+| DB gate: SRAM reads under DB `$30`, a ring buffer under DB `$8E` | `sram_compute_checksum`, `sub_8DB481` (9,780 entries), `sram_verify_all_save_slots`, `sub_9099CE` (289) |
+| parked (`bound=999999`) | `spc700_ipl_stream_uploader`, `apu_wait_ready_timeout` (01: 360 and 420; the latter's carry fixed in 0.530.0, not re-tried), `sub_80B151`, `format_32bit_integer_to_decimal_ascii` (entered on 05-07: measure saw 238 clocks) |
+| longer than a frame between calls | `window_tilemap_buffer_init` (407,660 clocks of DMA loop before its first call) |
+| never entered on any replay | `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3` (once on `04-complete-run`, which leaves the route) |
+
 ## What it took
 
 **In snesrecomp** (branches `spc-access-cycles`, `ppu-render-reads`, `aot-bus-exact` and `aot-resume`, each on the one before;

@@ -12,10 +12,10 @@
  * - Target Routine:   alchemy_all_slots_frame_tick ($9198EE) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  32 instructions (68 bytes)
- * - Compiled C ASM:   291 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   9.1x instructions vs ROM
+ * - Compiled C ASM:   300 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   9.4x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      8a71b957b4dbabd5
+ * - Rating Hash:      670da73c23a35e8c
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -25,6 +25,7 @@ SOE_BIND(alchemy_all_slots_frame_tick, 0x9198EE, RTL)
     uint16_t y;
     uint16_t x;
     uint16_t a;
+    const uint8_t entry_db = r->db;   /* PHB; PEA $7E7E; PLB; PLB: DB $7E until the PLB at the end */
 
     SOE_AT(0x98EE);
     /* Loop 1: Animation alchemy slots */
@@ -98,7 +99,8 @@ SOE_BIND(alchemy_all_slots_frame_tick, 0x9198EE, RTL)
         break;
     }
 
-    /* Exit: PLB restores DB and sets N and Z */
+    /* Exit: PLB restores the caller's DB and sets N and Z from it */
+    r->db = entry_db;
     soe_nz8(r, r->db);
     r->a = a;
     r->y = y;

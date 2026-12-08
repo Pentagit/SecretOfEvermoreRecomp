@@ -239,7 +239,13 @@ does not count. `y_ptr_span` (an `abs,Y` pointer nothing changes) admits a syste
 entry: no generic `first` yet). With `SOE_HLE_LOG=1` a run that leaves at a call says why: "callee yielded" (the slice's
 deadline, often a refresh stop the C crossed, came inside the ROM callee) or "no time after a call".
 At the RTL the helper puts back the S the routine was entered with (a call leaves `cpu->S` where the C's pushes put it) and
-aborts when the walk's S disagrees. `SOE_HLE_STATS` flags a row whose path went past its bound ("PAST ITS BOUND");
+aborts when the walk's S disagrees. It returns `RECOMP_RETURN_NORMAL` to its host caller only when the frame the RTL/RTS
+pops is that call's: a `JSL`/`JSR` to this routine stands before the return address, or the frame is the entry frame of the
+compiled routine that jumped here (`return_paired`). Otherwise the return is non-local (`ai_keep_going` drops its own JSR frame
+and jumps to `entity_anim_set_walk`, whose RTL returns from `ai_wander`); generated code resolves that against the live frames,
+which needs to know whether the helper was entered by a tail (its framework wrapper drops that), so the C runs to the RTL and
+the ROM's own RTL takes the return (`leave_by_rom_return`, counted as "left to the ROM"). A C that moves S (`soe_tcs`: the
+asm's `TCS` onto a saved stack, `sub_8EAD67`) returns the same way. `SOE_HLE_STATS` flags a row whose path went past its bound ("PAST ITS BOUND");
 `SOE_HLE_ONLY=<name>,…` admits only those rows, for bisecting without a rebuild (`tools/compare/bindings-proof.mts bisect`).
 The rows and what each proved: [progress-internal.md](progress-internal.md), "Bound C".
 

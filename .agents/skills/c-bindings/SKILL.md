@@ -58,6 +58,9 @@ the stepped raycast, the RNG's combat-mod hook and the mod hook points. Do not a
 - A callee that yields hands the rest of the routine to the ROM ("left to the ROM at a call" in the stats): not a
   failure, but a routine that is always left there never proves its C after the call.
 - A hand-written helper whose C has `SOE_AT` marks must run it through `run_checked` (`run_c` starts no walk).
+- 01 and 02 reach no ring menu, alchemy or fight: a row only other play reaches is unproven, G1 included (its states come
+  from the no-input run). Record a MesenCE reference for a local replay (`compare.mts mesen=<rom> --replay ... --record
+  tests/recorded/local/<name>.crc`, not committed) and `bisect --replay local/<name>`: that found four wrong rows.
 - Never use replay 03 (it does not sync). Iterate with replay 01; run 02 (ctest) before committing a batch.
 - "Used" means the C ran: `run-stats.mts --stats` counts "N in C (M across a refresh stop)", both are runs. A row can be
   bound and never run: parked (`bound=999999`), declined on every entry ("declined: DB"), or never entered.

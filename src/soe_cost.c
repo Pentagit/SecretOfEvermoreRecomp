@@ -599,6 +599,28 @@ uint32_t soe_cost_to_stp(void) {
         walk_traced();
     }
 }
+void soe_cost_tcs(uint16_t pc, uint16_t a) {
+    for (int n = 0;; n++) {
+        if ((s_t.pc & 0xFFFF) == pc && rom8(s_t.pc) == 0x1B) break;
+        if (s_t.done || n > 512) stop_at("TCS not reached", s_t.pc);
+        s_t.landed = false;
+        walk_traced();
+    }
+    s_t.a = a; s_t.ka = true;
+    s_t.moved_s = true;
+    s_t.landed = false;
+    walk_traced();
+}
+uint32_t soe_cost_to_return(void) {
+    s_t.want = 0;   /* past the last mark, as soe_cost_end */
+    for (int n = 0;; n++) {
+        const uint8_t op = rom8(s_t.pc);
+        if (!s_t.depth && (op == 0x6B || op == 0x60)) return s_t.pc;
+        if (s_t.done || n > 512) stop_at("the routine's return not reached", s_t.pc);
+        s_t.landed = false;
+        walk_traced();
+    }
+}
 void soe_cost_skip(unsigned len) { g_soe_cost_insns++; s_t.pc += len; s_t.landed = true; }
 
 /* The cost so far, for a binding that charges as it goes. */

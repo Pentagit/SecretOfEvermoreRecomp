@@ -26,6 +26,7 @@ typedef struct {
     bool landed;
     uint16_t note_pc[4], note_val[4];   /* SOE_PUSH: values the C gives for pushes the walk cannot know */
     unsigned notes;   /* at s_t.pc by a returned call or an I/O step, not by walking: a mark here is reached as it is */
+    bool moved_s;     /* the C's soe_tcs: S is on another stack, the routine returns through the frame found there */
 } SoeCostTrace;
 
 void soe_cost_begin(uint32_t pc24, uint16_t d, uint8_t db, bool m16, bool x16, uint16_t s);
@@ -43,6 +44,11 @@ void soe_cost_io(uint16_t addr, uint32_t *pc, unsigned *cycles, unsigned *len, u
 void soe_cost_skip(unsigned len);
 /* Walks on to the next STP ($DB) and stops in front of it, giving its PC (soe_stp: the C reached the asm's STP). */
 uint32_t soe_cost_to_stp(void);
+/* soe_tcs from C: walks to the asm's TCS at pc (low 16 bits) and through it with A = a, so S moves where the asm's does
+ * (moved_s). Pulls, calls and pushes after it use that stack. */
+void soe_cost_tcs(uint16_t pc, uint16_t a);
+/* Walks on to the routine's own RTL/RTS (depth 0) and stops in front of it, giving its PC. */
+uint32_t soe_cost_to_return(void);
 void soe_cost_save(SoeCostTrace *out);
 void soe_cost_restore(const SoeCostTrace *in);
 void soe_cost_take(SoeCostTrace *out);

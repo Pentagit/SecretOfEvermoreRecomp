@@ -17,7 +17,7 @@
  * - Compiled C ASM:   337 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   12.0x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      65c4d65b940410db
+ * - Rating Hash:      cdcb0721c0d202cd
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -67,6 +67,7 @@ SOE_BIND(combat_attacker_attribution_bind, 0x8FC17F, RTL)
     victim_species = ABSI16(r, 0x0060, victim);
     r->a = victim_species;
     soe_nz16(r, victim_species);
+    SOE_PUSH(0xC197, victim_species);                        /* PHA: a value the walk cannot know (loaded) */
 
     SOE_AT(0xC198);
     curr = RAM16(0x3DDF);

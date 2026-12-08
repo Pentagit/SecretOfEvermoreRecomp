@@ -1126,7 +1126,7 @@
   {
    "name": "apu_wait_ready_timeout",
    "file": "reconstructed-c/8C/8C81D4_apu_wait_ready_timeout.c",
-   "source_sha1": "b9a59f286e2fbbea",
+   "source_sha1": "c18f7d26a71c4eb8",
    "entry": "8C81D4",
    "body": "8C81D6",
    "ret": "RTS",
@@ -4973,7 +4973,7 @@
   {
    "name": "sub_8EAD67",
    "file": "reconstructed-c/8E/8EAD67_sub_8EAD67.c",
-   "source_sha1": "50dcd1e3567f55a0",
+   "source_sha1": "0223ac8c47177a6a",
    "entry": "8EAD67",
    "body": "8EAD6A",
    "ret": "RTL",
@@ -8129,7 +8129,7 @@
   {
    "name": "combat_attacker_attribution_bind",
    "file": "reconstructed-c/8F/8FC17F_combat_attacker_attribution_bind.c",
-   "source_sha1": "54c0dd5b85387e5f",
+   "source_sha1": "f9a817c5f34d3442",
    "entry": "8FC17F",
    "body": "8FC181",
    "ret": "RTL",
@@ -8169,7 +8169,7 @@
     "PHY",
     "PHA"
    ],
-   "c_soe_push": 0,
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
    "blockers": []
@@ -12602,7 +12602,7 @@
   {
    "name": "alchemy_all_slots_frame_tick",
    "file": "reconstructed-c/91/9198EE_alchemy_all_slots_frame_tick.c",
-   "source_sha1": "ae19c1ff076c140c",
+   "source_sha1": "c24579181c7e2b26",
    "entry": "9198EE",
    "body": "9198EF",
    "ret": "RTL",
