@@ -410,6 +410,18 @@ waits, everscript-vscode 0.533.0; it failed replay 01 at key 360 when parked), `
 05-07 only). 01, 02, 05, 06 and 07 identical to MesenCE with all rows. `window_tilemap_buffer_init` runs 154 times on 01.
 Left: the 4 DB-gated rows, `sub_80B151` (always a non-paired return) and the 3 never entered.
 
+### DB gates in the C (2026-12-08): 298 of 302 run as C
+
+A row the manifest gates on DB may declare `SOE_DB_GATE(name)` in its C (everscript-vscode 0.534.0): its own check, at
+the entry, that its DB-relative accesses stay in WRAM, ROM or save RAM. `tools/bindings.mts` lists those rows in
+`SOE_DB_GATES` (soe_leaves.inc); `hle_leaf` asks the gate before declining on DB, and `soe_bus` serves save RAM
+(`$20-$3F/$A0-$BF:$6000-$7FFF` over `g_sram`). The four DB-gated rows run: `sram_compute_checksum`, `sub_8DB481`,
+`sram_verify_all_save_slots` (bound 1,125 a pass of the checksum loop, `SOE_AT_LOOP` at `$B481`; one verify was 439,374
+clocks) and `sub_9099CE` (bound 10,020). `leave_by_rom_return` now ends the segment it charges, so a run that returns
+through the ROM's own RTL has its length measured and checked against the bound ("PAST ITS BOUND").
+01, 02, 05, 06, 07 identical to MesenCE with all rows. Rows whose C ran: **298 of 302**. Left: `sub_80B151` (parked,
+always a non-paired return) and `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3` (no replay enters them).
+
 ## What it took
 
 **In snesrecomp** (branches `spc-access-cycles`, `ppu-render-reads`, `aot-bus-exact` and `aot-resume`, each on the one before;

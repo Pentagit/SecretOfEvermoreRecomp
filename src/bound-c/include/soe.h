@@ -70,6 +70,18 @@ void soe_push_value(uint16_t pc, uint16_t value);
 #define SOE_PUSH(pc, value) ((void)0)
 #endif
 
+/*
+ * SOE_DB_GATE(name) { ... }: the row's own proof, from its entry registers and memory, that every DB-relative access its
+ * asm makes stays in WRAM, ROM or SRAM ($20-$3F/$A0-$BF:$6000-$7FFF), never I/O. The manifest's wdb gate admits only DB
+ * $7E/$7F; the recomp also runs the C when this returns true (a save slot under DB $30, a ring buffer under DB $8E).
+ * It reads, never writes. Outside the recomp it is an unused static function.
+ */
+#ifdef SOE_COST
+#define SOE_DB_GATE(name) bool name##_db_gate(soe_regs r)
+#else
+#define SOE_DB_GATE(name) static inline bool name##_db_gate(soe_regs r)
+#endif
+
 #ifdef __CALYPSI_TARGET_65816__
 #define SOE_FAR __far
 #else

@@ -88,8 +88,8 @@
     X(LEAF_SCRIPT_OP_9A_FONT, script_op_9a_font, 0xE6CF, 0xE6D3, false, false, false, false, false, 0, 960) \
     X(LEAF_CONFIGURE_PROJECTILE_MOTION, configure_projectile_motion, 0xE81B, 0xE81F, false, false, false, false, false, 0, 2240) \
     X(LEAF_RING_MENU_LOAD_ICON_PALETTE_ATTRIBUTES, ring_menu_load_icon_palette_attributes, 0xA07F, 0xA082, true, false, false, false, false, 0, 480) \
-    X(LEAF_SRAM_COMPUTE_CHECKSUM, sram_compute_checksum, 0xB478, 0xB47B, true, false, false, true, false, 0, 999999) \
-    X(LEAF_SRAM_VERIFY_ALL_SAVE_SLOTS, sram_verify_all_save_slots, 0xC905, 0xC908, true, false, false, true, false, 0, 999999) \
+    X(LEAF_SRAM_COMPUTE_CHECKSUM, sram_compute_checksum, 0xB478, 0xB47B, true, false, false, true, false, 0, 1125) \
+    X(LEAF_SRAM_VERIFY_ALL_SAVE_SLOTS, sram_verify_all_save_slots, 0xC905, 0xC908, true, false, false, true, false, 0, 1125) \
     X(LEAF_FIELD_HUD_WEAPON_STAMINA_GAUGE_VRAM_DMA_UPLOAD, field_hud_weapon_stamina_gauge_vram_dma_upload, 0x8710, 0x8713, true, false, false, false, false, 0, 7200) \
     X(LEAF_WAYPOINT_NODE_RELEASE, waypoint_node_release, 0x9916, 0x9919, true, false, false, true, false, 0, 480) \
     X(LEAF_PROJECTILE_SPAWN_MASTER, projectile_spawn_master, 0xB094, 0xB095, true, false, false, false, false, 0, 640) \
@@ -187,7 +187,7 @@
     X(LEAF_SCRIPT_OP_42_TELEPORT_TILE, script_op_42_teleport_tile, 0xDFEE, 0xDFF2, false, false, false, true, false, 0, 2640) \
     X(LEAF_RESTORE_COLOR_MATH_SNAPSHOT, restore_color_math_snapshot, 0xE20F, 0xE211, false, false, false, false, false, 0, 1520) \
     X(LEAF_APPLY_COLOR_MATH_SETTINGS, apply_color_math_settings, 0xE247, 0xE249, false, false, false, false, false, 0, 1520) \
-    X(LEAF_SUB_8DB481, sub_8DB481, 0xB481, 0xB482, true, true, false, true, false, 0, 999999) \
+    X(LEAF_SUB_8DB481, sub_8DB481, 0xB481, 0xB482, true, true, false, true, false, 0, 1125) \
     X(LEAF_INIT_EQUIPMENT_SCREEN_SLOTS, init_equipment_screen_slots, 0x9A86, 0x9A89, true, false, false, false, false, 0, 8080) \
     X(LEAF_SUB_8E9AC3, sub_8E9AC3, 0x9AC3, 0x9AC7, true, false, false, false, false, 0, 7360) \
     X(LEAF_SUB_8E9B16, sub_8E9B16, 0x9B16, 0x9B1A, true, false, false, false, false, 0, 720) \
@@ -275,7 +275,7 @@
     X(LEAF_SCREEN_SHAKE_JITTER, screen_shake_jitter, 0x98A5, 0x98A7, true, false, false, false, true, 0, 2480) \
     X(LEAF_SCREEN_FLASH_EFFECT_TIMER_TICK, screen_flash_effect_timer_tick, 0x98ED, 0x98EF, true, false, false, false, false, 0, 160) \
     X(LEAF_ROOM_TILEMAP_LAYER2_PARALLAX_OFFSET_CALC, room_tilemap_layer2_parallax_offset_calc, 0x999C, 0x999E, false, false, false, true, true, 0, 10480) \
-    X(LEAF_SUB_9099CE, sub_9099CE, 0x99CE, 0x99D2, false, false, false, true, false, 0, 999999) \
+    X(LEAF_SUB_9099CE, sub_9099CE, 0x99CE, 0x99D2, false, false, false, true, false, 0, 10020) \
     X(LEAF_ROOM_COLLISION_WORD_FETCH_AT_PIXEL_COORDS, room_collision_word_fetch_at_pixel_coords, 0x99FB, 0x99FD, false, false, false, true, true, 0, 10240) \
     X(LEAF_SUB_909A58, sub_909A58, 0x9A58, 0x9A5B, false, false, false, false, false, 0, 1360) \
     X(LEAF_CAMERA_DEADZONE_WINDOW_FILTER, camera_deadzone_window_filter, 0x9FC9, 0x9FCA, false, false, false, false, false, 0, 1920) \
@@ -302,3 +302,9 @@
     X(LEAF_PROJECTILE_MOTION_AND_TRAIL_RENDER_TICK, projectile_motion_and_trail_render_tick, 0xDFA9, 0xDFAA, false, false, false, true, false, 0, 1040) \
     X(LEAF_RENDER_ALCHEMY_PARTICLE_SPRAY_TO_OAM, render_alchemy_particle_spray_to_oam, 0xCB9A, 0xCB9D, true, false, false, false, false, 0, 240) \
     X(LEAF_SPELL_PROJECTILE_POLAR_TO_CARTESIAN_TRAJECTORY_CALC, spell_projectile_polar_to_cartesian_trajectory_calc, 0xCBB1, 0xCBB3, true, false, false, false, false, 0, 20880)
+/* Rows whose C declares SOE_DB_GATE(name): admitted under a DB outside $7E/$7F when name_db_gate says so. */
+#define SOE_DB_GATES(X) \
+    X(LEAF_SRAM_COMPUTE_CHECKSUM, sram_compute_checksum) \
+    X(LEAF_SRAM_VERIFY_ALL_SAVE_SLOTS, sram_verify_all_save_slots) \
+    X(LEAF_SUB_8DB481, sub_8DB481) \
+    X(LEAF_SUB_9099CE, sub_9099CE)

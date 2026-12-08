@@ -94,8 +94,8 @@ add_entity_hp
 script_op_9a_font
 configure_projectile_motion
 ring_menu_load_icon_palette_attributes
-sram_compute_checksum bound=999999
-sram_verify_all_save_slots bound=999999
+sram_compute_checksum bound=1125  # 2026-12-08: SOE_DB_GATE (a save slot under DB $30, soe_bus serves SRAM) and a bound per pass (SOE_AT_LOOP at $B481); never entered on its own on 01+02 (sram_verify_all_save_slots runs it in C): its longest pass, 750 clocks, x1.5
+sram_verify_all_save_slots bound=1125  # 2026-12-08: SOE_DB_GATE (its checksum reads run under the DB $30 it sets) and the checksum loop bound per pass; longest pass 750 clocks on 01+02 (SOE_HLE_MEASURE), x1.5; one run was 439,374 clocks before
 field_hud_weapon_stamina_gauge_vram_dma_upload
 waypoint_node_release
 projectile_spawn_master
@@ -197,7 +197,7 @@ script_op_5d_set_object_state_by_flag
 script_op_42_teleport_tile
 restore_color_math_snapshot
 apply_color_math_settings
-sub_8DB481 bound=999999
+sub_8DB481 bound=1125  # 2026-12-08: the checksum loop entered at $B481, SOE_DB_GATE and SOE_AT_LOOP as sram_compute_checksum; never entered on its own on 01+02: the same loop's longest pass, 750 clocks, x1.5
 init_equipment_screen_slots bound=8080  # 2026-12-08: longest 5334 clocks on 01+02 (SOE_HLE_MEASURE), x1.5; was parked (DB gate, never measured)
 sub_8E9AC3 bound=7360  # 2026-12-08: longest 4882 clocks on 01+02, alone (SOE_HLE_MEASURE), x1.5; was parked (DB gate, never measured)
 sub_8E9B16 bound=720  # measured 2026-12-06: longest 452 clocks over 4 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
@@ -285,7 +285,7 @@ tile_property_at_pixel_xy
 screen_shake_jitter
 screen_flash_effect_timer_tick bound=160  # measured 2026-12-06: longest 88 clocks over 22087 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 room_tilemap_layer2_parallax_offset_calc bound=10480  # measured 2026-12-06: longest 6978 clocks over 44174 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
-sub_9099CE bound=999999
+sub_9099CE bound=10020  # 2026-12-08: SOE_DB_GATE (a ring buffer [$2E, $30) below $2000 under a system-bank DB); longest 6680 clocks on 02 (SOE_HLE_MEASURE, SOE_HLE_ONLY), x1.5
 room_collision_word_fetch_at_pixel_coords bound=10240  # measured 2026-12-06: longest 6804 clocks over 44174 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 sub_909A58
 camera_deadzone_window_filter

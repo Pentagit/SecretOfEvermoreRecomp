@@ -21,6 +21,10 @@
 
 void sram_compute_checksum_bind(soe_regs r);
 
+/* Its only DB-relative reads are the checksum's, under the DB $30 it sets itself, over the four slots from $30:6004:
+ * save RAM whatever DB the caller had. */
+SOE_DB_GATE(sram_verify_all_save_slots) { (void)r; return true; }
+
 SOE_BIND(sram_verify_all_save_slots, 0x8DC905, RTL)
 {
     uint8_t entry_db = r->db;

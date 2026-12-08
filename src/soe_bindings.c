@@ -48,7 +48,10 @@ uint8_t *soe_bus(uint32_t addr) {
     if (bank == 0x7E || bank == 0x7F) return &g_ram[addr & 0x1FFFF];
     if (!(bank & 0x40) && (addr & 0xFFFF) < 0x2000) return &g_ram[addr & 0x1FFF];
     if ((bank & 0x40) || (addr & 0x8000)) return (uint8_t *)&g_rom[(addr & 0x3F0000) | (addr & 0xFFFF)];
-    fprintf(stderr, "soe_bindings: bus access $%06X outside WRAM/ROM\n", (unsigned)addr);
+    /* save RAM: HiROM's $20-$3F/$A0-$BF:$6000-$7FFF, 8 KB a bank, mirrored over the cart's size (SOE_DB_GATE rows) */
+    if ((bank & 0x60) == 0x20 && (addr & 0xE000) == 0x6000 && g_sram && g_sram_size)
+        return &g_sram[(((uint32_t)(bank & 0x1F) << 13) | (addr & 0x1FFF)) & (uint32_t)(g_sram_size - 1)];
+    fprintf(stderr, "soe_bindings: bus access $%06X outside WRAM/ROM/SRAM\n", (unsigned)addr);
     abort();
 }
 
@@ -1737,6 +1740,7 @@ static void leave_by_rom_return(CRun *run, const soe_regs_t *r, const char *why)
     soe_cost_take(&t);
     const Cost c = { t.cycles, t.fetches, t.data };
     charge(cpu, &c);
+    segment_end(run);                         /* the stretch up to this return counts against the bound like any other */
     take_regs(cpu, r);
     cpu->D = r->d; cpu->DB = r->db;
     cpu->S = t.s;
@@ -1833,6 +1837,25 @@ void soe_io_write16(uint32_t addr, uint16_t v) {
  * the ROM code runs there. The mutation control (SOE_HLE_MUTATE=<name>) drops every WRAM write of the C outside the
  * stack page below S and flips A's low bit: a replay that stays in sync with it cannot tell this routine apart.
  */
+/* A row whose C declares SOE_DB_GATE(name) (everscript-vscode soe.h): its own proof, from the entry registers, that a DB
+ * outside $7E/$7F keeps its DB-relative accesses in WRAM, ROM or save RAM (soe_bus serves all three). */
+#ifdef SOE_RECONSTRUCTED_C
+#define GATE_PROTO(id, name) bool name##_db_gate(soe_regs r);
+SOE_DB_GATES(GATE_PROTO)
+#endif
+static bool db_gate(int which, const CpuState *cpu) {
+#ifdef SOE_RECONSTRUCTED_C
+    soe_regs_t r = { cpu->A, cpu->X, cpu->Y, cpu->D, cpu->DB, cpu->P };
+    switch (which) {
+#define GATE_CASE(id, name) case id: return name##_db_gate(&r);
+    SOE_DB_GATES(GATE_CASE)
+    default: break;
+    }
+#endif
+    (void)which; (void)cpu;
+    return false;
+}
+
 static RecompReturn hle_leaf(CpuState *cpu, int which, const Leaf *leaf, void (*bind)(soe_regs)) {
     stats_init();
 #ifdef SOE_RECONSTRUCTED_C
@@ -1842,7 +1865,8 @@ static RecompReturn hle_leaf(CpuState *cpu, int which, const Leaf *leaf, void (*
     cpu_mirrors_to_p(cpu);
     /* why a call is declined (SOE_HLE_STATS: "declined: ..."), the first reason that holds */
     const int why = (bool)cpu->m_flag != l->m8 ? 0 : (cpu->emulation || (bool)cpu->x_flag != l->x8) ? 1 : cpu->D > 0x1F00 ? 2
-        : (cpu->P & CPU_P_D) ? 3 : (l->sdb ? (cpu->DB & 0x40) != 0 : l->wdb && (cpu->DB & 0xFE) != 0x7E && !y_pointer_low(cpu, l->yspan)) ? 4 : -1;
+        : (cpu->P & CPU_P_D) ? 3 : (l->sdb ? (cpu->DB & 0x40) != 0 : l->wdb && (cpu->DB & 0xFE) != 0x7E && !y_pointer_low(cpu, l->yspan)
+                                     && !db_gate(which, cpu)) ? 4 : -1;
     const bool on = leaf_on(which);
     {   /* SOE_HLE_LOG=2: every entry of a generic row, admitted or not, with the master clock (to find where two runs part) */
         static int all = -1;

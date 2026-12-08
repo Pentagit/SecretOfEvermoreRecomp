@@ -33,6 +33,13 @@ SOE_BIND(sub_909A58, 0x909A58, RTS) {
     soe_nz16(r, res);
 }
 
+/* STA $0000,y on a ring buffer [$2E, $30) under the caller's DB, Y stepping by 2 and wrapping from $30 to $2E: with DB a
+ * system bank, the low WRAM mirror when the ring ends at or below $2000 and Y reaches its end exactly. */
+SOE_DB_GATE(sub_9099CE) {
+    const uint16_t lo = DP16(r, 0x2Eu), hi = DP16(r, 0x30u);
+    return !(r->db & 0x40u) && lo < hi && hi <= 0x2000u && r->y < hi && !((hi - r->y) & 1u) && !((hi - lo) & 1u);
+}
+
 SOE_BIND(sub_9099CE, 0x9099CE, RTS) {
     uint32_t ptr_26 = SOE_DPPTR(r, 0x26u);
     while (1) {
