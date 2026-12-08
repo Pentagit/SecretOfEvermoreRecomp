@@ -74,6 +74,9 @@ the stepped raycast, the RNG's combat-mod hook and the mod hook points. Do not a
   and with the row; `SNESRECOMP_CYC_WATCH=<lo>-<hi>` gives the start clock of each I/O instruction in both runs. Marks are
   proven in everscript-vscode first (`walk-check.mts`, `--explain`). Stack bytes the ROM pushes from a register the walk
   lost (loaded from memory in a C callee) need `SOE_PUSH` in the C (the raycast's `PHX; PHY`, replay 02 key 13800).
+- "8-bit index: its page cross needs the index": the walk only guesses a value loaded from memory and stops at an
+  8-bit indexed read through it. The C names the load with `SOE_LOAD(pc, value)` (src/soe_cost.c takes it as known;
+  the sprite assembler's tile cache, `LDY $7D51,x; SEP #$30; LDX $96A5,y`).
 - `SOE_HLE_BOUND=<name>=<clocks>` admits a parked row for one run, no build needed.
 - `SOE_HLE_MEASURE=1` runs parked rows for the first time: an abort there is usually the C's marks. It is not exact; judge
   bounds in the exact replays afterwards ("PAST ITS BOUND": measure mode may have seen only short paths).

@@ -275,6 +275,18 @@ static void track(uint32_t pc, uint8_t op) {
         const bool high = s_t.ka || s_t.ga;                  /* an 8-bit LDA keeps B */
         const char reg = load_guess(pc, op, &v);
         forget(op);
+        /* SOE_LOAD: the C says what this load read, so the register is known, not guessed (an 8-bit index's page cross).
+         * The register comes from the opcode: the walk may not be able to form the address (an index it lost). */
+        uint16_t told;
+        const char loads = (op == 0xA4 || op == 0xAC || op == 0xB4 || op == 0xBC) ? 'y'
+            : (op == 0xA6 || op == 0xAE || op == 0xB6 || op == 0xBE) ? 'x'
+            : ((op & 0xE0) == 0xA0 && (op & 0x03) == 0x01) || op == 0xA7 || op == 0xB7 || op == 0xAF || op == 0xBF || op == 0xB2 ? 'a' : 0;
+        if (loads && noted((uint16_t)pc, &told)) {
+            if (loads == 'a') set_a(s_t.m16 || s_t.ka, told);
+            if (loads == 'x') set_x(true, told);
+            if (loads == 'y') set_y(true, told);
+            return;
+        }
         if (reg == 'a') { s_t.a = s_t.m16 ? v : (uint16_t)((s_t.a & 0xFF00) | (v & 0xFF)); s_t.ga = s_t.m16 || high; }
         if (reg == 'x') { s_t.x = s_t.x16 ? v : (uint16_t)(v & 0xFF); s_t.gx = true; }
         if (reg == 'y') { s_t.y = s_t.x16 ? v : (uint16_t)(v & 0xFF); s_t.gy = true; }

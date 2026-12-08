@@ -71,6 +71,18 @@ void soe_push_value(uint16_t pc, uint16_t value);
 #endif
 
 /*
+ * SOE_LOAD(pc, value): the asm's load at $pc (LDA, LDX, LDY from memory) read this value. The walk only guesses a
+ * loaded value, and a guess may not be used where it decides a cost: an 8-bit index's page cross (`LDY $7D51,x; SEP
+ * #$30; LDX $96A5,y`) stops the walk unless the index is known. Give it before the next mark after the load, with
+ * the value the C read at that point. Nothing in the ROM build.
+ */
+#ifdef SOE_COST
+#define SOE_LOAD(pc, value) soe_push_value((pc), (uint16_t)(value))
+#else
+#define SOE_LOAD(pc, value) ((void)0)
+#endif
+
+/*
  * SOE_DB_GATE(name) { ... }: the row's own proof, from its entry registers and memory, that every DB-relative access its
  * asm makes stays in WRAM, ROM or SRAM ($20-$3F/$A0-$BF:$6000-$7FFF), never I/O. The manifest's wdb gate admits only DB
  * $7E/$7F; the recomp also runs the C when this returns true (a save slot under DB $30, a ring buffer under DB $8E).

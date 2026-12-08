@@ -312,3 +312,5 @@ projectile_entity_slot_allocate_and_init
 projectile_motion_and_trail_render_tick bound=1040  # 2026-12-07: longest 664 clocks on 01+02 (SOE_HLE_MEASURE, measured over the whole C stretch between calls, I/O included), x1.5
 render_alchemy_particle_spray_to_oam bound=240  # 2026-12-07: longest 146 clocks on 01+02 (SOE_HLE_MEASURE, the whole C stretch between calls, I/O included), x1.5; was parked
 spell_projectile_polar_to_cartesian_trajectory_calc
+direct_sprite_draw_oam bound=3300  # 2026-12-08: the sprite assembler ($80:9033-$9478), bound per chunk (SOE_AT_LOOP at $910E / $930A); longest pass 2178 clocks on 01 (SOE_HLE_MEASURE), x1.5; DB gate: DB is set to $7E before any DB access
+oam_meta_sprite_assembler_with_clipping bound=3300  # same body from $80:9040; longest pass 2168 clocks on 01 (SOE_HLE_MEASURE), x1.5

@@ -398,6 +398,17 @@ The 12 that never do:
 | longer than a frame between calls | `window_tilemap_buffer_init` (407,660 clocks of DMA loop before its first call) |
 | never entered on any replay | `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3` (once on `04-complete-run`, which leaves the route) |
 
+### The sprite assembler (2026-12-08): 304 rows
+
+`direct_sprite_draw_oam` (`$80:9033`) and `oam_meta_sprite_assembler_with_clipping` (`$80:9040`): one C for both
+entries and the six pieces the knowledge base names between `$9033` and `$9478` (box test, clipped and unclipped
+chunk loops, both tile caches), everscript-vscode 0.541.0. Bound 3,300 a chunk (`SOE_AT_LOOP` at `$910E` / `$930A`;
+longest pass 2,178 clocks on 01), DB gate always true (DB is set to `$7E` before any DB access). The walk needed one
+addition: `SOE_LOAD(pc, value)` names a load the C read, so an 8-bit index from memory is known at its page cross
+(`LDY $7D51,x; SEP #$30; LDX $96A5,y`; src/soe_cost.c). 01 and 02 in sync with all 304 rows; mutation caught at key
+1500 and 420. On 01: 4,872 + 7,119 runs whole in C, 1,888 + 11,602 left to the ROM at an allocator call (the
+allocator meets the deadline), 279 declined at a deadline. C share 58.49 → 59.77 % (01), 53.49 → 54.69 % (02).
+
 ### Loops bound per pass (2026-12-08): 294 of 302 run as C
 
 `SOE_AT_LOOP(pc, r)` (everscript-vscode 0.532.0, glue `soe_at_loop`) ends a walk segment at a loop head: the bound is

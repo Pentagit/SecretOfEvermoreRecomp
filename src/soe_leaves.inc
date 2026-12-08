@@ -301,10 +301,14 @@
     X(LEAF_PROJECTILE_ENTITY_SLOT_ALLOCATE_AND_INIT, projectile_entity_slot_allocate_and_init, 0xDC35, 0xDC38, false, false, false, true, false, 0, 3440) \
     X(LEAF_PROJECTILE_MOTION_AND_TRAIL_RENDER_TICK, projectile_motion_and_trail_render_tick, 0xDFA9, 0xDFAA, false, false, false, true, false, 0, 1040) \
     X(LEAF_RENDER_ALCHEMY_PARTICLE_SPRAY_TO_OAM, render_alchemy_particle_spray_to_oam, 0xCB9A, 0xCB9D, true, false, false, false, false, 0, 240) \
-    X(LEAF_SPELL_PROJECTILE_POLAR_TO_CARTESIAN_TRAJECTORY_CALC, spell_projectile_polar_to_cartesian_trajectory_calc, 0xCBB1, 0xCBB3, true, false, false, false, false, 0, 20880)
+    X(LEAF_SPELL_PROJECTILE_POLAR_TO_CARTESIAN_TRAJECTORY_CALC, spell_projectile_polar_to_cartesian_trajectory_calc, 0xCBB1, 0xCBB3, true, false, false, false, false, 0, 20880) \
+    X(LEAF_DIRECT_SPRITE_DRAW_OAM, direct_sprite_draw_oam, 0x9033, 0x9035, true, false, false, true, false, 0, 3300) \
+    X(LEAF_OAM_META_SPRITE_ASSEMBLER_WITH_CLIPPING, oam_meta_sprite_assembler_with_clipping, 0x9040, 0x9042, true, false, false, true, false, 0, 3300)
 /* Rows whose C declares SOE_DB_GATE(name): admitted under a DB outside $7E/$7F when name_db_gate says so. */
 #define SOE_DB_GATES(X) \
     X(LEAF_SRAM_COMPUTE_CHECKSUM, sram_compute_checksum) \
     X(LEAF_SRAM_VERIFY_ALL_SAVE_SLOTS, sram_verify_all_save_slots) \
     X(LEAF_SUB_8DB481, sub_8DB481) \
-    X(LEAF_SUB_9099CE, sub_9099CE)
+    X(LEAF_SUB_9099CE, sub_9099CE) \
+    X(LEAF_DIRECT_SPRITE_DRAW_OAM, direct_sprite_draw_oam) \
+    X(LEAF_OAM_META_SPRITE_ASSEMBLER_WITH_CLIPPING, oam_meta_sprite_assembler_with_clipping)

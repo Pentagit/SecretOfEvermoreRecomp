@@ -280,7 +280,8 @@ set(SOE_GENERIC_C
     90/90DFA9_projectile_motion_and_trail_render_tick.c
     91/91CB9A_render_alchemy_particle_spray_to_oam.c
     91/91CBB1_spell_projectile_polar_to_cartesian_trajectory_calc.c
-    80/80859B_random_number_generator.c)
+    80/80859B_random_number_generator.c
+    80/809033_direct_sprite_draw_oam.c)
 set(SOE_REFERENCE_C
     80/8080AE78_face_cardinal.c
     80/808507_enable_nmi_auto_joypad.c
@@ -298,6 +299,7 @@ set(SOE_REFERENCE_C
     80/808F85_vram_oam_buffer_dma_commit_on_nmi.c
     80/808F8C_vram_tile_lru_queues_reset.c
     80/808FEE_oam_finalize_and_blank_unused.c
+    80/809033_direct_sprite_draw_oam.c
     80/80960A_oam_depth_sorted_sprite_insert_node.c
     80/809685_init_entity_pool.c
     80/8096BB_update_entity_physics.c
