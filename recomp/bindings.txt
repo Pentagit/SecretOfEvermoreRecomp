@@ -255,7 +255,7 @@ ai_wander_step
 enemy_attack_reach_test
 spawn_stage_deferred_entity
 entity_wake_up_and_resume_ai bound=4160  # measured 2026-12-06: longest 2740 clocks over 1 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
-anim_vm_tick bound=400  # measured 2026-12-06: longest 248 clocks over 26 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
+anim_vm_tick bound=660  # measured 2026-12-06: longest 248 clocks over 26 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5; 2026-12-08: 434 on 01 (exact stats, with the entity tick in C), x1.5
 entity_set_flag_0040 bound=1120  # measured 2026-12-06: longest 698 clocks over 4 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
 anim_record_check_script_ref_matches
 entity_anim_set_walk bound=1280  # measured 2026-12-06: longest 814 clocks over 4760 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
@@ -314,3 +314,7 @@ render_alchemy_particle_spray_to_oam bound=240  # 2026-12-07: longest 146 clocks
 spell_projectile_polar_to_cartesian_trajectory_calc
 direct_sprite_draw_oam bound=3300  # 2026-12-08: the sprite assembler ($80:9033-$9478), bound per chunk (SOE_AT_LOOP at $910E / $930A); longest pass 2178 clocks on 01 (SOE_HLE_MEASURE), x1.5; DB gate: DB is set to $7E before any DB access
 oam_meta_sprite_assembler_with_clipping bound=3300  # same body from $80:9040; longest pass 2168 clocks on 01 (SOE_HLE_MEASURE), x1.5
+companion_breadcrumb_advance_step bound=6900  # 2026-12-08: SOE_AT_LOOP at $9967, bound per pass; longest pass 4556 clocks on 01 (SOE_HLE_MEASURE), x1.5
+entity_gravity_and_ground_contact_tick bound=3040  # 2026-12-08: the tick front, tails into the AI behaviours; longest 2026 clocks on 01 (SOE_HLE_MEASURE), x1.5
+entity_physics_and_gravity_tick bound=12300  # 2026-12-08: the field's entity pass, SOE_AT_LOOP per entity at $AFDF; longest 8144 clocks on 01 (SOE_HLE_MEASURE), x1.5
+# dog_foraging_ingredient_node_spawn_dice_roll ($8F:DDBB) has bound C but stays the hand hook HleSpawner (widescreen E6)

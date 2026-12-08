@@ -281,7 +281,11 @@ set(SOE_GENERIC_C
     91/91CB9A_render_alchemy_particle_spray_to_oam.c
     91/91CBB1_spell_projectile_polar_to_cartesian_trajectory_calc.c
     80/80859B_random_number_generator.c
-    80/809033_direct_sprite_draw_oam.c)
+    80/809033_direct_sprite_draw_oam.c
+    8F/8F9967_companion_breadcrumb_advance_step.c
+    8F/8FCC1E_entity_gravity_and_ground_contact_tick.c
+    8F/8FAFAE_entity_physics_and_gravity_tick.c
+    8F/8FDDBB_dog_foraging_ingredient_node_spawn_dice_roll.c)
 set(SOE_REFERENCE_C
     80/8080AE78_face_cardinal.c
     80/808507_enable_nmi_auto_joypad.c
@@ -412,6 +416,8 @@ set(SOE_REFERENCE_C
     8F/8F98FE_multipart_child_free_primary.c
     8F/8F9916_waypoint_node_release.c
     8F/8F9937_companion_waypoint_anchor_init.c
+    8F/8F9967_companion_breadcrumb_advance_step.c
+    8F/8F9AC6_companion_follow_step_task.c
     8F/8F9D1A_sub_8F9D1A.c
     8F/8F9D73_sub_8F9D73.c
     8F/8F9D86_sub_8F9D86.c
@@ -445,6 +451,7 @@ set(SOE_REFERENCE_C
     8F/8FAEEA_sub_8FAEEA.c
     8F/8FAF0E_collision_step_success_commit.c
     8F/8FAF48_probe_metatile_collision.c
+    8F/8FAFAE_entity_physics_and_gravity_tick.c
     8F/8FB094_projectile_spawn_master.c
     8F/8FB1AC_combat_hitbox_tables_and_collision_init.c
     8F/8FB229_combat_hitbox_bounds_overlap_test.c
@@ -474,6 +481,7 @@ set(SOE_REFERENCE_C
     8F/8FC6C5_sprite_sorting_canopy_occlusion_and_render_depth.c
     8F/8FC773_entity_sprite_depth.c
     8F/8FC7C4_sub_8FC7C4.c
+    8F/8FCC1E_entity_gravity_and_ground_contact_tick.c
     8F/8FCD4D_entity_unfreeze_mobilize.c
     8F/8FCD78_entity_freeze_immobilize.c
     8F/8FD787_ai_companion_pick_target.c
@@ -482,6 +490,7 @@ set(SOE_REFERENCE_C
     8F/8FD917_ai_wander_step.c
     8F/8FD9D1_enemy_attack_reach_test.c
     8F/8FDC34_companion_dog_sniff_and_forage_timer_tick.c
+    8F/8FDDBB_dog_foraging_ingredient_node_spawn_dice_roll.c
     8F/8FDE98_spawn_stage_deferred_entity.c
     8F/8FDF14_sound_or_event_queue_init.c
     90/9080CE_animation_vm.c

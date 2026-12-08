@@ -529,6 +529,17 @@ void soe_cost_call(uint32_t target, uint32_t *site, unsigned *frame) {
             s_t.pc = pc + 3;
             return;
         }
+        /* JMP (abs,x), a jump table in the code bank, as a tail (entity_gravity_and_ground_contact_tick's AI behaviours,
+         * $8F:CD2E): the C names the entry, as for JSR (abs,x) above; frame 0, the ROM code finishes the routine */
+        if (op == 0x7C) {
+            const uint32_t jbank = pc & 0xFF0000u, at = jbank | (uint16_t)(rom16(pc + 1) + s_t.x);
+            if (s_t.kx && !same_code(jbank | bus16(at), target)) stop_at("JMP (abs,x) to another entry than the C calls", pc);
+            g_soe_cost_insns++;
+            step(6, 3); data(s_t.kx ? at : jbank | rom16(pc + 1), 2);
+            *site = pc; *frame = 0;
+            s_t.pc = target;
+            return;
+        }
         /* a tail: JMP, JML, BRA or BRL to the target. Charged; frame 0 tells the caller the C ends here (also when the walk
          * reaches the target itself, above). */
         const uint32_t bank = pc & 0xFF0000u;

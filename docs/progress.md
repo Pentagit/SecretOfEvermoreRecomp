@@ -38,10 +38,10 @@ walked instructions), with every binding of `recomp/bindings.txt` on.
 
 | Replay | Instructions | C | Compiled | Interpreted | **Native** | Measured |
 |---|---|---|---|---|---|---|
-| `01-no-inputs-1-loop` | 126.7 M | **59.77 %** | 40.10 % | 0.126 % | **99.87 %** | 2026-12-08, `develop`, the sprite assembler bound |
-| `02-new-game-to-flowers` | 350.6 M | **54.69 %** | 45.17 % | 0.136 % | **99.86 %** | 2026-12-08, `develop`, the sprite assembler bound |
+| `01-no-inputs-1-loop` | 126.7 M | **61.90 %** | 37.96 % | 0.14 % | **99.86 %** | 2026-12-08, `develop`, the entity pass and the follower bound |
+| `02-new-game-to-flowers` | 350.6 M | **54.69 %** | 45.17 % | 0.136 % | **99.86 %** | 2026-12-08, `develop`, the sprite assembler bound (in sync with the entity pass, share not re-measured) |
 
-Routines: **323** of the 1,448 recorded running are bound to C (**22.2 %**; 299 of the 302 generated rows ran as C on 01, 02 and the local 05-07, all in sync), **90** of them proven (**6.2 %**: C ran, both
+Routines: **326** of the 1,448 recorded running are bound to C (**22.5 %**; 299 of the 302 generated rows ran as C on 01, 02 and the local 05-07, all in sync), **92** of them proven (**6.4 %**: C ran, both
 replays in sync, mutation caught); per routine in [progress-internal.md](progress-internal.md), "Bound C".
 
 The C share flatters: most of it is the two NMI waits (`wait_for_nmi`, `field_spare_time_loop`), loops that spin until the
@@ -52,6 +52,7 @@ History (replay 01):
 
 | Date | C | Native | Bound / proven | What changed |
 |---|---|---|---|---|
+| 2026-12-08 | 61.90 % | 99.86 % | 326 / 92 | the entity pass `$8F:AFAE`, the entity tick `$8F:CC1E`, the follower's breadcrumb `$8F:9967`; `JMP (abs,x)` tails in the walk |
 | 2026-12-08 | 59.77 % | 99.87 % | 323 / 90 | the sprite assembler `$80:9033-$9478` (2 entries, one C), `SOE_LOAD` in the walk |
 | 2026-12-08 | 58.49 % | 99.88 % | 321 / 90 | all 302 generated rows bound, 299 run as C (`SOE_AT_LOOP`, `SOE_DB_GATE`) |
 | 2026-12-05 | 52.70 % | 99.81 % | 135 / 90 | 117 generated bindings |

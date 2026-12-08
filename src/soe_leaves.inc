@@ -245,7 +245,7 @@
     X(LEAF_ENEMY_ATTACK_REACH_TEST, enemy_attack_reach_test, 0xD9D1, 0xD9D4, false, false, false, true, false, 0, 4480) \
     X(LEAF_SPAWN_STAGE_DEFERRED_ENTITY, spawn_stage_deferred_entity, 0xDE98, 0xDE9B, true, false, false, true, false, 0, 2800) \
     X(LEAF_ENTITY_WAKE_UP_AND_RESUME_AI, entity_wake_up_and_resume_ai, 0xDF41, 0xDF43, true, false, false, true, false, 0, 4160) \
-    X(LEAF_ANIM_VM_TICK, anim_vm_tick, 0x80CE, 0x80D2, true, false, false, true, false, 0, 400) \
+    X(LEAF_ANIM_VM_TICK, anim_vm_tick, 0x80CE, 0x80D2, true, false, false, true, false, 0, 660) \
     X(LEAF_ENTITY_SET_FLAG_0040, entity_set_flag_0040, 0x811B, 0x811E, true, false, false, true, false, 36, 1120) \
     X(LEAF_ANIM_RECORD_CHECK_SCRIPT_REF_MATCHES, anim_record_check_script_ref_matches, 0x8139, 0x813D, true, false, false, true, false, 16, 1680) \
     X(LEAF_ENTITY_ANIM_SET_WALK, entity_anim_set_walk, 0x824B, 0x824D, true, false, false, true, false, 0, 1280) \
@@ -303,7 +303,10 @@
     X(LEAF_RENDER_ALCHEMY_PARTICLE_SPRAY_TO_OAM, render_alchemy_particle_spray_to_oam, 0xCB9A, 0xCB9D, true, false, false, false, false, 0, 240) \
     X(LEAF_SPELL_PROJECTILE_POLAR_TO_CARTESIAN_TRAJECTORY_CALC, spell_projectile_polar_to_cartesian_trajectory_calc, 0xCBB1, 0xCBB3, true, false, false, false, false, 0, 20880) \
     X(LEAF_DIRECT_SPRITE_DRAW_OAM, direct_sprite_draw_oam, 0x9033, 0x9035, true, false, false, true, false, 0, 3300) \
-    X(LEAF_OAM_META_SPRITE_ASSEMBLER_WITH_CLIPPING, oam_meta_sprite_assembler_with_clipping, 0x9040, 0x9042, true, false, false, true, false, 0, 3300)
+    X(LEAF_OAM_META_SPRITE_ASSEMBLER_WITH_CLIPPING, oam_meta_sprite_assembler_with_clipping, 0x9040, 0x9042, true, false, false, true, false, 0, 3300) \
+    X(LEAF_COMPANION_BREADCRUMB_ADVANCE_STEP, companion_breadcrumb_advance_step, 0x9967, 0x9969, true, false, false, true, false, 0, 6900) \
+    X(LEAF_ENTITY_GRAVITY_AND_GROUND_CONTACT_TICK, entity_gravity_and_ground_contact_tick, 0xCC1E, 0xCC21, true, false, false, true, false, 0, 3040) \
+    X(LEAF_ENTITY_PHYSICS_AND_GRAVITY_TICK, entity_physics_and_gravity_tick, 0xAFAE, 0xAFAF, true, false, false, false, false, 0, 12300)
 /* Rows whose C declares SOE_DB_GATE(name): admitted under a DB outside $7E/$7F when name_db_gate says so. */
 #define SOE_DB_GATES(X) \
     X(LEAF_SRAM_COMPUTE_CHECKSUM, sram_compute_checksum) \

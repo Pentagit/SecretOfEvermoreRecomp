@@ -398,6 +398,18 @@ The 12 that never do:
 | longer than a frame between calls | `window_tilemap_buffer_init` (407,660 clocks of DMA loop before its first call) |
 | never entered on any replay | `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3` (once on `04-complete-run`, which leaves the route) |
 
+### The entity pass and the follower (2026-12-08): 307 rows
+
+everscript-vscode 0.544.0. `entity_physics_and_gravity_tick` (`$8F:AFAE`, bound 12,300, `SOE_AT_LOOP` at the entity
+loop `$AFDF`), `entity_gravity_and_ground_contact_tick` (`$8F:CC1E`, bound 3,040) and
+`companion_breadcrumb_advance_step` (`$8F:9967`, bound 6,900, `SOE_AT_LOOP` at its head: a run was 47,686 clocks before,
+4,556 a pass after). `dog_foraging_ingredient_node_spawn_dice_roll` (`$8F:DDBB`) has C but stays the hand hook
+`HleSpawner` (widescreen); the entity pass calls it through the ROM so the hook runs. The walk learned the
+`JMP ($CBE0,x)` tail (src/soe_cost.c, `soe_cost_call` op `$7C`: the table entry must match the C's target).
+`anim_vm_tick` bound 400 → 660 (434 measured on 01). 01 and 02 in sync; mutation caught at key 420 for the
+breadcrumb and the tick; the entity pass always hands over at a ROM call ("C never ran" whole). C share 59.77 → 61.90 %
+(01).
+
 ### The sprite assembler (2026-12-08): 304 rows
 
 `direct_sprite_draw_oam` (`$80:9033`) and `oam_meta_sprite_assembler_with_clipping` (`$80:9040`): one C for both

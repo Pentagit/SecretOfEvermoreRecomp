@@ -255,11 +255,31 @@ static bool walk_diagonal(soe_regs r, RaycastLoop SOE_FAR *l, uint16_t b, bool r
     return stepped(r, l, way);
 }
 
-/* $8F:9F05 to $9F43. False when there are no steps: the routine is done. */
+/* $8F:9F14 to $9F43: the first cell's tile class into $52 (from the cell $66, $67 on plane $68). Shared with
+ * companion_neighbor_cell_collision_test ($8F:9EC3), which jumps here with its own (direction, 1 step) frame. */
+void raycast_first_cell(soe_regs r)
+{
+    uint16_t a, product;
+
+    a = (uint16_t)((DP16(r, 0x66) & 0xFF00) | ABS16(r, 0x08EE));
+    product = soe_multiply(a);                               /* $4202 x $4203 */
+    a = (uint16_t)(DP16(r, 0x66) & 0x00FF);
+    soe_carry(r, false);
+    a = soe_adc16(r, a, product);
+    soe_carry(r, (a & 0x8000) != 0);                         /* ASL A */
+    a = (uint16_t)(a << 1);
+    DP16(r, 0x56) = a;
+    DP16(r, 0x44) = (uint16_t)(DP16(r, 0x68) & 0x00FF);
+    r->x = LONG16((uint32_t)DP8(r, 0x58) << 16 | a);         /* LDA [$56] / TAX */
+    DP16(r, 0x50) = LONG16(TILE_WORD + r->x);
+    eval_tile_collision_bind(r);
+    DP16(r, 0x52) = r->a;
+}
+
+/* $8F:9F05 to $9F43 (from $9F14 in raycast_first_cell). False when there are no steps: the routine is done. */
 bool raycast_start(soe_regs r, RaycastLoop SOE_FAR *l)
 {
     uint8_t direction = (uint8_t)r->a, steps = (uint8_t)(r->a >> 8);
-    uint16_t a, product;
 
     SOE_AT(0x9F05);
     r->x = direction;                                        /* SEP #$30 clears X and Y high */
@@ -277,19 +297,7 @@ bool raycast_start(soe_regs r, RaycastLoop SOE_FAR *l)
     SOE_PUSH(0x9F13, steps);
     l->direction = direction;
     l->steps = steps;
-    a = (uint16_t)((DP16(r, 0x66) & 0xFF00) | ABS16(r, 0x08EE));
-    product = soe_multiply(a);                               /* $4202 x $4203 */
-    a = (uint16_t)(DP16(r, 0x66) & 0x00FF);
-    soe_carry(r, false);
-    a = soe_adc16(r, a, product);
-    soe_carry(r, (a & 0x8000) != 0);                         /* ASL A */
-    a = (uint16_t)(a << 1);
-    DP16(r, 0x56) = a;
-    DP16(r, 0x44) = (uint16_t)(DP16(r, 0x68) & 0x00FF);
-    r->x = LONG16((uint32_t)DP8(r, 0x58) << 16 | a);         /* LDA [$56] / TAX */
-    DP16(r, 0x50) = LONG16(TILE_WORD + r->x);
-    eval_tile_collision_bind(r);
-    DP16(r, 0x52) = r->a;
+    raycast_first_cell(r);
     return true;
 }
 
