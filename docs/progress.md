@@ -16,8 +16,8 @@ it. It is a judgement from the measurements on this page and the sources named; 
 | Goal | Rating | Where it stands | What is missing |
 |---|---|---|---|
 | **WRAM sync** (identical to MesenCE, clock for clock) | **9/10** | Replays 01 and 02 (and the local 05, 06, 07) identical at every NMI in WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, S-DSP state and the picture (below) | The sample stream is not compared; it holds only on the framework patch (PRs #401-#405 open upstream) |
-| **100 % native** (nothing in the interpreter) | **9/10** | 99.81 % of replay 01 and 99.73 % of 02 compiled or C ([Shares](#shares-most-recent)) | 74 interpreter-only variants, the first instruction of bound routines, block moves; on plain upstream main without our PRs 41.6 % ([research/bound-c-on-main.md](research/bound-c-on-main.md)); PRs 9-12 open as #401-#404 ([pr/README.md](pr/README.md)) |
-| **100 % C** (every routine as readable reconstructed C) | **2/10** | 135 routines bound (18 hand-written helpers, 117 generated from everscript-vscode's manifest), 90 proven (C ran, in sync, mutation caught) of 1,448 recorded running (6.2 %); a binding is one line ([c-port.md](c-port.md), [todo/readable-c.md](todo/readable-c.md)) | 185 of everscript-vscode's 321 C bindings are blocked by missing `SOE_AT` marks or I/O not through `soe_io_*`; the hot set; every subsystem |
+| **100 % native** (nothing in the interpreter) | **9/10** | 99.88 % of replay 01 and 99.87 % of 02 compiled or C ([Shares](#shares-most-recent)) | 74 interpreter-only variants, the first instruction of bound routines, block moves; on plain upstream main without our PRs 41.6 % ([research/bound-c-on-main.md](research/bound-c-on-main.md)); PRs 9-12 open as #401-#404 ([pr/README.md](pr/README.md)) |
+| **100 % C** (every routine as readable reconstructed C) | **3/10** | All 321 of everscript-vscode's C bindings bound (19 hand-written helpers, 302 generated from its manifest), 22.2 % of the 1,448 recorded running; 299 of the 302 generated rows run as C on 01, 02 and the local 05-07, all in sync; 90 proven with a caught mutation (6.2 %); a binding is one line ([c-port.md](c-port.md), [todo/readable-c.md](todo/readable-c.md)) | 3 rows no replay enters (`sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3`); ~75 rows hand over to the ROM at their first call (refresh-stop deadline); `bindings-proof.mts mutate` for the new rows; the other 1,127 routines |
 | **The whole game proven** | **2/10** | About 9 minutes of play in sync: power-on through the attract demo, a new game to Prehistoria | Milestone checks, a full-game recording checked by events, one synced replay per act ([roadmap.md](roadmap.md) §3) |
 | **Tests and CI** | **4/10** | `ctest`: tool tests, reset, save state, replays 01 and 02 against stored MesenCE runs | No CI on push; native against interpreted and the runtime tripwires not yet standing checks ([roadmap.md](roadmap.md) §4) |
 | **Upstream** (our framework changes in snesrecomp) | **6/10** | PRs 1, 2, 6 and 7 merged; 3 obsolete; 9, 10, 11, 12 and the PR 5 fix open as #401-#405 (2026-12-05) | Reviews; close #281 and #283 in favour of #405 and #401 |
@@ -25,7 +25,7 @@ it. It is a judgement from the measurements on this page and the sources named; 
 | **First release** | **1/10** | `release.yml` and the package script exist | License and copyright not settled, never built or tested on Windows or Linux, no player README, no tag ([roadmap.md](roadmap.md) §1, §5) |
 
 **Overall: 5/10.** The core of a recomp, a native build that plays exactly as the reference emulator, is nearly done
-(sync and native share 9/10 each). The third goal, readable C, has only begun (1/10), and nothing is released or proven
+(sync and native share 9/10 each). The third goal, readable C, has only begun (3/10), and nothing is released or proven
 beyond 9 minutes of play.
 
 ## Shares (most recent)
@@ -38,10 +38,10 @@ walked instructions), with every binding of `recomp/bindings.txt` on.
 
 | Replay | Instructions | C | Compiled | Interpreted | **Native** | Measured |
 |---|---|---|---|---|---|---|
-| `01-no-inputs-1-loop` | 124.7 M | **52.70 %** | 47.10 % | 0.194 % | **99.81 %** | 2026-12-05, `develop` 4042466 |
-| `02-new-game-to-flowers` | 344.4 M | **47.74 %** | 51.99 % | 0.272 % | **99.73 %** | 2026-12-05, `develop` 4042466 |
+| `01-no-inputs-1-loop` | 126.7 M | **58.49 %** | 41.39 % | 0.120 % | **99.88 %** | 2026-12-08, `develop` 4418277 |
+| `02-new-game-to-flowers` | 350.6 M | **53.49 %** | 46.38 % | 0.130 % | **99.87 %** | 2026-12-08, `develop` 4418277 |
 
-Routines: **135** of the 1,448 recorded running are bound to C (**9.3 %**), **90** of them proven (**6.2 %**: C ran, both
+Routines: **321** of the 1,448 recorded running are bound to C (**22.2 %**; 299 of the 302 generated rows ran as C on 01, 02 and the local 05-07, all in sync), **90** of them proven (**6.2 %**: C ran, both
 replays in sync, mutation caught); per routine in [progress-internal.md](progress-internal.md), "Bound C".
 
 The C share flatters: most of it is the two NMI waits (`wait_for_nmi`, `field_spare_time_loop`), loops that spin until the
@@ -52,6 +52,7 @@ History (replay 01):
 
 | Date | C | Native | Bound / proven | What changed |
 |---|---|---|---|---|
+| 2026-12-08 | 58.49 % | 99.88 % | 321 / 90 | all 302 generated rows bound, 299 run as C (`SOE_AT_LOOP`, `SOE_DB_GATE`) |
 | 2026-12-05 | 52.70 % | 99.81 % | 135 / 90 | 117 generated bindings |
 | 2026-12-03 | — | 99.70 % | 19 / 19 | round-2 framework (tier statistic, C counted as native) |
 | 2026-11-04 | 53.7 % (old 01-4m) | — | 14 / 14 | the two NMI waits bound |
@@ -60,8 +61,8 @@ History (replay 01):
 
 | Replay | NMIs | WRAM, VRAM, CGRAM, OAM, SRAM | ARAM | S-DSP registers | S-DSP state | Picture, MesenCE's brightness rule | Native |
 |---|---|---|---|---|---|---|---|
-| `01-no-inputs-1-loop` | 8,592 | **identical at every NMI** | **identical** | **identical** | **identical** | **identical at every NMI** | 99.81 % |
-| `02-new-game-to-flowers` | 23,756 | **identical at every NMI** | **identical** | **identical** | **identical** | **identical at every NMI** | 99.73 % |
+| `01-no-inputs-1-loop` | 8,592 | **identical at every NMI** | **identical** | **identical** | **identical** | **identical at every NMI** | 99.88 % |
+| `02-new-game-to-flowers` | 23,756 | **identical at every NMI** | **identical** | **identical** | **identical** | **identical at every NMI** | 99.87 % |
 
 Native and all-interpreted runs give the same result in every memory and sound column (the picture with `--fade` was measured
 native only).
