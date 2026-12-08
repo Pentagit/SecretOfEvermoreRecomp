@@ -245,7 +245,7 @@ compiled routine that jumped here (`return_paired`). Otherwise the return is non
 and jumps to `entity_anim_set_walk`, whose RTL returns from `ai_wander`); generated code resolves that against the live frames,
 which needs to know whether the helper was entered by a tail (its framework wrapper drops that), so the C runs to the RTL and
 the ROM's own RTL takes the return (`leave_by_rom_return`, counted as "left to the ROM"). A C that moves S (`soe_tcs`: the
-asm's `TCS` onto a saved stack, `sub_8EAD67`) returns the same way. `SOE_HLE_STATS` flags a row whose path went past its bound ("PAST ITS BOUND");
+asm's `TCS` onto a saved stack, `sub_8EAD67`) returns the same way. A loop longer than a frame is bound per pass: `SOE_AT_LOOP(pc, r)` at the loop head (soe.h) charges the walk so far, and when the row's bound no longer fits before the deadline the helper hands the ROM the loop head with the C's registers (`soe_at_loop`, "no time at a loop head"); the C there must keep A, X, Y and P exactly as the asm has them at that address (`apu_wait_ready_timeout` at `$81E4`, `window_tilemap_buffer_init` at `$AF45`). `SOE_HLE_STATS` flags a row whose path went past its bound ("PAST ITS BOUND");
 `SOE_HLE_ONLY=<name>,…` admits only those rows, for bisecting without a rebuild (`tools/compare/bindings-proof.mts bisect`).
 The rows and what each proved: [progress-internal.md](progress-internal.md), "Bound C".
 

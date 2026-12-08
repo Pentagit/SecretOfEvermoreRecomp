@@ -129,17 +129,17 @@
     X(LEAF_MATH_VECTOR_2D_ANGLE_AND_DISTANCE_CALC, math_vector_2d_angle_and_distance_calc, 0xAEAC, 0xAEAD, true, false, false, false, false, 0, 14480) \
     X(LEAF_STRCPY_24BIT_POINTERS, strcpy_24bit_pointers, 0xB149, 0xB14B, true, false, false, false, false, 0, 1600) \
     X(LEAF_SUB_80B151, sub_80B151, 0xB151, 0xB153, true, true, false, false, false, 0, 999999) \
-    X(LEAF_FORMAT_32BIT_INTEGER_TO_DECIMAL_ASCII, format_32bit_integer_to_decimal_ascii, 0xB21F, 0xB221, true, false, false, false, false, 0, 999999) \
+    X(LEAF_FORMAT_32BIT_INTEGER_TO_DECIMAL_ASCII, format_32bit_integer_to_decimal_ascii, 0xB21F, 0xB221, true, false, false, false, false, 0, 360) \
     X(LEAF_TITLE_SCREEN_PPU_LAYER_REGISTERS_INIT, title_screen_ppu_layer_registers_init, 0xB3B0, 0xB3B2, true, false, false, false, true, 0, 2720) \
     X(LEAF_TITLE_SCREEN_BACKGROUND_GRAPHICS_AND_PALETTE_DMA, title_screen_background_graphics_and_palette_dma, 0xB406, 0xB409, true, false, false, false, true, 0, 400) \
     X(LEAF_SPC700_IPL_STREAM_UPLOADER, spc700_ipl_stream_uploader, 0x805B, 0x805C, false, false, false, false, true, 0, 999999) \
     X(LEAF_SPC700_STREAM_ADVANCE_BANK_POINTER_SHORT, spc700_stream_advance_bank_pointer_short, 0x818D, 0x818E, false, false, false, false, false, 0, 720) \
     X(LEAF_SPC700_STREAM_ADVANCE_BANK_POINTER, spc700_stream_advance_bank_pointer, 0x8195, 0x8196, false, true, false, false, false, 0, 400) \
-    X(LEAF_APU_WAIT_READY_TIMEOUT, apu_wait_ready_timeout, 0x81D4, 0x81D6, false, false, false, false, true, 0, 999999) \
+    X(LEAF_APU_WAIT_READY_TIMEOUT, apu_wait_ready_timeout, 0x81D4, 0x81D6, false, false, false, false, true, 0, 400) \
     X(LEAF_APU_COMMAND_HANDSHAKE, apu_command_handshake, 0x81FD, 0x81FE, true, true, false, false, true, 0, 13040) \
     X(LEAF_AUDIO_MUSIC_FADE_STEP, audio_music_fade_step, 0x8619, 0x861A, true, false, false, false, false, 0, 480) \
     X(LEAF_FONT_METRICS_TABLE_SETUP, font_metrics_table_setup, 0x9DAF, 0x9DB1, true, false, false, false, true, 0, 1920) \
-    X(LEAF_WINDOW_TILEMAP_BUFFER_INIT, window_tilemap_buffer_init, 0xAF2B, 0xAF2E, true, false, false, true, true, 0, 611520) \
+    X(LEAF_WINDOW_TILEMAP_BUFFER_INIT, window_tilemap_buffer_init, 0xAF2B, 0xAF2E, true, false, false, true, true, 0, 1850) \
     X(LEAF_MODE7_STREAM_DIALOGUE_WINDOW_ROWS, mode7_stream_dialogue_window_rows, 0xAFE6, 0xAFE9, true, false, false, false, true, 0, 5760) \
     X(LEAF_DIALOGUE_WINDOW_ARROW_CURSOR_DRAW, dialogue_window_arrow_cursor_draw, 0xAFEB, 0xAFEE, true, false, false, false, true, 0, 44320) \
     X(LEAF_MODE7_TILEMAP_ROW_DMA_STREAM, mode7_tilemap_row_dma_stream, 0xAFFC, 0xAFFE, true, false, false, false, true, 0, 45360) \

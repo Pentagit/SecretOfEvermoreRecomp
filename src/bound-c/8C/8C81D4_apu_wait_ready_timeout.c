@@ -23,17 +23,21 @@
 SOE_BIND(apu_wait_ready_timeout, 0x8C81D4, RTS)
 {
     SOE_AT(0x81D4);
+    r->p = (uint8_t)((r->p | SOE_M) & ~SOE_X);              /* REP #$10; SEP #$20 */
     uint16_t lock = ABS16(r, 0x0E65u);
     ABS8(r, 0x0E65u) = 0x00u;
 
+    SOE_PUSH(0x81DE, lock);                                  /* PHX */
+    r->x = 0x0000u;
     uint8_t seq = DP8(r, 0x9Fu);
     soe_set_a8(r, seq);
+    soe_nz8(r, seq);
 
-    SOE_PUSH(0x81DE, lock);                                  /* PHX */
-    uint16_t iter = 0u;
+    /* Up to 65536 polls of $2142 for the SPC700's echo of the sequence byte: a silent APU keeps the CPU here for
+     * about 14 frames, so the recomp may hand the loop to the ROM at its head (X counts down from 0). */
     bool matched = false;
     do {
-        SOE_AT(0x81E4);
+        SOE_AT_LOOP(0x81E4, r);
         uint8_t port2 = soe_io_read8(0x2142u);
         soe_cmp8(r, seq, port2);                             /* CMP $2142: the carry the routine returns with */
         if (r->p & SOE_Z) {
@@ -41,8 +45,9 @@ SOE_BIND(apu_wait_ready_timeout, 0x8C81D4, RTS)
             matched = true;
             break;
         }
-        iter--;
-    } while (iter != 0u);
+        r->x = (uint16_t)(r->x - 1u);                        /* DEX */
+        soe_nz16(r, r->x);
+    } while (r->x != 0u);
 
     if (!matched) {
         SOE_AT(0x81F1);

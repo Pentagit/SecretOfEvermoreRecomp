@@ -61,6 +61,9 @@ the stepped raycast, the RNG's combat-mod hook and the mod hook points. Do not a
 - 01 and 02 reach no ring menu, alchemy or fight: a row only other play reaches is unproven, G1 included (its states come
   from the no-input run). Record a MesenCE reference for a local replay (`compare.mts mesen=<rom> --replay ... --record
   tests/recorded/local/<name>.crc`, not committed) and `bisect --replay local/<name>`: that found four wrong rows.
+- A loop that can outlast a frame (an APU poll, a DMA per row): `SOE_AT_LOOP(pc, r)` at its head and a bound per
+  pass (`SOE_HLE_MEASURE=1` gives the longest pass); the registers at the head must be the asm's there, or the ROM
+  resumes the loop on wrong ones. A routine that waits for the NMI is G1-UNTESTABLE (the harness raises none).
 - Never use replay 03 (it does not sync). Iterate with replay 01; run 02 (ctest) before committing a batch.
 - "Used" means the C ran: `run-stats.mts --stats` counts "N in C (M across a refresh stop)", both are runs. A row can be
   bound and never run: parked (`bound=999999`), declined on every entry ("declined: DB"), or never entered.

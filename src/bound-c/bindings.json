@@ -1126,7 +1126,7 @@
   {
    "name": "apu_wait_ready_timeout",
    "file": "reconstructed-c/8C/8C81D4_apu_wait_ready_timeout.c",
-   "source_sha1": "c18f7d26a71c4eb8",
+   "source_sha1": "0bd2e86ddb3ad8f7",
    "entry": "8C81D4",
    "body": "8C81D6",
    "ret": "RTS",
@@ -1540,7 +1540,7 @@
   {
    "name": "window_tilemap_buffer_init",
    "file": "reconstructed-c/8C/8CAF2B_window_tilemap_buffer_init.c",
-   "source_sha1": "7314dcead52bd74e",
+   "source_sha1": "54802049f0174873",
    "entry": "8CAF2B",
    "body": "8CAF2E",
    "ret": "RTL",

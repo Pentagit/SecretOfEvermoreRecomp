@@ -45,6 +45,19 @@ void soe_at(uint16_t pc);
 #endif
 
 /*
+ * SOE_AT_LOOP(pc, r): SOE_AT at the head of a loop that waits on the hardware (the APU's ports, a DMA run per pass) and
+ * can outlast the slice the C started in. The recomp checks there that the next pass fits before the slice's deadline;
+ * if not, the ROM code goes on from $pc with r's registers, so r must hold what the asm's registers hold at $pc. The
+ * row's bound is then one pass. Elsewhere it is SOE_AT.
+ */
+#ifdef SOE_COST
+void soe_at_loop(uint16_t pc, void *r);
+#define SOE_AT_LOOP(pc, r) soe_at_loop((pc), (r))
+#else
+#define SOE_AT_LOOP(pc, r) SOE_AT(pc)
+#endif
+
+/*
  * SOE_PUSH(pc, value): the asm's push at $pc (PHA, PHX, PHY, PHP) leaves this value below S. The recomp writes those
  * bytes as the asm does (the replays hash all of WRAM); its walk knows most pushed values itself (entry registers,
  * immediates, transfers, pulls, returned calls) and needs this only for a register the asm loaded from memory or

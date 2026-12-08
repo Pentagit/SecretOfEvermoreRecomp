@@ -1747,6 +1747,30 @@ static void leave_by_rom_return(CRun *run, const soe_regs_t *r, const char *why)
     run_log(run->which, why);
     c_leave(interp_bridge_lle_yield_unwind(cpu, (uint32_t)cpu->PB << 16 | (pc & 0xFFFF)));
 }
+/* SOE_AT_LOOP from C (soe.h): a loop head where the C may stop. The path so far is charged and a new stretch starts
+ * (the row's bound is one pass); when the next pass might not fit before the slice's deadline, the ROM code goes on
+ * from the loop head with the C's registers, as it goes on behind a call that left no time. The walk's PC names the
+ * bank: the loop may be in a C another C called. */
+void soe_at_loop(uint16_t pc, void *regs) {
+    soe_at(pc);
+    CRun *run = s_run;
+    if (!run || run->in_call || !interp_bridge_in_lle_scheduler()) return;
+    CpuState *cpu = run->cpu;
+    SoeCostTrace t;
+    soe_cost_take(&t);
+    const Cost c = { t.cycles, t.fetches, t.data };
+    charge(cpu, &c);
+    segment_end(run);
+    run->seg_start = cpu->master_cycles;
+    if (measuring() || fits(cpu, run->bound, run->which)) return;
+    soe_frame_driver_settle_refresh();
+    const soe_regs_t *r = regs;
+    take_regs(cpu, r);
+    cpu->D = r->d; cpu->DB = r->db;
+    cpu->S = t.s;
+    run_log(run->which, "no time at a loop head");
+    c_leave(interp_bridge_lle_yield_unwind(cpu, t.pc & 0xFFFFFFu));
+}
 void soe_call_rtl(uint32_t target, soe_regs r) { call_rom(target, r); }
 void soe_call_rts(uint32_t target, soe_regs r) { call_rom(target, r); }
 
