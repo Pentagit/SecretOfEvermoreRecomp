@@ -398,16 +398,17 @@ The 12 that never do:
 | longer than a frame between calls | `window_tilemap_buffer_init` (407,660 clocks of DMA loop before its first call) |
 | never entered on any replay | `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3` (once on `04-complete-run`, which leaves the route) |
 
-### Loops bound per pass (2026-12-08): 293 of 302 run as C
+### Loops bound per pass (2026-12-08): 294 of 302 run as C
 
 `SOE_AT_LOOP(pc, r)` (everscript-vscode 0.532.0, glue `soe_at_loop`) ends a walk segment at a loop head: the bound is
 per pass, and when a pass no longer fits the deadline the ROM resumes the loop at that head with the C's registers.
-Three rows left the parked list: `apu_wait_ready_timeout` (bound 400 a poll, longest 268), `window_tilemap_buffer_init`
+Four rows left the parked list: `apu_wait_ready_timeout` (bound 400 a poll, longest 268),
+`spc700_ipl_stream_uploader` (bound 2,310 a wait, longest 1,540; rewritten with the asm's registers at its five APU
+waits, everscript-vscode 0.533.0; it failed replay 01 at key 360 when parked), `window_tilemap_buffer_init`
 (bound 1,850 a glyph row, longest 1,228; its C rewritten from the asm: the whole `XBA; ORA` factors, the carry into
 `$04`, 65,536 rows for a count of 0) and `format_32bit_integer_to_decimal_ascii` (bound 360, longest 238, entered on
 05-07 only). 01, 02, 05, 06 and 07 identical to MesenCE with all rows. `window_tilemap_buffer_init` runs 154 times on 01.
-Left: the 4 DB-gated rows, `spc700_ipl_stream_uploader` (needs a register-exact rewrite for `SOE_AT_LOOP`),
-`sub_80B151` (always a non-paired return) and the 3 never entered.
+Left: the 4 DB-gated rows, `sub_80B151` (always a non-paired return) and the 3 never entered.
 
 ## What it took
 

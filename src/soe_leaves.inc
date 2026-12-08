@@ -132,7 +132,7 @@
     X(LEAF_FORMAT_32BIT_INTEGER_TO_DECIMAL_ASCII, format_32bit_integer_to_decimal_ascii, 0xB21F, 0xB221, true, false, false, false, false, 0, 360) \
     X(LEAF_TITLE_SCREEN_PPU_LAYER_REGISTERS_INIT, title_screen_ppu_layer_registers_init, 0xB3B0, 0xB3B2, true, false, false, false, true, 0, 2720) \
     X(LEAF_TITLE_SCREEN_BACKGROUND_GRAPHICS_AND_PALETTE_DMA, title_screen_background_graphics_and_palette_dma, 0xB406, 0xB409, true, false, false, false, true, 0, 400) \
-    X(LEAF_SPC700_IPL_STREAM_UPLOADER, spc700_ipl_stream_uploader, 0x805B, 0x805C, false, false, false, false, true, 0, 999999) \
+    X(LEAF_SPC700_IPL_STREAM_UPLOADER, spc700_ipl_stream_uploader, 0x805B, 0x805C, false, false, false, false, true, 0, 2310) \
     X(LEAF_SPC700_STREAM_ADVANCE_BANK_POINTER_SHORT, spc700_stream_advance_bank_pointer_short, 0x818D, 0x818E, false, false, false, false, false, 0, 720) \
     X(LEAF_SPC700_STREAM_ADVANCE_BANK_POINTER, spc700_stream_advance_bank_pointer, 0x8195, 0x8196, false, true, false, false, false, 0, 400) \
     X(LEAF_APU_WAIT_READY_TIMEOUT, apu_wait_ready_timeout, 0x81D4, 0x81D6, false, false, false, false, true, 0, 400) \

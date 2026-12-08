@@ -142,7 +142,7 @@ sub_80B151 bound=999999
 format_32bit_integer_to_decimal_ascii bound=360  # 2026-12-08: longest 238 clocks on the local replays 05-07 (SOE_HLE_MEASURE; 01+02 never enter it), x1.5; 01, 02, 05, 06, 07 in sync
 title_screen_ppu_layer_registers_init
 title_screen_background_graphics_and_palette_dma bound=400  # 2026-12-07: longest 238 clocks on 01+02 (SOE_HLE_MEASURE, the whole C stretch between calls, I/O included), x1.5; was parked
-spc700_ipl_stream_uploader bound=999999  # parked 2026-12-06: with bound=320 (longest 178 clocks over 15 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5) replay 01 differs at key 360 with it; to diagnose
+spc700_ipl_stream_uploader bound=2310  # 2026-12-08: bound per pass (SOE_AT_LOOP at the five APU waits $8087, $80E8, $80FF, $81B9, $81C6: the ROM takes a wait when no time is left); longest pass 1540 clocks on 01+02 (SOE_HLE_MEASURE), x1.5; C rewritten register-exact in everscript-vscode; was parked (replay 01 differed at key 360)
 spc700_stream_advance_bank_pointer_short
 spc700_stream_advance_bank_pointer
 apu_wait_ready_timeout bound=400  # 2026-12-08: bound per pass (SOE_AT_LOOP at $81E4: the ROM takes a silent APU's 65536 polls when no time is left); longest pass 268 clocks on 01+02 (SOE_HLE_MEASURE), x1.5; was parked (one run took 5.16M clocks); carry fixed in everscript-vscode 0.530.0

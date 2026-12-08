@@ -1011,7 +1011,7 @@
   {
    "name": "spc700_ipl_stream_uploader",
    "file": "reconstructed-c/8C/8C805B_spc700_ipl_stream_uploader.c",
-   "source_sha1": "d076d0faaedde07a",
+   "source_sha1": "a7c3c19cc7db9d2a",
    "entry": "8C805B",
    "body": "8C805C",
    "ret": "RTS",
@@ -1041,7 +1041,7 @@
     "2143",
     "2141"
    ],
-   "c_soe_io": 13,
+   "c_soe_io": 10,
    "c_raw_io": 0,
    "pushes": [
     "PHP",
