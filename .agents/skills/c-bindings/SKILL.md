@@ -8,7 +8,8 @@ applyTo: "**"
 
 Docs: `docs/game-rtl.md` §4b (how a binding stays exact: admission, cost walk, calls, I/O), `docs/progress-internal.md`
 ("Bound C": one row per binding and its proof), `docs/testing.md` (replays), `docs/setup.md` §4 (import and regen),
-`docs/c-port.md` (the plan: every routine as C).
+`docs/c-port.md` (the plan: every routine as C). Which routines to bind next, in which order and batch: everscript-vscode
+`docs/recomp/c-strategy.md` and its census (`node tools/c-to-rom/census.mts` there).
 
 ## 1. Who owns what
 

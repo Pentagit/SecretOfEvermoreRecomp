@@ -6,7 +6,9 @@ the roadmap's third goal, **100 % C** ([roadmap.md](roadmap.md), "How we got her
 already have ([game-rtl.md](game-rtl.md) §4b, skill `c-bindings`) and on what Lufia II Recompiled did with 2,307 bound
 routines.
 
-The work list: [todo/readable-c.md](todo/readable-c.md).
+The work list: [todo/readable-c.md](todo/readable-c.md). Since 2026-12-08 P1 is done (all 321 rows bound, 299 of 302 run
+as C); the order for the other ~1,125 routines (waves, batches, census by heat and call layer) is everscript-vscode's
+`docs/recomp/c-strategy.md`, where the C is written.
 
 Written 2026-12-05. Numbers carry their source and date; a plan does not stay current, so check the sources before
 acting on one.
