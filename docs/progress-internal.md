@@ -419,8 +419,10 @@ the entry, that its DB-relative accesses stay in WRAM, ROM or save RAM. `tools/b
 `sram_verify_all_save_slots` (bound 1,125 a pass of the checksum loop, `SOE_AT_LOOP` at `$B481`; one verify was 439,374
 clocks) and `sub_9099CE` (bound 10,020). `leave_by_rom_return` now ends the segment it charges, so a run that returns
 through the ROM's own RTL has its length measured and checked against the bound ("PAST ITS BOUND").
-01, 02, 05, 06, 07 identical to MesenCE with all rows. Rows whose C ran: **298 of 302**. Left: `sub_80B151` (parked,
-always a non-paired return) and `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3` (no replay enters them).
+01, 02, 05, 06, 07 identical to MesenCE with all rows. Then `sub_80B151` (strcpy's copy loop, entered at `$B151`;
+everscript-vscode 0.536.0: `SOE_AT_LOOP` at `$B150`, bound 200 a character) runs on 07: rows whose C ran,
+**299 of 302**. Left: `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3`, which no replay enters (a recording
+that reaches them is the next step; `04-complete-run` reaches the last once but leaves the route).
 
 ## What it took
 

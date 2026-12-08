@@ -128,7 +128,7 @@
     X(LEAF_UPDATE_ENTITY_PHYSICS, update_entity_physics, 0x96BB, 0x96BC, true, false, false, false, false, 0, 4080) \
     X(LEAF_MATH_VECTOR_2D_ANGLE_AND_DISTANCE_CALC, math_vector_2d_angle_and_distance_calc, 0xAEAC, 0xAEAD, true, false, false, false, false, 0, 14480) \
     X(LEAF_STRCPY_24BIT_POINTERS, strcpy_24bit_pointers, 0xB149, 0xB14B, true, false, false, false, false, 0, 1600) \
-    X(LEAF_SUB_80B151, sub_80B151, 0xB151, 0xB153, true, true, false, false, false, 0, 999999) \
+    X(LEAF_SUB_80B151, sub_80B151, 0xB151, 0xB153, true, true, false, false, false, 0, 200) \
     X(LEAF_FORMAT_32BIT_INTEGER_TO_DECIMAL_ASCII, format_32bit_integer_to_decimal_ascii, 0xB21F, 0xB221, true, false, false, false, false, 0, 360) \
     X(LEAF_TITLE_SCREEN_PPU_LAYER_REGISTERS_INIT, title_screen_ppu_layer_registers_init, 0xB3B0, 0xB3B2, true, false, false, false, true, 0, 2720) \
     X(LEAF_TITLE_SCREEN_BACKGROUND_GRAPHICS_AND_PALETTE_DMA, title_screen_background_graphics_and_palette_dma, 0xB406, 0xB409, true, false, false, false, true, 0, 400) \

@@ -841,7 +841,7 @@
   {
    "name": "strcpy_24bit_pointers",
    "file": "reconstructed-c/80/80B149_strcpy_24bit_pointers.c",
-   "source_sha1": "c9d9613805db4a40",
+   "source_sha1": "a3fd53e4b2ccaaf3",
    "entry": "80B149",
    "body": "80B14B",
    "ret": "RTL",
@@ -874,7 +874,7 @@
   {
    "name": "sub_80B151",
    "file": "reconstructed-c/80/80B149_strcpy_24bit_pointers.c",
-   "source_sha1": "c9d9613805db4a40",
+   "source_sha1": "a3fd53e4b2ccaaf3",
    "entry": "80B151",
    "body": "80B153",
    "ret": "RTL",

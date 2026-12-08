@@ -138,7 +138,7 @@ vram_tile_lru_queues_reset
 update_entity_physics bound=4080  # 2026-12-07: longest 2668 clocks on 01+02 (SOE_HLE_MEASURE, the whole C stretch between calls, I/O included), x1.5; was parked
 math_vector_2d_angle_and_distance_calc
 strcpy_24bit_pointers bound=1600  # measured 2026-12-06: longest 1024 clocks over 4 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
-sub_80B151 bound=999999
+sub_80B151 bound=200  # 2026-12-08: strcpy's copy loop entered at $B151, bound per character (SOE_AT_LOOP at $B150); longest pass 128 clocks on 01+02 (SOE_HLE_MEASURE), x1.5; its RTL is the caller's (non-paired: the ROM's RTL takes it); was parked
 format_32bit_integer_to_decimal_ascii bound=360  # 2026-12-08: longest 238 clocks on the local replays 05-07 (SOE_HLE_MEASURE; 01+02 never enter it), x1.5; 01, 02, 05, 06, 07 in sync
 title_screen_ppu_layer_registers_init
 title_screen_background_graphics_and_palette_dma bound=400  # 2026-12-07: longest 238 clocks on 01+02 (SOE_HLE_MEASURE, the whole C stretch between calls, I/O included), x1.5; was parked
