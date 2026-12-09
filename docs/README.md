@@ -18,6 +18,7 @@ end are background, dated and not kept current.
 | [game-rtl.md](game-rtl.md) | Our glue: the frame driver, the config hook, names in the generated C, routines bound to C |
 | [c-port.md](c-port.md) | The plan for porting the whole game to reconstructed C: levels, architecture, phases, proof, metrics |
 | [todo/readable-c.md](todo/readable-c.md) | The work list for that plan: readable C as the recomp's base, by phase |
+| [todo/upstream-main-79a2afb4.md](todo/upstream-main-79a2afb4.md) | Moving to snesrecomp main 79a2afb4: what broke the sync with MesenCE, the fixes, what is open |
 | [framework.md](framework.md) | The snesrecomp submodule and our patch: how to move to a new upstream state |
 | [pr/README.md](pr/README.md) | Each framework change as an upstream pull request: tracker, texts, what each needs, how to reproduce it |
 | [debugging.md](debugging.md) | Narrowing a bug: execution modes, dumps, scripts, seed bisection |
