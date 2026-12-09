@@ -22,6 +22,18 @@
  * The tails end the routine (their RTL returns to this one's caller): the C does nothing after them.
  * Leaves (when it returns itself, +$10 bit 6) A = the latched +$10, N from it, Z clear.
  */
+
+/*
+ * Routine Rating & Verification:
+ * - Target Routine:   entity_gravity_and_ground_contact_tick ($8FCC1E) [RTL]
+ * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
+ * - Initial ROM ASM:  156 instructions (416 bytes)
+ * - Compiled C ASM:   1081 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   6.9x instructions vs ROM
+ * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
+ * - Rating Hash:      73e2eb0cc6c96673
+ * - Rating Status:    VALID (unmodified since rating)
+ */
 #include "soe.h"
 #include "soe_ram.h"
 

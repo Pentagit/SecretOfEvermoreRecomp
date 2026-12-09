@@ -306,7 +306,17 @@
     X(LEAF_OAM_META_SPRITE_ASSEMBLER_WITH_CLIPPING, oam_meta_sprite_assembler_with_clipping, 0x9040, 0x9042, true, false, false, true, false, 0, 3300) \
     X(LEAF_COMPANION_BREADCRUMB_ADVANCE_STEP, companion_breadcrumb_advance_step, 0x9967, 0x9969, true, false, false, true, false, 0, 6900) \
     X(LEAF_ENTITY_GRAVITY_AND_GROUND_CONTACT_TICK, entity_gravity_and_ground_contact_tick, 0xCC1E, 0xCC21, true, false, false, true, false, 0, 3040) \
-    X(LEAF_ENTITY_PHYSICS_AND_GRAVITY_TICK, entity_physics_and_gravity_tick, 0xAFAE, 0xAFAF, true, false, false, false, false, 0, 12300)
+    X(LEAF_ENTITY_PHYSICS_AND_GRAVITY_TICK, entity_physics_and_gravity_tick, 0xAFAE, 0xAFAF, true, false, false, false, false, 0, 12300) \
+    X(LEAF_COMPANION_FOLLOW_STEP_TASK, companion_follow_step_task, 0x9AC6, 0x9AC8, true, false, false, true, false, 0, 138970) \
+    X(LEAF_COMPANION_NEIGHBOR_CELL_COLLISION_TEST, companion_neighbor_cell_collision_test, 0x9EC3, 0x9EC4, false, false, false, false, false, 0, 6520) \
+    X(LEAF_ENTITY_SCREEN_TILE_PROJECTION, entity_screen_tile_projection, 0x9561, 0x9562, true, false, false, true, false, 0, 6100) \
+    X(LEAF_PROJECTILE_POOL_UPDATE, projectile_pool_update, 0xDE5E, 0xDE61, true, false, false, true, false, 0, 1720) \
+    X(LEAF_HUD_COMPASS_NEEDLE_UPDATE, hud_compass_needle_update, 0x98FA, 0x98FD, false, false, false, true, true, 0, 46820) \
+    X(LEAF_ENTITY_SHADOW_OAM_SPRITE_RENDER, entity_shadow_oam_sprite_render, 0xDB9E, 0xDB9F, true, false, false, false, false, 0, 2150) \
+    X(LEAF_CAMERA_VIEWPORT_OVERWORLD_SCROLL_AND_CLAMP, camera_viewport_overworld_scroll_and_clamp, 0x9E93, 0x9E94, true, false, false, false, false, 0, 4430) \
+    X(LEAF_COMPANION_WAYPOINT_PRUNE_AND_STEER, companion_waypoint_prune_and_steer, 0x9C24, 0x9C26, true, false, false, true, false, 0, 9900) \
+    X(LEAF_COMPANION_DOG_INGREDIENT_DIG_FIND_TRIGGER, companion_dog_ingredient_dig_find_trigger, 0xDCD0, 0xDCD3, true, false, false, true, false, 0, 1910) \
+    X(LEAF_FIELD_CUTSCENE_DIALOGUE_SOUND_CLEANUP, field_cutscene_dialogue_sound_cleanup, 0x89A3, 0x89A4, true, false, false, true, false, 0, 1360)
 /* Rows whose C declares SOE_DB_GATE(name): admitted under a DB outside $7E/$7F when name_db_gate says so. */
 #define SOE_DB_GATES(X) \
     X(LEAF_SRAM_COMPUTE_CHECKSUM, sram_compute_checksum) \
@@ -314,4 +324,5 @@
     X(LEAF_SUB_8DB481, sub_8DB481) \
     X(LEAF_SUB_9099CE, sub_9099CE) \
     X(LEAF_DIRECT_SPRITE_DRAW_OAM, direct_sprite_draw_oam) \
-    X(LEAF_OAM_META_SPRITE_ASSEMBLER_WITH_CLIPPING, oam_meta_sprite_assembler_with_clipping)
+    X(LEAF_OAM_META_SPRITE_ASSEMBLER_WITH_CLIPPING, oam_meta_sprite_assembler_with_clipping) \
+    X(LEAF_FIELD_CUTSCENE_DIALOGUE_SOUND_CLEANUP, field_cutscene_dialogue_sound_cleanup)

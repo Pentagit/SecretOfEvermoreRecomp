@@ -276,11 +276,15 @@ static void track(uint32_t pc, uint8_t op) {
         const char reg = load_guess(pc, op, &v);
         forget(op);
         /* SOE_LOAD: the C says what this load read, so the register is known, not guessed (an 8-bit index's page cross).
-         * The register comes from the opcode: the walk may not be able to form the address (an index it lost). */
+         * The register comes from the opcode: the walk may not be able to form the address (an index it lost). For the
+         * ALU group (ORA AND EOR ADC SBC), the value A holds after it: an index computed from a table (`LDA $68; ADC
+         * $97D5,x; TAY; LDA $0000,y` with Y a ROM address) is otherwise priced at the base's region. */
         uint16_t told;
+        const uint8_t group = op & 0xE0;
+        const bool writes_a = ((op & 0x03) == 0x01 || (op & 0x03) == 0x03 || (op & 0x1F) == 0x12) && group != 0x80 && group != 0xC0;
         const char loads = (op == 0xA4 || op == 0xAC || op == 0xB4 || op == 0xBC) ? 'y'
             : (op == 0xA6 || op == 0xAE || op == 0xB6 || op == 0xBE) ? 'x'
-            : ((op & 0xE0) == 0xA0 && (op & 0x03) == 0x01) || op == 0xA7 || op == 0xB7 || op == 0xAF || op == 0xBF || op == 0xB2 ? 'a' : 0;
+            : writes_a ? 'a' : 0;
         if (loads && noted((uint16_t)pc, &told)) {
             if (loads == 'a') set_a(s_t.m16 || s_t.ka, told);
             if (loads == 'x') set_x(true, told);

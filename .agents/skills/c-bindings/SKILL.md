@@ -77,6 +77,10 @@ the stepped raycast, the RNG's combat-mod hook and the mod hook points. Do not a
 - "8-bit index: its page cross needs the index": the walk only guesses a value loaded from memory and stops at an
   8-bit indexed read through it. The C names the load with `SOE_LOAD(pc, value)` (src/soe_cost.c takes it as known;
   the sprite assembler's tile cache, `LDY $7D51,x; SEP #$30; LDX $96A5,y`).
+- A desync with G1 and walk-check clean is a price: an index the walk lost is priced at the base's region
+  (`ADC $97D5,x; TAY; LDA $0000,y` with Y in ROM: WRAM-mirror speed, 8 clocks a run of `$90:9561`). `SOE_LOAD` at the
+  ALU instruction names A after it. To find the call, match the native and all-interpreted `SNESRECOMP_CYC_WATCH` streams
+  by PC and look where the clock offset changes for good (`clock-trace.mts` stops at the first hook, such as the RNG).
 - `SOE_HLE_BOUND=<name>=<clocks>` admits a parked row for one run, no build needed.
 - `SOE_HLE_MEASURE=1` runs parked rows for the first time: an abort there is usually the C's marks. It is not exact; judge
   bounds in the exact replays afterwards ("PAST ITS BOUND": measure mode may have seen only short paths).

@@ -318,3 +318,13 @@ companion_breadcrumb_advance_step bound=6900  # 2026-12-08: SOE_AT_LOOP at $9967
 entity_gravity_and_ground_contact_tick bound=3040  # 2026-12-08: the tick front, tails into the AI behaviours; longest 2026 clocks on 01 (SOE_HLE_MEASURE), x1.5
 entity_physics_and_gravity_tick bound=12300  # 2026-12-08: the field's entity pass, SOE_AT_LOOP per entity at $AFDF; longest 8144 clocks on 01 (SOE_HLE_MEASURE), x1.5
 # dog_foraging_ingredient_node_spawn_dice_roll ($8F:DDBB) has bound C but stays the hand hook HleSpawner (widescreen E6)
+companion_follow_step_task bound=138970  # 2026-12-08: the follower's step task; longest stretch 92644 clocks on 01 (SOE_HLE_MEASURE), x1.5; hands over at a ROM call on every run (4119 on 01)
+companion_neighbor_cell_collision_test bound=6520  # 2026-12-08: map edge, then one line-stepper step; longest 4344 clocks on 01 (SOE_HLE_MEASURE), x1.5
+entity_screen_tile_projection bound=6100  # 2026-12-08: the point-vs-solid-shape probe (room bounds, two cells, up to two rows); longest 4062 clocks on 01 (SOE_HLE_MEASURE), x1.5
+projectile_pool_update bound=1720  # 2026-12-08: 8 projectile records, a handler each (ROM); longest 1142 clocks on 01 (SOE_HLE_MEASURE), x1.5
+hud_compass_needle_update bound=46820  # 2026-12-08: the BG1/BG2 tilemap streamer (row and column builders bound C); longest 31208 clocks on 01 (SOE_HLE_MEASURE), x1.5
+entity_shadow_oam_sprite_render bound=2150  # 2026-12-08: the projectile pool's sprite pass (the insert through the ROM hook); longest 1430 clocks on 01 (SOE_HLE_MEASURE), x1.5
+camera_viewport_overworld_scroll_and_clamp bound=4430  # 2026-12-08: the field camera's frame through $9F21; longest 2948 clocks on 01 (SOE_HLE_MEASURE), x1.5
+companion_waypoint_prune_and_steer bound=9900  # 2026-12-08: the follower's waypoint prune and octant steer (tails through the ROM); longest 6594 clocks on 01 (SOE_HLE_MEASURE), x1.5
+companion_dog_ingredient_dig_find_trigger bound=1910  # 2026-12-08: the Dog's roam target (RNG through the ROM hook); longest 1270 clocks on 01 (SOE_HLE_MEASURE), x1.5
+field_cutscene_dialogue_sound_cleanup bound=1360  # 2026-12-08: the field HUD's frame step (blanking and the gauges through the ROM); longest 906 clocks on 01 (SOE_HLE_MEASURE), x1.5

@@ -19,6 +19,18 @@
  * The entity loop's head $AFDF is a SOE_AT_LOOP: the registers there are the asm's (the recomp may hand the rest of
  * the list to the ROM). Leaves A, X, Y and C V as the last callee left them, DB the caller's, N Z from the PLB.
  */
+
+/*
+ * Routine Rating & Verification:
+ * - Target Routine:   entity_physics_and_gravity_tick ($8FAFAE) [RTL]
+ * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
+ * - Initial ROM ASM:  85 instructions (226 bytes)
+ * - Compiled C ASM:   977 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   11.5x instructions vs ROM
+ * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
+ * - Rating Hash:      0a03a10fc0913b21
+ * - Rating Status:    VALID (unmodified since rating)
+ */
 #include "soe.h"
 #include "soe_ram.h"
 

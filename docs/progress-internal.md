@@ -398,6 +398,31 @@ The 12 that never do:
 | longer than a frame between calls | `window_tilemap_buffer_init` (407,660 clocks of DMA loop before its first call) |
 | never entered on any replay | `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3` (once on `04-complete-run`, which leaves the route) |
 
+### The follower, the camera, the projectiles, the HUD (2026-12-09): 317 rows
+
+everscript-vscode 0.548.0. Ten rows (longest stretch on 01 by `SOE_HLE_MEASURE`, bound x1.5):
+
+| Row | Entry | Bound | Mutation (01, else 02) |
+|---|---|---:|---|
+| `companion_follow_step_task` | `$8F:9AC6` | 138,970 | C never ran whole (hands over at a ROM call on every run) |
+| `companion_neighbor_cell_collision_test` | `$8F:9EC3` | 6,520 | caught at key 420 |
+| `entity_screen_tile_projection` | `$90:9561` | 6,100 | caught at key 3600 |
+| `projectile_pool_update` | `$90:DE5E` | 1,720 | not on 01; caught at key 12240 on 02 |
+| `hud_compass_needle_update` | `$90:98FA` | 46,820 | caught at key 420 |
+| `entity_shadow_oam_sprite_render` | `$90:DB9E` | 2,150 | not caught on 01 or 02 (no projectile on screen) |
+| `camera_viewport_overworld_scroll_and_clamp` | `$90:9E93` | 4,430 | caught at key 420 |
+| `companion_waypoint_prune_and_steer` | `$8F:9C24` | 9,900 | caught at key 3900 |
+| `companion_dog_ingredient_dig_find_trigger` | `$8F:DCD0` | 1,910 | caught at key 420 |
+| `field_cutscene_dialogue_sound_cleanup` | `$8F:89A3` | 1,360 | not caught on 01 or 02 (the HUD step writes the same values every frame) |
+
+`entity_screen_tile_projection` first desynced 01 at key 3900 (02 at 10740) with G1 and the walk check clean: a timing
+drift of 8 clocks a call. `LDA $68; ADC $97D5,x; TAY; LDA $0000,y` reads bank `$90`'s ROM (FastROM), but the walk had
+forgotten A at the ADC, so Y was unknown and the read was priced at the base `$90:0000` (the WRAM mirror, 8 clocks a
+byte). Found by matching the native and all-interpreted instruction streams by PC and printing where the clock offset
+changes for good (the RNG hook and the NMI's refresh blips part the plain `clock-trace.mts`). Fix: `SOE_LOAD` at an ALU
+instruction (ORA AND EOR ADC SBC) now names the value A holds after it (src/soe_cost.c), and the C names the four ADCs.
+01 and 02 in sync with all ten. C share 61.90 → 75.35 % (01), native 99.91 %.
+
 ### The entity pass and the follower (2026-12-08): 307 rows
 
 everscript-vscode 0.544.0. `entity_physics_and_gravity_tick` (`$8F:AFAE`, bound 12,300, `SOE_AT_LOOP` at the entity

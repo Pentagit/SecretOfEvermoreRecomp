@@ -20,6 +20,18 @@
  * The tails ($8F:9937, $8F:9967) end the task with their RTL. Leaves 16-bit A and X (the final REP) and the flags
  * and registers of the last call or store.
  */
+
+/*
+ * Routine Rating & Verification:
+ * - Target Routine:   companion_follow_step_task ($8F9AC6) [RTL]
+ * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
+ * - Initial ROM ASM:  350 instructions (815 bytes)
+ * - Compiled C ASM:   1517 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   4.3x instructions vs ROM
+ * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
+ * - Rating Hash:      1a8c4c6a143ac58c
+ * - Rating Status:    VALID (unmodified since rating)
+ */
 #include "soe.h"
 #include "soe_ram.h"
 

@@ -38,10 +38,10 @@ walked instructions), with every binding of `recomp/bindings.txt` on.
 
 | Replay | Instructions | C | Compiled | Interpreted | **Native** | Measured |
 |---|---|---|---|---|---|---|
-| `01-no-inputs-1-loop` | 126.7 M | **61.90 %** | 37.96 % | 0.14 % | **99.86 %** | 2026-12-08, `develop`, the entity pass and the follower bound |
-| `02-new-game-to-flowers` | 350.6 M | **54.69 %** | 45.17 % | 0.136 % | **99.86 %** | 2026-12-08, `develop`, the sprite assembler bound (in sync with the entity pass, share not re-measured) |
+| `01-no-inputs-1-loop` | 128.3 M | **75.35 %** | 24.56 % | 0.094 % | **99.91 %** | 2026-12-09, `develop`, the follower, the camera, the projectiles and the HUD bound |
+| `02-new-game-to-flowers` | 350.6 M | **54.69 %** | 45.17 % | 0.136 % | **99.86 %** | 2026-12-08, `develop`, the sprite assembler bound (in sync with every later row, share not re-measured) |
 
-Routines: **326** of the 1,448 recorded running are bound to C (**22.5 %**; 299 of the 302 generated rows ran as C on 01, 02 and the local 05-07, all in sync), **92** of them proven (**6.4 %**: C ran, both
+Routines: **336** of the 1,448 recorded running are bound to C (**23.2 %**; 299 of the 302 generated rows ran as C on 01, 02 and the local 05-07, all in sync), **99** of them proven (**6.8 %**: C ran, both
 replays in sync, mutation caught); per routine in [progress-internal.md](progress-internal.md), "Bound C".
 
 The C share flatters: most of it is the two NMI waits (`wait_for_nmi`, `field_spare_time_loop`), loops that spin until the
@@ -52,6 +52,7 @@ History (replay 01):
 
 | Date | C | Native | Bound / proven | What changed |
 |---|---|---|---|---|
+| 2026-12-09 | 75.35 % | 99.91 % | 336 / 99 | the follower's step task, steering and roam target, the map-edge test, the point probe, the camera frame, the tilemap streamer, the projectile pool and its sprites, the HUD step; `SOE_LOAD` at ALU instructions |
 | 2026-12-08 | 61.90 % | 99.86 % | 326 / 92 | the entity pass `$8F:AFAE`, the entity tick `$8F:CC1E`, the follower's breadcrumb `$8F:9967`; `JMP (abs,x)` tails in the walk |
 | 2026-12-08 | 59.77 % | 99.87 % | 323 / 90 | the sprite assembler `$80:9033-$9478` (2 entries, one C), `SOE_LOAD` in the walk |
 | 2026-12-08 | 58.49 % | 99.88 % | 321 / 90 | all 302 generated rows bound, 299 run as C (`SOE_AT_LOOP`, `SOE_DB_GATE`) |

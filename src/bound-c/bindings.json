@@ -29,7 +29,6 @@
     "4200"
    ],
    "c_soe_io": 1,
-   "c_raw_io": 0,
    "pushes": [
     "PHP"
    ],
@@ -64,7 +63,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -97,7 +95,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -130,7 +127,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -170,7 +166,6 @@
     "420B"
    ],
    "c_soe_io": 6,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -211,7 +206,6 @@
     "420B"
    ],
    "c_soe_io": 7,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK"
@@ -252,7 +246,6 @@
     "4216"
    ],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHX",
@@ -291,7 +284,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -335,7 +327,6 @@
     "420B"
    ],
    "c_soe_io": 8,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -379,7 +370,6 @@
     "420B"
    ],
    "c_soe_io": 9,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -421,7 +411,6 @@
     "420B"
    ],
    "c_soe_io": 8,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -479,7 +468,6 @@
     "2102"
    ],
    "c_soe_io": 26,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA",
@@ -524,7 +512,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -567,7 +554,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -606,7 +592,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -1052,7 +1037,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHX"
@@ -1498,7 +1482,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHX"
@@ -1555,7 +1538,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -1597,7 +1579,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -1646,7 +1627,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA",
@@ -1683,7 +1663,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -1720,7 +1699,6 @@
     "4214"
    ],
    "c_soe_io": 3,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK"
@@ -1756,7 +1734,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -1789,7 +1766,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -1824,7 +1800,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK"
@@ -1877,7 +1852,6 @@
     "2130"
    ],
    "c_soe_io": 16,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -1918,8 +1892,53 @@
     "2118"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
+   "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [],
+   "blockers": []
+  },
+  {
+   "name": "mode7_flight_heading_yaw_rotation_matrix_calc",
+   "file": "reconstructed-c/80/80D934_mode7_flight_heading_yaw_rotation_matrix_calc.c",
+   "source_sha1": "bc5687add8dd14b6",
+   "entry": "80D934",
+   "body": "80D936",
+   "ret": "RTS",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "db_risky": [
+    "80D98B LDA $0000,x",
+    "80D992 ADC $0004,x",
+    "80D9A3 STA $D000,x",
+    "80D9A6 STA $D382,x",
+    "80D9B2 LDA $0000,x",
+    "80D9B9 ADC $0004,x",
+    "80D9CA STA $D002,x",
+    "80D9D1 STA $D380,x"
+   ],
+   "y_ptr_span": 0,
+   "sdb": false,
+   "db_gate": true,
+   "insns": 98,
+   "loop": true,
+   "bound": null,
+   "closure_insns": 122,
+   "closure_loop": true,
+   "branches": 5,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [
+    "80DA6B"
+   ],
+   "c_calls_rom": 0,
+   "io": [],
+   "c_soe_io": 0,
+   "pushes": [
+    "PHB",
+    "PEA"
+   ],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
@@ -1960,7 +1979,6 @@
     "2141"
    ],
    "c_soe_io": 10,
-   "c_raw_io": 0,
    "pushes": [
     "PHP",
     "PHY",
@@ -2001,7 +2019,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2036,7 +2053,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2071,7 +2087,6 @@
     "2142"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [
     "PHX"
    ],
@@ -2109,7 +2124,6 @@
     "2140"
    ],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [
     "PHP",
     "PHX",
@@ -2148,7 +2162,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2185,7 +2198,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2222,7 +2234,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2255,7 +2266,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2288,7 +2298,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2321,7 +2330,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2357,7 +2365,6 @@
     "4216"
    ],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2390,7 +2397,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2426,7 +2432,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2462,7 +2467,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2520,7 +2524,6 @@
     "420B"
    ],
    "c_soe_io": 10,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2564,7 +2567,6 @@
     "420B"
    ],
    "c_soe_io": 11,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2608,7 +2610,6 @@
     "420B"
    ],
    "c_soe_io": 11,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2652,7 +2653,6 @@
     "420B"
    ],
    "c_soe_io": 11,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2693,8 +2693,7 @@
     "4202",
     "4216"
    ],
-   "c_soe_io": 2,
-   "c_raw_io": 0,
+   "c_soe_io": 9,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2731,7 +2730,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK"
@@ -2788,7 +2786,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -2826,7 +2823,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2864,7 +2860,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -2900,7 +2895,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -2940,7 +2934,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK"
@@ -2983,7 +2976,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -3060,7 +3052,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -3096,7 +3087,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3133,7 +3123,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3170,7 +3159,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3207,7 +3195,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3242,7 +3229,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3283,7 +3269,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3324,7 +3309,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA",
     "PHX"
@@ -3370,7 +3354,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA",
     "PHX"
@@ -3416,7 +3399,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHX"
    ],
@@ -3459,7 +3441,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHX"
    ],
@@ -3504,7 +3485,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHX"
    ],
@@ -3548,7 +3528,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3581,7 +3560,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3614,7 +3592,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3647,7 +3624,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3682,7 +3658,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3719,7 +3694,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3757,7 +3731,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PEA",
     "PEA"
@@ -3796,7 +3769,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3832,7 +3804,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3868,7 +3839,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3903,7 +3873,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -3940,7 +3909,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -3979,7 +3947,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -4021,7 +3988,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -4063,7 +4029,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -4105,7 +4070,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -4147,7 +4111,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA",
     "PHA"
@@ -4186,7 +4149,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4222,7 +4184,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -4267,7 +4228,6 @@
    "c_calls_rom": 5,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -4308,7 +4268,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4347,7 +4306,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4387,7 +4345,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4424,7 +4381,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4463,7 +4419,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4502,7 +4457,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA",
     "PHA",
@@ -4545,7 +4499,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA",
     "PHA",
@@ -4585,7 +4538,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4618,7 +4570,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4653,7 +4604,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PEA"
    ],
@@ -4693,7 +4643,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA",
     "PHA",
@@ -4736,7 +4685,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4776,7 +4724,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4816,7 +4763,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4856,7 +4802,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4895,7 +4840,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4933,7 +4877,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -4971,7 +4914,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5010,7 +4952,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5046,7 +4987,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -5086,7 +5026,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -5125,7 +5064,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5162,7 +5100,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5199,7 +5136,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5236,7 +5172,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5271,7 +5206,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5312,7 +5246,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5354,7 +5287,6 @@
    "c_calls_rom": 4,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5393,7 +5325,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -5430,7 +5361,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5468,7 +5398,6 @@
     "2130"
    ],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5506,7 +5435,6 @@
     "2130"
    ],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5542,7 +5470,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -5582,7 +5509,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5618,7 +5544,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -5660,7 +5585,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5696,7 +5620,6 @@
    "c_calls_rom": 9,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA",
     "PHA",
@@ -5736,7 +5659,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5769,7 +5691,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5805,7 +5726,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5840,7 +5760,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5878,7 +5797,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -5916,7 +5834,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5949,7 +5866,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -5984,7 +5900,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6021,7 +5936,6 @@
    "c_calls_rom": 4,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6059,7 +5973,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6109,7 +6022,6 @@
     "2130"
    ],
    "c_soe_io": 14,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6142,7 +6054,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6182,7 +6093,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6224,7 +6134,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -6270,7 +6179,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -6309,8 +6217,51 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
+   "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [],
+   "blockers": []
+  },
+  {
+   "name": "field_cutscene_dialogue_sound_cleanup",
+   "file": "reconstructed-c/8F/8F89A3_field_cutscene_dialogue_sound_cleanup.c",
+   "source_sha1": "2ace611f77f737b1",
+   "entry": "8F89A3",
+   "body": "8F89A4",
+   "ret": "RTL",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "db_risky": [
+    "8F89B4 LDA $2261",
+    "8F89E6 LDA $2261"
+   ],
+   "y_ptr_span": 0,
+   "sdb": false,
+   "db_gate": true,
+   "insns": 79,
+   "loop": true,
+   "bound": null,
+   "closure_insns": 79,
+   "closure_loop": true,
+   "branches": 13,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [
+    "8F87FE",
+    "8F8A72",
+    "8CAFE6",
+    "8CAFD0"
+   ],
+   "c_calls_rom": 5,
+   "io": [],
+   "c_soe_io": 0,
+   "pushes": [
+    "PHB",
+    "PEA",
+    "PHK"
+   ],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
@@ -6380,7 +6331,6 @@
    "c_calls_rom": 11,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6425,7 +6375,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6463,7 +6412,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6509,7 +6457,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6549,7 +6496,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6587,7 +6533,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -6645,7 +6590,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -6659,7 +6603,7 @@
   {
    "name": "companion_breadcrumb_advance_step",
    "file": "reconstructed-c/8F/8F9967_companion_breadcrumb_advance_step.c",
-   "source_sha1": "2fa9e47cf56a7430",
+   "source_sha1": "9e732a3bf0e204e0",
    "entry": "8F9967",
    "body": "8F9969",
    "ret": "RTL",
@@ -6738,7 +6682,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA",
     "PHA",
@@ -6755,7 +6698,7 @@
   {
    "name": "companion_follow_step_task",
    "file": "reconstructed-c/8F/8F9AC6_companion_follow_step_task.c",
-   "source_sha1": "959c945101f5bd14",
+   "source_sha1": "8427b27259c8f987",
    "entry": "8F9AC6",
    "body": "8F9AC8",
    "ret": "RTL",
@@ -6970,8 +6913,7 @@
    ],
    "c_calls_rom": 2,
    "io": [],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
+   "c_soe_io": 1,
    "pushes": [
     "PHA",
     "PHA",
@@ -6993,6 +6935,77 @@
     "companion_waypoint_history_poll",
     "companion_breadcrumb_advance_step",
     "companion_breadcrumb_fifo_delete_node"
+   ],
+   "blockers": []
+  },
+  {
+   "name": "companion_waypoint_prune_and_steer",
+   "file": "reconstructed-c/8F/8F9C24_companion_waypoint_prune_and_steer.c",
+   "source_sha1": "e78121337e5836ae",
+   "entry": "8F9C24",
+   "body": "8F9C26",
+   "ret": "RTL",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "db_risky": [
+    "8F9C28 LDA $3C12,x",
+    "8F9C38 LDA $0010,y",
+    "8F9C3E STA $0010,y",
+    "8F9C41 LDA $3C1C,x",
+    "8F9C46 LDA $3C1E,x",
+    "8F9C53 CMP $3BFF,x",
+    "8F9C58 LDA $0062,y",
+    "8F9C5F LDA $3BCD,x",
+    "8F9C66 LDA $3BCC,x",
+    "8F9C79 STZ $0064,x",
+    "8F9C7C LDA $0010,x",
+    "8F9C82 STA $0010,x",
+    "8F9C86 LDA $0012,y",
+    "8F9C8B STA $0012,y",
+    "8F9C90 LDY $3BC9,x",
+    "8F9C95 LDA $3BCB,x",
+    "8F9C9A LDA $3BCD,x",
+    "8F9CA1 LDA $3BCC,x",
+    "8F9CBD LDA $3BCD,x",
+    "8F9CC5 SBC $001C,y",
+    "8F9CCB LDA $3BCC,x",
+    "8F9CD3 SBC $001A,y",
+    "8F9CEA SBC $001C,y",
+    "8F9CFC SBC $001A,y",
+    "8F9D0D STA $0022,y",
+    "8F9D1A STA $0064,y",
+    "8F9D73 STA $0022,y",
+    "8F9D86 STA $0064,y"
+   ],
+   "y_ptr_span": 0,
+   "sdb": false,
+   "db_gate": false,
+   "insns": 177,
+   "loop": true,
+   "bound": null,
+   "closure_insns": 246,
+   "closure_loop": true,
+   "branches": 24,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [
+    "8FAA51",
+    "8F9EC3",
+    "8FA963",
+    "8FA97D"
+   ],
+   "c_calls_rom": 2,
+   "io": [],
+   "c_soe_io": 1,
+   "pushes": [],
+   "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [
+    "elevation_manhattan_distance_eval",
+    "elevation_vector_shear_step",
+    "companion_neighbor_cell_collision_test",
+    "direction_index_from_signed_byte_pair"
    ],
    "blockers": []
   },
@@ -7024,7 +7037,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7062,7 +7074,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7097,7 +7108,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7137,7 +7147,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7180,7 +7189,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7216,7 +7224,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7251,7 +7258,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7287,7 +7293,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -7325,7 +7330,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA",
     "PHY"
@@ -7363,8 +7367,7 @@
    ],
    "c_calls_rom": 0,
    "io": [],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
+   "c_soe_io": 1,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7377,9 +7380,44 @@
    "blockers": []
   },
   {
+   "name": "companion_neighbor_cell_collision_test",
+   "file": "reconstructed-c/8F/8F9EC3_companion_neighbor_cell_collision_test.c",
+   "source_sha1": "1c0ba348e27e39f5",
+   "entry": "8F9EC3",
+   "body": "8F9EC4",
+   "ret": "RTS",
+   "m8": false,
+   "x8": false,
+   "wdb": false,
+   "db_risky": [],
+   "y_ptr_span": 0,
+   "sdb": false,
+   "db_gate": false,
+   "insns": 5,
+   "loop": false,
+   "bound": null,
+   "closure_insns": 5,
+   "closure_loop": true,
+   "branches": 0,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [],
+   "c_calls_rom": 0,
+   "io": [],
+   "c_soe_io": 1,
+   "pushes": [
+    "PHA",
+    "PEA"
+   ],
+   "c_soe_push": 1,
+   "indirect_jumps": 1,
+   "c_deps": [],
+   "blockers": []
+  },
+  {
    "name": "companion_metatile_raycast_line_stepper",
    "file": "reconstructed-c/8F/8F9F05_companion_metatile_raycast_line_stepper.c",
-   "source_sha1": "29272677c16372fe",
+   "source_sha1": "ef1d2608ac14f4af",
    "entry": "8F9F05",
    "body": "8F9F07",
    "ret": "RTS",
@@ -7407,7 +7445,6 @@
     "4216"
    ],
    "c_soe_io": 1,
-   "c_raw_io": 0,
    "pushes": [
     "PHX",
     "PHY"
@@ -7450,7 +7487,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7487,7 +7523,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7524,7 +7559,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7561,7 +7595,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7598,7 +7631,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7646,7 +7678,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -7705,7 +7736,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -7763,7 +7793,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -7813,7 +7842,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7859,7 +7887,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7892,7 +7919,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7927,7 +7953,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7960,7 +7985,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -7993,7 +8017,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8026,7 +8049,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8059,7 +8081,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8092,7 +8113,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8125,7 +8145,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8158,7 +8177,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8191,7 +8209,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8240,7 +8257,6 @@
    "c_calls_rom": 5,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA",
@@ -8288,7 +8304,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA",
@@ -8332,7 +8347,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8371,7 +8385,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8410,7 +8423,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8454,7 +8466,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -8498,7 +8509,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8534,7 +8544,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8577,7 +8586,6 @@
    "c_calls_rom": 12,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -8587,7 +8595,7 @@
   {
    "name": "entity_physics_and_gravity_tick",
    "file": "reconstructed-c/8F/8FAFAE_entity_physics_and_gravity_tick.c",
-   "source_sha1": "91716d92270dd065",
+   "source_sha1": "00f44d8fbaec5bb3",
    "entry": "8FAFAE",
    "body": "8FAFAF",
    "ret": "RTL",
@@ -8627,30 +8635,6 @@
     "8F823D STA $4EFD",
     "8F8243 STA $4E95",
     "8F8246 LDA $23CD",
-    "8FDDBB INC $6185",
-    "8FDDCE LDA $6185",
-    "8FDDD1 STA $6183",
-    "8FDDD4 STZ $6185",
-    "8FDDDE LDA $000C,x",
-    "8FDDE3 LDA $0008,x",
-    "8FDDE9 SBC $6183",
-    "8FDDEC STA $0008,x",
-    "8FDDF1 STZ $0008,x",
-    "8FDDFF CMP $2435",
-    "8FDE04 LDA $0002,x",
-    "8FDE15 LDA $0004,x",
-    "8FDE44 DEC $000C,x",
-    "8FDE53 LDA $000A,x",
-    "8FDE5A LDA $000B,x",
-    "8FDE69 ADC $000A,x",
-    "8FDE6D STA $0008,x",
-    "8FDE70 LDA $0000,x",
-    "8FDE75 LDA $0006,x",
-    "8FDE7D LDA $0002,x",
-    "8FDE82 LDA $0004,x",
-    "8FDE8D STA $008C,x",
-    "8FDE91 LDA $000E,y",
-    "8FDE94 STA $0040,x",
     "8FDCAE LDA $0010,x",
     "8FAFD7 LDY $3DDF",
     "8FAFE1 LDA $005E,y",
@@ -8742,7 +8726,7 @@
    "insns": 85,
    "loop": true,
    "bound": null,
-   "closure_insns": 749,
+   "closure_insns": 657,
    "closure_loop": true,
    "branches": 13,
    "entry_marked": true,
@@ -8761,10 +8745,9 @@
     "90DE5E",
     "8FACB1"
    ],
-   "c_calls_rom": 7,
+   "c_calls_rom": 8,
    "io": [],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
+   "c_soe_io": 2,
    "pushes": [
     "PHB",
     "PEA",
@@ -8773,8 +8756,6 @@
    "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [
-    "dog_foraging_ingredient_node_spawn_dice_roll",
-    "random_number_generator",
     "entity_gravity_and_ground_contact_tick",
     "sub_908279",
     "anim_start_record",
@@ -8816,7 +8797,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -8872,7 +8852,6 @@
    "c_calls_rom": 4,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -8923,7 +8902,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -8961,7 +8939,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -9002,7 +8979,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -9045,7 +9021,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -9092,7 +9067,6 @@
    "c_calls_rom": 4,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -9152,7 +9126,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -9198,7 +9171,6 @@
    "c_calls_rom": 6,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -9259,7 +9231,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -9296,7 +9267,6 @@
    "c_calls_rom": 4,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -9337,7 +9307,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -9387,7 +9356,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -9430,7 +9398,6 @@
    "c_calls_rom": 5,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -9471,7 +9438,6 @@
    "c_calls_rom": 5,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -9514,7 +9480,6 @@
     "4216"
    ],
    "c_soe_io": 6,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK"
@@ -9553,7 +9518,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHX",
     "PHY"
@@ -9594,7 +9558,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -9633,7 +9596,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -9672,7 +9634,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -9716,7 +9677,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -9760,7 +9720,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -9806,7 +9765,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY",
     "PHA"
@@ -9862,7 +9820,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -9939,7 +9896,6 @@
    "c_calls_rom": 5,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -9989,7 +9945,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10060,7 +10015,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10110,7 +10064,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10152,7 +10105,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10162,7 +10114,7 @@
   {
    "name": "entity_gravity_and_ground_contact_tick",
    "file": "reconstructed-c/8F/8FCC1E_entity_gravity_and_ground_contact_tick.c",
-   "source_sha1": "dd1b79cea189fd61",
+   "source_sha1": "27ef89922b725b6e",
    "entry": "8FCC1E",
    "body": "8FCC21",
    "ret": "RTL",
@@ -10249,7 +10201,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 1,
@@ -10297,7 +10248,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10341,7 +10291,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10399,7 +10348,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10442,7 +10390,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10496,7 +10443,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10544,7 +10490,6 @@
    "c_calls_rom": 5,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10586,7 +10531,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10625,7 +10569,6 @@
    "c_calls_rom": 4,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -10635,9 +10578,55 @@
    "blockers": []
   },
   {
+   "name": "companion_dog_ingredient_dig_find_trigger",
+   "file": "reconstructed-c/8F/8FDCD0_companion_dog_ingredient_dig_find_trigger.c",
+   "source_sha1": "c04cfc7809440cf3",
+   "entry": "8FDCD0",
+   "body": "8FDCD3",
+   "ret": "RTL",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "db_risky": [
+    "8FDCF5 LDA $4F51",
+    "8FDD07 LDA $4F53",
+    "8FDD19 LDA $4FAF",
+    "8FDD30 LDA $4F99",
+    "8FDD41 ADC $4F9A"
+   ],
+   "y_ptr_span": 0,
+   "sdb": false,
+   "db_gate": false,
+   "insns": 101,
+   "loop": false,
+   "bound": null,
+   "closure_insns": 113,
+   "closure_loop": true,
+   "branches": 14,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [
+    "80859B",
+    "8FA933"
+   ],
+   "c_calls_rom": 1,
+   "io": [
+    "4202",
+    "4216"
+   ],
+   "c_soe_io": 2,
+   "pushes": [],
+   "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [
+    "spawn_eval_tile_plane_elevation"
+   ],
+   "blockers": []
+  },
+  {
    "name": "dog_foraging_ingredient_node_spawn_dice_roll",
    "file": "reconstructed-c/8F/8FDDBB_dog_foraging_ingredient_node_spawn_dice_roll.c",
-   "source_sha1": "ea4aa57da1494391",
+   "source_sha1": "c15b9e749c6092c1",
    "entry": "8FDDBB",
    "body": "8FDDBE",
    "ret": "RTL",
@@ -10692,7 +10681,6 @@
     "2135"
    ],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [
     "PHA",
     "PHX"
@@ -10740,7 +10728,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10777,7 +10764,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10837,7 +10823,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -10885,7 +10870,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10931,7 +10915,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -10977,7 +10960,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11018,7 +11000,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11059,7 +11040,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11105,7 +11085,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11152,7 +11131,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11200,7 +11178,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11247,7 +11224,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11306,7 +11282,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11361,7 +11336,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11400,7 +11374,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11437,7 +11410,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11472,7 +11444,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11514,7 +11485,6 @@
     "4217"
    ],
    "c_soe_io": 3,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11566,7 +11536,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11602,7 +11571,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11638,7 +11606,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11673,7 +11640,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11718,7 +11684,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11753,7 +11718,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11790,7 +11754,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11826,7 +11789,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11864,7 +11826,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11902,7 +11863,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11938,7 +11898,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -11974,7 +11933,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12010,7 +11968,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12050,7 +12007,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12091,7 +12047,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12132,7 +12087,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12167,7 +12121,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12204,7 +12157,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK",
@@ -12245,7 +12197,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK",
@@ -12286,7 +12237,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK",
@@ -12328,7 +12278,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK",
@@ -12368,7 +12317,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12401,7 +12349,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12436,7 +12383,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA",
@@ -12490,7 +12436,6 @@
     "2118"
    ],
    "c_soe_io": 13,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -12542,7 +12487,6 @@
     "2118"
    ],
    "c_soe_io": 13,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -12550,6 +12494,57 @@
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
+   "blockers": []
+  },
+  {
+   "name": "entity_screen_tile_projection",
+   "file": "reconstructed-c/90/909561_entity_screen_tile_projection.c",
+   "source_sha1": "3c9f79cf3d517936",
+   "entry": "909561",
+   "body": "909562",
+   "ret": "RTL",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "db_risky": [
+    "9095D3 ADC $97D5,x",
+    "9095D7 LDA $0000,y",
+    "9095E4 ADC $97F5,x",
+    "9095E8 LDA $0000,y",
+    "909609 ADC $97D5,x",
+    "90960D LDA $0000,y",
+    "90961D ADC $97F5,x",
+    "909621 LDA $0000,y"
+   ],
+   "y_ptr_span": 0,
+   "sdb": false,
+   "db_gate": false,
+   "insns": 115,
+   "loop": true,
+   "bound": null,
+   "closure_insns": 177,
+   "closure_loop": true,
+   "branches": 11,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [
+    "909DE8"
+   ],
+   "c_calls_rom": 0,
+   "io": [
+    "4202",
+    "4216"
+   ],
+   "c_soe_io": 2,
+   "pushes": [
+    "PHB",
+    "PHK"
+   ],
+   "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [
+    "eval_tile_collision"
+   ],
    "blockers": []
   },
   {
@@ -12581,7 +12576,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12620,7 +12614,6 @@
     "4216"
    ],
    "c_soe_io": 6,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12653,11 +12646,59 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
+   "blockers": []
+  },
+  {
+   "name": "hud_compass_needle_update",
+   "file": "reconstructed-c/90/9098FA_hud_compass_needle_update.c",
+   "source_sha1": "8b1e36eb36538d0d",
+   "entry": "9098FA",
+   "body": "9098FD",
+   "ret": "RTS",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "db_risky": [
+    "9099D7 STA $0000,y",
+    "909A39 STA $0000,y",
+    "909A39 STA $0000,y"
+   ],
+   "y_ptr_span": 0,
+   "sdb": true,
+   "db_gate": false,
+   "insns": 144,
+   "loop": true,
+   "bound": null,
+   "closure_insns": 278,
+   "closure_loop": true,
+   "branches": 4,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [
+    "90999C",
+    "9099FB"
+   ],
+   "c_calls_rom": 0,
+   "io": [
+    "4202",
+    "4216"
+   ],
+   "c_soe_io": 4,
+   "pushes": [
+    "PHY"
+   ],
+   "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [
+    "room_collision_word_fetch_at_pixel_coords",
+    "sub_9099CE",
+    "sub_909A58",
+    "room_tilemap_layer2_parallax_offset_calc"
+   ],
    "blockers": []
   },
   {
@@ -12691,7 +12732,6 @@
     "4216"
    ],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -12731,7 +12771,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -12773,7 +12812,6 @@
     "4216"
    ],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -12811,7 +12849,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 2,
    "indirect_jumps": 0,
@@ -12849,7 +12886,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12882,7 +12918,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12918,7 +12953,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -12951,11 +12985,70 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
    "c_deps": [],
+   "blockers": []
+  },
+  {
+   "name": "camera_viewport_overworld_scroll_and_clamp",
+   "file": "reconstructed-c/90/909E93_camera_viewport_overworld_scroll_and_clamp.c",
+   "source_sha1": "a913f74991fdf007",
+   "entry": "909E93",
+   "body": "909E94",
+   "ret": "RTL",
+   "m8": false,
+   "x8": false,
+   "wdb": false,
+   "db_risky": [
+    "909EA1 LDA $242B",
+    "909EA8 LDA $242D",
+    "909EB5 LDA $001A,x",
+    "909EB8 LDY $001C,x",
+    "909EC3 LDA $001A,x",
+    "909EC6 LDY $001C,x",
+    "909EE3 CMP $23E9",
+    "909EE8 LDA $23E9",
+    "909EF3 CMP $23ED",
+    "909EF8 LDA $23ED",
+    "909F03 CMP $23EB",
+    "909F08 LDA $23EB",
+    "909F13 CMP $23EF",
+    "909F18 LDA $23EF",
+    "909F21 LDA $242F",
+    "909F2A LDA $242F",
+    "909FB1 STA $2401",
+    "909FB8 STA $2403",
+    "909FBD STA $2405",
+    "909FC4 STA $2407"
+   ],
+   "y_ptr_span": 0,
+   "sdb": false,
+   "db_gate": false,
+   "insns": 146,
+   "loop": false,
+   "bound": 13600,
+   "closure_insns": 170,
+   "closure_loop": false,
+   "branches": 22,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [
+    "909FC9"
+   ],
+   "c_calls_rom": 0,
+   "io": [],
+   "c_soe_io": 0,
+   "pushes": [
+    "PHB",
+    "PEA"
+   ],
+   "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [
+    "camera_deadzone_window_filter"
+   ],
    "blockers": []
   },
   {
@@ -12984,7 +13077,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13026,7 +13118,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -13074,8 +13165,7 @@
    ],
    "c_calls_rom": 0,
    "io": [],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
+   "c_soe_io": 7,
    "pushes": [
     "PHB",
     "PEA",
@@ -13122,7 +13212,6 @@
     "420B"
    ],
    "c_soe_io": 11,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13155,7 +13244,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13191,7 +13279,6 @@
     "4216"
    ],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -13229,7 +13316,6 @@
     "4216"
    ],
    "c_soe_io": 2,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -13266,7 +13352,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHX"
    ],
@@ -13305,7 +13390,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13348,7 +13432,6 @@
     "420B"
    ],
    "c_soe_io": 7,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13392,7 +13475,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -13442,7 +13524,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA",
@@ -13487,7 +13568,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -13525,7 +13605,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY",
     "PHA"
@@ -13568,7 +13647,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13619,7 +13697,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PHK",
@@ -13658,8 +13735,7 @@
    ],
    "c_calls_rom": 0,
    "io": [],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
+   "c_soe_io": 6,
    "pushes": [
     "PHX",
     "PHY",
@@ -13709,7 +13785,6 @@
     "420B"
    ],
    "c_soe_io": 7,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -13748,7 +13823,6 @@
     "4217"
    ],
    "c_soe_io": 13,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13784,7 +13858,6 @@
     "4217"
    ],
    "c_soe_io": 8,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13820,7 +13893,6 @@
     "4217"
    ],
    "c_soe_io": 4,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13853,7 +13925,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13889,7 +13960,6 @@
     "4216"
    ],
    "c_soe_io": 12,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -13922,7 +13992,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHX",
     "PHY"
@@ -13960,7 +14029,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHA"
    ],
@@ -13996,8 +14064,7 @@
    ],
    "c_calls_rom": 0,
    "io": [],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
+   "c_soe_io": 6,
    "pushes": [
     "PHX",
     "PHX"
@@ -14035,7 +14102,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14068,7 +14134,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14101,7 +14166,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14134,7 +14198,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14169,7 +14232,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -14206,7 +14268,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHY"
    ],
@@ -14245,7 +14306,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14278,9 +14338,62 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [],
+   "blockers": []
+  },
+  {
+   "name": "entity_shadow_oam_sprite_render",
+   "file": "reconstructed-c/90/90DB9E_entity_shadow_oam_sprite_render.c",
+   "source_sha1": "c6599200f3100316",
+   "entry": "90DB9E",
+   "body": "90DB9F",
+   "ret": "RTL",
+   "m8": false,
+   "x8": false,
+   "wdb": false,
+   "db_risky": [
+    "90DBA8 LDY $0010,x",
+    "90DBAD LDY $0007,x",
+    "90DBB6 STA $000D,y",
+    "90DBB9 LDA $0006,x",
+    "90DBBC STA $000C,y",
+    "90DBBF LDA $000C,x",
+    "90DBC5 STA $000A,y",
+    "90DBC8 LDA $0016,x",
+    "90DBD1 LDA $0012,x",
+    "90DBEC STA $0004,y",
+    "90DBEF LDA $0014,x",
+    "90DBF9 STA $0006,y",
+    "90DBFC LDA $0016,x",
+    "90DC00 SBC $0018,x",
+    "90DC0A STA $0008,y"
+   ],
+   "y_ptr_span": 0,
+   "sdb": false,
+   "db_gate": false,
+   "insns": 66,
+   "loop": true,
+   "bound": null,
+   "closure_insns": 66,
+   "closure_loop": true,
+   "branches": 4,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [
+    "80960A"
+   ],
+   "c_calls_rom": 1,
+   "io": [],
+   "c_soe_io": 0,
+   "pushes": [
+    "PHB",
+    "PEA",
+    "PHX"
+   ],
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
    "blockers": []
@@ -14313,7 +14426,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14363,7 +14475,6 @@
    "c_calls_rom": 3,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14398,9 +14509,47 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
+   "indirect_jumps": 0,
+   "c_deps": [],
+   "blockers": []
+  },
+  {
+   "name": "projectile_pool_update",
+   "file": "reconstructed-c/90/90DE5E_projectile_pool_update.c",
+   "source_sha1": "decc17dca80a983e",
+   "entry": "90DE5E",
+   "body": "90DE61",
+   "ret": "RTL",
+   "m8": false,
+   "x8": false,
+   "wdb": true,
+   "db_risky": [
+    "90DE62 LDX $0010,y",
+    "90DE69 LDX $0026,y"
+   ],
+   "y_ptr_span": 0,
+   "sdb": false,
+   "db_gate": false,
+   "insns": 14,
+   "loop": true,
+   "bound": null,
+   "closure_insns": 14,
+   "closure_loop": true,
+   "branches": 2,
+   "entry_marked": true,
+   "unmarked_targets": [],
+   "calls": [
+    "(90D967,x)"
+   ],
+   "c_calls_rom": 1,
+   "io": [],
+   "c_soe_io": 0,
+   "pushes": [
+    "PHY"
+   ],
+   "c_soe_push": 1,
    "indirect_jumps": 0,
    "c_deps": [],
    "blockers": []
@@ -14433,7 +14582,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14476,7 +14624,6 @@
    "c_calls_rom": 1,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14512,7 +14659,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -14555,7 +14701,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -14597,7 +14742,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [
     "PHB",
     "PEA"
@@ -14636,7 +14780,6 @@
    "c_calls_rom": 2,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14671,8 +14814,7 @@
    ],
    "c_calls_rom": 0,
    "io": [],
-   "c_soe_io": 0,
-   "c_raw_io": 0,
+   "c_soe_io": 3,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,
@@ -14708,7 +14850,6 @@
    "c_calls_rom": 0,
    "io": [],
    "c_soe_io": 0,
-   "c_raw_io": 0,
    "pushes": [],
    "c_soe_push": 0,
    "indirect_jumps": 0,

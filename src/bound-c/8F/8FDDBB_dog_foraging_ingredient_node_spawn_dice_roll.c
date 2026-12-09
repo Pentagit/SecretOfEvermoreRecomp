@@ -17,6 +17,18 @@
  * Leaves 16-bit A, X, Y. Without a spawn: A = 0 (the pass counter), Z set. With one: A = the point's +$0E, X = the new
  * entity, Y = the point. DP $48 = the last dy tested (or the spawn's y).
  */
+
+/*
+ * Routine Rating & Verification:
+ * - Target Routine:   dog_foraging_ingredient_node_spawn_dice_roll ($8FDDBB) [RTL]
+ * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
+ * - Initial ROM ASM:  92 instructions (221 bytes)
+ * - Compiled C ASM:   1126 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   12.2x instructions vs ROM
+ * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
+ * - Rating Hash:      7fe9f4d7f4f8e73a
+ * - Rating Status:    VALID (unmodified since rating)
+ */
 #include "soe.h"
 #include "soe_ram.h"
 

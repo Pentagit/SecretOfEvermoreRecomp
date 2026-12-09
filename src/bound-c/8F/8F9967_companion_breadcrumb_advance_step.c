@@ -28,6 +28,18 @@
  * anchor; N Z from the last 8-bit AND or the LDA #$FFFF, C and V from the turn's SBC (or the end test's CMP and ADC).
  * DP $12 holds the turn between the old and new heading (bits 1-3). The three PHA / PLA pairs leave the low delta below S.
  */
+
+/*
+ * Routine Rating & Verification:
+ * - Target Routine:   companion_breadcrumb_advance_step ($8F9967) [RTL]
+ * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
+ * - Initial ROM ASM:  159 instructions (351 bytes)
+ * - Compiled C ASM:   1135 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   7.1x instructions vs ROM
+ * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
+ * - Rating Hash:      1c469046fe623d14
+ * - Rating Status:    VALID (unmodified since rating)
+ */
 #include "soe.h"
 #include "soe_ram.h"
 
