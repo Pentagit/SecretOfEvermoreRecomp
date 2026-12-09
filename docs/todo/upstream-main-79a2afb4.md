@@ -22,7 +22,7 @@ It is not the C bindings: replay 01 parted at the same NMI with `SOE_HLE_ONLY=no
 | 1 | Replay 01 WRAM from NMI 4 (stack $1FF2: the NMI pushed $858F instead of $8592 in the `wait_for_nmi` spin); sound from NMI 1 | 14dadb65: the SPC700 meets the CPU at bsnes' port edges and starts at cycle 0; MesenCE's edges and 3-cycle reset only with `SNESRECOMP_APU_REFERENCE=mesen` | glue: `src/main.c` sets `SNESRECOMP_APU_REFERENCE=mesen` unless set |
 | 2 | With 1: WRAM and sound from NMI 320 | c665594c: master clock rate 21,477,272 (bsnes) instead of MesenCE's 21,477,270, in both reference modes | framework: snesrecomp branch `round3/apu-mesen-clock` 161acf91 (on 79a2afb4, not pushed): the rate follows the switch; `tests/apu_master_rate_test.c` |
 | 3 | With 1 and 2: S-DSP from NMI 1, ARAM from 366, WRAM from 1492 | Our PR 10 option `SNESRECOMP_HLE_DSP_MIX` was reverted in the burndown: `cmake/SnesBuildProfile.cmake` forces `SNESRECOMP_DSP_MIX_IMPL=NATIVE` in every hle build, and `tests/test_hle_dsp_mix_option.py` now asserts that | glue: `CMakeLists.txt` rewrites `SNESRECOMP_DSP_NATIVE_MIX=0` on `dsp.c`/`dsp_clock.c` after `include(runner.cmake)` (option `SOE_PER_CLOCK_DSP`, default ON) |
-| 4 | Replay 02 WRAM at NMI 19,635 (`JOYPAD1_HELD+1` $80 vs $00: B one field late, in the flight); 03 at 38,661 and 05 at 5,209 (stack byte $80 vs $00), probably the same | a6e374b1: `$4218-$421B` return the automatic read's latch, not the live pad. The compare harness sets a field's pad when its NMI is taken; an NMI taken after the read (DMA at the vblank's start) is too late for the latch | glue: `soe_compare_pad` (src/game_rtl.c) calls `joypad_input_updated(g_snes)` after `joypad_set_pad` — **written, replay 02 not yet confirmed** |
+| 4 | Replay 02 WRAM at NMI 19,635 (`JOYPAD1_HELD+1` $80 vs $00: B one field late, in the flight); 03 at 38,661 and 05 at 5,209 (stack byte $80 vs $00), probably the same | a6e374b1: `$4218-$421B` return the automatic read's latch, not the live pad. The compare harness sets a field's pad when its NMI is taken; an NMI taken after the read (DMA at the vblank's start) is too late for the latch | glue: `soe_compare_pad` (src/game_rtl.c) calls `joypad_input_updated(g_snes)` after `joypad_set_pad`: replay 02 identical to MesenCE at all 23,756 NMIs, every memory |
 | 5 | Build: `recomp_launcher_set_game_version` undeclared | main's launcher needs a newer recomp-ui | pin recomp-ui to its master 1374f4f |
 
 With 1, 2, 3 and 5: replay 01 identical to MesenCE at every NMI in WRAM, VRAM, CGRAM, OAM, ARAM, S-DSP and sound (9,000
@@ -30,7 +30,8 @@ keys; 2026-12-09). `ctest`: 8 of 9 passed (01 and 02 recorded, 01 widescreen, re
 
 ## Open
 
-- [~] 4: confirm replay 02 to its end with the re-latch, then 03 and 05.
+- [x] 4: replay 02 to its end with the re-latch: every memory identical at all 23,756 NMIs (2026-12-09).
+- [~] 03 and 05 with the re-latch.
 - [ ] 04 (`local/04-newgame-flowers.mmo`, MesenCE state + reset): RNG seeds $0133-$013A differ at NMI 1. Synced on the
       round-2 build (11d58148). Suspects: the reset path of the SPC (14dadb65 changed `apu_reset`), the state loader
       (`src/soe_mesen_state.c`: `load_apu`, `finish_spc_opcode`) against main's APU fields (port clock re-anchoring).
@@ -52,7 +53,7 @@ keys; 2026-12-09). `ctest`: 8 of 9 passed (01 and 02 recorded, 01 widescreen, re
 Uncommitted, in a scratch worktree of this repo on develop 0f7c02c (session 995272251750); the glue diff is below so it
 survives the scratch folder. The framework branch is a local branch of `../snesrecomp`.
 
-Traps met on the way: replays run against `everscript-vscode/out/rom.sfc` disappeared when `out/` was cleaned (use any
+Traps met on the way: `compare.mts --frames N` runs MesenCE to N even past the movie's end (leave it out for a whole replay); replays run against `everscript-vscode/out/rom.sfc` disappeared when `out/` was cleaned (use any
 copy of the US ROM); the disk filled up during builds (a build needs ~1.5 GB); a stopped sweep left a MesenCE process
 running that slowed every later run; zsh does not split `$VAR` lists (run such loops under bash).
 
