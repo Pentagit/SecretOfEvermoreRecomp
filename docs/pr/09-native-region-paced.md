@@ -1,6 +1,35 @@
 # 9. Region-paced code that stays native: compiled I/O and frameless resume
 
 **Status:** **open** as [#401](https://github.com/RetroPortingToolKit/snesrecomp/pull/401), replacing #283's frameless entry (opened 2026-12-05: branch `round2/native-region-paced` `0aa8f1c6` on the fork r-bin/snesrecomp; create link: https://github.com/RetroPortingToolKit/snesrecomp/compare/main...r-bin:snesrecomp:round2/native-region-paced?expand=1. Drafted 2026-11-30; review findings of 2026-12-01 fixed 2026-12-03). Kind: **performance only**: no emulated state changes; more of the game runs
+
+**Merged as it was, 2026-12-13/14:** mstan's integration PR [#450](https://github.com/RetroPortingToolKit/snesrecomp/pull/450)
+(head `205e36c1`, open, not on main yet) takes #401 at `3d2aaafd` (the 2026-12-09 rebase, two commits) "as-is". The
+update prepared below was never pushed, so the clock rate (PR 13) and the two 2026-12-10 commits are **not** in it: they are
+problems A, B and C of [../todo/upstream-main-79a2afb4.md](../todo/upstream-main-79a2afb4.md#state-2026-12-14-on-hold-until-450-is-merged)
+(local branch `round3/after-450`). The text below is history.
+
+**Final update prepared 2026-12-09 evening (owner: one last PR, everything for MesenCE parity in it; not pushed):**
+snesrecomp local branch `round2/final` `245075bf` = main `af3c3453` + #401's two commits + PR 13 (clock rate) + #405's two
+commits (`git range-diff`: the same five commits; `framework/snesrecomp.patch` unchanged). The per-clock S-DSP stays in
+the glue (owner: upstream reverted that option on purpose). Sweep and tests: [../todo/upstream-main-79a2afb4.md](../todo/upstream-main-79a2afb4.md#final-sweep-2026-12-10-identical).
+To publish: force-push `round2/final` to the fork's `round2/native-region-paced`, replace #401's title and text with the
+ones below, close #405, #283 and #281 as folded in.
+
+**Rebased 2026-12-10** onto main `ef3bb309` (34 commits on, none in the recompiler): the five commits unchanged
+(`git range-diff`), local branch `round2/final-ef3bb309` (`e58a2fd7` then); that is the branch to publish, `round2/final` is the old base.
+**Two commits added 2026-12-10** after `04-complete-run` (311,006 NMIs) was compared for the first time: `d77689ad` (a DMA's
+refresh stalls, [nmi-recognition.md](../imperfections/nmi-recognition.md)) and `b61ac142` (a line blanked part way,
+[picture-with-equal-memory.md](../imperfections/picture-with-equal-memory.md)). The tip to publish is `b61ac142`.
+The two replays that parted (03 at 69,701; 08 from 26) and the picture were faults of our glue and harness, not of the
+framework: [../imperfections/auto-joypad-read.md](../imperfections/auto-joypad-read.md),
+[mesen-state.md](../imperfections/mesen-state.md), [picture-with-equal-memory.md](../imperfections/picture-with-equal-memory.md).
+
+**Earlier update 2026-12-09:** the branch rebased onto main `79a2afb4` (`3d2aaafd`, on the fork;
+the bridge-test commit is gone, main fixed it), plus PR 13's change ([13-apu-mesen-clock.md](13-apu-mesen-clock.md)) as a
+third commit, so that main + #401 builds this port and syncs with MesenCE. Applied uncommitted (`git cherry-pick -n
+161acf91`) in the worktree of `round2/native-region-paced`; `tests/apu_master_rate_test.c` passes (bsnes, mesen). To publish:
+commit it there (the message of `161acf91`), push to the fork's `round2/native-region-paced`, replace the PR's title and text
+with the ones below.
 compiled. It replaces PR 8 ([08-compiled-io.md](08-compiled-io.md)) and the frameless part of #283
 ([04-compiled-resume.md](04-compiled-resume.md)): one branch, because neither reaches the goal alone.
 
@@ -9,9 +38,10 @@ Branch: `round2/native-region-paced` (pushed to the fork 2026-12-05), on upstrea
 
 | Commit | What |
 |---|---|
-| `77de8be7` | Test fix for main: the bridge test stubs `cpu_aot_resume_count()`, which main's `aot_resume_on` now calls (main's "interpreter and bridge" C test does not link without it) |
+| ~~`77de8be7`~~ | Test fix for main `11d58148`; dropped in the rebase onto `79a2afb4`, which fixed the test itself |
 | `939d147d` | I/O accesses, resolved `(abs,X)` jump tables and a top-of-stack prologue stay compiled (PR 8, reworked after review) |
 | `0aa8f1c6` | Frameless entry, opt-in at build time: CMake option `SNESRECOMP_AOT_FRAMELESS` (OFF by default) |
+| (new, from `161acf91`) | MesenCE's master clock rate with `SNESRECOMP_APU_REFERENCE=mesen` (PR 13) |
 
 Changes for main `11d58148` (2026-12-05): main now selects compiled resume entries per program
 (`cpu_select_program_resumes`), so the frameless filter is built from the selected program's entries and rebuilt when
@@ -146,34 +176,87 @@ node tools/compare/compare.mts mesen recomp <rom> --replay tools/compare/replays
 
 ## PR title
 
-Region-paced code that stays compiled: I/O accesses, jump tables, and opt-in frameless resume
+Region-paced code that stays compiled, and the last rules for MesenCE parity
 
 ## PR text
 
 ````markdown
+Rebased onto main `ef3bb309`. This is my last PR for MesenCE parity: it takes #405 in (brightness), the master clock rate
+fix, and two faults a complete 86-minute run of the game still showed. One merge leaves main able to match MesenCE.
+Supersedes #405, #283 and #281; those can be closed.
+
 ## Summary
 
-With `--instruction-blocks --region-paced --aot-resume`, a host that stops the CPU often still runs most of the game in
-the interpreter. On Secret of Evermore (replay 01, 8,592 NMIs) main runs 38 % of instructions compiled. 61 points of the
-62 interpreted have a compiled variant at their PC but no suspended frame: the outermost loops (entered unpaired), slices
-that stopped after their frame was used, and the rest of a routine after an in-place MMIO handback.
+```text
+region-paced code, --aot-resume
+  1. I/O accesses        -> compiled, inside the interpreter's bus window (same clocks, same device lead)
+     (abs,X) tables      -> compiled, pointer bytes charged
+     prologue            -> falls back only when its frame reads reach the I/O window
+  2. no frame known      -> SNESRECOMP_AOT_FRAMELESS=ON: enter the variant that resumes at this PC as a frame one
+                            below S; its RTS/RTL hands back at the popped address (OFF by default: #296's behaviour)
+```
 
-Two changes, one PR because neither is enough alone:
-1. Instructions that may reach I/O run compiled inside the interpreter's bus window (same clocks, same device lead); resolved
-   `(abs,X)` tables charge their pointer bytes; the prologue falls back only when its frame reads reach the I/O window.
-2. Build option `SNESRECOMP_AOT_FRAMELESS` (off by default, so #296's behaviour stays): where no frame is known, enter the variant that
-   resumes at this PC as a frame one below S; its RTS/RTL hands back at the popped address.
+```diff
+ SNESRECOMP_APU_REFERENCE=mesen                                     /* 3. common_rtl.c */
+-  master clock 21,477,272 (bsnes) in both modes
++  master clock 21,477,270 (MesenCE); bsnes' rate stays the default
+ ppu_brightness_level(c, l)                                         /* 4. every renderer + the HD GLSL shader */
+-  (2*c*l + 15) / 30
++  g_ppu_brightness_truncate ? c*l/15 : (2*c*l + 15) / 30          /* off by default */
+ STA $420B, 2 KB across V=225; REP                                  /* 5. beam_frame_driver.c */
+-  NMI after the STA: the transfer's refresh stalls counted as the STA's own clocks
++  NMI after the REP, as without refresh; the H/V IRQ the same
+ $2100 = $80 at V=15, H=640                                         /* 6. raster journal */
+-  line 15 drawn whole
++  pixels 0-139 drawn, the rest dark
+```
 
-Replaces the frameless-entry part of #283 (its suspended-frame resume landed in #296); #283 can be closed in favour of this.
+1 and 2 are one change (neither reaches the native share alone). 3 and 4 only act when a port asks for MesenCE's rules.
+5 and 6 are fixes for beam-owned hosts.
 
 ## Evidence
 
-Secret of Evermore, MesenCE 2.2.1 movies from power-on, WRAM, VRAM, CGRAM, OAM and SRAM at every NMI, nothing masked:
-identical native and all-interpreted on replay 01, native on replay 02. Native share 38.08 % -> 99.51 % (01), 34.50 % -> 99.40 % (02).
-Compiled I/O alone: 57.88 % / 55.51 %.
+Secret of Evermore against MesenCE 2.2.1: main `ef3bb309` + this PR + the port's glue, all memories (WRAM, VRAM, CGRAM,
+OAM, SRAM, ARAM, S-DSP, sound) and the picture (brightness switch on), hashed at **every NMI**, nothing masked. Movies
+that begin at a save state start from that state on both sides (their first picture began before it: not compared). The
+recomp's ROM mirrors its 4th MB as MesenCE maps it:
+
+| Replay | NMIs | Result |
+|---|---|---|
+| 01 power-on, attract loop | 9,000 | identical |
+| 02 new game to the flowers (Mode 7 flight) | 23,756 | identical |
+| 03 intro to Thraxx | 75,966 | identical |
+| 7 local movies (reset start, save states, Mode 7, alchemy, raptors) | 78,573 | identical |
+@@FULL@@
+
+- **Clock rate (3).** **Before:** replay 01 parts at NMI 320 (WRAM, sound). **After:** identical to 9,000.
+- **Native share (1+2)**, measured on main `11d58148` (replay 01 / 02). **Before:** 38.08 % / 34.50 % compiled.
+  **After:** 99.51 % / 99.40 %.
+- **Brightness (4).** `ppu_brightness_test` ok. On `11d58148` it took the picture of replays 01 and 02 from 289 and 948
+  differing frames to none; all pictures above are identical with it.
+- **NMI after a DMA (5).** **Before:** the complete run's NMI 6,894 comes 18 clocks early (the pushed address differs).
+  **After:** identical. `nmi_after_dma_test` fails without the fix.
+- **Mid-line blank (6).** **Before:** the complete run's picture 26,463 (the last field of a fade) has the rest of line 15.
+  **After:** identical. `ppu_midline_blank_test` is new. Turning the display on within a line, or dimming it, still acts on
+  the whole line; a hi-res surface and an HD capture keep the whole line.
+- ROM-free tests on the branch (macOS, clang): every test of `tests/run_c_tests.sh` passes, with local stand-ins for the
+  flags and SDL headers it expects from GCC and pkg-config. `pytest tests/v2 tests/test_beam_events.py`: 791 passed, 2
+  failed (both link with `--gc-sections`, which macOS `ld` does not have). `ppu_hd_gpu_test` (Apple M4, GL), run before 5
+  and 6 were added: 1,044 ROI comparisons pass; `validate_hd_glsl.py` compiles every variant.
 
 ## Merge Danger
 
-Door: two-way. Part 1 changes emitted code for region-paced projects (performance only, same timing). Part 2 is off unless
-a game's build turns the option on. Measured on one game. The first commit only makes main's bridge test link again.
+**Door:** two-way
+
+1 changes emitted code for region-paced projects (same timing, more of it compiled). 2-4 are off unless a port turns them on;
+defaults compute what they computed before. 5 and 6 act without a switch: 5 moves an interrupt by one instruction when a DMA
+started just before its line, 6 darkens the rest of a line. Snapshots keep
+their layout: the pixel of 6 sits in what was padding in a journal entry.
+
+**Blast Radius:** region-paced, beam-owned hosts
+
+Every region-paced project gets new emitted code from 1; every host on the exact beam driver gets 5 and 6. Measured on one
+game. Not in this PR: a native build
+still mixes the S-DSP per sample, so a port that needs MesenCE's ENDX/ARAM timing must set
+`SNESRECOMP_DSP_NATIVE_MIX=0` on `dsp.c`/`dsp_clock.c` itself (this port does, in its CMake).
 ````

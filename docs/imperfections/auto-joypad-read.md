@@ -45,3 +45,24 @@ address (all interpreted).
 A DMA that runs through all of vblank starts the next host frame on line 29 (NMI 3065 of replay 05). The driver counted back to
 line 225 only from lines above it, took line 29 for line 225 and held the bit about 90,000 clocks too long. It now counts across the wrap.
 
+
+## Since main 79a2afb4: `$4218-$421B` from the latch (2026-12-09)
+Upstream a6e374b1 returns the automatic read's latch from `$4218-$421B`, not the live pad, and `RtlRunFrame` publishes the
+host's pads at each host frame's start and latches them again (`joypad_input_updated`). In a compare the host has no pads, so
+that latch is empty. The harness sets the replay's pad for the field at the frame's start and as the NMI is taken
+(`soe_compare_pad`). When line 225's read had already run before that (replay 02, NMI 19,635: a DMA at the vblank's start
+took the NMI late, H 924), the field latched the host's empty pad and the game saw B one field late. `soe_compare_pad` now
+latches again after setting the pad, as the runner does with the host's. Replay 02 is identical to MesenCE to its end with it.
+
+Left: MesenCE keeps the previous field's latch until the read starts and then shifts the new bits in over 4,352 clocks; the
+recomp's latch shows the new field's pad from the frame's start. A read of `$4218` between the vblank's start and the end
+of the read would differ. The NMI handler waits for `$4212` bit 0 at `$80:8473` (above); whether every read of the pad
+comes after that wait is not checked, but replays 01-08 show no such difference.
+
+## A read that did not run keeps the old latch (2026-12-10)
+The re-latch above ran at every NMI, also in a field whose automatic read never ran. Replay 03, NMI 69,701: after a load
+the game writes `$4200 = $81` on line 240, past the field's decision on line 225, and the NMI follows 118 clocks later. MesenCE
+logs the handler reading `$4219 = $09`, the latch of the field before the load, though the pad had changed to `$08`; ours
+latched `$08`. Now `soe_compare_pad` puts back the latch the last host frame left (the runner overwrites it with the
+host's empty pads at each host frame) and takes the field's pad only when that field's read has run: its decision clock
+has passed and `$4200` bit 0 was on before it (`AutoReadRan` in `src/game_rtl.c`). 69,701 was the last key of 03 that differed.

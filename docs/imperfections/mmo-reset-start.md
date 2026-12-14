@@ -43,7 +43,7 @@ Three changes, all needed:
 | Change | Where | Without it |
 |---|---|---|
 | The state's PPU registers and latches, DMA channels, multiplier and WRAM port at the start (`soe_mesen_state_load_reset`) | glue | the seeds differ at key 1 |
-| PPU2's undriven bits read its open bus, and the state's open bus loaded into it | snesrecomp `round2/register-fidelity` ([../pr/11-register-fidelity.md](../pr/11-register-fidelity.md)); glue loads `ppu.ppu2OpenBus` when the framework has it (`SOE_HAVE_PPU2_OPEN_BUS`) | the seeds differ at key 1 |
+| PPU2's undriven bits read its open bus, and the state's open bus loaded into it | snesrecomp `round2/register-fidelity` ([../pr/11-register-fidelity.md](../pr/11-register-fidelity.md)); glue loads `ppu.ppu2OpenBus` when the framework has it (`SOE_HAVE_PPU2_OPEN_BUS`). Upstream merged it (#403) and then renamed it (1dd84d2a): since main `79a2afb4` both chips' latches are `ppu1Mdr`/`ppu2Mdr`, always on, and the glue loads `ppu1OpenBus`/`ppu2OpenBus` into them (`SOE_HAVE_PPU_MDR`). Without that, 04 parted at key 1 again on the new main (2026-12-09) | the seeds differ at key 1 |
 | `$4212` bit 0 stays 0 in a field whose automatic read was turned on after the read began | snesrecomp `round2/register-fidelity` ([../pr/11-register-fidelity.md](../pr/11-register-fidelity.md)) | NMI 1's handler waits one pass too many at `$80:8473`: NMIs 2-4 come 12, 22, 32 clocks early, the stack byte `$1FF2` differs at key 2 |
 
 The third one: with FastROM on from the start (a reset of a running console), the game turns NMI and the automatic read on

@@ -78,6 +78,7 @@ static struct {
     int at_nmi;          /* SOE_COMPARE_AT=nmi */
     int nmi_log;         /* SOE_COMPARE_NMI_LOG */
     int nmi_beam;        /* SOE_COMPARE_NMI_BEAM */
+    int picture;         /* `picture` is one of the regions */
     long nmis_taken;
     FILE *out;
 } s_cmp;
@@ -100,16 +101,30 @@ static uint32_t CmpCrc(uint32_t c, const uint8_t *p, size_t n) {
 
 /* Replay input by field, not by host frame: a press of any length lands where MesenCE puts it, and a host frame
  * holding two fields moves nothing (docs/imperfections/host-frames-and-fields.md). MesenCE polls at line 225 of each
- * field, master clock 306900 + n * 357368 (a field's length varies by a few clocks; the rounding absorbs it), and
- * takes word n + 1 there: the file has the layout of the Lua script's pads. A word is the "BYsSudlrAXLR" pad, bit 15
- * first; the host's input word has B in bit 0. Set at each host frame's start and again as each NMI is taken: a host
+ * field, master clock 306900 + n * 357366 (the mean: line 240 of every other field is 4 clocks short. With 357368, the
+ * long field, the count was one off from field 89,342 on: 04-complete-run, NMI 88,522), and takes word n + 1 there: the
+ * file has the layout of the Lua script's pads. A word is the "BYsSudlrAXLR" pad, bit 15 first; the host's input word
+ * has B in bit 0. Set at each host frame's start and again as each NMI is taken: a host
  * frame that a long DMA carried over two fields gave the second field's NMI the first field's input (replay 03, NMI
  * 69,701; docs/imperfections/host-frames-and-fields.md). */
 static uint64_t s_first_poll = 306900;
-void soe_compare_pad_first(uint64_t clock) { s_first_poll = clock; }
+static uint16_t s_latch;
+static bool s_latch_kept;
+static void KeepLatch(void);
 
-void soe_compare_pad(uint64_t beam) {
-    enum { FIELD = 357368 };
+/* A run from a MesenCE state: its first field reads the pad the state holds, the next one the first word. */
+void soe_compare_pad_first(uint64_t clock) { s_first_poll = clock; KeepLatch(); }
+
+/* Whether the automatic read of the field at this beam clock has run: at its own clock on line 225, if $4200 turned it
+ * on before that (snesrecomp's snes_auto_joy_decision_h, MesenCE's SetAutoJoypadReadClock). */
+static bool AutoReadRan(uint64_t beam) {
+    const uint64_t line = soe_frame_driver_field_line(beam), from = line + 3u;
+    const uint64_t decided = from + (128u - from % 256u + 256u) % 256u + 128u;
+    return g_snes->autoJoyRead && beam >= decided && g_snes->autoJoyEnableClock < decided;
+}
+
+void soe_compare_pad(uint64_t beam, bool frame_start) {
+    enum { FIELD = 357366 };
     static int state = -1;
     static uint16_t *pads;
     static size_t count;
@@ -125,13 +140,33 @@ void soe_compare_pad(uint64_t beam) {
         if (fread(pads, 2, count, f) != count) count = 0;
         fclose(f);
     }
-    if (!state || beam + FIELD / 2 < s_first_poll) return;
+    if (!state) return;
+    /* Each host frame the runner publishes the host's pads (none in a compare) and latches them (RtlRunFrame,
+     * joypad_input_updated): put back the latch the last host frame left. */
+    if (frame_start && s_latch_kept) {
+        g_snes->input1_currentState = s_latch;
+        joypad_set_pad(0, s_latch);
+        joypad_input_updated(g_snes);
+    }
+    if (beam + FIELD / 2 < s_first_poll) return;
     const size_t word = (size_t)((beam + FIELD / 2 - s_first_poll) / FIELD) + 1;
     const uint16_t pad = word < count ? pads[word] : 0;
     uint16_t input = 0;
     for (int i = 0; i < 12; i++) if (pad & (0x8000u >> i)) input |= (uint16_t)(1u << i);
+    /* $4218-$421B return what the last automatic read latched (snesrecomp main a6e374b1), so take this field's pad where
+     * this field's read has already run without it (an NMI a DMA at the vblank's start took late: replay 02, NMI 19,635).
+     * A read the game turned on too late in its field does not run, and the old latch stays: replay 03, NMI 69,701
+     * ($4200 written at line 240) (docs/imperfections/auto-joypad-read.md). */
     g_snes->input1_currentState = input;
     joypad_set_pad(0, input);
+    if (AutoReadRan(beam)) joypad_input_updated(g_snes);
+}
+
+/* The pad in the latch as a host frame leaves it (a register word is the input word with its bits reversed). */
+static void KeepLatch(void) {
+    const uint16_t word = (uint16_t)(joypad_auto_read_reg_addr(g_snes, 0x4218) | joypad_auto_read_reg_addr(g_snes, 0x4219) << 8);
+    s_latch = joypad_auto_read_word(word);
+    s_latch_kept = true;
 }
 
 static void load_start(const char *variable, uint8_t *to, size_t size) {
@@ -180,7 +215,10 @@ static void CmpInit(void) {
     static const char *const names[] = { "wram", "vram", "cgram", "oam", "sram", "aram", "dsp", "sound", "picture" };
     for (const char *p = r; *p && s_cmp.nregions < CMP_REGIONS;) {
         for (int i = 0; i < CMP_REGIONS; i++)
-            if (!strncmp(p, names[i], strlen(names[i]))) s_cmp.regions[s_cmp.nregions++] = i;
+            if (!strncmp(p, names[i], strlen(names[i]))) {
+                s_cmp.regions[s_cmp.nregions++] = i;
+                if (i == CMP_PICTURE) s_cmp.picture = 1;
+            }
         p = strchr(p, ',');
         if (!p) break;
         p++;
@@ -433,11 +471,18 @@ static void SaveStateForTest(void) {
 void GameRunOneFrame(void) {
     AnchorApuAtPowerOn();
     SoeLoadsRunFrame(soe_frame_driver_run_frame);   /* one field; more during a load with "Instant loads" (src/soe_convenience.c) */
+    KeepLatch();
     CmpFrame();
     SaveStateForTest();
 }
 
-void GameDrawPpuFrame(void) { snes_beam_frame_driver_draw_ppu_frame(); }
+void GameDrawPpuFrame(void) {
+    /* A compare runs with turbo on, and the host then draws only a field every 1/50 s of wall time (snesrecomp 7ed6caa0):
+     * the picture hash read an older field's buffer, another one on every run. With `picture` every field is drawn
+     * (docs/imperfections/picture-with-equal-memory.md). */
+    if (s_cmp.state == 2 && s_cmp.picture) g_snes->disableRender = false;
+    snes_beam_frame_driver_draw_ppu_frame();
+}
 
 /* A new session (reset / return to title) must not inherit driver state from the last one. snesrecomp calls
  * session_reset only when the content variant changes; a console reset (the Reset hotkey, a script's `reset`) calls

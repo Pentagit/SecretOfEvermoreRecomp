@@ -51,6 +51,7 @@ These rules apply to every AI agent working in this repository.
 `recomp` (build, test, ownership, seeds), `recomp-debugging` (reproduce, compare, classify, fix),
 `c-bindings` (import, glue adaptation, cost marks, mutation control and replay-01 parity),
 `mods` (a mod's package and plugin, its MesenCE Lua twin, the parity check, docs/mods),
-`reference-emulators` (MesenCE decides, ares by hand, snes9x only probes).
+`reference-emulators` (MesenCE decides, ares by hand, snes9x only probes),
+`replay-testing` (test budget: memories and interval, MesenCE hashes kept as truth, bracketing a fault).
 
 Personas (`.agents/agents/`, `.claude/agents` for Claude Code): `c-bindings`.

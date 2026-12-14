@@ -1,6 +1,6 @@
 # Starting From a MesenCE Save State
 
-**Status:** works. Replays 05, 06 and 07 are identical to MesenCE to their ends from states taken mid-game.
+**Status:** works. Replays 05, 06, 07 and 08 are identical to MesenCE to their ends from states taken mid-game.
 
 ## What it is
 `SOE_COMPARE_MESEN_STATE=<file>` starts the game from a MesenCE state's field stream (everscript-vscode
@@ -31,6 +31,16 @@ internal registers, the SPC700, its timers and the per-clock S-DSP, whose state 
   `spc.opSubStep` cycles have run, the operation is taken as the last cycle (`$F7`, replay 05), and the next opcode starts
   `used - ran + 1` cycles on. An operation of several cycles has not been met (the load warns on stderr when `opSubStep` shows one), and an opcode that had already written when
   the state was taken would write twice.
+- A state taken in an odd field (replay 08, the only one of 05-08): snesrecomp counts the field's parity itself
+  (`snes->fieldParity`, power-on: even), and line 240 of an odd field is 4 clocks short. The load did not set it, so the
+  short line came one field off: WRAM `$1FE1` (an interrupted address) at key 26, then ARAM, S-DSP and CGRAM. `load_registers`
+  now takes `ppu.oddFrame` (2026-12-10); 08 is identical to its end, picture included.
+
+- A state taken with a button held: its first field read no pad. The loader took `controlDevices[0]`, which in a state saved
+  by the testrunner is a one-byte device before port 1's pad, and the runner's empty pads replaced the latch. The loader now
+  takes the first device with a 16-bit state, and `soe_compare_pad_first` keeps the latch for that field (2026-12-10).
+  Such states make a late fault cheap to repeat: `emu.createSavestate()` in the Lua at the NMI handler's first instruction,
+  a `.mmo` of that state and the movie's rows from there.
 
 ## Open
 - MesenCE's PPU1/PPU2 open bus and mid-line PPU state are not taken over: nothing has needed them at line 225.

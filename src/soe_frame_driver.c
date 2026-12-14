@@ -99,6 +99,11 @@ void soe_frame_driver_beam_at(uint64_t clock, unsigned *line, unsigned *h) {
     *h = (unsigned)hh;
 }
 
+uint64_t soe_frame_driver_field_line(uint64_t clock) {
+    const uint64_t j = clock > s_line0 ? line_at(clock, NULL) : 0;
+    return line_start(j - j % 262u);
+}
+
 static uint64_t refresh_point(uint64_t j) {
     const uint64_t line = line_start(j);
     return line + REFRESH_H - (line & 7u);
@@ -270,18 +275,19 @@ static void start_from_mesen_state(void) {
 }
 
 static void on_frame_start(uint64_t frame_end, bool booting) {
-    soe_compare_pad(g_snes->beamMasterLast);
+    if (booting) soe_compare_pad(g_snes->beamMasterLast, true);
     if (s_free) { s_free = false; snes_beam_hold(0); } /* never into a new field */
     s_free_limit = frame_end > 2u * LINE_CLOCKS ? frame_end - 2u * LINE_CLOCKS : 0;
     if (booting) soe_compare_start_memory();
     find_line0(booting);
+    if (!booting) soe_compare_pad(g_snes->beamMasterLast, true);
     RtlSetCpuAccessClockHook(access_clock);
 }
 
 static void on_interrupt_entry(bool nmi) { if (nmi) soe_ppu_fixes_nmi_entry(); }
 
 static void on_nmi_taken(void) {
-    soe_compare_pad(g_snes->beamMasterLast);
+    soe_compare_pad(g_snes->beamMasterLast, false);
     soe_ppu_fixes_nmi_taken();
     if (soe_frame_driver_nmi_hook) soe_frame_driver_nmi_hook();
 }

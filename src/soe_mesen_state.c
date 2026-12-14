@@ -186,7 +186,10 @@ static void load_ppu(void) {
     ppu->hCountSecond = num("ppu.horizontalLocToggle") != 0;
     ppu->vCountSecond = num("ppu.verticalLocationToggle") != 0;
     ppu->countersLatched = num("ppu.locationLatched") != 0;
-#ifdef SOE_HAVE_PPU2_OPEN_BUS
+#if defined(SOE_HAVE_PPU_MDR)
+    ppu->ppu1Mdr = (uint8_t)num("ppu.ppu1OpenBus");
+    ppu->ppu2Mdr = (uint8_t)num("ppu.ppu2OpenBus");
+#elif defined(SOE_HAVE_PPU2_OPEN_BUS)
     ppu->ppu2OpenBus = (uint8_t)num("ppu.ppu2OpenBus");
 #endif
 }
@@ -242,13 +245,19 @@ static void load_registers(void) {
     snes->inVblank = true;
     snes->vPos = (uint16_t)num("ppu.scanline");
     snes->hPos = (uint16_t)num("memoryManager.hClock");
+    /* Line 240 of an odd field is 4 clocks short: the beam counts which field it is in itself (power-on: even). A state
+     * taken in an odd field (replay 08) had the short line one field off, and the NMIs of every other field 4 clocks. */
+    snes->fieldParity = num("ppu.oddFrame") != 0;
     snes->beamMasterLast = g_cpu.master_cycles;
 }
 
 /* The pad of this field, and its automatic read: the beam starts just past the point where snesrecomp takes it. */
 static void load_joypad(void) {
     static const uint8_t bit[12] = { 8, 0, 9, 1, 10, 11, 2, 3, 4, 5, 6, 7 };   /* MesenCE's ABXYLRSTUDLR to the host's word */
-    const uint64_t state = num("controlManager.controlDevices[0].state");
+    /* Port 1's pad is the first device with a 16-bit state: a testrunner's state lists a one-byte device before it. */
+    uint32_t size;
+    (void)field("controlManager.controlDevices[0].state", &size);
+    const uint64_t state = num(size == 2 ? "controlManager.controlDevices[0].state" : "controlManager.controlDevices[1].state");
     uint16_t input = 0;
     for (int i = 0; i < 12; i++) if (state >> i & 1) input |= (uint16_t)(1u << bit[i]);
     g_snes->input1_currentState = input;

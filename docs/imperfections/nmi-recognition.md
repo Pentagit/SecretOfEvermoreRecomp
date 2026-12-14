@@ -41,6 +41,14 @@ approach started a DMA, its clocks do not count as a cycle of that instruction (
 total in snesrecomp's `snes.c` in PR 1, read before and after it). Found at NMI 3876 of the
 attract replay: `STA $420B` at `$8C:B040`, then `REP #$20`; MesenCE takes the NMI after the `REP`.
 
+## The DMA's refresh stalls (2026-12-10)
+The stalls inside such a transfer are not in `g_snes_dma_charged`: `snes_refresh_charge` adds them when the instruction
+ends, so they still counted as the `$420B` write's own clocks. A 2 KB transfer holds 12 (480 clocks), and one that started
+up to 480 clocks before V=225 looked like a write that saw the NMI line: the NMI came one instruction early. `04-complete-run`,
+NMI 6,894: `STA $420B` at `$90:93FF`, then `REP #$20`; MesenCE takes the NMI after the `REP`, 18 clocks later (WRAM `$1FE1`,
+the pushed address). Nothing else followed from it. The framework's driver now takes them off too (`last_dma_clocks` in
+`beam_frame_driver.c`; not upstream: problem B of [../todo/upstream-main-79a2afb4.md](../todo/upstream-main-79a2afb4.md), snesrecomp branch `round3/after-450`; test `tests/frame_driver/nmi_after_dma_test.c`). The H/V IRQ has the same rule and fix.
+
 ## Refresh inside the interrupt sequence (2026-10-31)
 The 8-cycle interrupt sequence was charged without a look at the refresh points; the handler's refresh accounting
 starts after it, so a refresh point inside the sequence was never charged and the CPU stayed 40 clocks early.

@@ -38,10 +38,24 @@ set(SNESRECOMP_ENABLE_MODS ON CACHE BOOL
 # Frameless entry into compiled resume: this game's frame driver stops the CPU often (refresh, vblank edges), so
 # without it most of the field loop runs interpreted.
 set(SNESRECOMP_AOT_FRAMELESS ON CACHE BOOL "Enter compiled resume variants where no frame was recorded")
-# The per-clock S-DSP in the native build: the sound driver reads ENDX and audio RAM back, and the sample-level mixer
-# parts replay 01 from MesenCE at NMI 1 (S-DSP), 366 (ARAM) and 1492 (WRAM).
-set(SNESRECOMP_HLE_DSP_MIX LLE CACHE STRING "DSP voice mixing of the hle and qa-stop builds (NATIVE or LLE)")
 include(${SNESRECOMP_ROOT}/runner/runner.cmake)
+# The per-clock S-DSP in the native build: the sound driver reads ENDX and audio RAM back, and the sample-level mixer
+# parts replay 01 from MesenCE at NMI 1 (S-DSP), 366 (ARAM) and 1492 (WRAM). snesrecomp's build profile forces the
+# sample-level mixer in every native build (SNESRECOMP_DSP_MIX_IMPL, no per-title choice since main 79a2afb4), so the
+# two S-DSP sources get the per-clock model here, where runner.cmake set the choice.
+option(SOE_PER_CLOCK_DSP "Run the per-clock S-DSP in the native build (MesenCE parity)" ON)
+if(SOE_PER_CLOCK_DSP)
+    foreach(_soe_dsp_source dsp.c dsp_clock.c)
+        set(_soe_dsp_file "${SNESRECOMP_ROOT}/runner/src/snes/${_soe_dsp_source}")
+        get_source_file_property(_soe_dsp_defs "${_soe_dsp_file}" COMPILE_DEFINITIONS)
+        if(NOT _soe_dsp_defs MATCHES "SNESRECOMP_DSP_NATIVE_MIX=")
+            message(FATAL_ERROR "runner.cmake no longer sets SNESRECOMP_DSP_NATIVE_MIX on ${_soe_dsp_source}")
+        endif()
+        list(TRANSFORM _soe_dsp_defs REPLACE "^SNESRECOMP_DSP_NATIVE_MIX=.*$" "SNESRECOMP_DSP_NATIVE_MIX=0")
+        set_source_files_properties("${_soe_dsp_file}" PROPERTIES COMPILE_DEFINITIONS "${_soe_dsp_defs}")
+    endforeach()
+    message(STATUS "Secret of Evermore: per-clock S-DSP in the native build")
+endif()
 
 add_executable(SecretOfEvermoreSNESRecomp
     ${SNESRECOMP_RUNNER_SOURCES}
@@ -107,22 +121,30 @@ file(READ "${SNESRECOMP_ROOT}/runner/src/snes/ppu_brightness.h" _soe_ppu_brightn
 if(_soe_ppu_brightness_h MATCHES "g_ppu_brightness_truncate")
     target_compile_definitions(SecretOfEvermoreSNESRecomp PRIVATE SOE_HAVE_BRIGHTNESS_TRUNCATE)
 endif()
-# A framework that reads PPU2's undriven bits from its open bus (snesrecomp branch round2/register-fidelity):
-# a MesenCE state's open bus is loaded into it (docs/imperfections/mmo-reset-start.md). Plain upstream main reads those bits as 0.
+# A framework that reads the PPUs' undriven bits from their open buses: a MesenCE state's open buses are loaded into
+# them (docs/imperfections/mmo-reset-start.md). Since main 79a2afb4 (1dd84d2a) both chips' latches are ppu1Mdr/ppu2Mdr
+# and always on; round2/register-fidelity before it had ppu2OpenBus behind SNESRECOMP_PPU2_OPEN_BUS.
 file(READ "${SNESRECOMP_ROOT}/runner/src/snes/ppu.h" _soe_ppu_h)
-if(_soe_ppu_h MATCHES "ppu2OpenBus")
+if(_soe_ppu_h MATCHES "ppu2Mdr")
+    target_compile_definitions(SecretOfEvermoreSNESRecomp PRIVATE SOE_HAVE_PPU_MDR SOE_FW_PPU2_OPEN_BUS)
+elseif(_soe_ppu_h MATCHES "ppu2OpenBus")
     target_compile_definitions(SecretOfEvermoreSNESRecomp PRIVATE SOE_HAVE_PPU2_OPEN_BUS)
 endif()
 # The PPU and register rules src/soe_ppu_fixes.c applies from outside, each skipped when the framework has it
 # (docs/pr/11-register-fidelity.md); plain upstream main has none of them.
 file(READ "${SNESRECOMP_ROOT}/runner/src/snes/ppu.c" _soe_ppu_c)
 file(READ "${SNESRECOMP_ROOT}/runner/src/snes/snes.c" _soe_snes_c)
-foreach(_rule CGRAM_15BIT PPU2_OPEN_BUS PPU_RENDER_CGRAM_WRITES PPU_RENDER_VRAM_WRITES)
+foreach(_rule CGRAM_15BIT PPU2_OPEN_BUS PPU_RENDER_VRAM_WRITES)
     if(_soe_ppu_c MATCHES "SNESRECOMP_${_rule}")
         target_compile_definitions(SecretOfEvermoreSNESRecomp PRIVATE SOE_FW_${_rule})
     endif()
 endforeach()
 if(_soe_snes_c MATCHES "SNESRECOMP_HVBJOY_OPEN_BUS")
+    target_compile_definitions(SecretOfEvermoreSNESRecomp PRIVATE SOE_FW_HVBJOY_OPEN_BUS)
+endif()
+# Since main 79a2afb4 the open-bus rule is always on and its switch is gone: find it by its function. The CGRAM write
+# rule is gone (5180ba20 keeps writes on the CPU's address), so the fix here takes every such DMA.
+if(_soe_snes_c MATCHES "snes_regOpenBus")
     target_compile_definitions(SecretOfEvermoreSNESRecomp PRIVATE SOE_FW_HVBJOY_OPEN_BUS)
 endif()
 

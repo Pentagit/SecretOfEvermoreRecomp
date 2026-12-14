@@ -32,8 +32,14 @@ line 225.
 
 ## Fix (2026-11-04)
 Replay input goes by field: `SOE_COMPARE_PADS=<file>` (`soe_compare_pad` in `src/game_rtl.c`), read at each host frame's
-start. The field follows from the beam's clock (MesenCE polls at line 225: 306900 + n * 357368), so a press of any
+start. The field follows from the beam's clock (MesenCE polls at line 225: 306900 + n * 357366), so a press of any
 length lands where MesenCE puts it and a host frame holding two fields moves nothing. The script route before it lost
 short presses: a `press` of n frames took n + 1, paid from the next segment, so a 1-frame press could vanish. `02` has
 no press under 4 frames and never showed it; the hand-played `04` dropped a Right at key 16956. 01 and 02 stay
 identical at every key.
+
+## The mean field (2026-12-10)
+A field is 357,368 clocks, but line 240 of every other one is 4 short, so the mean is 357,366. Counting with 357,368 the
+field number drifts by 2 clocks a field and is one off once that exceeds half a field: from field 89,342 on every pad came a
+field early. `04-complete-run` parted there for good (NMI 88,522, in the chord matcher `$8C:F121`, which compares
+`$0EC6`); no other replay is that long. `soe_compare_pad` counts with the mean now.

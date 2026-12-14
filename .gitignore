@@ -40,3 +40,6 @@
 
 # Crash/exit report the runtime writes into the working directory
 /last_run_report.json
+
+# MesenCE hashes and save states kept between compare runs (docs/todo/compare-cache.md): local only
+/.cache/
