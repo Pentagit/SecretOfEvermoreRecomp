@@ -8,6 +8,16 @@ merge #437 (72cecbd6), together with about 40 timing commits from other contribu
 #401 (region-paced I/O + frameless entry) and #405 (brightness) are rebased onto 79a2afb4 and pushed to the fork
 (3d2aaafd, 527158ca). The pin here is still 11d58148 + `framework/snesrecomp.patch`.
 
+## State 2026-12-14: on hold until #450 is merged
+
+Upstream's integration PR [#450](https://github.com/RetroPortingToolKit/snesrecomp/pull/450) (head `205e36c1`, open)
+merges #401 and #405 as they were; main (`5307c635`) does not have them yet, so the owner holds the move until #450 is on
+main. Goal: an **empty** `framework/snesrecomp.patch`. On `205e36c1` with an empty patch, replay 01 parts from MesenCE at
+NMI 38; three framework commits of ours are still needed (A: MesenCE's clock rate under the mesen reference, B: a DMA's
+refresh stalls before the NMI, C: `$2100` display-off mid-line; snesrecomp local branch `round3/after-450`). The glue of
+the 2026-12-09/10 sweep, the pins and the full problem list are on this repo's local branch `hold/pr-450` (this file
+there); merge it into develop once #450 is on main and the sweep passes.
+
 Legend: `[ ]` open, `[~]` started, `[x]` done.
 
 ---
