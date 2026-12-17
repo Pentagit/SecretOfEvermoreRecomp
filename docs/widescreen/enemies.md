@@ -280,6 +280,9 @@ replay stays in sync up to there).
   HDMA or refresh sees the work; the host simply runs more CPU per frame (the recomp stays ~11× real time).
   * A slice that touched the APU keeps its time: an SFX handshake (`apu_command_handshake`) waits for the SPC700,
     which runs on the master clock.
+    The slice is marked by the framework's APU port observers (a real `$2140-$217F` access), not the CPU access
+    clock hook: since the round-2 framework that hook also fires on the interpreter's APU flushes, which marked nearly
+    every slice and brought the lag back (2026-12-17, docs/bugs-and-todos.md).
   * Free time stays two lines clear of vblank (it does not start later, and ends when kept APU time gets there), and
     a new field never starts in it. **Trap:** the first version let a late frame's region run into the next field;
     the NMI handler then waited at `$80:8473` for the joypad read (`$4212` bit 0), which a held beam never ends.

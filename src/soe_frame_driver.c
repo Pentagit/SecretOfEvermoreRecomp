@@ -128,13 +128,13 @@ static void find_line0(bool booting) {
     s_line0 = g_snes->beamMasterLast > back ? g_snes->beamMasterLast - back : 0;
 }
 
-/* A port access to the APU marks the slice for free time below; its clock (and the refresh stall in front of it) is
- * the framework's. */
+/* A CPU access to an APU port ($2140-$217F) marks the slice for free time below, through the framework's port observers,
+ * which see every read and write and nothing else; they change no value. Not the CPU access clock hook: since the
+ * round-2 framework, the interpreter's APU flushes at slice ends call it too, with no port touched, so every slice
+ * looked like an SFX handshake, kept its time and E6 lagged again (docs/bugs-and-todos.md, 2026-12-17). */
 static bool s_free_apu;
-static uint64_t access_clock(uint64_t start, uint32_t lead) {
-    s_free_apu = true; /* free time: this slice talked to the APU (or synced it) and keeps its time */
-    return start + lead;
-}
+static int free_port_write(uint16 reg, uint8 value) { (void)reg; (void)value; s_free_apu = true; return 0; }
+static int free_port_read(uint16 reg, uint8 *value) { (void)reg; (void)value; s_free_apu = true; return 0; }
 
 /*
  * Free time: a host feature for game-changing options of the glue (widescreen E6, src/soe_ws_alive.c), never on in
@@ -175,6 +175,8 @@ void soe_frame_driver_free_time(bool on) {
     if (on == s_free) return;
     if (on) {
         if (g_cpu.master_cycles >= s_free_limit) { s_free_stats.refused++; return; }
+        static bool s_observing; /* only once free time is used: the reference build never registers them */
+        if (!s_observing) s_observing = RtlAddApuPortObserver(free_port_write) & RtlAddApuPortReadObserver(free_port_read);
         free_mark(); s_free = true; s_free_slices = 0; snes_beam_hold(1);
         return;
     }
@@ -275,7 +277,6 @@ static void on_frame_start(uint64_t frame_end, bool booting) {
     s_free_limit = frame_end > 2u * LINE_CLOCKS ? frame_end - 2u * LINE_CLOCKS : 0;
     if (booting) soe_compare_start_memory();
     find_line0(booting);
-    RtlSetCpuAccessClockHook(access_clock);
 }
 
 static void on_interrupt_entry(bool nmi) { if (nmi) soe_ppu_fixes_nmi_entry(); }
