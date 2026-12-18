@@ -6,20 +6,38 @@ A native recompilation of **Secret of Evermore** (SNES, USA), built on
 > **You must own the game.** No ROM data is distributed with this project, in the repository or in any release. The C code
 > is generated on your machine from your own copy and is never committed.
 
-## Status
+## Progress
 
-Two replays, about 9 minutes of play from power-on to Prehistoria, run identically to MesenCE 2.2.1: WRAM, VRAM, CGRAM,
-OAM, SRAM, ARAM, the S-DSP state and the picture are equal at every NMI from power-on, with nothing copied in or masked.
-Almost everything they execute runs natively, compiled or as C (99.91 % of replay 01, 99.86 % of 02). 336 of the 1,448
-routines the game was recorded running are bound to reconstructed C (99 of them proven: both replays in sync and a
-mutation caught); 75.35 % of replay 01's instructions and 54.69 % of 02's run as C, most of it the two loops that wait for
-the NMI. The whole game has not been proven, and there is no release yet. Per goal, replay and memory region:
-[docs/progress.md](docs/progress.md); the open work: [docs/roadmap.md](docs/roadmap.md).
+The game runs natively and plays exactly as the reference emulator over the replays recorded so far; turning it into
+readable C has begun. There is no release yet. From easiest to hardest (2026-12-09, replay 01 / replay 02 where a share
+depends on the run):
 
-The results need changes to snesrecomp. They are one file, `framework/snesrecomp.patch`, which `tools/regen.sh` applies
-to the pinned submodule, and each goes upstream as a pull request ([docs/pr/README.md](docs/pr/README.md)): most are
-merged, the last two (#401, #405) are in upstream's integration PR #450. The move to the new upstream main waits for it
-([docs/todo/upstream-main-79a2afb4.md](docs/todo/upstream-main-79a2afb4.md)).
+| Goal | Done | What it counts |
+|---|---|---|
+| Native | **99.91 % / 99.86 %** | Instructions run compiled or as C, not in the interpreter |
+| ROM recorded | **90 %** | ROM bytes seen as code or data while the game was played; the seeds for the recompiler come from it |
+| Instructions run as C | **75.35 % / 54.69 %** | Instructions run inside reconstructed C; most of it the two loops that wait for the next frame |
+| Routines written in C | **≈ 36 %** | 529 files of reconstructed C in everscript-vscode against the 1,448 routines the game was seen running (309 ready to bind, the rest sketches) |
+| C bindings | **23.2 %** | 336 of the 1,448 routines run as reconstructed C instead of compiled code |
+| Proven C | **6.8 %** | 99 routines bound, run, both replays in sync, and a deliberate bug in their C caught by the tests |
+| Whole game proven | **≈ 9 min** | Two replays, power-on through the attract demo and a new game to Prehistoria; the rest of the game not yet |
+
+Each goal rated, with what is missing: [docs/progress.md](docs/progress.md); the open work: [docs/roadmap.md](docs/roadmap.md).
+
+## Mods
+
+Built in (`mods/preloaded/packages/`), all off by default.
+
+| Mod | What it does | Changes the game |
+|---|---|---|
+| Widescreen | Shows more of each room to the sides. *Vanilla*: the room's map in the margins; *vanilla extended*: also the characters and projectiles the game already holds; *experimental*: the whole room alive | vanilla modes no, experimental yes |
+| Adaptive HUD | Moves the HUD to the top, to the screen edges of a wide picture, or hides it | no |
+| Convenience | *Instant loads* (black screens and music uploads take no time), *run without mashing* (with the Jaguar Ring), *hold to talk* through text boxes | loads no, run and talk yes |
+| Practice hotkeys | Start + a direction: no clip, the Atlas glitch, all items, weapon levels 3 | yes |
+| Debug overlay | Draws collision, grass, triggers, map objects, characters and their strikes over the game, as everscript-vscode's map editor does | no |
+| Combat RNG | Shows every dice roll of a fight over the character it lands on: hit chance, misses, damage range, knockback | no |
+
+Each mod's page, and whether its MesenCE Lua twin does the same: [docs/mods/README.md](docs/mods/README.md).
 
 ## Build
 
@@ -64,13 +82,6 @@ against MesenCE itself (the 2.2.1 release, nesdev-org/MesenCE commit `20ba206c`)
 The launcher checks the ROM against the digests above before anything boots. Saves, `config.ini` and `keybinds.ini` live
 beside the executable and survive rebuilds.
 
-## Mods
-
-Six mods ship with the build (`mods/preloaded/packages/`), all off by default: widescreen (vanilla modes change only the
-picture; the modes that wake more of the room are experiments), an adaptive HUD, convenience (faster loads), practice
-hotkeys, a debug overlay and a combat RNG display. What each does and whether its MesenCE Lua twin does the same:
-[docs/mods/README.md](docs/mods/README.md); the widescreen research: [docs/widescreen/README.md](docs/widescreen/README.md).
-
 ## Layout
 
 | Path | What |
@@ -89,6 +100,23 @@ hotkeys, a debug overlay and a combat RNG display. What each does and whether it
 
 The seeds and the bound C come from everscript-vscode, which records the running game. Build and test need nothing but
 this repository; only new seeds need an everscript-vscode checkout ([docs/setup.md](docs/setup.md) §4).
+
+## Sync with MesenCE
+
+"Correct" here means identical to MesenCE 2.2.1 (nesdev-org/MesenCE commit `20ba206c`) at every NMI from power-on: on both
+committed replays (8,592 and 23,756 NMIs) WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, the S-DSP state and the rendered picture
+(with MesenCE's brightness rule) match byte for byte, with nothing copied in or masked, natively and fully interpreted
+alike; the audio sample stream is not compared yet. This needs changes to snesrecomp, kept as one file,
+`framework/snesrecomp.patch`, which `tools/regen.sh` applies to the pinned submodule; most are merged upstream, the last
+two (#401, #405) are in upstream's integration PR #450. Per memory region: [docs/progress.md](docs/progress.md); the PRs:
+[docs/pr/README.md](docs/pr/README.md); every difference found and fixed: [docs/imperfections/](docs/imperfections/README.md).
+
+## Thanks
+
+This recomp is only possible thanks to [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp), its recompiler,
+runtime and frame driver, and to its maintainers for reviewing and merging our pull requests.
+[MegamanX3SNESRecomp](https://github.com/mstan/MegamanX3SNESRecomp) and
+[Lufia2SNESRecomp](https://github.com/Cellenseres/Lufia2SNESRecomp) were the inspiration for how a game is built on it.
 
 ## License
 
