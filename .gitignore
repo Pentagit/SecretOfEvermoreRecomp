@@ -25,6 +25,10 @@
 !/tools/compare/replays/*.mmo
 *.mss
 
+# MesenCE's hashes of the local replays, one line per frame (40 MB, up to 27 MB a file): the truth later builds are compared
+# with, never thrown away, but too big for git. The small ones that ctest needs are committed beside this folder.
+/tests/recorded/local/
+
 # Local probe output that names paths on one machine
 /rom_probe.json
 
