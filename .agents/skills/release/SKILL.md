@@ -37,8 +37,9 @@ A fix restarts this step. `<rom>` is the USA ROM. Long runs go under everscript-
      --replay tools/compare/replays/04-complete-run.mmo --regions wram,vram,cgram,oam,sram,picture,aram,dsp,sound \
      --reference tests/recorded/local/final/04-complete-run.crc
    ```
-   `--fade` is required: without it the picture parts at key 365, a known rounding (docs/imperfections/fade-rounding.md). The
-   The same for `03-intro-to-thrax-dies-at-magmar` (`03.crc`, no `sram` in its regions, 75,966). The `.crc` files exist only on the owner's machine (gitignored); without them run against `mesen` and `--record` them again.
+   `--fade` is required: without it the picture parts at key 365, a known rounding (docs/imperfections/fade-rounding.md). Then the
+   same for `03-intro-to-thrax-dies-at-magmar` with `03.crc` (no `sram` in its regions; ends at 75966). The `.crc` files exist
+   only on the owner's machine (gitignored); without them run against `mesen` and `--record` them again.
    Try `--frames 20000` first.
 4. Every mod's parity check (skill `mods`) if a mod or the framework changed since the last release.
 5. Push the branch and wait for the Release run: checks, four packs, `Checksums and attestation`, all green.
