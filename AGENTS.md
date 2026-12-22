@@ -7,8 +7,9 @@ These rules apply to every AI agent working in this repository.
 1. **Legal first.** No ROM or ROM bytes, no generated C (`src/gen/`), no dumps, screenshots or extracted assets in git.
    A committed replay holds input and settings only (`compare_units` checks it). Everyone regenerates from their own ROM.
 2. **Never edit the framework by hand.** `snesrecomp/` and `recomp-ui/` are pinned public submodules (`framework_pins.txt`).
-   Our framework changes are one file, `framework/snesrecomp.patch`, applied by `tools/regen.sh`; each goes upstream as a
-   PR ([docs/pr/README.md](docs/pr/README.md)). The hardware timing rules are the framework's (PR 6); our glue adds the compare and host features through its hooks.
+   `framework/snesrecomp.patch` is empty and stays empty (owner, 2026-12-22): take upstream's main as it is, make up what it
+   lacks in our glue, and write each bug as a future ticket in [docs/snesrecomp-bugs/](docs/snesrecomp-bugs/README.md), its state in
+   `progress.md` there. Older pull requests: [docs/pr/README.md](docs/pr/README.md). The hardware timing rules are the framework's (PR 6); our glue adds the compare and host features through its hooks.
 3. **This repository stands alone.** Build and test read nothing outside it and its submodules. Seeds, the
    data-region block in `recomp/bank00.cfg` and `src/bound-c/` come from everscript-vscode only through
    `tools/import.mts --from <checkout>`: change them there (or through `recomp/seed-exclusions.txt`), never by hand. Which
@@ -36,6 +37,7 @@ These rules apply to every AI agent working in this repository.
 |---|---|
 | `src/game_rtl.c` | our glue: config hook, save states, the compare harness (`SOE_COMPARE_*`) |
 | `src/soe_frame_driver.c` | runs snesrecomp's beam frame driver with its MesenCE rules (PR 6, `docs/pr/06-frame-driver.md`) and our hooks: the compare, free time, the deadlines for C bindings |
+| `src/soe_mesen_rules.c` | MesenCE rules main lacks: the sound CPU's clock rate, display off mid-line (docs/snesrecomp-bugs) |
 | `src/soe_ppu_fixes.c` | PPU and register behaviour snesrecomp lacks, applied through its hooks, for DMA (open bus, writes during rendering) |
 | `src/soe_bindings.c`, `src/bound-c/`, `recomp/bindings.txt` | routines run as reconstructed C: hand-written helpers and the generic rows generated from `bindings.txt` and everscript-vscode's manifest (`src/soe_leaves.*`, the `hle` block; rules in `docs/game-rtl.md` §4b) |
 | `src/soe_mesen_state.c` | a MesenCE save state as a run's start (`SOE_COMPARE_MESEN_STATE`) |
@@ -51,6 +53,7 @@ These rules apply to every AI agent working in this repository.
 `recomp` (build, test, ownership, seeds), `recomp-debugging` (reproduce, compare, classify, fix),
 `c-bindings` (import, glue adaptation, cost marks, mutation control and replay-01 parity),
 `mods` (a mod's package and plugin, its MesenCE Lua twin, the parity check, docs/mods),
-`reference-emulators` (MesenCE decides, ares by hand, snes9x only probes).
+`reference-emulators` (MesenCE decides, ares by hand, snes9x only probes),
+`replay-testing` (test budget: memories and interval, MesenCE hashes kept as truth, bracketing a fault).
 
 Personas (`.agents/agents/`, `.claude/agents` for Claude Code): `c-bindings`.

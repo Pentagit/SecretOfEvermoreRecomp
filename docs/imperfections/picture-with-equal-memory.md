@@ -1,6 +1,6 @@
 # The Picture Differs While Memory Is Equal
 
-**Status:** fixed 2026-12-05, two causes:
+**Status:** fixed 2026-12-05 (two causes) and 2026-12-10 (a third, harness only):
 - **16-bit VRAM stores missed the raster journal** (framework, [PR 12](../pr/12-vram-word-journal.md)). A beam-owned host
   draws a field by restoring its start and replaying every PPU write of the field. `WriteRegWord($2118)` from compiled code
   wrote the word straight into VRAM, past `ppu_write` and so past the journal: live VRAM was right, the drawn field missed
@@ -11,7 +11,21 @@
 - **Sprite limits lifted in compare runs** (our glue, [sprite-limits-in-compare.md](sprite-limits-in-compare.md)): replay
   07's three frames.
 
-With both, the picture is identical at every NMI on 01, 02, 05, 06 and 07, every memory with it. The rest of this file is the
+- **The host skips drawing in turbo** (our compare glue, 2026-12-10): since snesrecomp 7ed6caa0 (2026-11-27) a run with
+  `turbo on` draws a field only every 1/50 s of wall time, and every compare script starts with `turbo on`. The picture
+  hash then read the last field that was drawn, a different one on each run: on main `79a2afb4` and `af3c3453` about two
+  thirds of replay 01's pictures "differed", from run to run of one binary too. `GameDrawPpuFrame` (`src/game_rtl.c`) now
+  clears `disableRender` when `picture` is compared. Lesson: a hash that differs between two runs of one binary is a
+  harness fault; look for wall-clock decisions on its path before any upstream suspect.
+
+- **Two more at one field** (2026-12-10, `04-complete-run`, NMI 26,463: the last field of a fade, the game loading early).
+  A palette DMA during rendering reached the raster journal at the CPU's address although the glue put CGRAM right
+  ([cgram-writes-during-rendering.md](cgram-writes-during-rendering.md)). And `$2100 = $80` at line 15, H=640: MesenCE
+  draws pixels 0-139 of that line, the journal works in whole lines and drew all of it. Our glue darkens the rest of the line
+  (`src/soe_mesen_rules.c`; [../snesrecomp-bugs/midline-display-off.md](../snesrecomp-bugs/midline-display-off.md)). Turning it on
+  or dimming it within a line still acts on the whole line: not seen in the game.
+
+With the first two, the picture is identical at every NMI on 01, 02, 05, 06 and 07, every memory with it. The rest of this file is the
 search as it was.
 
 **Found** 2026-11-29. On the pin `4175d146` + `framework/snesrecomp.patch`, some pictures differ from MesenCE even

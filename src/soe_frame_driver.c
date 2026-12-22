@@ -18,6 +18,7 @@
  */
 #include "soe_frame_driver.h"
 #include "soe_ppu_fixes.h"
+#include "soe_mesen_rules.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -97,6 +98,11 @@ void soe_frame_driver_beam_at(uint64_t clock, unsigned *line, unsigned *h) {
     const uint64_t j = clock > s_line0 ? line_at(clock, &hh) : 0;
     *line = (unsigned)((VBLANK_LINE + j) % 262u);
     *h = (unsigned)hh;
+}
+
+uint64_t soe_frame_driver_field_line(uint64_t clock) {
+    const uint64_t j = clock > s_line0 ? line_at(clock, NULL) : 0;
+    return line_start(j - j % 262u);
 }
 
 static uint64_t refresh_point(uint64_t j) {
@@ -217,13 +223,17 @@ uint32_t soe_frame_driver_last_pc(void) { return snes_beam_frame_driver_last_pc(
  * instruction hook to this one. */
 static uint64_t s_bank_insns[256];
 static int s_bank_stats = -1;
+static void note_instruction(uint32_t pc24, int m_flag, int x_flag) {
+    (void)pc24; (void)m_flag; (void)x_flag;
+    soe_mesen_rules_instruction();
+}
 static uint32_t *s_pc_counts; /* SOE_PC_COUNTS=<file>: runs per PC, written at exit as "<pc24> <count>" lines */
 /* SOE_PC_COUNTS_INTERP=1: count only the instructions the interpreter runs (it publishes the PC it is at in
  * g_interp_wlog_pc24 before the hook; compiled code calls the hook with another PC there). */
 static bool s_pc_counts_interp;
 extern uint32_t g_interp_wlog_pc24;
 static void count_pc(uint32_t pc24, int m_flag, int x_flag) {
-    (void)m_flag; (void)x_flag;
+    note_instruction(pc24, m_flag, x_flag);
     s_bank_insns[(pc24 >> 16) & 0xFF]++;
     if (s_pc_counts && (!s_pc_counts_interp || g_interp_wlog_pc24 == (pc24 & 0xFFFFFFu))) s_pc_counts[pc24 & 0xFFFFFF]++;
 }
@@ -241,6 +251,7 @@ static void bank_stats_init(void) {
     if (s_bank_stats >= 0) return;
     const char *e = getenv("SOE_BANK_STATS");
     s_bank_stats = e && e[0] == '1';
+    g_interp_bridge_pc_hook = note_instruction; /* the driver's own hook calls it at every instruction */
     if (!s_bank_stats) return;
     if (getenv("SOE_PC_COUNTS")) s_pc_counts = calloc(0x1000000u, sizeof *s_pc_counts);
     s_pc_counts_interp = getenv("SOE_PC_COUNTS_INTERP") && getenv("SOE_PC_COUNTS_INTERP")[0] == '1';
@@ -272,17 +283,19 @@ static void start_from_mesen_state(void) {
 }
 
 static void on_frame_start(uint64_t frame_end, bool booting) {
-    soe_compare_pad(g_snes->beamMasterLast);
+    if (booting) soe_compare_pad(g_snes->beamMasterLast, true);
+    soe_mesen_rules_frame_start();
     if (s_free) { s_free = false; snes_beam_hold(0); } /* never into a new field */
     s_free_limit = frame_end > 2u * LINE_CLOCKS ? frame_end - 2u * LINE_CLOCKS : 0;
     if (booting) soe_compare_start_memory();
     find_line0(booting);
+    if (!booting) soe_compare_pad(g_snes->beamMasterLast, true);
 }
 
 static void on_interrupt_entry(bool nmi) { if (nmi) soe_ppu_fixes_nmi_entry(); }
 
 static void on_nmi_taken(void) {
-    soe_compare_pad(g_snes->beamMasterLast);
+    soe_compare_pad(g_snes->beamMasterLast, false);
     soe_ppu_fixes_nmi_taken();
     if (soe_frame_driver_nmi_hook) soe_frame_driver_nmi_hook();
 }
@@ -325,6 +338,7 @@ static const SnesBeamFrameHooks s_hooks = {
 void soe_frame_driver_run_frame(void) {
     bank_stats_init();
     soe_ppu_fixes_install();
+    soe_mesen_rules_install();
     snes_beam_frame_driver_set_hooks(&s_hooks);
     if (soe_frame_driver_resume_pc() == 0) start_from_mesen_state();
     snes_beam_frame_driver_run_frame();

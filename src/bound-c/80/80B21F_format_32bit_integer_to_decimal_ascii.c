@@ -14,10 +14,10 @@
  * - Target Routine:   format_32bit_integer_to_decimal_ascii ($80B21F) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  59 instructions (100 bytes)
- * - Compiled C ASM:   460 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   7.8x instructions vs ROM
+ * - Compiled C ASM:   487 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   8.3x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      b4a52ef3996f9c53
+ * - Rating Hash:      cbd354ee6fb5570f
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -41,7 +41,9 @@ SOE_BIND(format_32bit_integer_to_decimal_ascii, 0x80B21F, RTL)
     }
 
     SOE_AT(0xB231);
+    // PHB; PHK; PLB: DB = $80, and PLB sets N and Z from it, which the callee's PHP pushes
     r->db = 0x80;
+    soe_nz8(r, r->db);
     soe_call_rtl(0x80B283, r);
 
     // SEP #$30

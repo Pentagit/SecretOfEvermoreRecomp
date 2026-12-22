@@ -108,9 +108,9 @@ this repository; only new seeds need an everscript-vscode checkout ([docs/setup.
 "Correct" here means identical to MesenCE 2.2.1 (nesdev-org/MesenCE commit `20ba206c`) at every NMI from power-on: on both
 committed replays (8,592 and 23,756 NMIs) WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, the S-DSP state and the rendered picture
 (with MesenCE's brightness rule) match byte for byte, with nothing copied in or masked, natively and fully interpreted
-alike; the audio sample stream is not compared yet. This needs changes to snesrecomp, kept as one file,
-`framework/snesrecomp.patch`, which `tools/regen.sh` applies to the pinned submodule; most are merged upstream, the last
-two (#401, #405) are in upstream's integration PR #450. Per memory region: [docs/progress.md](docs/progress.md); the PRs:
+alike; the audio sample stream is not compared yet. Since 2026-12-22 this runs on
+plain upstream snesrecomp: our changes are merged there, `framework/snesrecomp.patch` is empty, and what main still lacks is made
+up in our glue ([docs/snesrecomp-bugs/](docs/snesrecomp-bugs/progress.md)). Per memory region: [docs/progress.md](docs/progress.md); the PRs:
 [docs/pr/README.md](docs/pr/README.md); every difference found and fixed: [docs/imperfections/](docs/imperfections/README.md).
 
 ## Thanks

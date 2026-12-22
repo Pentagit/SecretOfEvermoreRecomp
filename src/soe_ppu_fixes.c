@@ -84,11 +84,18 @@ static void cgram_dma_open_bus(uint32_t wram, uint8_t value, const char *via) {
 /*
  * A DMA to $2122 during rendering. Outside vblank, forced blank and H<88, H>=1096 MesenCE writes a colour to the one the
  * PPU is reading, not the CGRAM address; snesrecomp to the address. Which colour needs the pixel, which we do not have:
- * colour 0 here, as in all 349 such writes of replay 05. The charge comes before the transfer: CGRAM is kept here, and the
- * writes are walked when the slice ends (docs/imperfections/cgram-writes-during-rendering.md).
+ * colour 0 here, as in every such write measured. The colours are sent there through $2121 itself, so the framework's
+ * raster journal, which draws the picture later, holds them too (docs/imperfections/cgram-writes-during-rendering.md).
  */
 #define CGRAM_DMA_LEAD 30u /* STA $420B to the next opcode fetch, as snesrecomp's charge counts it */
-static struct { bool pending, second; uint8_t pointer; uint16_t size; uint64_t start; uint16_t cgram[256]; } s_cgram_dma;
+/* Where the DMA being charged takes the bus. The framework keeps the clock for one it starts at the CPU's next bus cycle
+ * (snes_grant_dma, since dc473ae0); by then the CPU's clock is past the write, so the lead must not be added again. */
+static uint64_t dma_start_clock(const Snes *snes) {
+    const uint64_t now = g_cpu.master_cycles;
+    if (!snes->dmaGrantClock) return now + CGRAM_DMA_LEAD;
+    return snes->dmaGrantClock > now ? snes->dmaGrantClock : now;
+}
+static struct { unsigned left; uint64_t t; bool channel_slot, aimed; uint8_t pointer; } s_cgram_dma;
 
 static bool cgram_writable(uint64_t t) {
     unsigned line, h;
@@ -123,6 +130,36 @@ static void vram_dma_write(uint32_t byte_addr, uint8_t value) {
 
 static uint64_t dma_first_byte(uint64_t start) { return start + (8u - (start & 7u)) + 24u; } /* setup, channel, the byte itself */
 
+/* $2121 takes the next colour's address, between two colours. A transfer that starts with a colour's second byte cannot
+ * go through it (it resets the byte latch): CGRAM is right then, the picture of that one colour not. */
+static void cgram_aim(uint8_t colour) {
+    if (g_ppu->cgramSecondWrite) g_ppu->cgramPointer = colour;
+    else ppu_write(g_ppu, 0x21, colour);
+}
+
+/* Before each slot of the transfer: the channel's, one per byte, the tail (always there). */
+static void cgram_dma_slot(void) {
+    if (s_cgram_dma.aimed && !g_ppu->cgramSecondWrite) {
+        cgram_aim((uint8_t)(s_cgram_dma.pointer + 1u));
+        s_cgram_dma.aimed = false;
+    }
+    if (!s_cgram_dma.left) return;
+    if (s_cgram_dma.channel_slot) { s_cgram_dma.channel_slot = false; return; }
+    const uint64_t t = refresh_between(s_cgram_dma.t, s_cgram_dma.t + 8u) ? s_cgram_dma.t + REFRESH_CLOCKS : s_cgram_dma.t;
+    uint64_t stored = t; /* a colour is stored with its second byte */
+    if (!g_ppu->cgramSecondWrite) {
+        stored += 8u;
+        if (refresh_between(stored, stored + 8u)) stored += REFRESH_CLOCKS;
+    }
+    if (!s_cgram_dma.aimed && (g_ppu->cgramSecondWrite || s_cgram_dma.left > 1u) && !cgram_writable(stored)) {
+        s_cgram_dma.pointer = g_ppu->cgramPointer;
+        s_cgram_dma.aimed = true;
+        cgram_aim(0);
+    }
+    s_cgram_dma.t = t + 8u;
+    s_cgram_dma.left--;
+}
+
 static bool s_in_dma;
 
 #ifdef SOE_FW_PPU_RENDER_VRAM_WRITES
@@ -130,22 +167,6 @@ static const bool s_vram_fix = false;
 #else
 static const bool s_vram_fix = true;
 #endif
-/*
- * The framework's CGRAM rule (SOE_FW_PPU_RENDER_CGRAM_WRITES) moves a write during rendering to the backdrop only while no
- * sub screen layer is on, and leaves every other one at the CPU's address. MesenCE moved the 349 bytes of replay 05's fade
- * DMA (key 2991, first Mode 7 field) to colour 0 with a sub screen layer on, so the fix here still takes a DMA the framework
- * leaves; with the framework's switch off, neither does it (docs/imperfections/cgram-writes-during-rendering.md).
- */
-static bool cgram_fix_for_dma(void) {
-#ifdef SOE_FW_PPU_RENDER_CGRAM_WRITES
-    static int fw = -1;
-    if (fw < 0) { const char *e = getenv("SNESRECOMP_PPU_RENDER_CGRAM_WRITES"); fw = !(e && e[0] == '0'); }
-    return fw && (g_ppu->screenEnabled[1] & 0x1f) != 0;
-#else
-    return true;
-#endif
-}
-
 static bool arm_dma_fix(const DmaChannel *c, uint64_t start, uint64_t total) {
     if (c->bAdr == 0x18 || c->bAdr == 0x19) {
         if (!s_vram_fix) return true;
@@ -156,24 +177,21 @@ static bool arm_dma_fix(const DmaChannel *c, uint64_t start, uint64_t total) {
         return true;
     }
     if (c->bAdr != 0x22 || c->mode != 0 || !c->size) return false;
-    if (!cgram_fix_for_dma()) return true;
-    s_cgram_dma.pending = true;
-    s_cgram_dma.second = g_ppu->cgramSecondWrite;
-    s_cgram_dma.pointer = g_ppu->cgramPointer;
-    s_cgram_dma.size = c->size;
-    s_cgram_dma.start = start;
-    memcpy(s_cgram_dma.cgram, g_ppu->cgram, sizeof s_cgram_dma.cgram);
+    s_cgram_dma.left = c->size;
+    s_cgram_dma.t = dma_first_byte(start);
+    s_cgram_dma.channel_slot = true;
     return true;
 }
 
 static void charge_dma(Snes *snes, uint64_t clocks) {
     if (!snes->cpuClockSyncing) {
+        cgram_dma_slot();
         if (!snes->dma->dmaBusy) {
             const bool ending_timed = s_in_dma;
             s_in_dma = false;
             s_vram_dma.left = 0;
             if (!ending_timed) {
-                const uint64_t start = g_cpu.master_cycles + CGRAM_DMA_LEAD;
+                const uint64_t start = dma_start_clock(snes);
                 for (int i = 0; i < 8 && !PPU_forcedBlank(g_ppu); i++) {
                     const DmaChannel *c = &snes->dma->channel[i];
                     /* The hook is not told the channels and old sizes stay in the others: this one, alone, is what the charge fits. */
@@ -187,7 +205,7 @@ static void charge_dma(Snes *snes, uint64_t clocks) {
              * followed by 8-clock channel/byte slots before each byte. Only arm on the startup slot. */
             s_in_dma = true;
             s_vram_dma.left = 0;
-            const uint64_t start = g_cpu.master_cycles + CGRAM_DMA_LEAD;
+            const uint64_t start = dma_start_clock(snes);
             for (int i = 0; i < 8 && !PPU_forcedBlank(g_ppu); i++) {
                 const DmaChannel *c = &snes->dma->channel[i];
                 if (!c->dmaActive || c->fromB) continue;
@@ -200,23 +218,7 @@ static void charge_dma(Snes *snes, uint64_t clocks) {
     snes_sync_master_clock(snes, g_cpu.master_cycles);
 }
 
-void soe_ppu_fixes_slice_end(void) {
-    s_in_dma = false;
-    if (!s_cgram_dma.pending) return;
-    s_cgram_dma.pending = false;
-    uint64_t t = dma_first_byte(s_cgram_dma.start);
-    bool second = s_cgram_dma.second;
-    uint8_t pointer = s_cgram_dma.pointer;
-    for (unsigned i = 0; i < s_cgram_dma.size; i++, t += 8u) {
-        if (refresh_between(t, t + 8u)) t += REFRESH_CLOCKS;
-        if (second) {
-            s_cgram_dma.cgram[cgram_writable(t) ? pointer : 0] = g_ppu->cgram[pointer];
-            pointer++;
-        }
-        second = !second;
-    }
-    memcpy(g_ppu->cgram, s_cgram_dma.cgram, sizeof s_cgram_dma.cgram);
-}
+void soe_ppu_fixes_slice_end(void) { s_in_dma = false; }
 
 void soe_ppu_fixes_install(void) {
 #ifndef SOE_FW_PPU2_OPEN_BUS

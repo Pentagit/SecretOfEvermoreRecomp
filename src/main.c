@@ -102,5 +102,16 @@ int main(int argc, char **argv)
 {
     /* Frameless entry into compiled resume is a framework build option now (SNESRECOMP_AOT_FRAMELESS, set in
      * CMakeLists.txt). */
+    /* The SPC700 meets the CPU at MesenCE's port edges, with its 3-cycle reset and master clock rate, not bsnes' (the
+     * framework's default since main 79a2afb4): with bsnes' the sound differs from MesenCE from NMI 1 of replay 01 and
+     * WRAM from NMI 4. Read on the APU's first reset, so set before the host starts; an explicit value (an A/B run)
+     * wins. */
+    if (!getenv("SNESRECOMP_APU_REFERENCE")) {
+#ifdef _WIN32
+        _putenv_s("SNESRECOMP_APU_REFERENCE", "mesen");
+#else
+        setenv("SNESRECOMP_APU_REFERENCE", "mesen", 0);
+#endif
+    }
     return snesrecomp_desktop_main(&kGameHost, argc, argv);
 }

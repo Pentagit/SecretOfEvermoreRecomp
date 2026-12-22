@@ -8,6 +8,9 @@ figures are the tier statistic, compiled against interpreted, with instructions 
 (`node tools/compare/full.mts`, native and `--interpreted`, the picture with `--fade`; `tools/compare/probes/run-stats.mts --stats`). How to reproduce:
 [testing.md](testing.md).
 
+**Since 2026-12-22** the build runs on plain upstream snesrecomp with an empty patch; the replays measured there, all in sync:
+[snesrecomp-bugs/progress.md](snesrecomp-bugs/progress.md).
+
 ## The goals at a glance (2026-12-05)
 
 A rating of how far each goal of [roadmap.md](roadmap.md) is reached, 0 = not started, 10 = done as the roadmap defines
@@ -15,7 +18,7 @@ it. It is a judgement from the measurements on this page and the sources named; 
 
 | Goal | Rating | Where it stands | What is missing |
 |---|---|---|---|
-| **WRAM sync** (identical to MesenCE, clock for clock) | **9/10** | Replays 01 and 02 (and the local 05, 06, 07) identical at every NMI in WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, S-DSP state and the picture (below) | The sample stream is not compared; it holds only on the framework patch (PRs #401-#405 open upstream) |
+| **WRAM sync** (identical to MesenCE, clock for clock) | **9/10** | Replays 01 and 02 (and the local 05, 06, 07) identical at every NMI in WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, S-DSP state and the picture (below) | The sample stream is not compared; since 2026-12-22 it holds on plain upstream main with our glue |
 | **100 % native** (nothing in the interpreter) | **9/10** | 99.88 % of replay 01 and 99.87 % of 02 compiled or C ([Shares](#shares-most-recent)) | 74 interpreter-only variants, the first instruction of bound routines, block moves; on plain upstream main without our PRs 41.6 % ([research/bound-c-on-main.md](research/bound-c-on-main.md)); PRs 9-12 open as #401-#404 ([pr/README.md](pr/README.md)) |
 | **100 % C** (every routine as readable reconstructed C) | **3/10** | All 321 of everscript-vscode's C bindings bound (19 hand-written helpers, 302 generated from its manifest), 22.2 % of the 1,448 recorded running; 299 of the 302 generated rows run as C on 01, 02 and the local 05-07, all in sync; 90 proven with a caught mutation (6.2 %); a binding is one line ([c-port.md](c-port.md), [todo/readable-c.md](todo/readable-c.md)) | 3 rows no replay enters (`sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3`); ~75 rows hand over to the ROM at their first call (refresh-stop deadline); `bindings-proof.mts mutate` for the new rows; the other 1,127 routines |
 | **The whole game proven** | **2/10** | About 9 minutes of play in sync: power-on through the attract demo, a new game to Prehistoria | Milestone checks, a full-game recording checked by events, one synced replay per act ([roadmap.md](roadmap.md) §3) |

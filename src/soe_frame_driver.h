@@ -31,13 +31,15 @@ void soe_frame_driver_free_time(bool on);
 uint64_t soe_frame_driver_line0(void);
 /* The beam's line and H clock at a master clock from this field's line 225 on, short lines included. */
 void soe_frame_driver_beam_at(uint64_t clock, unsigned *line, unsigned *h);
+/* Where line 225 of the field that holds a master clock began (a host frame can hold more than one field). */
+uint64_t soe_frame_driver_field_line(uint64_t clock);
 uint64_t soe_frame_driver_refresh_points_upto(uint64_t clock);
 uint32_t soe_frame_driver_last_pc(void);
 
 /* game_rtl.c: the WRAM and SRAM a compare run starts with (SOE_COMPARE_WRAM, _SRAM), before the first instruction. */
 void soe_compare_start_memory(void);
 /* game_rtl.c: a replay's input for the field at this beam clock (SOE_COMPARE_PADS); `first`: where the first poll is. */
-void soe_compare_pad(uint64_t beam);
+void soe_compare_pad(uint64_t beam, bool frame_start);
 void soe_compare_pad_first(uint64_t clock);
 void soe_compare_ready(void);
 /* soe_mesen_state.c: the machine from a MesenCE state (SOE_COMPARE_MESEN_STATE); its PC, or 0. */

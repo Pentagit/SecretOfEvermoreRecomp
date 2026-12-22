@@ -1806,27 +1806,37 @@ static uint32_t io_begin(uint16_t addr, unsigned *bytes) {
     soe_cost_skip(len);
     return pc;
 }
+/* The end of an I/O instruction. A write to $420B only asks for its DMA: the framework starts it at the CPU's next bus
+ * cycle, which compiled code reports at its next opcode fetch. The C has no such fetch, so a transfer would start only at
+ * its next register access, with the registers already set for the one after (replay 01, NMI 38): start it here, on the
+ * clock the next instruction starts at. */
+static void io_end(void) {
+    interp_bridge_aot_io_end(s_run->cpu);
+    if (!g_cpu_dma_pending) return;
+    soe_frame_driver_settle_refresh();
+    g_snes->grantDma(g_snes);
+}
 uint8_t soe_io_read8(uint32_t addr) {
     unsigned bytes; io_begin((uint16_t)addr, &bytes);
     const uint8_t v = cpu_read8_paced(s_run->cpu, 0x00, (uint16_t)addr);
-    interp_bridge_aot_io_end(s_run->cpu);
+    io_end();
     return v;
 }
 uint16_t soe_io_read16(uint32_t addr) {
     unsigned bytes; io_begin((uint16_t)addr, &bytes);
     const uint16_t v = cpu_read16_paced(s_run->cpu, 0x00, (uint16_t)addr);
-    interp_bridge_aot_io_end(s_run->cpu);
+    io_end();
     return v;
 }
 void soe_io_write8(uint32_t addr, uint8_t v) {
     unsigned bytes; io_begin((uint16_t)addr, &bytes);
     cpu_write8_paced(s_run->cpu, 0x00, (uint16_t)addr, v);
-    interp_bridge_aot_io_end(s_run->cpu);
+    io_end();
 }
 void soe_io_write16(uint32_t addr, uint16_t v) {
     unsigned bytes; io_begin((uint16_t)addr, &bytes);
     cpu_write16_paced(s_run->cpu, 0x00, (uint16_t)addr, v);
-    interp_bridge_aot_io_end(s_run->cpu);
+    io_end();
 }
 #endif
 
