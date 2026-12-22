@@ -151,6 +151,9 @@ static int free_port_read(uint16 reg, uint8 *value) { (void)reg; (void)value; s_
  * Free time stays two lines clear of the field's vblank: it does not start later than that (the frame runs as usual),
  * and ends when kept APU time reaches it. So the NMI never comes inside it: the handler waits for the joypad read,
  * which a held beam never finishes.
+ * The hardware multiplier and divider run on the clock too: a slice can end between the start and the read, and on a
+ * clock set back the framework would hand out an unfinished result (0 right after the start), so a rewind finishes
+ * what is running. Without it the tilemap streamer's row x width came out 0 and the canopy kept stale columns.
  */
 #define MAX_FREE_SLICES 200000
 static bool s_free;
@@ -170,6 +173,7 @@ static void free_rewind(void) {
     g_cpu.master_cycles = s_free_mark;
     g_cpu.cycles = s_free_cycles;
     snes_refresh_state_set(0, s_free_mark);
+    g_snes->aluEpoch = 0; /* any later access counts all its steps as run */
 }
 static void print_free_stats(void) {
     fprintf(stderr, "[free] %llu slices rewound, %llu kept (APU), %llu starts refused (near vblank)\n",

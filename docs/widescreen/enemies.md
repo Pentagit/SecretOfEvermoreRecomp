@@ -286,6 +286,9 @@ replay stays in sync up to there).
   * Free time stays two lines clear of vblank (it does not start later, and ends when kept APU time gets there), and
     a new field never starts in it. **Trap:** the first version let a late frame's region run into the next field;
     the NMI handler then waited at `$80:8473` for the joypad read (`$4212` bit 0), which a held beam never ends.
+  * The multiplier and divider are timed by the clock: a rewind finishes a running one, or a read in the next
+    slice gets an unfinished result. **Trap:** the streamer's row × width read 0 and the canopy kept stale columns
+    (2026-12-22).
   * A wait for the NMI reached inside it (`HleWaitForNmi`, `HleSpareTime`) ends free time first.
   * Starting the region at `$E464` (entity physics) left the game at ~81 %: the script scheduler before it runs the
     enemies' scripts.
