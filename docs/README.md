@@ -18,7 +18,7 @@ end are background, dated and not kept current.
 | [game-rtl.md](game-rtl.md) | Our glue: the frame driver, the config hook, names in the generated C, routines bound to C |
 | [c-port.md](c-port.md) | The plan for porting the whole game to reconstructed C: levels, architecture, phases, proof, metrics |
 | [todo/readable-c.md](todo/readable-c.md) | The work list for that plan: readable C as the recomp's base, by phase |
-| [todo/upstream-main-79a2afb4.md](todo/upstream-main-79a2afb4.md) | Moving to snesrecomp main 79a2afb4: done 2026-12-22; what broke the sync and the fixes, as history |
+| [pr/upstream-main-79a2afb4.md](pr/upstream-main-79a2afb4.md) | Moving to snesrecomp main 79a2afb4: done 2026-12-22; what broke the sync and the fixes, as history |
 | [snesrecomp-bugs/progress.md](snesrecomp-bugs/progress.md) | What upstream snesrecomp does wrong or lacks for this game: one future ticket per file, what our glue does until then, and each one's state |
 | [todo/compare-cache.md](todo/compare-cache.md) | A MesenCE hash cache, compares every N seconds, frame-by-frame brackets and save states: least CPU per test |
 | [framework.md](framework.md) | The snesrecomp submodule and our patch: how to move to a new upstream state |

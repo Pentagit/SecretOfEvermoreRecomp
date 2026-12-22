@@ -1,6 +1,6 @@
 # 13. MesenCE's master clock rate with `SNESRECOMP_APU_REFERENCE=mesen`
 
-**Status:** **not upstream** (2026-12-14): planned as #401's third commit, never pushed; #401 went into #450 without it. Problem A of [../todo/upstream-main-79a2afb4.md](../todo/upstream-main-79a2afb4.md#state-2026-12-14-on-hold-until-450-is-merged), now `75d9c687` on local branch `round3/after-450`. Was: local branch `round3/apu-mesen-clock` `161acf91` in `../snesrecomp`, one commit
+**Status:** **not upstream** (2026-12-14): planned as #401's third commit, never pushed; #401 went into #450 without it. Problem A of [upstream-main-79a2afb4.md](upstream-main-79a2afb4.md#state-2026-12-14-on-hold-until-450-is-merged), now `75d9c687` on local branch `round3/after-450`. Was: local branch `round3/apu-mesen-clock` `161acf91` in `../snesrecomp`, one commit
 on main `79a2afb4` (3 files, +52/-2). Kind: **sync** (APU against MesenCE). In `framework/snesrecomp.patch` with #401 and #405.
 Pushing to the fork and opening the PR wait for the owner's OK.
 

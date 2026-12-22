@@ -1,29 +1,21 @@
 # Releasing
 
-| Branch | What a pushed commit does | Workflow |
-|---|---|---|
-| `develop` | nothing; the work happens here, pushed after every commit | — |
-| `main` | checks without a ROM and the four setup packs (Linux x64, Windows x64, macOS arm64, macOS x64), 14 days as artifacts of the run, version `X.Y.Z-dev.<run>.g<commit>` | `main.yml` |
-| `release` | the same packs as version `X.Y.Z`, then tag `vX.Y.Z` on the commit and the GitHub release with `SHA256SUMS`, build attestation and the changelog's text | `release.yml` |
+Gitflow. The steps, with every test: skill [`release`](../.agents/skills/release/SKILL.md).
 
-Both only move forward along `develop` (`--ff-only`); nothing is committed on them directly.
+| Branch | What it is | What a push does | Workflow |
+|---|---|---|---|
+| `develop` | where the work happens, pushed after every commit | checks without a ROM and the four setup packs (Linux x64, Windows x64, macOS arm64, macOS x64) as `X.Y.Z-dev.<run>.g<commit>`, 14 days as artifacts of the run; a newer push replaces a running one | `develop.yml` |
+| `release/X.Y.Z` | one version being tested: `develop`, the newest snesrecomp main, fixes | the same packs under their final version `X.Y.Z`, `SHA256SUMS`, build attestation, kept 90 days. These are tested; nothing is published | `release.yml` |
+| `main` | released versions only | tags the commit `vX.Y.Z` and publishes the packs the release branch built from that same commit; builds nothing | `publish.yml` |
+
+`main` only fast-forwards to a tested release commit. `publish.yml` finds the packs by that commit, checks them against
+`SHA256SUMS`, and publishes nothing if there are none. So what players download is, byte for byte, what was built for the test.
 
 ## Version
 
-`VERSION` is the only place the number is set and names the next release. `tools/ci/version.sh` refuses a commit on `release`
-whose version is tagged on another commit, is below the latest tag, or has no section in `CHANGELOG.md`. Patch for fixes,
-minor for features and mods, 1.0.0 when a person has played the whole game on a release.
-
-## Steps
-
-```sh
-ctest --test-dir build --output-on-failure      # with your ROM: CI has none, so the replays only run here
-git push origin develop
-git push origin develop:main                    # wait for the Main run: all four packs green
-git push origin develop:release                 # publishes VERSION; cannot be taken back quietly
-```
-
-Afterwards raise `VERSION` on `develop` and add its (empty) `CHANGELOG.md` section with the first change worth naming.
+`VERSION` is the only place the number is set and names the next release. `tools/ci/version.sh` refuses a release whose branch
+name, `VERSION` and `CHANGELOG.md` section do not agree, whose version is tagged on another commit, or is below the latest
+tag. Patch for fixes, minor for features and mods, 1.0.0 when a person has played the whole game on a release.
 
 ## What a pack is
 
@@ -60,4 +52,9 @@ A checkout's own `build/` proves less: its `src/gen/` can be older than the fram
 - **Signing.** Windows (Azure Trusted Signing, about 10 $ a month; SignPath's free offer needs an OSI license, PolyForm is
   none) and macOS (Apple Developer ID, about 99 $ a year, then `codesign` and `notarytool`). Until then the README explains the
   warnings. Signing would cover the setup program only: the game is built, unsigned, on the player's machine.
+- **More proof that a pack is clean** (attestation, checksums and "built from" are there): actions pinned to commit hashes, a
+  VirusTotal report linked in the release text, a `SECURITY.md` with a contact, every network call listed in the README. The build tools
+  the launcher downloads are binaries we do not build; their source is named in the notices.
+- **Signing, when it comes:** in `release.yml` before the pack is made (checksums and attestation follow it), secrets in a GitHub
+  environment that only release branches reach, a timestamp on each signature, never on develop builds.
 - **A played-through pack on Windows, Linux and Intel macOS.** CI builds and checks them; no one has generated and played there.

@@ -1,6 +1,6 @@
 # Before the first release
 
-What to settle before the first push to the `release` branch, which publishes ([releasing.md](releasing.md)). Pushing source is not a
+What to settle before the first push to `main`, which publishes ([releasing.md](releasing.md)). Pushing source is not a
 release: the repository is already public. A release ships binaries, and binaries carry extra duties. Tick each item off here
 in the commit that settles it; delete this file once the first release is out and every item holds as a rule elsewhere.
 
@@ -27,7 +27,7 @@ in the commit that settles it; delete this file once the first release is out an
 - [x] The release text carries the same disclaimer (`release.yml`).
 - [x] The release text and the launcher do not use the game's logo, box art, screenshots or music. The executable name
   and the zip name may use the title as plain text.
-- [ ] A pack from the Main run has been unpacked and searched (`tools/ci/check_pack.py` does it for every pack): no `*.sfc`/`*.smc`/`*.srm`, no
+- [ ] A pack from the Release run has been unpacked and searched (`tools/ci/check_pack.py` does it for every pack): no `*.sfc`/`*.smc`/`*.srm`, no
   `src/gen/`, no `recomp/funcs.h`, no `imported/`, no save states (`*.mss`) or `.mmo` replays with memory in them. The
   packager checks most of this on its own. Check by hand once anyway.
 
@@ -45,6 +45,6 @@ in the commit that settles it; delete this file once the first release is out an
 
 - [x] Checked 2026-12-22. Every commit on the released branch has the noreply author address, with no local paths (`/Users/...`) or private
   emails in tracked files (`git log --format='%ae %ce' | sort -u`, `git grep -nI '/Users/'`).
-- [x] `VERSION` says what the first release is; the `release` branch holds the release commit (AGENTS.md rule 8).
+- [x] `VERSION` says what the first release is; `main` holds the release commit (AGENTS.md rule 8).
 - [x] The README says how to report a problem and that the project is noncommercial, with no donation links that could
   read as selling the game.

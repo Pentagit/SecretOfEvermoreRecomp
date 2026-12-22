@@ -41,7 +41,7 @@ ctest --test-dir build --output-on-failure        # about 3 minutes on an M-seri
 | `replay_02_recorded` | ROM, node | replay 02 equals the stored MesenCE run at every 60th NMI |
 | `replay_01_widescreen`, `replay_02_widescreen` | ROM, node | the same runs with widescreen 21:9, the HUD and the debug overlay on: these may change only the drawing |
 
-Node 23.6 or later (the tools are TypeScript run directly). Without `-DSOE_TEST_ROM` only the first five run (they also run on GitHub for every commit on `main`). The build
+Node 23.6 or later (the tools are TypeScript run directly). Without `-DSOE_TEST_ROM` only the first five run (they also run on GitHub for every push to `develop`). The build
 also compiles every imported reconstructed C file (`soe_reference_c`, gate G0): a file that does not compile fails the build.
 
 The `recorded` tests need no MesenCE: `tests/recorded/<replay>.crc` holds MesenCE's CRCs of WRAM, VRAM, CGRAM and OAM every

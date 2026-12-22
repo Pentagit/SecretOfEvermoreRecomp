@@ -127,7 +127,7 @@ against MesenCE itself (the 2.2.1 release, nesdev-org/MesenCE commit `20ba206c`)
 | `mods/` | `preloaded/packages/` (the mods the build ships), `mesen/` (their MesenCE Lua twins) |
 | `tools/` | `regen.sh` (ROM to C), `compare/` (MesenCE against the recomp, replays, probes), `import.mts` (new seeds and C), `bindings.mts` (the generated bindings), `mods/`, debugging helpers |
 | `tests/` | ctest scripts and the stored MesenCE runs (CRCs only) |
-| `scripts/`, `tools/ci/`, `.github/workflows/` | The packs: built for every commit on `main`, tagged and published from `release` ([docs/releasing.md](docs/releasing.md)) |
+| `scripts/`, `tools/ci/`, `.github/workflows/` | The packs: built for every push to `develop`, tested on `release/X.Y.Z`, published from `main` ([docs/releasing.md](docs/releasing.md)) |
 | `licenses/`, `THIRD_PARTY_NOTICES.md` | Everything here that others wrote, and its license |
 | `docs/` | Status, setup, testing, debugging, the framework PRs, mods: [docs/README.md](docs/README.md) |
 

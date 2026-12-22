@@ -1,5 +1,5 @@
-# The setup packs for Linux, Windows, macOS arm64 and macOS Intel, with their checks. Called by main.yml (every commit on
-# main) and release.yml (every commit on release), so both build the same way.
+# The setup packs for Linux, Windows, macOS arm64 and macOS Intel, with their checks. Called by develop.yml (every
+# push to develop) and release.yml (a release/X.Y.Z branch), so both build the same way.
 #
 # A pack is not the game. src/gen/*.c is recompiler output derived from ROM bytes: never committed, never in CI, never in
 # a zip. CI builds the SETUP HOST, the same executable without recompiled code, and packs it with the recompiler and this
@@ -17,6 +17,10 @@ on:
         description: 'Version compiled into the program and written into the pack'
         type: string
         required: true
+      retention-days:
+        description: 'How long the packs stay downloadable from the run'
+        type: number
+        default: 14
 
 permissions:
   contents: read
@@ -155,5 +159,5 @@ jobs:
           name: ${{ env.ZIP_PREFIX }}-${{ matrix.artifact }}
           path: dist/*.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: ${{ inputs.retention-days }}
           compression-level: 0

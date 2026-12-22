@@ -5,13 +5,13 @@
 **Merged as it was, 2026-12-13/14:** mstan's integration PR [#450](https://github.com/RetroPortingToolKit/snesrecomp/pull/450)
 (head `205e36c1`, open, not on main yet) takes #401 at `3d2aaafd` (the 2026-12-09 rebase, two commits) "as-is". The
 update prepared below was never pushed, so the clock rate (PR 13) and the two 2026-12-10 commits are **not** in it: they are
-problems A, B and C of [../todo/upstream-main-79a2afb4.md](../todo/upstream-main-79a2afb4.md#state-2026-12-14-on-hold-until-450-is-merged)
+problems A, B and C of [upstream-main-79a2afb4.md](upstream-main-79a2afb4.md#state-2026-12-14-on-hold-until-450-is-merged)
 (local branch `round3/after-450`). The text below is history.
 
 **Final update prepared 2026-12-09 evening (owner: one last PR, everything for MesenCE parity in it; not pushed):**
 snesrecomp local branch `round2/final` `245075bf` = main `af3c3453` + #401's two commits + PR 13 (clock rate) + #405's two
 commits (`git range-diff`: the same five commits; `framework/snesrecomp.patch` unchanged). The per-clock S-DSP stays in
-the glue (owner: upstream reverted that option on purpose). Sweep and tests: [../todo/upstream-main-79a2afb4.md](../todo/upstream-main-79a2afb4.md#final-sweep-2026-12-10-identical).
+the glue (owner: upstream reverted that option on purpose). Sweep and tests: [upstream-main-79a2afb4.md](upstream-main-79a2afb4.md#final-sweep-2026-12-10-identical).
 To publish: force-push `round2/final` to the fork's `round2/native-region-paced`, replace #401's title and text with the
 ones below, close #405, #283 and #281 as folded in.
 

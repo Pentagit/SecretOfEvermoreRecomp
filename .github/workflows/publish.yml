@@ -1,0 +1,99 @@
+# Every push to main: publish the packs that the release branch built from this very commit (release.yml) and that were
+# tested. Nothing is built here. main only fast-forwards to a tested release commit, so the commit names the packs; one that
+# no release/X.Y.Z run has built fails, and nothing is published. Too early (that run was not done yet): re-run this one.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # the tag and the release
+  actions: read     # the release run's artifacts
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Version
+        run: |
+          set -euo pipefail
+          VER="$(bash tools/ci/version.sh release)"
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          echo "TAG=v$VER" >> "$GITHUB_ENV"
+
+      - name: The packs built and tested on the release branch
+        run: |
+          set -euo pipefail
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?head_sha=$GITHUB_SHA&branch=release/$VER&status=success&per_page=1" \
+            --jq '.workflow_runs[0].id // empty')"
+          [[ -n "$run" ]] || { echo "::error::no finished run of release/$VER for ${GITHUB_SHA:0:7}: push the release branch, wait for its packs, then re-run this"; exit 1; }
+          echo "RUN=$run" >> "$GITHUB_ENV"
+          gh run download "$run" --dir download
+          mkdir dist
+          mv download/*/* dist/
+          cd dist
+          count="$(ls secretofevermore-"$VER"-*.zip | wc -l)"
+          [[ "$count" -eq 4 ]] || { echo "::error::expected 4 packs, found $count"; exit 1; }
+          sha256sum --check --strict SHA256SUMS
+
+      - name: Release text
+        run: |
+          set -euo pipefail
+          sha="$(python3 snesrecomp/tools/rom_identity.py rom_identity.txt --get expected_sha256)"
+          {
+            bash tools/ci/version.sh notes
+            echo
+            echo '## Install'
+            echo
+            echo 'The packs do not contain the game. Each holds a setup program, the recompiler and the source; on first run it'
+            echo 'downloads its build tools, takes your own ROM and builds the game on your machine. Steps and first-start'
+            echo "warnings: [README](https://github.com/${GITHUB_REPOSITORY}/blob/${TAG}/README.md#play)."
+            echo
+            echo "ROM: Secret of Evermore (USA), 3 MB, SHA-256 \`${sha}\`"
+            echo
+            echo "Check a download: \`SHA256SUMS\`, or \`gh attestation verify <zip> --repo ${GITHUB_REPOSITORY}\`."
+            echo
+            echo '## Legal'
+            echo
+            echo 'An unofficial, noncommercial fan project, not affiliated with, endorsed by or sponsored by Square Enix. *Secret of'
+            echo 'Evermore* is a trademark of Square Enix. You need your own legally obtained copy of the game. License: PolyForm'
+            echo 'Noncommercial 1.0.0 (`LICENSE`); third parties: `THIRD_PARTY_NOTICES.md`, both in every pack.'
+            echo
+            echo '## Built from'
+            echo
+            echo '```'
+            echo "game=${GITHUB_SHA}"
+            cat framework_pins.txt
+            echo '```'
+            echo
+            echo "Build log: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${RUN}"
+          } > notes.md
+          cat notes.md
+
+      # Last, so a failure above claims no version number.
+      - name: Tag and publish
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG is published already"; exit 0
+          fi
+          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a "$TAG" -m "Secret of Evermore Recomp $TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
+          gh release create "$TAG" --verify-tag --title "Secret of Evermore Recomp $TAG" --notes-file notes.md \
+            dist/secretofevermore-*.zip dist/SHA256SUMS

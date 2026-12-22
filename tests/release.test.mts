@@ -59,6 +59,8 @@ test('versions: dev, release, raised, tagged, no changelog', () => {
         set('0.1.0', '# Changelog\n\n## 0.1.0\n\nFirst.\n');
         assert.match(run('dev', '7'), /^0\.1\.0-dev\.7\.g[0-9a-f]{7}$/);
         assert.equal(run('release'), '0.1.0');
+        assert.equal(run('release', 'release/0.1.0'), '0.1.0');
+        assert.match(run('release', 'release/0.2.0'), /must name the same version/);
         assert.equal(run('notes'), 'First.');
         git('tag', '-a', 'v0.1.0', '-m', 'v0.1.0');
         assert.equal(run('release'), '0.1.0', 'a run repeated on the tagged commit');

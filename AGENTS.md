@@ -26,8 +26,8 @@ These rules apply to every AI agent working in this repository.
 7. **A picture is not a running game.** Verify headless ([docs/headless-exploration.md](docs/headless-exploration.md)):
    the room id, `$7E0B19` advancing, a picture that matches the game.
 8. **Commit and push every change.** Work on `develop`; when a task is done and tested, commit it and push `develop`, without being
-   asked (owner, 2026-12-22), then fast-forward `main` (`git push origin develop:main`): GitHub builds the four packs for every
-   commit there, look at the run. A push to `release` publishes a version: only when the owner says so
+   asked (owner, 2026-12-22): GitHub builds the four packs, look at the run. Never push `main` outside a release: gitflow, `develop` →
+   `release/X.Y.Z` → `main`, and a push to `main` publishes. Only when the owner says so, with skill `release`
    ([docs/releasing.md](docs/releasing.md)). A change a player notices gets a line in `CHANGELOG.md`. Several agents may share this checkout:
    stage only your own files by path, never `git add -A` or `git commit -a`.
    `c-binding` is the helper branch for binding work done in parallel to `develop` (its worktree is
@@ -58,6 +58,7 @@ These rules apply to every AI agent working in this repository.
 `c-bindings` (import, glue adaptation, cost marks, mutation control and replay-01 parity),
 `mods` (a mod's package and plugin, its MesenCE Lua twin, the parity check, docs/mods),
 `reference-emulators` (MesenCE decides, ares by hand, snes9x only probes),
-`replay-testing` (test budget: memories and interval, MesenCE hashes kept as truth, bracketing a fault).
+`replay-testing` (test budget: memories and interval, MesenCE hashes kept as truth, bracketing a fault),
+`release` (branch, newest snesrecomp, every test, publish, merge back).
 
 Personas (`.agents/agents/`, `.claude/agents` for Claude Code): `c-bindings`.

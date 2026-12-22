@@ -1,17 +1,18 @@
-# Every commit on main: checks and the four setup packs, kept 14 days as artifacts of the run. Nothing is published.
-name: Main
+# Every push to develop, and every pull request: checks and the four setup packs under a development version, kept 14 days as
+# artifacts of the run. Nothing is published. Only the newest push is built to its end. How to release: docs/releasing.md.
+name: Develop
 
 on:
   push:
-    branches: [main]
+    branches: [develop]
+    paths-ignore: ['docs/**', '.agents/**']
   pull_request:
-    branches: [main, develop]
+    branches: [develop, main]
   workflow_dispatch:
 
 concurrency:
-  # One group per commit: a shared one would drop the commits that wait while another builds.
-  group: main-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: develop-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
