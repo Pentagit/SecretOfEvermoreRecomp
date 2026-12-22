@@ -51,7 +51,7 @@ A checkout's own `build/` proves less: its `src/gen/` can be older than the fram
 
 | Version | What was left out | Why |
 |---|---|---|
-| 0.1.0 | the move to snesrecomp's newest main (71 commits behind), a fresh round of every test on the release commit | so much had just been tested (2026-12-22) |
+| 0.1.0 | the move to snesrecomp's newest main (#478 had landed there two hours before; #480, the bulk of the 71 commits counted afterwards, came after the release), a fresh round of every test on the release commit | so much had just been tested (2026-12-22) |
 
 ## Not done
 
