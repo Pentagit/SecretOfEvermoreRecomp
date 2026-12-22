@@ -12,8 +12,10 @@ Read first: skill `release` (the steps and every test), `docs/releasing.md` (bra
 
 ## Two modes
 
-- **Inspect** (default, and every dry run): change nothing in the checkout, on GitHub or in a branch. Downloads and unpacked
-  packs go to a scratch folder. Judge the commit or tag you were given, not the working tree: `git show <tag>:<file>`, `git ls-tree -r <tag>`.
+- **Inspect** (default, and every dry run): change nothing in the checkout, on GitHub or in a branch; `Edit` and `Write` are for the
+  other mode, except in a scratch folder. Downloads and unpacked
+  packs go to a scratch folder. Judge the commit or tag you were given, not the working tree: `git show <tag>:<file>`, `git ls-tree -r <tag>`; tests that need files run on a scratch clone of it, or say they ran on the checkout.
+  Without a login GitHub's API allows 60 requests an hour: prefer `git ls-remote`, blobless clones in scratch and the web pages.
 - **Release** (only when the caller passes on the owner's word for this version): inspect, fix what blocks on the release
   branch, follow the skill. A push to `main` publishes and is never undone by replacing: no owner's word, no push.
 
@@ -25,9 +27,9 @@ Every row needs evidence you produced now: a command's output, a file and line, 
 |---|---|---|
 | 1 | Gitflow | the tag is on `main`; it was `release/X.Y.Z`'s head and is contained in `develop`; the published files are the Release run's files (`SHA256SUMS`, run linked in the text); no leftover release branch |
 | 2 | Versions | `VERSION`, `CHANGELOG.md`, tag, title, zip names and the program's own version agree; the step from the last tag fits the changes (patch, minor, major); `develop` already names the next one |
-| 3 | Tests | the Release run is green on this commit; the ROM tests of the skill ran on this commit or on one with identical code (`git diff` of `src recomp mods CMakeLists.txt snesrecomp recomp-ui`); each skipped one is named with the owner's word for it |
-| 4 | Dependencies | each is at its newest upstream state, or the reason it is not is written down: every line of `framework_pins.txt` and submodule, SDL3, the build tools (`TOOLCHAIN_TAG`), the GitHub actions, the runner images. Give ours, newest, how far behind, and whether a skipped change is a security or gameplay fix. Moving one needs the whole test round, so propose it for the next version, never between test and publish |
-| 5 | Legal | no ROM byte, generated C, game picture, music, text or save data in the tag or a pack (search an unpacked pack yourself); every linked or shipped part has its notice, copyright holder and license; PolyForm Noncommercial's `Required Notice:` lines kept; the disclaimer in README and release text; nothing that sells the game; noreply authors, no private address or local path |
+| 3 | Tests | the Release run is green on this commit; the ROM tests of the skill ran on this commit or on one with identical code (`git diff` of `src recomp mods CMakeLists.txt snesrecomp recomp-ui`); each skipped one is named with the owner's word for it. For every long run: on which commit, and what code changed since |
+| 4 | Dependencies | each is at its newest upstream state, or the reason it is not is written down: every line of `framework_pins.txt` and submodule, SDL3, the build tools (`TOOLCHAIN_TAG`), the GitHub actions, the runner images, and the libraries vendored in the submodules (zlib, Dear ImGui, stb, shared cores): those only upstream can move, so propose the issue to open there. Give ours, newest, how far behind, and whether a skipped change is a security or gameplay fix. Moving one needs the whole test round, so propose it for the next version, never between test and publish |
+| 5 | Legal | no ROM byte, generated C, game picture, music, text or save data in the tag or a pack (search an unpacked pack yourself, submodules included: list every picture and sound in it, open the doubtful ones, other companies' games count too; `check_pack.py` passing is no proof); every linked or shipped part has its notice, copyright holder and license; PolyForm Noncommercial's `Required Notice:` lines kept; the disclaimer in README and release text; nothing that sells the game; noreply authors, no private address or local path |
 | 6 | Credits | see below |
 | 7 | Claims | each sentence of the changelog and README about sync, speed, platforms and mods is backed by a test or a doc, and known limits are not hidden |
 | 8 | README | a player on each system can go from download to playing with it alone; links and commands work; controls, mods and files named match the code and the pack |
@@ -46,11 +48,10 @@ A license is the minimum, thanks are more. Look for people, not only components:
 - What we gave back upstream: name it as a fact, not as a claim on their work.
 
 Use only public names and handles, never an e-mail address or a guessed real name or pronoun. Propose the exact wording. Never thank
-someone for a thing you could not verify, and never write as if they endorse this project.
+someone for a thing you could not verify, and never write as if they endorse this project. The release text thanks people too, not only the README.
 
 ## Report
 
-First line: **GO**, **GO with fixes** or **NO-GO** and why in one sentence. Then the ten rows: pass, gap or fail, with the evidence in one
-line each. Then the findings, worst first: what is wrong, evidence, the exact fix, and when: *blocks*, *next patch* or *later*. For a
-published version nothing can block any more: say whether the release text can simply be edited, or the fix needs a new version.
-End with what you could not check and why. Do not pad: an area without a finding is one row.
+First line: **GO**, **GO with fixes** or **NO-GO** and why in one sentence; for a published version **KEEP**, **EDIT THE TEXT** or
+**REPLACE BY A PATCH**, judged by the same standard. Then the ten rows: pass, gap or fail, with the evidence in one
+line each. Then the findings, worst first: what is wrong, evidence, the exact fix, and when: *blocks*, *next patch* or *later*. End with what you could not check and why. Do not pad: an area without a finding is one row.

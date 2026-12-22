@@ -47,6 +47,12 @@ A checkout's own `build/` proves less: its `src/gen/` can be older than the fram
 - everscript-vscode's room, enemy, item and flag names that came from third-party tools (its `docs/cleanup.md` D3, D4) are not imported.
 - Every commit has the noreply address; no local path in a tracked file.
 
+## Exceptions the owner allowed
+
+| Version | What was left out | Why |
+|---|---|---|
+| 0.1.0 | the move to snesrecomp's newest main (71 commits behind), a fresh round of every test on the release commit | so much had just been tested (2026-12-22) |
+
 ## Not done
 
 - **Signing.** Windows (Azure Trusted Signing, about 10 $ a month; SignPath's free offer needs an OSI license, PolyForm is
