@@ -10,14 +10,14 @@ All interpreted, both sides with cleared SRAM:
 
 | Replay | Identical NMI keys | Glue only (develop) |
 |---|---|---|
-| `02-newgame-boy-available.evsmv` | every key to the replay's end, 120–17948 | 120–319 |
-| `01-no-inputs-4m.evsmv` | every key to the replay's end, 120–14424 (since 2026-11-03; was 120–5997, then 120–11986) | 120–319 |
+| `i02-newgame-boy-available.evsmv` | every key to the replay's end, 120–17948 | 120–319 |
+| `i01-no-inputs-4m.evsmv` | every key to the replay's end, 120–14424 (since 2026-11-03; was 120–5997, then 120–11986) | 120–319 |
 
 Since 2026-11-03 the native build too (snesrecomp `aot-bus-exact`, imperfections/compiled-cycle-charges.md). Earlier
 "to the input's end" figures (10886, 10741) were where MesenCE's testrunner stopped after its default 100 s.
 
 ## Without the framework changes it does not sync
-Each snesrecomp change has a switch; one at a time turned off, on `01-no-inputs-4m.evsmv` to key 6000:
+Each snesrecomp change has a switch; one at a time turned off, on `i01-no-inputs-4m.evsmv` to key 6000:
 
 | Turned off | First differing key |
 |---|---|

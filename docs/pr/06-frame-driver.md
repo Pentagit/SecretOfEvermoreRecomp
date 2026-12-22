@@ -93,7 +93,7 @@ On the fork's stack (`pr6-rp` = `develop-rp` + these commits) with our glue redu
 The full measurement (`compare.mts --full --picture --sound --fade`) gives what [../progress.md](../progress.md) records, no
 more and no less: replay 01 every RAM, ARAM, S-DSP registers and the picture identical at all 8,592 NMIs, the S-DSP state at 325
 (the silent boot and five ENDX reads); replay 02 every RAM and the picture identical at all 23,756, ARAM 81, S-DSP registers 77,
-S-DSP state 579 NMIs from 18,503 (the open ENDX read). The local state replays 05 and 07 (07 starts inside its NMI handler: the
+S-DSP state 579 NMIs from 18,503 (the open ENDX read). The local state replays i05 and i07 (i07 starts inside its NMI handler: the
 `field_nmi` hook) stay in sync to their ends, 8,434 and 4,446 NMIs, as on the current build.
 
 New game-neutral tests: `tests/dma/short_line_test.c` (field lengths from reset, the wrap at 1360, IRQ and line distances,
@@ -221,7 +221,7 @@ Each is hardware, taken from MesenCE 2.2.1 and fullsnes, with no Evermore addres
 | CPU starts at master clock 186 after reset | starts at 0 | [short-scanline.md](../imperfections/short-scanline.md) |
 | Line 240 lasts 1360 clocks every other non-interlaced field | every field 357,368 clocks | [short-scanline.md](../imperfections/short-scanline.md): the attract seed at NMI 11986 |
 | DRAM refresh: 40 clocks at H=538 (534 on lines starting at 4 mod 8), also inside the interrupt sequence | 40 per 1364 clocks of CPU time, anywhere | [dram-refresh.md](../imperfections/dram-refresh.md), [refresh-before-access.md](../imperfections/refresh-before-access.md) |
-| The interrupt sequence: 8 cycles, 60 master clocks, and it clears D | not charged; D cleared since main `e9c20732` | [interrupt-cost.md](../imperfections/interrupt-cost.md); D: replay 05, NMI 6844 |
+| The interrupt sequence: 8 cycles, 60 master clocks, and it clears D | not charged; D cleared since main `e9c20732` | [interrupt-cost.md](../imperfections/interrupt-cost.md); D: replay i05, NMI 6844 |
 | NMI recognised after the first instruction with a cycle from V=225, H=6 | after the first instruction to end past V=225 | [nmi-recognition.md](../imperfections/nmi-recognition.md), NMI 3876 |
 | NMI enabled inside vblank fires after the next instruction | never fires that field | [late-nmi.md](../imperfections/late-nmi.md): the NMI count one behind from frame 5 |
 | Automatic joypad read: busy from the first clock 128 past a multiple of 256 and 3 after line 225 begins, for 4352 clocks | from V=225, 4224 clocks | [auto-joypad-read.md](../imperfections/auto-joypad-read.md) |

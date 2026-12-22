@@ -27,7 +27,7 @@ interrupted the other of the two instructions, and the 52-clock loop phase carri
 
 ## Evidence
 Per-NMI clocks and interrupted addresses (`SOE_COMPARE_NMI_LOG` against MesenCE's Lua `nmi` event,
-`01-no-inputs-4m.evsmv`, all interpreted):
+`i01-no-inputs-4m.evsmv`, all interpreted):
 - Before: only a few NMIs matched MesenCE's clock and PC.
 - With the +12 rule: NMIs 41–105 matched exactly.
 - With the last-cycle check also on: NMIs 258–320 match exactly, along with shorter runs elsewhere. The remaining

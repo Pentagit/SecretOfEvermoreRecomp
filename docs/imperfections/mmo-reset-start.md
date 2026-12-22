@@ -1,6 +1,6 @@
 # A MesenCE Movie Starts From a Reset of a Running Console
 
-**Status:** solved again 2026-11-30 with two snesrecomp branches: `04-newgame-flowers.mmo` identical to MesenCE from key 1 through key 2,000
+**Status:** solved again 2026-11-30 with two snesrecomp branches: `i04-newgame-flowers.mmo` identical to MesenCE from key 1 through key 2,000
 (below, "Since 2026-11-30"). On plain main it differs from key 1. Before 2026-11-07 it was identical from key 120 only because the
 RNG seeds were copied from MesenCE at key 115.
 
@@ -28,7 +28,7 @@ The state sits between two SPC700 opcodes (`spc.opStep` 0): the next one starts 
 
 ## Since 2026-11-30: the whole state at the start
 Is this copying? No. The movie's own start state is part of the replay: MesenCE starts from it, so the recomp must start from the
-same machine. Nothing is copied after the first instruction, nothing is masked, every key counts. Replays 05-07 do the same with a
+same machine. Nothing is copied after the first instruction, nothing is masked, every key counts. Replays i05-i07 do the same with a
 mid-game state (`SOE_COMPARE_MESEN_STATE`, [mesen-state.md](mesen-state.md)).
 
 Without the RNG copy (gone 2026-11-07) the seeds `$0133-$013A` differed at key 1, and every key after. The reset code mixes PPU

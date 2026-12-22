@@ -4,7 +4,7 @@
 `SNESRECOMP_DMA_ALIGN=0` restores the old charge). Open on `develop` (the framework's flat charge).
 
 ## What hardware does (MesenCE)
-Measured on all 11 general DMAs of the attract run's first 330 NMIs (`01-no-inputs-4m.evsmv`): MesenCE's
+Measured on all 11 general DMAs of the attract run's first 330 NMIs (`i01-no-inputs-4m.evsmv`): MesenCE's
 `dmaController.dmaClockCounter` after each transfer, the clocks between the instructions around it, and the H
 position (refresh stalls at H=538 taken out):
 - a write of 0 to `$420B` starts nothing and costs nothing;

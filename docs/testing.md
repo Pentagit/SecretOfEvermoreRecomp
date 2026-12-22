@@ -59,7 +59,7 @@ battery RAM).
 |---|---|---|
 | `tools/compare/replays/01-no-inputs-1-loop.mmo` | 8,592 | Power-on with no button pressed: logo, intro, title, one loop of the attract demo |
 | `tools/compare/replays/02-new-game-to-flowers.mmo` | 23,756 | New game: names, the 1965 and 1995 prologue, the crash landing, Prehistoria to the flowers |
-| `tools/compare/replays/03-intro-to-thrax-dies-at-magmar.mmo` | 75,966 | Intro to Thraxx, dies at Magmar. Does not sync: never a parity or binding test |
+| `tools/compare/replays/03-intro-to-thrax-dies-at-magmar.mmo` | 75,966 | Intro to Thraxx, dies at Magmar. In sync to its end, every memory, sound and picture (`--fade`), 2026-12-22. Not in ctest (about 4 minutes against stored hashes) |
 | `tools/compare/replays/04-complete-run.mmo` | ~311,006 | A complete run (reset start). Not in ctest; compare against MesenCE by hand |
 
 Replays 01 and 02 have stored runs (`tests/recorded/`) and are in ctest. Replay 01 is the one every change must pass. A movie with a save state or battery RAM holds memory from a ROM: keep it in
@@ -140,7 +140,7 @@ node tools/compare/probes/ablate.mts tools/compare/replays/01-no-inputs-1-loop.m
 ## Mode 7 and HD Mode 7
 
 Evermore's one Mode 7 scene is the flight over Prehistoria (room `$46`, BGMODE 7). Replay 02 shows it at NMIs
-**19534-20199** (666 fields), the local replay 05 at **2992-3657**; replay 01 and the local 06 and 07 have none (replay 03 and
+**19534-20199** (666 fields), the local replay i05 at **2992-3657**; replay 01 and the local i06 and i07 have none (replay 03 and
 04 not probed). Found on MesenCE with `tools/compare/probes/bgmode.mts <rom> <replay>`: the PPU's BG mode at each EndFrame
 (the field a key's picture holds) and the room `$7E0ADB`, as ranges.
 

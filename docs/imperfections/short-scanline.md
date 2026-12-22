@@ -12,7 +12,7 @@ MesenCE's does (the 4 clocks are taken at V=225 instead of line 240: H differs b
 The alignment first worked only when the beam stood exactly at H=0 of line 225 at the field's end. When the last
 instruction had already pulled it past H=0, the field kept the framework's 357,368 clocks. The recomp's V=225 then
 drifted up to 188 clocks late and snapped back now and then (measured: the beam clock at each frame end against
-MesenCE's field ends, `01-no-inputs-4m.evsmv`). Since 2026-10-30 the alignment works from wherever the beam stands
+MesenCE's field ends, `i01-no-inputs-4m.evsmv`). Since 2026-10-30 the alignment works from wherever the beam stands
 on line 225; the field ends now differ only by the last instruction's overrun (0–38 clocks).
 
 ### Fields a long DMA carries the beam across (2026-11-03)

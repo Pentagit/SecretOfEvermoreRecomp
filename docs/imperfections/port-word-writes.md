@@ -8,7 +8,7 @@ the low byte first.
 
 ## What the recomp does
 The port log (`SNESRECOMP_PORT_LOG=1`) shows both bytes at the same master clock, the high byte first (seen after
-NMI 319 of `01-no-inputs-4m.evsmv`, the sound upload's `STA $2142`). The SPC can therefore see the new high byte
+NMI 319 of `i01-no-inputs-4m.evsmv`, the sound upload's `STA $2142`). The SPC can therefore see the new high byte
 before the new low byte. Where the framework splits the word is not traced yet.
 
 ## Fix (upstream)

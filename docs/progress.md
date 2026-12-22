@@ -18,9 +18,9 @@ it. It is a judgement from the measurements on this page and the sources named; 
 
 | Goal | Rating | Where it stands | What is missing |
 |---|---|---|---|
-| **WRAM sync** (identical to MesenCE, clock for clock) | **9/10** | Replays 01 and 02 (and the local 05, 06, 07) identical at every NMI in WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, S-DSP state and the picture (below) | The sample stream is not compared; since 2026-12-22 it holds on plain upstream main with our glue |
+| **WRAM sync** (identical to MesenCE, clock for clock) | **9/10** | Replays 01 and 02 (and the local i05, i06, i07) identical at every NMI in WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, S-DSP state and the picture (below) | The sample stream is not compared; since 2026-12-22 it holds on plain upstream main with our glue |
 | **100 % native** (nothing in the interpreter) | **9/10** | 99.88 % of replay 01 and 99.87 % of 02 compiled or C ([Shares](#shares-most-recent)) | 74 interpreter-only variants, the first instruction of bound routines, block moves; on plain upstream main without our PRs 41.6 % ([research/bound-c-on-main.md](research/bound-c-on-main.md)); PRs 9-12 open as #401-#404 ([pr/README.md](pr/README.md)) |
-| **100 % C** (every routine as readable reconstructed C) | **3/10** | All 321 of everscript-vscode's C bindings bound (19 hand-written helpers, 302 generated from its manifest), 22.2 % of the 1,448 recorded running; 299 of the 302 generated rows run as C on 01, 02 and the local 05-07, all in sync; 90 proven with a caught mutation (6.2 %); a binding is one line ([c-port.md](c-port.md), [todo/readable-c.md](todo/readable-c.md)) | 3 rows no replay enters (`sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3`); ~75 rows hand over to the ROM at their first call (refresh-stop deadline); `bindings-proof.mts mutate` for the new rows; the other 1,127 routines |
+| **100 % C** (every routine as readable reconstructed C) | **3/10** | All 321 of everscript-vscode's C bindings bound (19 hand-written helpers, 302 generated from its manifest), 22.2 % of the 1,448 recorded running; 299 of the 302 generated rows run as C on 01, 02 and the local i05-i07, all in sync; 90 proven with a caught mutation (6.2 %); a binding is one line ([c-port.md](c-port.md), [todo/readable-c.md](todo/readable-c.md)) | 3 rows no replay enters (`sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3`); ~75 rows hand over to the ROM at their first call (refresh-stop deadline); `bindings-proof.mts mutate` for the new rows; the other 1,127 routines |
 | **The whole game proven** | **6/10** | `04-complete-run`, 311,006 NMIs (about 86 minutes) from power-on, identical to MesenCE to its end (2026-12-22) | Milestone checks, a full-game recording checked by events, one synced replay per act ([roadmap.md](roadmap.md) §3) |
 | **Tests and CI** | **6/10** | Every push to `develop`: the ROM-free tests and four setup packs on GitHub ([releasing.md](releasing.md)). Locally `ctest`: tool tests, reset, save state, replays 01 and 02 against stored MesenCE runs | The replays cannot run in CI (no ROM); native against interpreted and the runtime tripwires not yet standing checks ([roadmap.md](roadmap.md) §4) |
 | **Upstream** (our framework changes in snesrecomp) | **6/10** | PRs 1, 2, 6 and 7 merged; 3 obsolete; 9, 10, 11, 12 and the PR 5 fix open as #401-#405 (2026-12-05) | Reviews; close #281 and #283 in favour of #405 and #401 |
@@ -44,7 +44,7 @@ walked instructions), with every binding of `recomp/bindings.txt` on.
 | `01-no-inputs-1-loop` | 128.3 M | **64.87 %** | 34.99 % | 0.14 % | **99.86 %** | 2026-12-22, plain upstream main `7ef57e08`: more entries of the C routines are declined because the slice's deadline is too near; why is open |
 | `02-new-game-to-flowers` | 350.6 M | **54.69 %** | 45.17 % | 0.136 % | **99.86 %** | 2026-12-08, `develop`, the sprite assembler bound (in sync with every later row, share not re-measured) |
 
-Routines: **336** of the 1,448 recorded running are bound to C (**23.2 %**; 299 of the 302 generated rows ran as C on 01, 02 and the local 05-07, all in sync), **99** of them proven (**6.8 %**: C ran, both
+Routines: **336** of the 1,448 recorded running are bound to C (**23.2 %**; 299 of the 302 generated rows ran as C on 01, 02 and the local i05-i07, all in sync), **99** of them proven (**6.8 %**: C ran, both
 replays in sync, mutation caught); per routine in [progress-internal.md](progress-internal.md), "Bound C".
 
 The C share flatters: most of it is the two NMI waits (`wait_for_nmi`, `field_spare_time_loop`), loops that spin until the
@@ -62,7 +62,7 @@ History (replay 01):
 | 2026-12-08 | 58.49 % | 99.88 % | 321 / 90 | all 302 generated rows bound, 299 run as C (`SOE_AT_LOOP`, `SOE_DB_GATE`) |
 | 2026-12-05 | 52.70 % | 99.81 % | 135 / 90 | 117 generated bindings |
 | 2026-12-03 | — | 99.70 % | 19 / 19 | round-2 framework (tier statistic, C counted as native) |
-| 2026-11-04 | 53.7 % (old 01-4m) | — | 14 / 14 | the two NMI waits bound |
+| 2026-11-04 | 53.7 % (old i01) | — | 14 / 14 | the two NMI waits bound |
 
 ## Replays
 
@@ -78,7 +78,7 @@ native only).
 #281 ([pr/round2-progress.md](pr/round2-progress.md)): every memory, ARAM and the S-DSP included, identical at every NMI; the
 picture with `--fade` still differs in a few frames that plain main has too. Native here is the tier statistic.
 
-**2026-12-05:** the picture too, on every NMI of both replays (and of the local 05, 06, 07): PR 12 sends 16-bit VRAM stores
+**2026-12-05:** the picture too, on every NMI of both replays (and of the local i05, i06, i07): PR 12 sends 16-bit VRAM stores
 through the byte path so the raster journal sees them, and compare runs keep the hardware's sprite limits
 ([imperfections/picture-with-equal-memory.md](imperfections/picture-with-equal-memory.md)).
 

@@ -9,7 +9,7 @@ The pull requests this became, and what is left of it: [pr/README.md](../pr/READ
 
 ## Goal
 WRAM identical to MesenCE at every NMI, for the whole run, native build included. Today we have that through NMI
-key 319 of `01-no-inputs-4m.evsmv`, then 97.9–99.98 % ([imperfections/README.md](../imperfections/README.md)).
+key 319 of `i01-no-inputs-4m.evsmv`, then 97.9–99.98 % ([imperfections/README.md](../imperfections/README.md)).
 
 ## The one principle
 > Every bus access happens at its own master clock. Before an access to state that another chip shares, that
@@ -89,7 +89,7 @@ SPC gains one table lookup per access (D1) or runs per cycle (D2). D1 first; D2 
 In everscript-vscode, against MesenCE 2.2.1, native and all-interpreted:
 ```sh
 node tools/compare/compare.mts "Secret of Evermore (U) [!].smc" --backend mesen,recomp \
-  --replay tools/compare/replays/01-no-inputs-4m.evsmv --frames 3000 --keep-going --regions wram
+  --replay tools/compare/replays/i01-no-inputs-4m.evsmv --frames 3000 --keep-going --regions wram
 ```
 Done when WRAM is identical at every NMI key for all replays in [replay-sync.md](replay-sync.md), and every
 `$2140` handshake takes as many polls as on MesenCE (probe `tools/compare/probes/port-handshakes`). Upstream
@@ -112,7 +112,7 @@ On snesrecomp branch `spc-access-cycles`; switches in the code, off switches as 
 | E (part): MesenCE's DMA start/end rule, empty `$420B` free | `snes.c` | `SNESRECOMP_DMA_ALIGN=0` |
 | diagnostics | `common_rtl.c`, `apu.c`, `snes.c` | `SNESRECOMP_PORT_LOG=1`, `SNESRECOMP_DMA_LOG=1` |
 
-Measured on `01-no-inputs-4m.evsmv`, all interpreted, against MesenCE 2.2.1: the SPC's port writes land on
+Measured on `i01-no-inputs-4m.evsmv`, all interpreted, against MesenCE 2.2.1: the SPC's port writes land on
 MesenCE's cycles; every NMI 2–319 is exact; the load after NMI 319 matches for 12,748 port accesses. Per-key WRAM
 still parts at 320 (native and interpreted; develop too), so the replay does not sync yet. Details and the numbers:
 [imperfections/README.md](../imperfections/README.md).
@@ -130,14 +130,14 @@ then 2516–3862; 4,773 of its 9,287 keys (51.4 %). With cleared SRAM the replay
 Fourth round (2026-10-31): the late NMI one instruction later, NMI recognition past a DMA's cycle, refresh inside
 the interrupt sequence, the DMA start behind the line-0 HDMA init event, line 225 counted back when a host frame
 starts late, the H/V latch (WRIO gate, flip-flops, access clock, open bus), and replay input on MesenCE's fields
-(`tools/compare/recomp.mts`). Interpreted: `02-newgame-boy-available.evsmv` identical at every NMI
-key to its end (9,227 of 9,227); `01-no-inputs-4m.evsmv` at every key from 120 to 5997, every NMI through 6358 on
+(`tools/compare/recomp.mts`). Interpreted: `i02-newgame-boy-available.evsmv` identical at every NMI
+key to its end (9,227 of 9,227); `i01-no-inputs-4m.evsmv` at every key from 120 to 5997, every NMI through 6358 on
 MesenCE's clock.
 
 Fifth round (2026-11-02, snesrecomp branch `ppu-render-reads` on top): `$2138` and `$213B` during active display
 read what the PPU itself fetches (imperfections/hv-counter-latch.md). Interpreted, both replays identical at every NMI
 key to the end of their input, with our driver's NMI handler sliced at refresh points (imperfections/dram-refresh.md):
-`01-no-inputs-4m.evsmv` 120–10886, `02-newgame-boy-available.evsmv` 120–10741.
+`i01-no-inputs-4m.evsmv` 120–10886, `i02-newgame-boy-available.evsmv` 120–10741.
 
 Sixth round (2026-11-03, snesrecomp branch `aot-bus-exact` on top): part B for compiled code, generated with
 `SNESRECOMP_EXACT_BUS=1` (`recompiler/v2/bus_exact.py`; imperfections/compiled-cycle-charges.md). Each instruction is

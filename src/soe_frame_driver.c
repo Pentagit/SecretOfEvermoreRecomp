@@ -120,7 +120,7 @@ uint64_t soe_frame_driver_refresh_points_upto(uint64_t m) {
 uint64_t soe_frame_driver_line0(void) { return s_line0; }
 
 /* Line 225's start: a host frame can begin lines past it (the last one ran on, as a late NMI's watch or a long DMA
- * does), and past the wrap when a DMA ran through the whole vblank (NMI 3065 of replay 05 comes on line 29). A state
+ * does), and past the wrap when a DMA ran through the whole vblank (NMI 3065 of replay i05 comes on line 29). A state
  * loaded before the first frame: snesrecomp sets the beam's clock to the CPU's, still near 0, under the saved V/H, so
  * line 225 would have started before clock 0; pinned to 0 the first field's lines sit up to a line off, from the next
  * field they are exact again (tests/save_state_resume.sh, docs/bugs-and-todos.md). */

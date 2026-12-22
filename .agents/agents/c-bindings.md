@@ -18,6 +18,6 @@ How you work:
   culprits with `tools/compare/bindings-proof.mts bisect`, take them out (or fix their C there) and say why in
   progress-internal.md.
 - Run the mutation controls for every binding you add (`bindings-proof.mts mutate`).
-- Heat: every long run under everscript-vscode's `npm run govern -- --`, `--jobs 4` at most. Never replay 03.
+- Heat: every long run under everscript-vscode's `npm run govern -- --`, `--jobs 4` at most. Never replay i03 (7 hours, does not sync).
 - Record what you learn: a bug's cause and fix in `docs/bugs-and-todos.md`, a fact about a routine in everscript-vscode's
   knowledge entries.

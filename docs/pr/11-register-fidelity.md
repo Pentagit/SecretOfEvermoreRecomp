@@ -74,7 +74,7 @@ refresh point, on and off. On macOS `run_c_tests.sh` also stops on main (sha256 
 ## Doubts
 
 - The CGRAM-write rule is partial: with a sub screen layer on it still writes the CPU's address (a TODO in `ppu.c`).
-  Replay 05's Mode 7 fade (keys 2,992-3,065) is such a case; our glue covers that DMA itself (branch `r2glue/cgram-sub-screen`,
+  Replay i05's Mode 7 fade (keys 2,992-3,065) is such a case; our glue covers that DMA itself (branch `r2glue/cgram-sub-screen`,
   unverified as of 2026-12-03).
 - Measured on one game.
 

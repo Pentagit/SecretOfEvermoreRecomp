@@ -1,7 +1,7 @@
 // Every sync replay against MesenCE at every key, on every RAM, the picture and the sound state, one after the other
-// (runs side by side slow each other down). The sync replays are replays/ and your own replays/local/ (03 does not
-// sync, so it is not one of them). Reports go to out/compare/full/; the exit code is 0 only when nothing differed.
-//   node tools/compare/full.mts [rom] [--only 01,06] [--no-picture] [--no-sound] [--interpreted] [--fade]
+// (runs side by side slow each other down). The sync replays are replays/ and your own replays/local/ (names start
+// with i; i03, 7 hours, does not sync, so it is not one of them). Reports go to out/compare/full/; the exit code is 0 only when nothing differed.
+//   node tools/compare/full.mts [rom] [--only 01,i06] [--no-picture] [--no-sound] [--interpreted] [--fade]
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -15,7 +15,7 @@ const rom = argv.find((a, i) => !a.startsWith('--') && i !== onlyAt + 1);
 const dirs = ['replays', 'replays/local'].map(d => join(REPO, 'tools', 'compare', d)), outDir = join(REPO, 'out', 'compare', 'full');
 mkdirSync(outDir, { recursive: true });
 
-const replays = dirs.flatMap(d => existsSync(d) ? readdirSync(d).filter(f => /\.(evsmv|mmo)$/.test(f) && !f.startsWith('03-') && (!only || only.some(o => f.startsWith(o)))).map(f => join(d, f)) : []);
+const replays = dirs.flatMap(d => existsSync(d) ? readdirSync(d).filter(f => /\.(evsmv|mmo)$/.test(f) && !f.startsWith('i03-') && (!only || only.some(o => f.startsWith(o)))).map(f => join(d, f)) : []);
 let bad = 0;
 for (const path of replays) {
     const replay = basename(path);

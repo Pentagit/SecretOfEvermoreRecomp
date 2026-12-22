@@ -9,7 +9,7 @@ A CGRAM word has 15 bits. MesenCE (`SnesPpu.cpp`, `$213B`) returns bit 7 of the 
 the low byte's read just set. snesrecomp returns 0 there and keeps no PPU2 open bus.
 
 ## Effect
-`04-newgame-flowers.mmo` with `SOE_MMO_FRESH=1`, key 23787: the game reads CGRAM back into its palette buffer, 85 bytes
+`i04-newgame-flowers.mmo` with `SOE_MMO_FRESH=1`, key 23787: the game reads CGRAM back into its palette buffer, 85 bytes
 at `$618A`-`$61D6` differ, each by bit 7 of a high byte (`FF` against `7F`, `83` against `03`). Native and interpreted runs agree.
 
 ## Fix

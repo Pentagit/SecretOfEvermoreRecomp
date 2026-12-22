@@ -23,13 +23,13 @@ Simplification: from V=225 to the 256-clock start point the bit already reads as
 later in the handler.
 
 ## Evidence
-MesenCE `$4212` read callbacks in frames 200 and 245 of `01-no-inputs-4m.evsmv`: bit 0 reads 1 up to 34 clocks
+MesenCE `$4212` read callbacks in frames 200 and 245 of `i01-no-inputs-4m.evsmv`: bit 0 reads 1 up to 34 clocks
 before the computed end and 0 at 8 clocks after it. The one-frame trace diff (MesenCE exec callbacks against
 `SNESRECOMP_CYC_WATCH`) matched the handler instruction for instruction in both frames after the fix.
 
 ## Correction (2026-10-31, with PR 1)
 The rule above was measured on two frames and is wrong in its parts; they cancelled out in most frames. MesenCE's
-`internalRegisters.autoReadClockStart`, read at every NMI from 2 to 330 of `01-no-inputs-4m.evsmv`:
+`internalRegisters.autoReadClockStart`, read at every NMI from 2 to 330 of `i01-no-inputs-4m.evsmv`:
 - every start is 128 past a multiple of 256 (not on the multiple), at least 3 clocks after MesenCE's line 225 began;
 - `$4212` bit 0 reads busy for 4352 clocks (17 × 256) from there, as the interpreter samples it (start clock, 20-clock
   lead), not 4224;
@@ -42,7 +42,7 @@ offset went one way, and 256 clocks early when it went the other: frame 108, whe
 address (all interpreted).
 
 ## A frame that starts past line 0 (2026-11-04)
-A DMA that runs through all of vblank starts the next host frame on line 29 (NMI 3065 of replay 05). The driver counted back to
+A DMA that runs through all of vblank starts the next host frame on line 29 (NMI 3065 of replay i05). The driver counted back to
 line 225 only from lines above it, took line 29 for line 225 and held the bit about 90,000 clocks too long. It now counts across the wrap.
 
 

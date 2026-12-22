@@ -12,7 +12,7 @@ automatic read's busy flag, and bits 1-5 are the open bus: `$42`, the address's 
 Bit 7 comes from the beam at the instruction's start, bits 1-5 read 0, and its beam sets bit 0 at V=225, before MesenCE's
 read starts ([auto-joypad-read.md](auto-joypad-read.md)).
 
-## Effect (replay 05, the flight scene)
+## Effect (replay i05, the flight scene)
 - `$80:C2D7` (`LDA $4212 / BMI`, the wait for vblank's end) left one pass later when the read fell in the last 20 clocks
   before line 0.
 - `$80:C286` (`LDA $4212 / BPL`, the wait for vblank) is interrupted by the NMI. The NMI frame's P held Z where the read

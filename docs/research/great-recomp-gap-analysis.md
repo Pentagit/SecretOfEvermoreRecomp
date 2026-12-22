@@ -29,7 +29,7 @@ player features beyond save states.
 | Matches a reference | own interpreter (A vs A, bounced vs interpreted, LLE vs HLE) | MesenCE on five replays: all memory, picture but for fade rounding, S-DSP state per frame | none on what is measured |
 | Native share | interprets its scheduler by design (~11 M interpreted instructions per 12,000-frame route) | 13 k to 236 k interpreted per replay | none |
 | Reproducible from the public repo | framework pinned, upstream is its author's | GitHub lists no branches yet, and sync needs four snesrecomp branches that are not upstream | **large** |
-| Whole game proven | owner playtests plus 12,000-frame routes; issues get replays | replays reach Prehistoria; `03-complete-run-7h` does not sync | **large** |
+| Whole game proven | owner playtests plus 12,000-frame routes; issues get replays | replays reach Prehistoria; `i03-complete-run-7h` does not sync | **large** |
 | Released | Windows ZIP, Linux AppImage, Steam Deck folder, launcher | `release.yml` and setup pack written; no tag, `main` is the scaffold | **large** |
 | Tests and CI | 63 test files, `ctest`, ROM-free CI on every push, ROM tests opt-in | 4 `ctest` tests, no CI; the full replay set runs by hand (`node tools/compare/full.mts`) | **large** |
 | Bug reports | always-on replay recording, session logs, crash reports | none | medium |
@@ -77,7 +77,7 @@ not frame numbers.
 - **The simulation's route steps** (everscript-vscode `src/games/evermore/simulation/`, the
   Routes tab) already play a route step against WRAM. Run those steps against the recomp's WRAM
   instead of the emulator's.
-- **The sample playbacks** (`sample-playbacks` skill) and `03-complete-run-7h`: 03 does not sync
+- **The sample playbacks** (`sample-playbacks` skill) and `i03-complete-run-7h`: 03 does not sync
   frame-exactly, but it does not need to for an event check. Play it on the native build and
   check that it reaches the same rooms and flags in the same order. Write down any event it
   misses (the `no replay 03 for parity` rule is about frame sync only).

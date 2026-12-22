@@ -12,7 +12,7 @@ drops bit 7 of the high byte.
 Every write goes to the CGRAM address, and it keeps bit 7.
 
 ## Effect
-At key 2991 of replay 05 a fade's DMA of 240 zero colours runs into visible lines 25-28, brightness 1. 349 of its 480 bytes fall
+At key 2991 of replay i05 a fade's DMA of 240 zero colours runs into visible lines 25-28, brightness 1. 349 of its 480 bytes fall
 outside the window on MesenCE, all with colour 0 as the PPU's colour. Ours cleared all of them: 276 bytes differed from key 2992 to
 3065, until the game wrote the palette again.
 
@@ -32,7 +32,7 @@ modelled), so it stays in the glue.
 Bit 7 of the high byte: the framework drops it (`SNESRECOMP_CGRAM_15BIT`).
 
 Since main `dc473ae0` a DMA starts at the CPU's next bus cycle, and the framework keeps that clock (`dmaGrantClock`). The glue
-takes it from there (`dma_start_clock`); its own 30-clock lead on top put the bytes late, and replays 05 (key 2,992) and 08 (1,689)
+takes it from there (`dma_start_clock`); its own 30-clock lead on top put the bytes late, and replays i05 (key 2,992) and i08 (1,689)
 parted in CGRAM until 2026-12-22.
 
 ## Limits

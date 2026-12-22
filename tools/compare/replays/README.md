@@ -21,5 +21,6 @@ movie's `GameSettings.txt` then says `snes.ramPowerOnState AllZeros`). Commit it
 `SaveState.mss` or battery RAM holds memory from your ROM. `compare_units` refuses such a movie here.
 
 Anything else (movies from a save state, Everscript `.evsmv` recordings that carry save data, long runs that do not sync)
-goes in `local/`, which git ignores; `full.mts` finds it there. Both backends play `.mmo` and `.evsmv`; a movie that
+goes in `local/`, which git ignores; `full.mts` finds it there. Local names start with `i` and two digits (`i05-…`), committed
+ones with two digits (`05-…`), so "03" and "i03" are never the same recording; stored hashes follow (`i05.crc`). Both backends play `.mmo` and `.evsmv`; a movie that
 presses reset, or whose state is not at a field's line 225, is refused (`../movie.mts`).

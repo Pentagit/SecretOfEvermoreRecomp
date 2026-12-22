@@ -66,12 +66,12 @@ All 2026-12-22, headless, from isolated copies of the build with their own `stat
 |---|---|
 | Parity: replay 02 + `tools/mods/god-mode.txt`, MesenCE 2.2.1 with the Lua script against the recomp | **same**: WRAM, VRAM, CGRAM and OAM at every 60th NMI to the end (key 24,274). With God mode the recorded steps no longer follow replay 02's route |
 | Control: the recomp with `SOE_GOD_MODE=0` against that MesenCE recording | parts at key 420, the first field frames |
-| Parity, local replays 06 (enemies on the way) and 07 (alchemy, Boy and Dog) | same at every 20th NMI (230 and 220 points) |
+| Parity, local replays i06 (enemies on the way) and i07 (alchemy, Boy and Dog) | same at every 20th NMI (230 and 220 points) |
 | Parity, option groups alone, first 900 NMIs | same: none, level, items, alchemy + weapons, both Atlas options |
 | Feature off in the launcher's file against `SOE_GOD_MODE=0`, save in room `0x34` | WRAM, VRAM, CGRAM, OAM and SRAM identical |
 | Same save, on | every value of the table above; Boy 957/957, Dog 963/963, the HUD shows them; the rings show the weapons and nine formulas |
-| Invincibility alone, replay 06 | no hit lands; without it the same input takes five hits and the Boy dies at key 2,774 |
-| Attack, replay 06, first enemy (18 HP) | `strong` kills it at the first strike; `glitch` does 1, 1, then the rest below full charge |
+| Invincibility alone, replay i06 | no hit lands; without it the same input takes five hits and the Boy dies at key 2,774 |
+| Attack, replay i06, first enemy (18 HP) | `strong` kills it at the first strike; `glitch` does 1, 1, then the rest below full charge |
 | `ctest` | 10/10 |
 
 Not checked: a real window, a whole playthrough, no clip in motion.

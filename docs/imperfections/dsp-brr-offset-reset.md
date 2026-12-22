@@ -6,7 +6,7 @@
 ## What happened
 A voice's BRR offset starts at 1 on MesenCE and 0 in snesrecomp's per-clock S-DSP (`dsp_clock.c`, its reset). All 8 voices
 differed until each was first keyed on, which sets 1 on both sides, so replays from power-on showed `sound` differing at keys
-1-320 (the committed 01 and 02 both). Replay 04 starts from a console already running, and 05 and 06 from a mid-game state, so
+1-320 (the committed 01 and 02 both). Replay i04 starts from a console already running, and i05 and i06 from a mid-game state, so
 they did not.
 
 ## Why keys 1-320

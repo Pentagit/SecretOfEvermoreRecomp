@@ -25,7 +25,7 @@
   (`src/soe_mesen_rules.c`; [../snesrecomp-bugs/midline-display-off.md](../snesrecomp-bugs/midline-display-off.md)). Turning it on
   or dimming it within a line still acts on the whole line: not seen in the game.
 
-With the first two, the picture is identical at every NMI on 01, 02, 05, 06 and 07, every memory with it. The rest of this file is the
+With the first two, the picture is identical at every NMI on 01, 02, i05, i06 and i07, every memory with it. The rest of this file is the
 search as it was.
 
 **Found** 2026-11-29. On the pin `4175d146` + `framework/snesrecomp.patch`, some pictures differ from MesenCE even

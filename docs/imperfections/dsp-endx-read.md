@@ -15,7 +15,7 @@ replays ARAM and the S-DSP registers then differed for a stretch, because the so
 |---|---|---|---|
 | 01 | identical | identical | 2671, 2746, 2786, 2815, 3105 |
 | 02 | 81 keys from 18504 | 77 keys from 18503 | many short runs |
-| 02-boy (local) | 5990 | identical | 653, 703, 1019, ... |
+| i02 (local) | 5990 | identical | 653, 703, 1019, ... |
 | 03 | 50 keys from 1040 | 43 keys from 1039 | 769, 977, 1026, 1038-1055, ... |
 
 At replay 01's key 2671 only voice 4's decoded BRR samples differed; its BRR address, offset, position and envelope matched.

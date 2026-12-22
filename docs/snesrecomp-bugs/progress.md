@@ -29,8 +29,8 @@ S-DSP, sound and the picture (`--fade`); SRAM too for `04-complete-run`.
 
 | Replay | NMIs | Result |
 |---|---|---|
-| 01, 04 (local), 05, 06, 07, 08, 02-boy | 9,000 / 25,923 / 8,434 / 4,683 / 4,446 / 2,715 / 17,948 | identical to the end |
-| 02, 03, 01-4m | 23,756 / 75,966 / 14,424 | identical to the end |
+| 01, i02, i04, i05, i06, i07, i08 | 9,000 / 17,948 / 25,923 / 8,434 / 4,683 / 4,446 / 2,715 | identical to the end |
+| 02, 03, i01 | 23,756 / 75,966 / 14,424 | identical to the end |
 | `04-complete-run` | 311,006 | identical to the end, from power-on in one run (30 min) |
 
 All on one build. The first full run parted at NMI 123,414: [dma-end-cycle-at-line-0.md](dma-end-cycle-at-line-0.md).

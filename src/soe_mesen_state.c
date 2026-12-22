@@ -246,7 +246,7 @@ static void load_registers(void) {
     snes->vPos = (uint16_t)num("ppu.scanline");
     snes->hPos = (uint16_t)num("memoryManager.hClock");
     /* Line 240 of an odd field is 4 clocks short: the beam counts which field it is in itself (power-on: even). A state
-     * taken in an odd field (replay 08) had the short line one field off, and the NMIs of every other field 4 clocks. */
+     * taken in an odd field (replay i08) had the short line one field off, and the NMIs of every other field 4 clocks. */
     snes->fieldParity = num("ppu.oddFrame") != 0;
     snes->beamMasterLast = g_cpu.master_cycles;
 }

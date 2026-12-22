@@ -100,7 +100,7 @@ Kill switches (rule P14), each forcing the vanilla path: `SOE_WS_PREFILL`, `SOE_
 Follows the framework order (`snesrecomp/docs/WIDESCREEN_PATTERNS.md`, "Order of work"):
 
 1. **P16 baseline.** Record replay 01 with widescreen off; it must equal MesenCE
-   (`replay_01_recorded`, the only mandatory recomp test; never replay 03; always with timeouts).
+   (`replay_01_recorded`, the only mandatory recomp test; never replay i03; always with timeouts).
    Save frame dumps of field rooms from save states (`SNESRECOMP_FRAME_BMP_DIR`).
 2. **Host wiring** in `src/main.c`: `widescreen_supported`, `native_widescreen`, aspect labels.
 3. **Gate** ([menus-and-gates](menus-and-gates.md)): field vs menu page vs Mode 7; cutscene watch.

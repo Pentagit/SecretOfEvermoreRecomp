@@ -27,7 +27,7 @@ quickly. Heavy runs go under everscript-vscode's governor (`npm run govern -- --
    S-DSP and sound; a binding's stack writes need WRAM at every key around its calls.
 2. **Run against the reference truth, not MesenCE**, when it is already known: record it once
    (`compare.mts mesen recomp <rom> --replay R --regions … [--verbose] --frames N --record F`), then compare every later
-   build with `--reference F` and no MesenCE (replay 05 to key 5,212: 76 s with MesenCE, 10 s against the file). A record
+   build with `--reference F` and no MesenCE (replay i05 to key 5,212: 76 s with MesenCE, 10 s against the file). A record
    holds one stride and one region list: record at the finest stride and the widest list any later run needs.
 3. **Bracket a fault.** A run parts at checkpoint K; the last good one is K − interval. Run only that span again at every
    key with every memory (the earliest key with a difference, and all memories there, is the fault). In a long movie start

@@ -11,7 +11,7 @@ dropped, and `$213E` reports time over.
 snesrecomp's default `config.ini` has `NoSpriteLimits = 1` (a player option against flicker), and a compare run starts
 with that default. The framework's own limit rule matches MesenCE; it was simply off.
 
-Replay 07 (local, `07-alchemy-boy-dog-from-state`), NMIs 4283, 4290 and 4291: a fire ring cast over the Boy wants 35
+Replay i07 (local, `i07-alchemy-boy-dog-from-state`), NMIs 4283, 4290 and 4291: a fire ring cast over the Boy wants 35
 slivers on one line (drawn line 141 at NMI 4283). MesenCE drops sprite 15's sliver and shows sprite 28 under it
 (`e7f7ff` at x 174); the recomp drew sprite 15 (`ff5a00`). 1 and 4 pixels; every memory identical. With limits lifted,
 `$213E`'s range and time flags are never set either, which a game could read (Evermore was not seen to).

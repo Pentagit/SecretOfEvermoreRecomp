@@ -29,7 +29,7 @@ Comparing everything, MesenCE against the recomp:
 | `--sound` | adds the S-DSP's whole state: output samples, voices, envelopes, BRR buffers, echo |
 | `--fade` | with `--picture`: the recomp scales brightness by MesenCE's rule (truncated, not rounded; `g_ppu_brightness_truncate`), to see what else differs (`docs/imperfections/fade-rounding.md`) |
 | `--interpreted` | the recomp all-interpreted, for the reference column of a native build |
-| `node tools/compare/full.mts` | all sync replays with all of the above, one after the other; reports in `out/compare/full/`. `--only 01,06`, `--no-picture`, `--no-sound`, `--interpreted`, `--fade` |
+| `node tools/compare/full.mts` | all sync replays with all of the above, one after the other; reports in `out/compare/full/`. `--only 01,i06`, `--no-picture`, `--no-sound`, `--interpreted`, `--fade` |
 
 ## How it works
 
@@ -170,7 +170,7 @@ A probe's Lua `print` lines reach `onLine` only when they do not start with the 
   seconds (default 1) of *wall* time, paused time included. With `--verbose` the Lua hashing at every NMI is a large share
   of a run's time, so a governor pause (`govern.mts` SIGSTOPs the whole process group for seconds) often lands inside a
   callback, and each such pause cost that key's `H` line, silently: governed runs lost 6 of 8,592 keys (replay 01), 5-6 of
-  23,756 (02), 4 of 6,400 (02-boy); an ungoverned run compared all 8,592. The recomp side keeps every key under pauses (no wall clock in its compare
+  23,756 (02), 4 of 6,400 (i02); an ungoverned run compared all 8,592. The recomp side keeps every key under pauses (no wall clock in its compare
   path: 14 forced 2-s pauses, 8,592 of 8,592). The setting has no command-line switch (MesenCE ignores a uint switch
   without bounds), so `mesen.mts` runs MesenCE **portable** (`harnessHome`): its executable hard-linked into
   `out/compare/mesen-portable/<exe path>/` beside the owner's newest `settings.json` with only `ScriptTimeout` raised to a
@@ -185,7 +185,7 @@ A probe's Lua `print` lines reach `onLine` only when they do not start with the 
 - **Two recomp runs of one executable collided.** Without `--mods` the recomp runs from a mod-free hard link
   (`recomp.mts` `vanillaExe`), which writes `mods/preloaded/state.toml` (through `state.toml.tmp`), `rom.cfg` and
   `last_run_report.json` beside itself at start. Two runs of one link starting together lost that rename: replay 03 next
-  to 02-boy failed after its 31-minute MesenCE half with `mods: plan rejected: cannot publish mod state: No such file or
+  to i02 failed after its 31-minute MesenCE half with `mods: plan rejected: cannot publish mod state: No such file or
   directory` (2026-12-01). Each run now gets its own folder (`out/compare/vanilla/<exe folder>/run-<pid>-<n>`, removed
   at its end). A run with `--mods` uses the executable's own folder: never two at once there.
 - A recomp or MesenCE child outlives a killed `compare.mts`, even with its process group killed (MesenCE was seen orphaned at full speed): after a timeout check `pgrep -f 'Mesen --testrunner'`.

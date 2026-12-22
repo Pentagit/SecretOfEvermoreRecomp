@@ -48,7 +48,7 @@ export interface RecompJob {
  * is active. Each run gets a folder of its own beside it (run-<pid>-<n>, a hard link of that copy, removed when the run
  * ends): the executable writes mods/preloaded/state.toml (through state.toml.tmp), rom.cfg and last_run_report.json
  * beside itself at start, and two runs of one folder starting together lost that rename ("mods: plan rejected: cannot
- * publish mod state: No such file or directory", replay 03 next to 02-boy, 2026-12-01).
+ * publish mod state: No such file or directory", replay 03 next to i02, 2026-12-01).
  */
 let vanillaRuns = 0;
 function vanillaExe(exe: string): { exe: string; cleanup(): void } {

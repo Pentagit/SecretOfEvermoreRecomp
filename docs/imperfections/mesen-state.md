@@ -1,6 +1,6 @@
 # Starting From a MesenCE Save State
 
-**Status:** works. Replays 05, 06, 07 and 08 are identical to MesenCE to their ends from states taken mid-game.
+**Status:** works. Replays i05, i06, i07 and i08 are identical to MesenCE to their ends from states taken mid-game.
 
 ## What it is
 `SOE_COMPARE_MESEN_STATE=<file>` starts the game from a MesenCE state's field stream (everscript-vscode
@@ -27,11 +27,11 @@ internal registers, the SPC700, its timers and the per-clock S-DSP, whose state 
 - The beam starts at H=2, past where snesrecomp runs the automatic joypad read: the handler's `$4016` read took the other
   branch at `$80:848D`. The load runs that read.
 - MesenCE's SPC700 steps through an opcode, ours runs it at the first clock: the opcode in progress runs at load
-  and its remaining cycles count down. `spc.opStep` is a phase, not a count: in addressing (`$E4`, replay 06) the fetch and
-  `spc.opSubStep` cycles have run, the operation is taken as the last cycle (`$F7`, replay 05), and the next opcode starts
+  and its remaining cycles count down. `spc.opStep` is a phase, not a count: in addressing (`$E4`, replay i06) the fetch and
+  `spc.opSubStep` cycles have run, the operation is taken as the last cycle (`$F7`, replay i05), and the next opcode starts
   `used - ran + 1` cycles on. An operation of several cycles has not been met (the load warns on stderr when `opSubStep` shows one), and an opcode that had already written when
   the state was taken would write twice.
-- A state taken in an odd field (replay 08, the only one of 05-08): snesrecomp counts the field's parity itself
+- A state taken in an odd field (replay i08, the only one of i05-i08): snesrecomp counts the field's parity itself
   (`snes->fieldParity`, power-on: even), and line 240 of an odd field is 4 clocks short. The load did not set it, so the
   short line came one field off: WRAM `$1FE1` (an interrupted address) at key 26, then ARAM, S-DSP and CGRAM. `load_registers`
   now takes `ppu.oddFrame` (2026-12-10); 08 is identical to its end, picture included.

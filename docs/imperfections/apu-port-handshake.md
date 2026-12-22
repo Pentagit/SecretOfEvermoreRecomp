@@ -25,7 +25,7 @@ in our files with the means tried (below). Mostly fixed in PR 1 (below).
   offset. That brought NMI 1 (after the boot upload) from 530 to 152 clocks early.
 
 ## Evidence
-Every CPU write to `$2140` up to NMI 320 of `01-no-inputs-4m.evsmv`, and the number of `$2140` reads before the
+Every CPU write to `$2140` up to NMI 320 of `i01-no-inputs-4m.evsmv`, and the number of `$2140` reads before the
 next write:
 - 18,672 handshakes on both sides, the same ones in the same order.
 - 45 % take the same number of polls; the rest take one poll pass (42 clocks) more or fewer.
@@ -58,7 +58,7 @@ In snesrecomp (`spc.c`, `apu.c`, `common_rtl.c`), with `RtlApuUseMasterClock(tru
 - the SPC starts 3 cycles after reset, not 7: the IPL's first `$F4` access lands on SPC cycle 2400, as on MesenCE;
 - the CPU's access clock waits out a refresh stall that falls before it (refresh-before-access.md).
 
-Measured (all interpreted, `01-no-inputs-4m.evsmv`): every SPC write to a port lands on MesenCE's SPC cycle through
+Measured (all interpreted, `i01-no-inputs-4m.evsmv`): every SPC write to a port lands on MesenCE's SPC cycle through
 the 5,000th; 212 of the boot upload's 214 handshakes and every port access of the load after NMI 319 through the
 12,748th match MesenCE's. WRAM still parts at key 320: the load runs about 18,000 handshakes before NMI 320.
 

@@ -19,7 +19,7 @@
 /out/
 
 # Replays with a save state or save data hold memory from a ROM: local only. The movies in tools/compare/replays/ are
-# input and settings only (tests/compare-units.test.mts checks each one).
+# input and settings only (tests/compare-units.test.mts checks each one). Local names start with i: i05-...
 /tools/compare/replays/local/
 *.mmo
 !/tools/compare/replays/*.mmo

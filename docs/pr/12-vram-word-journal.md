@@ -37,9 +37,9 @@ Round 2 build (main `f970cbfb` + PRs 09, 10, 11, #281 + this), MesenCE 2.2.1, ev
 |---|---|---|---|---|
 | 01-no-inputs-1-loop | 8,592 | 140 | **0** | identical at every NMI, as before |
 | 02-new-game-to-flowers | 23,756 | 58 | **0** | identical at every NMI, as before |
-| 05-flowers-from-state (local) | 8,434 | 18 | **0** | identical at every NMI, as before |
-| 06-flowers-raptors (local) | 4,683 | 35 | **0** | identical at every NMI, as before |
-| 07-alchemy-boy-dog-from-state (local) | 4,446 | 3 | 3 (another cause: our compare ran without sprite limits, [sprite-limits-in-compare.md](../imperfections/sprite-limits-in-compare.md); 0 with that fixed) | identical at every NMI, as before |
+| i05-flowers-from-state (local) | 8,434 | 18 | **0** | identical at every NMI, as before |
+| i06-flowers-raptors (local) | 4,683 | 35 | **0** | identical at every NMI, as before |
+| i07-alchemy-boy-dog-from-state (local) | 4,446 | 3 | 3 (another cause: our compare ran without sprite limits, [sprite-limits-in-compare.md](../imperfections/sprite-limits-in-compare.md); 0 with that fixed) | identical at every NMI, as before |
 
 ## Tests, no ROM needed (snesrecomp root)
 

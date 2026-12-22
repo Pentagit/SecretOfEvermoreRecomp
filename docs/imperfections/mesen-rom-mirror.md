@@ -16,7 +16,7 @@ that into `$7E2090-$7E20AF`. What it gets:
 pages, `i` steps in bytes, so one pass adds only the page at 2 MB. All of `0x300000-0x3FFFFF` shows file page `0x200000`.
 
 ## Effect
-Replay 05, key 3142: 32 bytes differ in `$2090-$20AF`, with clocks equal.
+Replay i05, key 3142: 32 bytes differ in `$2090-$20AF`, with clocks equal.
 
 ## Fix
 With the variable set, the glue fills the 4th MB of its ROM copy with that page. Without it the recomp keeps the mirror above:

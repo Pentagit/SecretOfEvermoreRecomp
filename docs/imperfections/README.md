@@ -38,7 +38,7 @@ Ordered as found. "Fixed in PR n" means in the framework patch, as pull request 
 | [mesen-rom-mirror.md](mesen-rom-mirror.md) | MesenCE | its 4th MB is one file page over and over | copied in compare runs only |
 | [cgram-writes-during-rendering.md](cgram-writes-during-rendering.md) | snesrecomp PPU | CGRAM writes during rendering go to the CGRAM address, not the colour being read | fixed for DMA in our glue (`src/soe_ppu_fixes.c`), colour 0 as measured; through `$2121` since 2026-12-10, so the picture has it too |
 | [picture-with-equal-memory.md](picture-with-equal-memory.md) | snesrecomp raster journal | with `--fade`, 140 (01) and 58 (02) pictures differ while every RAM is equal: objects dark, a door tile change a frame late | fixed in PR 12 (16-bit VRAM stores through the byte path); since 2026-12-10 compare runs draw every field (turbo skips drawing); a line blanked part way fixed in PR 9 (#401) |
-| [sprite-limits-in-compare.md](sprite-limits-in-compare.md) | our compare runs | snesrecomp's default `NoSpriteLimits = 1` drew a sliver the PPU drops (replay 07, 3 NMIs) | fixed in our glue (compare runs keep the limits) |
+| [sprite-limits-in-compare.md](sprite-limits-in-compare.md) | our compare runs | snesrecomp's default `NoSpriteLimits = 1` drew a sliver the PPU drops (replay i07, 3 NMIs) | fixed in our glue (compare runs keep the limits) |
 
 ## Open risk (not measured as a difference)
 The seed export flags 208 pushed-address returns (`# pushed-address return ...` in `recomp/bank*.cfg`). A

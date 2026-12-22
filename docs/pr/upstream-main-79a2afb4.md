@@ -40,7 +40,7 @@ raising as a per-title choice, but not a blocker), the joypad re-latch in `soe_c
 1. Check main for A, B and C (upstream may have fixed them on its own); rebase `round3/after-450` onto main.
 2. Pin main on `hold/pr-450` (`framework_pins.txt`, submodule), patch empty, regen, build; replay 01 against
    `tests/recorded/local/final/01.crc`. If it parts, bracket the first key; expected at NMI 38 (B?) or 320 (A).
-3. Build with A, B and C as the patch and sweep every replay (01-08, 01-4m, 02-boy, `04-complete-run`) against the kept
+3. Build with A, B and C as the patch and sweep every replay (01-08, i01, i02, `04-complete-run`) against the kept
    hashes. Open one upstream PR for A+B+C (needs the owner's OK to push), or ask mstan to fold them in.
 4. Merge `hold/pr-450` into develop.
 
@@ -61,14 +61,14 @@ It is not the C bindings: replay 01 parted at the same NMI with `SOE_HLE_ONLY=no
 | 4 | Replay 02 WRAM at NMI 19,635 (`JOYPAD1_HELD+1` $80 vs $00: B one field late, in the flight) | a6e374b1: `$4218-$421B` return the automatic read's latch, and `RtlRunFrame` latches the host's (empty) pads again each host frame. Where line 225's read ran before the harness set the field's pad (NMI taken late, H 924, after a DMA), the latch stayed empty | glue: `soe_compare_pad` (src/game_rtl.c) calls `joypad_input_updated(g_snes)` after `joypad_set_pad`. Replay 02 identical to its end (23,756) with it, parts at 19,635 without ([auto-joypad-read.md](../imperfections/auto-joypad-read.md)) |
 | 5 | Build: `recomp_launcher_set_game_version` undeclared | main's launcher needs a newer recomp-ui | pin recomp-ui to its master 1374f4f |
 | 6 | Replay 04 (MesenCE state + reset): RNG seeds $0133-$013A at key 1 | 1dd84d2a renamed our `ppu2OpenBus` (#403) to `ppu1Mdr`/`ppu2Mdr`; the glue's CMake test for `ppu2OpenBus` missed, so the state's open bus was no longer loaded | glue: CMakeLists.txt detects `ppu2Mdr` (`SOE_HAVE_PPU_MDR`, `SOE_FW_PPU2_OPEN_BUS`); `soe_mesen_state.c` loads `ppu1OpenBus`/`ppu2OpenBus` ([mmo-reset-start.md](../imperfections/mmo-reset-start.md)) |
-| 7 | Replay 05 WRAM at key 5,209 (`$1FEC` $80 vs $00; 03 at 38,661 looked the same) | Not the framework (in sync with `SOE_HLE_ONLY=none` and `--interpreted`): the bound C of `format_32bit_integer_to_decimal_ascii` set DB for its `PLB` but not N and Z, which the callee's `PHP` pushes ([bugs-and-todos.md](../bugs-and-todos.md)) | everscript-vscode 0.550.2 (`soe_nz8` after the DB); copied into src/bound-c |
+| 7 | Replay i05 WRAM at key 5,209 (`$1FEC` $80 vs $00; 03 at 38,661 looked the same) | Not the framework (in sync with `SOE_HLE_ONLY=none` and `--interpreted`): the bound C of `format_32bit_integer_to_decimal_ascii` set DB for its `PLB` but not N and Z, which the callee's `PHP` pushes ([bugs-and-todos.md](../bugs-and-todos.md)) | everscript-vscode 0.550.2 (`soe_nz8` after the DB); copied into src/bound-c |
 
 With 1, 2, 3 and 5: replay 01 identical to MesenCE at every NMI in WRAM, VRAM, CGRAM, OAM, ARAM, S-DSP and sound (9,000
 keys; 2026-12-09). `ctest`: 8 of 9 passed (01 and 02 recorded, 01 widescreen, reset, save state, units).
 
 ## Open
 
-- [x] 4: replay 02 identical to its end with the re-latch; 05 parted for another reason (7).
+- [x] 4: replay 02 identical to its end with the re-latch; i05 parted for another reason (7).
 - [x] 04: cause 6; identical for 3,000 NMIs with the glue fix (full run: see the sweep below).
 - [x] 06, 07: identical (final sweep below). 08: parted at NMI 26 (WRAM $1FE1) on every build; fixed 2026-12-10 (field parity of the loaded state).
 - [ ] `replay_02_widescreen` (ctest) hung: timed out after 5,150 s, while plain 02 takes 34 s. Check whether it hangs on
@@ -93,8 +93,8 @@ with `--fade`), SRAM against a live MesenCE:
 | Replay | Keys | Result |
 |---|---|---|
 | 01 / 02 / 03 | 9,000 / 23,756 / 75,966 | identical |
-| 04, 05, 06, 07, 08 (local) | 25,923 / 8,434 / 4,683 / 4,446 / 2,715 | identical |
-| 01-4m, 02-boy (local evsmv) | 14,424 / 17,948 | identical |
+| i04, i05, i06, i07, i08 (local) | 25,923 / 8,434 / 4,683 / 4,446 / 2,715 | identical |
+| i01, i02 (local evsmv) | 14,424 / 17,948 | identical |
 
 The result files of this sweep were not kept (scratch); `04-complete-run` (311,006 keys) was started but its result never
 recorded: before B and C it parted at NMI 6,894 (WRAM) and 26,463 (picture). The framework in this sweep was 7 commits on
@@ -112,9 +112,9 @@ in session 995272251750's scratch). `compare.mts mesen recomp --regions wram,vra
 | 01 | 9,000 | all identical | differs (see below) |
 | 02 | 23,756 | all identical | differs |
 | 03 intro to Thraxx | 75,966 | all identical except WRAM at 69,701 (the pad bit known since f970cbfb) | differs |
-| 04, 05, 06, 07 (local) | 25,923 / 8,434 / 4,683 / 4,446 | all identical | differs |
-| 01-4m, 02-boy (local evsmv) | 14,424 / 17,948 | all identical | differs |
-| 08 (local, Mode 7 state) | 2,715 | WRAM from 26, ARAM 71, S-DSP 75, CGRAM 1689 | differs |
+| i04, i05, i06, i07 (local) | 25,923 / 8,434 / 4,683 / 4,446 | all identical | differs |
+| i01, i02 (local evsmv) | 14,424 / 17,948 | all identical | differs |
+| i08 (local, Mode 7 state) | 2,715 | WRAM from 26, ARAM 71, S-DSP 75, CGRAM 1689 | differs |
 
 ctest (without widescreen): 7 of 7 passed. snesrecomp ROM-free tests: see 09-native-region-paced.md.
 

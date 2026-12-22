@@ -45,6 +45,6 @@ software renderer.
 Nothing is rewritten after drawing, so a brightness change in the middle of a frame is drawn as it happens.
 
 ## Still open
-A local replay from a save state (key 2992 of the 2026-11-05 replay 05) differed in rows 0-24 at the end of a fade to black: MesenCE
+A local replay from a save state (key 2992 of the 2026-11-05 replay i05) differed in rows 0-24 at the end of a fade to black: MesenCE
 drew them at brightness 1, the recomp at 0. Measured with the old rewrite; not run again with the new switch
 ([../progress-internal.md](../progress-internal.md)).

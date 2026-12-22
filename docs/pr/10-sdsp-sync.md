@@ -112,13 +112,13 @@ Native unless noted, MesenCE 2.2.1, compared at every NMI (`--verbose`). Reports
 | 02-new-game-to-flowers, 23,756 keys | plain main + glue | 81 keys from 18504 | 77 keys from 18503 | 579 keys from 1 | identical | `main-native/02-new-game-to-flowers.md` |
 | | round 2 build (final), 2026-12-03 | identical | identical | identical | identical | `final/02-new-game-to-flowers.md` |
 | | combined round-2 build (earlier draft, shared exe folder: a harness fault) | identical to 17124 | identical to 17142 | identical to 17110 | WRAM differs from 17109 | `dev-b/02-new-game-to-flowers.md` |
-| 04-newgame-flowers (local), 25,923 keys | plain main + glue | 25,604 keys from 320 | 25,408 from 320 | 25,644 from 3 | WRAM differs from key 1: main cannot run this replay, so it says nothing about the S-DSP | `main-native/04-newgame-flowers.md` |
-| | combined round-2 build (earlier draft) | identical | identical | identical | identical | `dev-b/04-newgame-flowers.md` |
+| i04-newgame-flowers (local), 25,923 keys | plain main + glue | 25,604 keys from 320 | 25,408 from 320 | 25,644 from 3 | WRAM differs from key 1: main cannot run this replay, so it says nothing about the S-DSP | `main-native/i04-newgame-flowers.md` |
+| | combined round-2 build (earlier draft) | identical | identical | identical | identical | `dev-b/i04-newgame-flowers.md` |
 
 "Earlier draft" is this branch before the 2026-12-01 review fixes: RAM sync on every access and writes on their hardware
 cycle, reads still on the core's access number except the dp,dp and word-read families. Only replay 01 was re-measured
-with the final table. Replays 05, 06 and 07 start from a save state and already had ARAM and S-DSP registers identical on
-main (`main-native/05-*.md`, `06-*.md`, `07-*.md`; 07 `sound` 3 keys: 10, 71, 105), and were not re-run. Replay 03 was
+with the final table. Replays i05, i06 and i07 start from a save state and already had ARAM and S-DSP registers identical on
+main (`main-native/05-*.md`, `06-*.md`, `07-*.md`; i07 `sound` 3 keys: 10, 71, 105), and were not re-run. Replay 03 was
 compared to key 1,700 only with the earlier draft (identical there; on main ARAM from 1040), not kept.
 
 ## How to reproduce on Secret of Evermore

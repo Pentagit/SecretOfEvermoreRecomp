@@ -20,7 +20,7 @@ ones below, close #405, #283 and #281 as folded in.
 **Two commits added 2026-12-10** after `04-complete-run` (311,006 NMIs) was compared for the first time: `d77689ad` (a DMA's
 refresh stalls, [nmi-recognition.md](../imperfections/nmi-recognition.md)) and `b61ac142` (a line blanked part way,
 [picture-with-equal-memory.md](../imperfections/picture-with-equal-memory.md)). The tip to publish is `b61ac142`.
-The two replays that parted (03 at 69,701; 08 from 26) and the picture were faults of our glue and harness, not of the
+The two replays that parted (03 at 69,701; i08 from 26) and the picture were faults of our glue and harness, not of the
 framework: [../imperfections/auto-joypad-read.md](../imperfections/auto-joypad-read.md),
 [mesen-state.md](../imperfections/mesen-state.md), [picture-with-equal-memory.md](../imperfections/picture-with-equal-memory.md).
 

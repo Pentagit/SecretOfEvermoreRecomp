@@ -8,12 +8,12 @@ committed replays never do, and most fixes of 2026-11-04 came from them (below).
 
 | Replay | Starts from | Why it cannot be committed |
 |---|---|---|
-| `01-no-inputs-4m.evsmv` | power-on, everscript-vscode's movie format | none; superseded by the committed `01-no-inputs-1-loop.mmo` |
-| `02-newgame-boy-available.evsmv` | power-on with a save file | battery RAM (`# sram:`) |
-| `04-newgame-flowers.mmo` | a reset of a running console | a save state |
-| `05-flowers-from-state.mmo`, `06-flowers-raptors.mmo`, `07-alchemy-boy-dog-from-state.mmo` (2026-11-10: items from the practice cheats in the state, much alchemy cast by the Boy and by the Dog) | a mid-game save state | a save state |
-| `08-mode7-from-state.mmo` (2026-12-03: 2,714 polls, ~45 s, for basic Mode 7 experiments) | a mid-game save state (with battery RAM) | a save state and battery RAM |
-| `03-complete-run-7h.evsmv` | power-on, 7 hours | does not stay in sync with MesenCE: never a parity or native-share test |
+| `i01-no-inputs-4m.evsmv` | power-on, everscript-vscode's movie format | none; superseded by the committed `01-no-inputs-1-loop.mmo` |
+| `i02-newgame-boy-available.evsmv` | power-on with a save file | battery RAM (`# sram:`) |
+| `i04-newgame-flowers.mmo` | a reset of a running console | a save state |
+| `i05-flowers-from-state.mmo`, `i06-flowers-raptors.mmo`, `i07-alchemy-boy-dog-from-state.mmo` (2026-11-10: items from the practice cheats in the state, much alchemy cast by the Boy and by the Dog) | a mid-game save state | a save state |
+| `i08-mode7-from-state.mmo` (2026-12-03: 2,714 polls, ~45 s, for basic Mode 7 experiments) | a mid-game save state (with battery RAM) | a save state and battery RAM |
+| `i03-complete-run-7h.evsmv` | power-on, 7 hours | does not stay in sync with MesenCE: never a parity or native-share test. Not the committed `03-intro-to-thrax-dies-at-magmar.mmo` |
 
 Measured 2026-11-04/05 unless a section says otherwise; the native share, speed and bound C sections are the measurements behind
 [progress.md](progress.md) as well.
@@ -50,12 +50,12 @@ column, at the same keys; the last column is the native build with `--fade`.
 
 | Replay | Keys | WRAM, VRAM, CGRAM, OAM, SRAM | ARAM | S-DSP registers | S-DSP state | Picture | Picture, fades by MesenCE's rule |
 |---|---|---|---|---|---|---|---|
-| `01-no-inputs-4m` | 14,305 | **0** | **0** | **0** | 211 | 638 | **0** |
-| `02-newgame-boy-available` | 17,829 | **0** | 1 | **0** | 236 | 501 | **0** |
-| `04-newgame-flowers.mmo` | 25,804 | **0** | **0** | 1 | 2 | 1,708 | **0** |
-| `05-flowers-from-state.mmo` | 8,434 | **0** | **0** | **0** | **0** | 1,446 | 1 |
-| `06-flowers-raptors.mmo` | 4,683 | **0** | **0** | **0** | **0** | 112 | **0** |
-| `07-alchemy-boy-dog-from-state.mmo` (2026-11-10) | 4,446 | **0** | **0** | **0** | 3 (10, 71, 105: voice 6 sample buffer) | not measured | 3 (4283, 4290, 4291; open) |
+| `i01-no-inputs-4m` | 14,305 | **0** | **0** | **0** | 211 | 638 | **0** |
+| `i02-newgame-boy-available` | 17,829 | **0** | 1 | **0** | 236 | 501 | **0** |
+| `i04-newgame-flowers.mmo` | 25,804 | **0** | **0** | 1 | 2 | 1,708 | **0** |
+| `i05-flowers-from-state.mmo` | 8,434 | **0** | **0** | **0** | **0** | 1,446 | 1 |
+| `i06-flowers-raptors.mmo` | 4,683 | **0** | **0** | **0** | **0** | 112 | **0** |
+| `i07-alchemy-boy-dog-from-state.mmo` (2026-11-10) | 4,446 | **0** | **0** | **0** | 3 (10, 71, 105: voice 6 sample buffer) | not measured | 3 (4283, 4290, 4291; open) |
 
 What the differences are:
 - **Picture:** rounding below full brightness, up to 8 of 255 ([fade-rounding.md](imperfections/fade-rounding.md)). The one key
@@ -81,11 +81,11 @@ the native build's tiers leave of it. Calls is the share of calls to the bound r
 
 | Replay | Total | Compiled | Interpreted | As C | Native (compiled + C) | C | Calls in C |
 |---|---|---|---|---|---|---|---|
-| `01-no-inputs-4m` | 210,107,833 | 96,938,309 | 292,169 | 112,877,355 | **99.86 %** | 53.72 % | 99.7 % |
-| `02-newgame-boy-available` | 260,809,086 | 164,353,139 | 116,319 | 96,339,628 | **99.96 %** | 36.94 % | 94.6 % |
-| `04-newgame-flowers.mmo` | 376,947,079 | 254,073,258 | 159,107 | 122,714,714 | **99.96 %** | 32.55 % | 94.5 % |
-| `05-flowers-from-state.mmo` | 126,651,642 | 106,857,320 | 35,227 | 19,759,095 | **99.97 %** | 15.60 % | 94.6 % |
-| `06-flowers-raptors.mmo` | 68,341,150 | 61,436,488 | 16,501 | 6,888,161 | **99.98 %** | 10.08 % | 95.1 % |
+| `i01-no-inputs-4m` | 210,107,833 | 96,938,309 | 292,169 | 112,877,355 | **99.86 %** | 53.72 % | 99.7 % |
+| `i02-newgame-boy-available` | 260,809,086 | 164,353,139 | 116,319 | 96,339,628 | **99.96 %** | 36.94 % | 94.6 % |
+| `i04-newgame-flowers.mmo` | 376,947,079 | 254,073,258 | 159,107 | 122,714,714 | **99.96 %** | 32.55 % | 94.5 % |
+| `i05-flowers-from-state.mmo` | 126,651,642 | 106,857,320 | 35,227 | 19,759,095 | **99.97 %** | 15.60 % | 94.6 % |
+| `i06-flowers-raptors.mmo` | 68,341,150 | 61,436,488 | 16,501 | 6,888,161 | **99.98 %** | 10.08 % | 95.1 % |
 
 History, 2026-11-03, before the C bindings, on 01 and 02: resume 16.3 and 21.7 %, exclusions 72.3 and 62.6 %, NMI compiled 97.2
 and 96.7 %, traps 99.56 and 99.75 %, seed widths and tables 99.97 and 99.99 %.
@@ -140,11 +140,11 @@ time). Measured 2026-11-03 on the build above; 04 and 05 on 2026-11-04.
 
 | Replay | Native | Native, no compiled resume | All interpreted |
 |---|---|---|---|
-| `01-no-inputs-4m` | **500** (8.3x) | 304 (5.1x) | 280 (4.7x) |
-| `02-newgame-boy-available` | **390** (6.5x) | 259 (4.3x) | 234 (3.9x) |
-| `04-newgame-flowers.mmo` | **382** (6.4x), with the C bindings | not measured | not measured |
-| `05-flowers-from-state.mmo` | **368** (6.1x), with the C bindings | not measured | not measured |
-| `06-flowers-raptors.mmo` | **409** (6.8x), with the C bindings | not measured | not measured |
+| `i01-no-inputs-4m` | **500** (8.3x) | 304 (5.1x) | 280 (4.7x) |
+| `i02-newgame-boy-available` | **390** (6.5x) | 259 (4.3x) | 234 (3.9x) |
+| `i04-newgame-flowers.mmo` | **382** (6.4x), with the C bindings | not measured | not measured |
+| `i05-flowers-from-state.mmo` | **368** (6.1x), with the C bindings | not measured | not measured |
+| `i06-flowers-raptors.mmo` | **409** (6.8x), with the C bindings | not measured | not measured |
 
 Where the time goes (macOS `sample`, 10 s of the native run on 01, the main thread): about half in the PPU's
 per-pixel renderer (`ppu_resolve_pixel`, `ppu_draw_whole_line_legacy`; our glue keeps the legacy renderer for BG
@@ -202,7 +202,7 @@ the late-NMI single steps, still interprets that one first instruction. That one
 144,000 on 02). Instructions run as C count in neither tier: compiled fell from 209.1 M to 190.0 M on 01.
 
 
-The rows above are the hand-written helpers; their counts are from the replays of 2026-11-03/05 (01-4m to key 14424, 02-boy to
+The rows above are the hand-written helpers; their counts are from the replays of 2026-11-03/05 (i01 to key 14424, i02 to
 17948, local), the last five from the committed 01 on 2026-12-05.
 
 ### Generic bindings (2026-12-05)
@@ -378,17 +378,17 @@ replay that reaches the 26 unmeasured ones (shops, menus, saves, Mode 7), `bindi
 
 ### Local replays (2026-12-08): four wrong rows fixed, 290 of 302 run as C
 
-Replays 01 and 02 reach no ring menu, alchemy or raptor fight. The local recordings `05-flowers-from-state`,
-`06-flowers-raptors` and `07-alchemy-boy-dog-from-state` (`tools/compare/replays/local/`, not committed) got MesenCE
+Replays 01 and 02 reach no ring menu, alchemy or raptor fight. The local recordings `i05-flowers-from-state`,
+`i06-flowers-raptors` and `i07-alchemy-boy-dog-from-state` (`tools/compare/replays/local/`, not committed) got MesenCE
 references (`compare.mts mesen --record tests/recorded/local/<name>.crc`, CRCs only, not committed), so
 `bindings-proof.mts bisect --replay local/<name>` works on them. With no generic row each is identical to MesenCE to its
 end; with all rows four broke them (bugs-and-todos.md §2): `sub_8EAD67`, `alchemy_all_slots_frame_tick`,
 `combat_attacker_attribution_bind`, `entity_anim_set_walk`. After the fixes (everscript-vscode 0.530.0 and the glue's
-`return_paired`): **05, 06 and 07 identical to MesenCE with all 302 rows**, ctest 9/9, native 99.87 % on 01, 99.88 % on 02.
-`08-mode7-from-state` differs at key 60 with no binding at all: no proof there.
+`return_paired`): **i05, i06 and i07 identical to MesenCE with all 302 rows**, ctest 9/9, native 99.87 % on 01, 99.88 % on 02.
+`i08-mode7-from-state` differs at key 60 with no binding at all: no proof there.
 
 Rows whose C ran (`SOE_HLE_STATS`, a run left to the ROM at a call or at a non-local return included): **290 of 302**
-over 01, 02, 05, 06 and 07 (288 on 01 + 02). `sub_8EAD67` ran 19 times on 07, `mode7_flight_sprite_render` on 05-07.
+over 01, 02, i05, i06 and i07 (288 on 01 + 02). `sub_8EAD67` ran 19 times on i07, `mode7_flight_sprite_render` on i05-i07.
 The 12 that never do:
 
 | Why | Rows |
@@ -455,7 +455,7 @@ Four rows left the parked list: `apu_wait_ready_timeout` (bound 400 a poll, long
 waits, everscript-vscode 0.533.0; it failed replay 01 at key 360 when parked), `window_tilemap_buffer_init`
 (bound 1,850 a glyph row, longest 1,228; its C rewritten from the asm: the whole `XBA; ORA` factors, the carry into
 `$04`, 65,536 rows for a count of 0) and `format_32bit_integer_to_decimal_ascii` (bound 360, longest 238, entered on
-05-07 only). 01, 02, 05, 06 and 07 identical to MesenCE with all rows. `window_tilemap_buffer_init` runs 154 times on 01.
+i05-i07 only). 01, 02, i05, i06 and i07 identical to MesenCE with all rows. `window_tilemap_buffer_init` runs 154 times on 01.
 Left: the 4 DB-gated rows, `sub_80B151` (always a non-paired return) and the 3 never entered.
 
 ### DB gates in the C (2026-12-08): 298 of 302 run as C
@@ -467,7 +467,7 @@ the entry, that its DB-relative accesses stay in WRAM, ROM or save RAM. `tools/b
 `sram_verify_all_save_slots` (bound 1,125 a pass of the checksum loop, `SOE_AT_LOOP` at `$B481`; one verify was 439,374
 clocks) and `sub_9099CE` (bound 10,020). `leave_by_rom_return` now ends the segment it charges, so a run that returns
 through the ROM's own RTL has its length measured and checked against the bound ("PAST ITS BOUND").
-01, 02, 05, 06, 07 identical to MesenCE with all rows. Then `sub_80B151` (strcpy's copy loop, entered at `$B151`;
+01, 02, i05, i06, i07 identical to MesenCE with all rows. Then `sub_80B151` (strcpy's copy loop, entered at `$B151`;
 everscript-vscode 0.536.0: `SOE_AT_LOOP` at `$B150`, bound 200 a character) runs on 07: rows whose C ran,
 **299 of 302**. Left: `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3`, which no replay enters (a recording
 that reaches them is the next step; `04-complete-run` reaches the last once but leaves the route).

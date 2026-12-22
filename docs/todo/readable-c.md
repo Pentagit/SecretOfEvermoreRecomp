@@ -34,7 +34,7 @@ Legend: `[ ]` open, `[~]` started, `[x]` done.
   `-Wall -Werror`, never linked); all pass after everscript-vscode 0.497.0 fixed `8DB481` and `soe_ram.h`.
 - [x] **Reconcile the counts:** done 2026-12-05: everscript-vscode's dashboard no longer claims 315 bound / 403 clean C; it
   points at the manifest (321 bindings, their blockers) and at this repository's proof. G1 still has no per-routine record.
-- [ ] **NMI/IRQ landing census** on replays 01, 02, 04, 05, 06: interrupted PC and routine per interrupt. Written down as a
+- [ ] **NMI/IRQ landing census** on replays 01, 02, i04, i05, i06: interrupted PC and routine per interrupt. Written down as a
   research note.
 - [ ] **Call graph and frontier:** per routine its callees and whether they are C; the "ready" list (all callees C).
 - [ ] **Subsystem table:** fill the "unverified" banks of [../c-port.md](../c-port.md) §5 P3 from the report.
@@ -99,7 +99,7 @@ admission rates recorded, a subsystem doc in everscript-vscode links its C.
   their instructions with the right PC on the stack.
 - [ ] Interrupt points at marks in the routines the census names; design the framework side with upstream first.
 - [ ] `SOE_C_ONLY` build option: bound entries' generated bodies left out; the interpreter counted and logged.
-- [ ] **Exit:** replays 01, 02, 04, 05, 06 in sync with `SOE_C_ONLY`, interpreter count zero; a long playthrough logs
+- [ ] **Exit:** replays 01, 02, i04, i05, i06 in sync with `SOE_C_ONLY`, interpreter count zero; a long playthrough logs
   every interpreter entry.
 
 ## P6: Semantic C (optional, after the owner answers c-port.md Q1)

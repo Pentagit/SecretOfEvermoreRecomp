@@ -49,7 +49,7 @@ Round 2 is **finished locally and open upstream** (#401-#405, 2026-12-05). Each 
 | [11](11-register-fidelity.md) | PPU/CPU register rules + late auto-joypad enable | snesrecomp PR | `round2/register-fidelity` `0d83bd0a` | yes | **yes** (fork, 2026-12-05) | [#403](https://github.com/RetroPortingToolKit/snesrecomp/pull/403) open |
 | [12](12-vram-word-journal.md) | tiles drawn a frame late: 16-bit `STA $2118` went past the raster journal | snesrecomp PR | `round2/vram-word-journal` `f8e8d0d5` | yes | **yes** (fork, 2026-12-05) | [#404](https://github.com/RetroPortingToolKit/snesrecomp/pull/404) open |
 | [05](05-brightness-rule.md) | MesenCE's brightness rule (+ shader fix) | snesrecomp PR | `round2/brightness-rule` `4b194663` | yes | **yes** (fork, 2026-12-05) | [#405](https://github.com/RetroPortingToolKit/snesrecomp/pull/405) open (replaces #281, changes requested there) |
-| — | replay 07's 3 frames: compare runs keep the hardware sprite limit | recomp glue, not a PR ([sprite-limits-in-compare.md](../imperfections/sprite-limits-in-compare.md)) | `round2/to-develop` `89565f5` (`CmpInit`, `src/game_rtl.c`) | yes | no | — |
+| — | replay i07's 3 frames: compare runs keep the hardware sprite limit | recomp glue, not a PR ([sprite-limits-in-compare.md](../imperfections/sprite-limits-in-compare.md)) | `round2/to-develop` `89565f5` (`CmpInit`, `src/game_rtl.c`) | yes | no | — |
 
 - **Combined framework:** snesrecomp `develop` = `round2/develop` `c9535fc5` (local `develop` moved there 2026-12-05; the fork's `develop` still holds the old stack until pushed) = main `11d58148` + 09, 10, 11, 12, #281 (before the
   rebase: `140e6eea` on `f970cbfb`, kept as `round2-f970/develop`). `framework/snesrecomp.patch` is regenerated from it.
@@ -57,7 +57,7 @@ Round 2 is **finished locally and open upstream** (#401-#405, 2026-12-05). Each 
   fixes + pin `11d58148`; the main checkout's submodule is on `11d58148` with the patch. All round-2 scratch branches
   (`integrate`, `round2/to-develop`, `r2glue/*`, `fx/*`, `framework-main`, `pr6-glue`) were merged into `develop` and
   deleted on 2026-12-05, with their worktrees (uncommitted leftovers backed up outside the repository).
-- **Result:** see [Result with the picture fixed](#result-with-the-picture-fixed-2026-12-05). Replays 01, 02, 05, 06 and 07
+- **Result:** see [Result with the picture fixed](#result-with-the-picture-fixed-2026-12-05). Replays 01, 02, i05, i06 and i07
   have every memory and the picture identical at every NMI. ctest passes 8/8.
 
 **Next steps:**
@@ -96,9 +96,9 @@ MesenCE 2.2.1, every NMI, `--full --picture --sound --fade`, native, fresh regen
 |---|---|---|---|
 | 01-no-inputs-1-loop | 8,592 | **identical at every NMI** | **identical at every NMI** (was 140) |
 | 02-new-game-to-flowers | 23,756 | **identical at every NMI** | **identical at every NMI** (was 58) |
-| 05-flowers-from-state (local) | 8,434 | **identical** | **identical** (was 18) |
-| 06-flowers-raptors (local) | 4,683 | **identical** | **identical** (was 35) |
-| 07-alchemy-boy-dog-from-state (local) | 4,446 | **identical** | **identical** (was 3) |
+| i05-flowers-from-state (local) | 8,434 | **identical** | **identical** (was 18) |
+| i06-flowers-raptors (local) | 4,683 | **identical** | **identical** (was 35) |
+| i07-alchemy-boy-dog-from-state (local) | 4,446 | **identical** | **identical** (was 3) |
 
 Native share not re-measured (the change only moves 16-bit `$2118` stores from a C shortcut to two register writes).
 
@@ -113,12 +113,12 @@ Framework: main `f970cbfb` + PRs 09, 10, 11 and #281 (`round2/develop` `1156f02a
 |---|---|---|---|---|---|
 | 01-no-inputs-1-loop | 8,592 | **identical at every NMI** | **identical** | 140 NMIs ([picture-with-equal-memory.md](../imperfections/picture-with-equal-memory.md)) | **99.70 %** |
 | 02-new-game-to-flowers | 23,756 | **identical at every NMI** | **identical** | 58 NMIs (same) | not measured (big) |
-| 05-flowers-from-state (local) | 8,434 | **identical** (with the CGRAM sub screen fix; without: CGRAM 2,992-3,065) | **identical** | 18 NMIs | **99.76 %** |
-| 06-flowers-raptors (local) | 4,683 | **identical** | **identical** | 35 NMIs | **99.70 %** |
-| 07-alchemy-boy-dog-from-state (local) | 4,446 | **identical** | **identical** | 3 NMIs | **99.73 %** |
+| i05-flowers-from-state (local) | 8,434 | **identical** (with the CGRAM sub screen fix; without: CGRAM 2,992-3,065) | **identical** | 18 NMIs | **99.76 %** |
+| i06-flowers-raptors (local) | 4,683 | **identical** | **identical** | 35 NMIs | **99.70 %** |
+| i07-alchemy-boy-dog-from-state (local) | 4,446 | **identical** | **identical** | 3 NMIs | **99.73 %** |
 
-02 was compared before the owner asked to skip big replays (it had finished); 04, `01-no-inputs-4m`,
-`02-newgame-boy-available` and 03-intro-to-thrax were skipped (owner, 2026-12-03: skip all big replays). 02's split at
+02 was compared before the owner asked to skip big replays (it had finished); i04, `i01-no-inputs-4m`,
+`i02-newgame-boy-available` and 03-intro-to-thrax were skipped (owner, 2026-12-03: skip all big replays). 02's split at
 17,109 on 2026-12-01 was the harness (runs sharing one executable folder), not the framework: gone with `1840772`.
 
 **Mode 7:** 05's flight (NMIs 2,992-3,657) identical in every memory with the software renderer. **HD Mode 7** (Mode7Scale 4,
@@ -136,7 +136,7 @@ in the flight show the ship over the rotated, scaled ground, the room before it 
    [picture-with-equal-memory.md](../imperfections/picture-with-equal-memory.md)).
 2. Native share left: 0.24-0.30 %, mostly `MVN`/`MVP` and the first instruction of bound routines (PR 09, "What is left").
 3. ~~Owner's OK to push the five snesrecomp branches and open the PRs~~ done 2026-12-05 (#401-#405). The fork's `develop` still holds the old stack (`53406604`); the combined `c9535fc5` is local only (owner's decision).
-4. Big replays when wanted (04, 01-4m, 02-boy, 03-intro-to-thrax).
+4. Big replays when wanted (i04, i01, i02, 03-intro-to-thrax).
 
 ## PR branches (2026-12-03)
 
@@ -170,7 +170,7 @@ in the flight show the ship over the rotated, scaled ground, the room before it 
 - 2026-12-05: state of every PR written down ([State](#state-2026-12-05)). Picture fixed earlier the same day: PR 12 and
   the compare's sprite limits.
 
-- 2026-12-03 evening: PRs prepared; final build compared on 01, 02, 05, 06, 07 (above); native measured; Mode 7 and HD Mode 7 checked; CGRAM sub screen fix merged.
+- 2026-12-03 evening: PRs prepared; final build compared on 01, 02, i05, i06, i07 (above); native measured; Mode 7 and HD Mode 7 checked; CGRAM sub screen fix merged.
 
 - 2026-12-03: resumed. State recovered from the 2026-12-01 session (sweep `out/compare/dev-b`, review findings,
   four interrupted fix agents: native, dsp, register, harness-keys — harness-keys committed `4393b9c`).

@@ -229,7 +229,7 @@ replay stays in sync up to there).
     them only reads WRAM), thinned by a 4×4 ordered dither whose
     density follows the screen distance from the 4:3 edge (half from 32 px out, none at the edge), so it fades out as
     it comes into the 4:3 view and back in as it leaves; when it spawns, the enemy takes its place.
-  * Checked with synthetic records in `0x38` (no spawner room is reachable from replay 06's save; the village guards its
+  * Checked with synthetic records in `0x38` (no spawner room is reachable from replay i06's save; the village guards its
     east exit): poked during the load, a count-6 record at a sparse point spawned 3 (box at 4), one at a full point none;
     poked later, records off the ring stayed ghosts, at 74 px out at half density, at 6 px out nearly invisible (32:9
     frame dump). Superseded: spawns anywhere out of sight after the load (2026-11-09); a gate counting only spawned
@@ -296,7 +296,7 @@ replay stays in sync up to there).
   inactive (user's screenshot); an adaptive active radius. Trap from the latter: the `$8F:C40F` hook is not called every
   frame (the round robin visits empty slots too), so a gap in `$0100` between two calls is not lag.
 
-Measured on replay 06 (local; flower field `0x38`, 22 entities, 16:9), 2026-11-09:
+Measured on replay i06 (local; flower field `0x38`, 22 entities, 16:9), 2026-11-09:
 
 | Run | Awake in `0x38` | `$0B19` per 1200 frames | Host |
 |---|---|---|---|

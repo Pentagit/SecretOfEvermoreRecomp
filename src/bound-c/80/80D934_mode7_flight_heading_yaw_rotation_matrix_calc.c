@@ -15,7 +15,7 @@
  * The old entry's "$80:AD28 multiply" and "$80:F693 table" are not called here: the products are precomputed in $7F.
  *
  * Not checked yet (2026-12-09): G1 finds no entry state (the reference run, and the local 7-hour .evsmv run under
- * snes9x, never fly), and the recomp's local 08-mode7-from-state recording desyncs with no binding at all. Not in the
+ * snes9x, never fly), and the recomp's local i08-mode7-from-state recording desyncs with no binding at all. Not in the
  * recomp's bindings.txt until a run reaches the flight.
  */
 #include "soe.h"

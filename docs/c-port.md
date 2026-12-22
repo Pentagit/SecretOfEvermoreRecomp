@@ -255,7 +255,7 @@ fall back to, and three things become visible:
   logic.
 
 Proposed path:
-1. **Measure first (P0):** an NMI/IRQ landing census over replays 01, 02, 04, 05 and 06: per interrupt, the interrupted
+1. **Measure first (P0):** an NMI/IRQ landing census over replays 01, 02, i04, i05 and i06: per interrupt, the interrupted
    PC and routine. Unverified expectation: almost all NMIs land in the two wait loops.
 2. **Wait loops at instruction granularity.** The two loops are a few instructions each. Their C can run per instruction
    (or per pass with an exact clock per instruction), so an interrupt can be taken at any instruction inside them, with
@@ -380,7 +380,7 @@ one. P2 and P3 run side by side.
 - **Entry:** the build report shows no routine running compiled on any proven replay, outside the frontier list.
 - **Work:** interrupt landing (§4.5), a build option `SOE_C_ONLY` that leaves bound entries' generated bodies out of the
   build, and the interpreter as a counted, logged safety net.
-- **Exit:** replays 01, 02, 04, 05 and 06 in sync with `SOE_C_ONLY`. The interpreter count is zero on all of them. A long
+- **Exit:** replays 01, 02, i04, i05 and i06 in sync with `SOE_C_ONLY`. The interpreter count is zero on all of them. A long
   playthrough (see §6) logs every interpreter entry.
 
 ### P6: Semantic C and host features (L3, optional)
@@ -409,9 +409,9 @@ one. P2 and P3 run side by side.
 `decomp-curator` personas. Step 7 runs once per batch, and a failing batch is bisected. Mutation controls are one run
 each, at most four in parallel, under `npm run govern`.
 
-**Routines replay 01 does not reach.** Replay 01 stays the mandatory test, and replays 02, 04, 05 and 06 do not block
+**Routines replay 01 does not reach.** Replay 01 stays the mandatory test, and replays 02, i04, i05 and i06 do not block
 ([testing.md](testing.md)). A binding that only another replay reaches is proven on that replay and marked so in its
-row. Replay 03 does not sync and never counts. A routine no replay reaches gets a headless script first. Until then it
+row. The local 7-hour replay i03 does not sync and never counts. A routine no replay reaches gets a headless script first. Until then it
 stays "bound, unproven" and is not counted in M1.
 
 ---
@@ -423,7 +423,7 @@ stays "bound, unproven" and is not counted in M1.
 | G1 (everscript-vscode) | the C equals the ROM routine on captured and fuzzed entry states, I/O order included | every edit of the C |
 | Replay 01 against MesenCE, every NMI, every byte | the binding changes nothing the game can see, timing included | every binding batch, every commit that changes timing |
 | `SOE_HLE_MUTATE=<name>` | the replay can catch this binding being wrong | once per binding, again when its admission changes |
-| Replays 02, 04, 05, 06 | more of the game | at phase exits |
+| Replays 02, i04, i05, i06 | more of the game | at phase exits |
 | Native against `--interpreted` | compiled code equals the interpreter (the oracle inside snesrecomp) | at phase exits |
 | Save state at launch and mid-game, soft reset | the C keeps no host state outside WRAM and the resume context | at P1, P4 and P5 exits |
 | CDL coverage of the bound C | which bound instructions the replays never ran | in the build report |
@@ -514,5 +514,5 @@ that.
 4. **Q4, where the C lives.** Keep `reconstructed-c/` in everscript-vscode with the import (today), or move it to a
    library repository of its own that both repositories pin, as Lufia2Decomp does? The import keeps this repository
    standalone either way.
-5. **Q5, proof per binding.** Is a binding that only replays 02, 04, 05 or 06 reach "proven", given that replay 01 is the
+5. **Q5, proof per binding.** Is a binding that only replays 02, i04, i05 or i06 reach "proven", given that replay 01 is the
    only mandatory test?

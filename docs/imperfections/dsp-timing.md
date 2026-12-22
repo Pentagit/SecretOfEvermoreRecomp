@@ -10,7 +10,7 @@ silent for 5 samples and clears its ENDX bit; envelopes and noise step on one sh
 
 ## What the recomp did, and what changed
 snesrecomp's DSP (from LakeSnes) computes a whole sample at once at the sample boundary. Found by comparing every
-SPC read of `$F3` with MesenCE's, from SPC cycle 8.19 M of `01-no-inputs-4m.evsmv` on:
+SPC read of `$F3` with MesenCE's, from SPC cycle 8.19 M of `i01-no-inputs-4m.evsmv` on:
 
 | Difference | Effect | Branch |
 |---|---|---|
