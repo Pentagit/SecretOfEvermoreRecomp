@@ -9,7 +9,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: main-${{ github.ref }}
+  # One group per commit: a shared one would drop the commits that wait while another builds.
+  group: main-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
