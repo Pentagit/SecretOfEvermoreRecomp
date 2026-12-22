@@ -34,6 +34,7 @@ Built in (`mods/preloaded/packages/`), all off by default.
 | Adaptive HUD | Moves the HUD to the top, to the screen edges of a wide picture, or hides it | no |
 | 3D maps | Draws rooms as 3D models from the game's own tiles; so far Strong Heart's hut, inside and outside | no |
 | Convenience | *Instant loads* (black screens and music uploads take no time), *run without mashing* (with the Jaguar Ring), *hold to talk* through text boxes | loads no, run and talk yes |
+| God mode | The Atlas glitch with its invincibility, all alchemy, weapons, items and money, level 99; each part can be switched off | yes |
 | Practice hotkeys | Start + a direction: no clip, the Atlas glitch, all items, weapon levels 3 | yes |
 | Debug overlay | Draws collision, grass, triggers, map objects, characters and their strikes over the game, as everscript-vscode's map editor does | no |
 | Combat RNG | Shows every dice roll of a fight over the character it lands on: hit chance, misses, damage range, knockback | no |

@@ -35,6 +35,7 @@
 #include "snes/snes.h"
 #include "soe_ws_alive.h"
 #include "soe_cheats.h"
+#include "soe_god_mode.h"
 #include "soe_combat_rng.h"
 #include "soe_convenience.h"
 
@@ -1419,6 +1420,7 @@ RecompReturn HleFieldTickFreeBegin(CpuState *cpu) {
     stats_init();
     SoeCheatsFieldFrame();   /* the practice hotkeys (src/soe_cheats.c); nothing while that mod is off */
     SoeRunFieldFrame();      /* run without mashing (src/soe_convenience.c); likewise */
+    SoeGodModeFieldFrame();  /* God mode (src/soe_god_mode.c); likewise */
     SoeAliveFrame((uint16_t)(g_ram[(uint16_t)(cpu->D + 0x59)] | g_ram[(uint16_t)(cpu->D + 0x5A)] << 8),
                   (uint16_t)(g_ram[(uint16_t)(cpu->D + 0x5B)] | g_ram[(uint16_t)(cpu->D + 0x5C)] << 8));
     if (SoeAliveFreeTime()) { soe_frame_driver_free_time(true); s_bind[FREE_BEGIN].c++; }

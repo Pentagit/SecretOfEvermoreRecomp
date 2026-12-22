@@ -1,0 +1,16 @@
+# After replay 02 (the flowers): the party at its top walks, strikes, opens a ring menu and leaves it (docs/mods/god-mode.md).
+wait 60
+press left 30
+press b 3             # strike
+wait 60
+press right 30
+press b 3
+wait 60
+press y 3             # a ring menu
+wait 60
+press up 3            # its next ring
+wait 40
+press right 3
+wait 40
+press y 3
+wait 120

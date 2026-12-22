@@ -6,6 +6,7 @@ mod (this folder); the skill `mods` (`.agents/skills/mods/SKILL.md`) is how to m
 | Mod | Recomp package (`mods/preloaded/packages/`) | Changes the game | MesenCE counterpart (`mods/mesen/`) | Same? | Page |
 |---|---|---|---|---|---|
 | Practice hotkeys | `soe.practice.cheats` 1.0.0, plugin `soe.cheats` | yes | `soe.practice.cheats.lua` | **same** (2026-11-10, replay 02 + every hotkey) | [cheats.md](cheats.md) |
+| God mode | `soe.practice.god_mode` 1.0.0, plugin `soe.god_mode` | yes | `soe.practice.god_mode.lua` | **same** (2026-12-22, replay 02 + strikes and a ring menu) | [god-mode.md](god-mode.md) |
 | Debug overlay | `soe.debug.overlay` 1.0.0, plugin `soe.debug.overlay` | no | none: presentation only, no guest state to compare | — | [debug-overlay.md](debug-overlay.md) |
 | Combat RNG | `soe.debug.combat_rng` 1.0.0, plugin `soe.combat_rng` | no | none: presentation only, no guest state to compare | — | [combat-rng.md](combat-rng.md) |
 | Adaptive HUD | `soe.enhancement.hud` 1.0.0, plugin `soe.hud` | no | none: presentation only, no guest state to compare; MesenCE cannot take a layer out of its picture | — | [hud.md](hud.md) |
@@ -46,7 +47,10 @@ node tools/mods/replay.mts tools/compare/replays/02-new-game-to-flowers.mmo tool
 The first run must report no difference to its end. The second, the plugin off against the recorded MesenCE run, must
 part at the first frame the mod acts: otherwise the input never reached it and the first result proves nothing.
 `<KNOB>` is the mod's environment switch (`SOE_CHEATS`): `1` turns it on with its options' defaults without the
-launcher, `0` off; the run must not depend on the launcher's shared `state.toml`. Replay 02 takes about 7 minutes (MesenCE 1.5, the recomp the rest), the control one.
+launcher, `0` off; the run must not depend on the launcher's shared `state.toml`:
+with `--mesen-lua` the recomp keeps the mods beside its executable, so give it an isolated copy
+(`recomp:<copy>/game=<rom>`) whose own `state.toml` has only this mod (widescreen *alive* in the player's selection
+parted the runs at NMI 420, 2026-12-22). Replay 02 takes about 7 minutes (MesenCE 1.5, the recomp the rest), the control one.
 The NMI counter runs behind the movie's frames (no NMI during loads): input appended after replay 02's 23,756 frames acts
 near key 23,000, inside the keys the stored 02 run also covers.
 

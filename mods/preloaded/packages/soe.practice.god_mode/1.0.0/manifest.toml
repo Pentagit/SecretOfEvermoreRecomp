@@ -1,0 +1,89 @@
+format_version = 1
+id = "soe.practice.god_mode"
+version = "1.0.0"
+name = "God mode"
+author = "r-bin"
+description = "The Atlas glitch with its invincibility, all alchemy, all weapons, all items and money, level 99. Works by itself from the first step in the field; each part can be switched off. Changes the game, and saving keeps what it gave."
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "secretofevermore-usa"
+rom_sha256 = "17c864a76d498feb6479eee8e7d6807b951c66225033228622bb66754baab1db"
+
+[[feature]]
+id = "god_mode"
+name = "God mode"
+description = "Everything at its top, for the Boy and the Dog, on a new game or a loaded save. What it gives stays in the save when you save: use a slot you can spare (src/soe_god_mode.c)."
+group = "Cheats"
+default_enabled = false
+
+[[option]]
+feature = "god_mode"
+id = "atlas"
+label = "Atlas glitch"
+description = "Overflowing attack and defence for the Boy and the Dog. The real glitch hits for 1 when an attack is fully charged and for 999 only below that; Strong hits hard at every charge."
+type = "choice"
+default = "strong"
+[[option.choice]]
+value = "strong"
+label = "Strong at every charge"
+[[option.choice]]
+value = "glitch"
+label = "Exactly as the glitch"
+[[option.choice]]
+value = "off"
+label = "Off"
+
+[[option]]
+feature = "god_mode"
+id = "invincible"
+label = "Atlas invincibility"
+description = "Nothing hurts the Boy and the Dog: the protection the same glitch leaves on."
+type = "boolean"
+default = true
+
+[[option]]
+feature = "god_mode"
+id = "alchemy"
+label = "All alchemy"
+description = "All 35 formulas known at level 9, ingredients never run out, and empty places on the alchemy ring are filled."
+type = "boolean"
+default = true
+
+[[option]]
+feature = "god_mode"
+id = "weapons"
+label = "All weapons"
+description = "Every weapon owned at level 3, bazooka ammunition never runs out, the Dog's attack at level 3."
+type = "boolean"
+default = true
+
+[[option]]
+feature = "god_mode"
+id = "items"
+label = "All items and money"
+description = "Every charm, armour piece, consumable and trade good at its most, and at least 666,666 of each money. The six key items are left to the story."
+type = "boolean"
+default = true
+
+[[option]]
+feature = "god_mode"
+id = "level"
+label = "Level 99"
+description = "The Boy and the Dog go to level 99 with full HP."
+type = "boolean"
+default = true
+
+[[option]]
+feature = "god_mode"
+id = "noclip"
+label = "No clip"
+description = "Walk through walls. Exits and scenes can be missed this way."
+type = "boolean"
+default = false
+
+[[plugin]]
+feature = "god_mode"
+id = "soe.god_mode"
