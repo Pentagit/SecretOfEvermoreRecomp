@@ -45,7 +45,8 @@ internal registers, the SPC700, its timers and the per-clock S-DSP, whose state 
 ## Open
 - Not every state starts exactly. Of 31 checkpoints of `04-complete-run` (2026-12-22) all 17 taken at H=8 or later with
   `spc.opStep` 0 or 1 and `spc.opSubStep` up to 2 did; of the other 14, 8 parted within their first keys: the SPC700 at its
-  operation step (`opStep` 3) or late in addressing (`opSubStep` 3), sound first, and two in the idle loop at H=0 and 2
-  (NMI 180,000 and 220,000, cause not looked for). `tools/compare/checkpoints.mts` passes such frames over; MesenCE's own
-  states and movies can sit there.
+  operation step (`opStep` 3) or late in addressing (`opSubStep` 3), sound first, and two on the idle loop's branch `$80:8592` (NMI
+  180,000 and 220,000). A third there, at H=10, showed why: the loader takes the NMI before that branch, MesenCE after it, so the
+  interrupted address (WRAM `$1FEE`) differs. `tools/compare/checkpoints.mts` passes all such frames over; MesenCE's own states
+  and movies can sit there.
 - MesenCE's PPU1/PPU2 open bus and mid-line PPU state are not taken over: nothing has needed them at line 225.

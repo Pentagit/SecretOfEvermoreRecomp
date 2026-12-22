@@ -31,10 +31,13 @@ export function inputFrom(pads: Uint16Array, frame: number): string {
 // script saves CANDIDATES frames in a row (Lua does not see the SPC700's step) and the first that starts exactly is kept.
 const CANDIDATES = 12;
 
+const IDLE_LOOP_END = 0x808592;   // the idle loop's branch back: the loader takes the NMI before it, MesenCE after
+
 /** A state the recomp starts from exactly: past the line's start, the SPC700 not late in an opcode. */
 export function startsExactly(state: Buffer): boolean {
     const fields = stateFields(inflateState(state));
     const low = (name: string) => fields.get(name)![0];
+    if ((low('cpu.k') << 16 | fields.get('cpu.pc')!.readUInt16LE(0)) === IDLE_LOOP_END) return false;
     return fields.get('memoryManager.hClock')!.readUInt16LE(0) >= 8 && low('spc.opStep') <= 1 && low('spc.opSubStep') <= 2;
 }
 
