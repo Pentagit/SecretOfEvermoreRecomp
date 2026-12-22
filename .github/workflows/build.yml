@@ -91,6 +91,14 @@ jobs:
       - name: Fetch build tools
         run: |
           set -uo pipefail
+          if ! command -v unzip >/dev/null; then
+            # Windows runners have none, and fetch_toolchain.sh then tries GNU tar, which reads no zip
+            # (docs/snesrecomp-bugs/fetch-toolchain-unzip.md). It calls: unzip -q <zip> -d <dir>
+            mkdir -p "$RUNNER_TEMP/shim"
+            printf '#!/usr/bin/env bash\nexec 7z x -y -bso0 -bsp0 "-o$4" "$2"\n' > "$RUNNER_TEMP/shim/unzip"
+            chmod +x "$RUNNER_TEMP/shim/unzip"
+            export PATH="$RUNNER_TEMP/shim:$PATH"
+          fi
           for try in 1 2; do
             if bash snesrecomp/tools/ci/fetch_toolchain.sh --artifact "${{ matrix.artifact }}" --tag "$TOOLCHAIN_TAG" 2>&1 | tee fetch.log; then exit 0; fi
             tail -n 4 fetch.log | sed "s/^/::warning::try $try: /"

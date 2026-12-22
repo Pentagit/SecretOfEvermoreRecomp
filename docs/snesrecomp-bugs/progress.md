@@ -14,6 +14,7 @@ Framework: plain upstream main `7ef57e08` (2026-12-22, includes #450 with our #4
 | [getenv-per-interpreter-entry.md](getenv-per-interpreter-entry.md) | speed | not needed | no | not raised | PR, one line |
 | [hash-key-in-config.md](hash-key-in-config.md) | bug | no | no | not raised | PR |
 | [aot-io-dma-grant.md](aot-io-dma-grant.md) | contract | yes, stays | no | not raised | ask first |
+| [fetch-toolchain-unzip.md](fetch-toolchain-unzip.md) | CI tooling | yes, in `build.yml` | no | not raised | PR |
 | [dma-refresh-nmi.md](dma-refresh-nmi.md) | bug | removed | — | **fixed on main** (`dc473ae0`) | done |
 
 The written fixes are commits of the local snesrecomp branch `round4/mesen-parity` on `7ef57e08`; nothing is pushed.
