@@ -23,7 +23,7 @@ end are background, dated and not kept current.
 | [todo/release-0.1.1.md](todo/release-0.1.1.md) | What the inspection of 0.1.0 found, to settle for 0.1.1 |
 | [todo/5gb.md](todo/5gb.md) | A small pack that plays at once instead of building for 20 minutes in 5 GB: why it is so today, what replaces it, the steps |
 | [todo/compare-cache.md](todo/compare-cache.md) | A MesenCE hash cache, compares every N seconds, frame-by-frame brackets and save states: least CPU per test |
-| [framework.md](framework.md) | The snesrecomp submodule and our patch: how to move to a new upstream state |
+| [framework.md](framework.md) | The snesrecomp submodule, taken as it is: how to move to a new upstream state |
 | [pr/README.md](pr/README.md) | Each framework change as an upstream pull request: tracker, texts, what each needs, how to reproduce it |
 | [debugging.md](debugging.md) | Narrowing a bug: execution modes, dumps, scripts, seed bisection |
 | [headless-exploration.md](headless-exploration.md) | Driving the game from a script: into a save, moving, fighting, finding the frame of a glitch |

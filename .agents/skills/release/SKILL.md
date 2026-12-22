@@ -1,7 +1,6 @@
 ---
 name: release
-description: Use when the owner asks to release a version, or to prepare, test, publish or repair one: the release/X.Y.Z branch, moving to snesrecomp's main, every test on that commit, main and the GitHub release, merging back.
-applyTo: "**"
+description: Release a version of the recomp. Use when the owner asks to prepare, test, publish, hotfix or repair a release.
 ---
 
 # Skill: release
@@ -25,8 +24,8 @@ Done when the pin is upstream's main, or the reason it is not is written down.
 
 ## 3. Every test, on the commit to release
 
-A fix restarts this step. `<rom>` is the USA ROM. Long runs go under everscript-vscode's governor
-(`node <everscript-vscode>/tools/heat/govern.mts -- <cmd>`); one compare per build folder at a time, so copy `build/` to run two.
+A fix restarts this step. `<rom>` is the USA ROM. Long runs are governed (AGENTS.md); one compare per build folder at a time, so copy
+`build/` to run two.
 
 1. `bash tools/regen.sh --rom <rom>`, build, `ctest --test-dir build --output-on-failure`. Regenerate even if `src/gen/` exists: one
    older than the framework proves nothing.

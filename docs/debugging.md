@@ -1,85 +1,27 @@
-# Debugging the Recomp: Emulators, Modes, and Comparison
+# Debugging the Recomp: Modes, Dumps and Bisection
 
-How to systematically debug visual glitches, state divergence, and logic errors in the
-Secret of Evermore static recompilation (`build/SecretOfEvermoreSNESRecomp`).
-
----
-
-## 1. The 5-Step Debugging Methodology
-
-When an anomaly occurs in the recompiled game:
-
-```text
- 1. Reproduce Headless  ──►  Run via scripted inputs (eliminate human timing jitter)
-           │
-           ▼
- 2. Reference Run       ──►  Play the same input on MesenCE (tools/compare)
-           │
-           ▼
- 3. Native vs Interp    ──►  Rebuild without seeds; run purely in snesrecomp interpreter
-           │
-           ├─► Bug still present  ──► Framework / PPU / APU / Game RTL bug
-           │
-           └─► Bug disappears     ──► Our CDL seeds / generated C caused the issue
-                     │
-                     ▼
- 4. Subsystem Dumps     ──►  Diff VRAM, OAM, CGRAM, PPU registers, PPU-write logs
-                     │
-                     ▼
- 5. Seed Bisection      ──►  Bisect bank configs and directive lines to isolate the exact fault
-```
+The commands and techniques behind the skill [`recomp-debugging`](../.agents/skills/recomp-debugging/SKILL.md), which has the order of
+work and the table from symptom to culprit. Which emulator decides what: [reference-emulators.md](reference-emulators.md).
 
 ---
 
-## 2. Emulators We Have Access To
+## 2. The Built Game (`build/SecretOfEvermoreSNESRecomp`)
 
-Which one we trust for what, and the rules for comparing: [reference-emulators.md](reference-emulators.md).
-**Only MesenCE is the reference for WRAM comparisons; snes9x is never treated as accurate.**
-
-### 2.1 snes9x 2005 (optional, in everscript-vscode)
-- **Where:** everscript-vscode's embedded core (`src/core/emulator/core/snes9x2005-wasm-vanilla/` there), headless in node.
-- **Use:** fast (about 10,000 frames/s), write breakpoints: finding where to look and who writes an address.
-- **Limitation:** not cycle-accurate; drifts in loops with NMI off. **Not trusted:** a probe, never the reference.
-
-### 2.2 MesenCE (the Reference: WRAM Comparison & Interactive Debugger)
-- **Version:** the 2.2.1 release ([testing.md](testing.md), "The reference").
-- **Labels (optional):** everscript-vscode's export writes `rom.cdl` and `labels.mlb` (our function and WRAM names) to its
-  `out/recomp/asar/mesen/`, for MesenCE's debugger.
-- **Capabilities:**
-  - Cycle-accurate PPU and APU emulation.
-  - Interactive trace logger, event viewer, and PPU tile/sprite viewer.
-  - Headless: `Mesen --testRunner <script.lua> <rom>` with Lua memory access ([reference-emulators.md](reference-emulators.md)).
-  - The reference the recomp's WRAM must match; ares (by hand) settles the rare dispute.
-
-### 2.3 snesrecomp Desktop Host (The Recompiled Executable)
-- **Path:** `build/SecretOfEvermoreSNESRecomp`
-- **Interactive Controls:**
-  - `Shift+F1`...`F10`: Save state to slot.
-  - `F1`...`F10`: Load state from slot.
-  - `Tab`: Fast-forward / Turbo.
-  - `r`: Toggle between legacy and optimized PPU renderers at runtime.
-  - `Ctrl+R`: Soft reset.
-- **Headless Script Interface:**
-  Pass `--no-launcher --script <script.txt> <rom_path>` to execute automated batch runs without a UI window.
+- Keys: `Shift+F1`...`F10` save a state, `F1`...`F10` load it, `Tab` turbo, `r` switches between the legacy and the optimized
+  renderer, `Ctrl+R` soft reset.
+- Headless: `--no-launcher --script <script.txt> <rom_path>` runs a script without a window (§5).
 
 ---
 
 ## 3. Modes We Can Run snesrecomp In
 
-snesrecomp can be configured to run in multiple diagnostic modes to isolate faults:
+### 3.1 Native (Full Seeds)
+- What `tools/regen.sh --rom <rom>` generates: the code the seeds reach as C in `src/gen/*.c`. The rest runs in snesrecomp's interpreter.
 
-### 3.1 Native Recompiled Mode (Full Seeds)
-- Generated with `tools/regen.sh --cfg-roots --rom <rom>`.
-- Translates all verified CDL roots into native C functions (`src/gen/*.c`).
-- Unresolved branches and indirect dispatches fall back to `interp_tier_dispatch_tail`.
-- **Target state:** Maximum execution speed (~400+ FPS), full C call graph.
-
-### 3.2 Interpreter-Only / LLE Fallback Mode (Zero Seeds)
-- Remove `bank8x/9x.cfg` and run `tools/regen.sh` without `--cfg-roots`.
-- Everything executes through snesrecomp's internal 65816 interpreter.
-- **Diagnostic Power:**
-  - **If a bug persists here:** It is a framework bug (PPU rasterizer, APU synchronization, interrupt timing, or Game RTL glue). It cannot be caused by our CDL seeds or generated C.
-  - **If the bug vanishes here:** The framework is innocent; a specific `func` or `indirect_dispatch` directive generated incorrect native C.
+### 3.2 Zero Seeds
+- Move `recomp/bank8x.cfg` and `bank9x.cfg` aside, regenerate and build, best as a variant ([testing.md](testing.md), "Variants").
+- **A bug that persists** is not in our seeds: framework, glue or bound C. **A bug that vanishes** comes from a `func` or
+  `indirect_dispatch` line, or from the C generated from it: bisect (§6).
 
 ### 3.3 Renderer Modes
 - **Optimized PPU (`g_config.new_renderer = true`):** Multithreaded scanline renderer supporting BG Modes 0–3. Fast, but crashes/glitches on Mode 4 (character-name screen).
@@ -136,7 +78,7 @@ step-on triggers, fighting and narrowing a glitch down to its frame:
 **[headless-exploration.md](headless-exploration.md)**.
 
 ### 5.2 Analyzing Dump Artifacts
-When `dump <tag>` is executed with `SNESRECOMP_DUMP_DIR=/path/to/dumps`, six files are emitted:
+`dump <tag>` with `SNESRECOMP_DUMP_DIR=/path/to/dumps` writes these files, and `sram.bin`, `info.json`:
 
 | Dump File | Contents | What to Look For |
 |---|---|---|
@@ -145,6 +87,8 @@ When `dump <tag>` is executed with `SNESRECOMP_DUMP_DIR=/path/to/dumps`, six fil
 | `<tag>.cgram.bin` | 512 bytes (CGRAM palettes) | Check for palette corruption or black screen fades |
 | `<tag>.oam.bin` | 544 bytes (OAM sprite table) | Inspect sprite X/Y coordinates, tile IDs, and priority bits |
 | `<tag>.regs.json` | PPU register state | Check BG mode (`$2105`), screen display (`$2100`), OBSEL (`$2101`) |
+| `<tag>.fb.bmp` | The picture | Look at it (`sips -s format png` converts) |
+| `<tag>.dma.tsv`, `<tag>.apu.tsv` | DMA and sound-port traces | Which transfer or handshake came when |
 | `<tag>.ppuw.tsv` | Complete register write trace | Full log of every PPU write with exact frame and scanline number |
 
 ### 5.3 Same Script on snes9x (everscript-vscode's `tools/recomp/s9x-run.js`)

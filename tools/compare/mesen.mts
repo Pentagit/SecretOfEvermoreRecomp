@@ -1,5 +1,5 @@
 // The MesenCE backend: Mesen run headless from a generated Lua testrunner script.
-// Mesen is the cycle-accurate reference emulator for WRAM comparisons (reference-emulators skill).
+// Mesen is the cycle-accurate reference emulator for WRAM comparisons (docs/reference-emulators.md).
 // Keys are aligned on the NMI frame counter $7E0100 when mixed with the recomp, or frame numbers.
 import { mkdtempSync, writeFileSync, rmSync, existsSync, symlinkSync, readFileSync, statSync, mkdirSync, renameSync, linkSync, copyFileSync, utimesSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
@@ -481,7 +481,7 @@ export function runMesen(job: MesenJob, onCp: (key: number, crcs: Crcs) => void)
         child.on('close', code => {
             rmSync(dir, { recursive: true, force: true });
             iso.cleanup();
-            // Mesen testrunner can exit 255 even on emu.stop(0) (reference-emulators skill trap), and its --timeout
+            // Mesen testrunner can exit 255 even on emu.stop(0) (docs/reference-emulators.md), and its --timeout
             // ends a run with 255 too: a run that neither reached its target key nor was killed here failed.
             if (luaErrors.length) {
                 reject(new Error(`MesenCE's Lua failed (${luaErrors.length}x), the run is incomplete: ${luaErrors[0]}`));

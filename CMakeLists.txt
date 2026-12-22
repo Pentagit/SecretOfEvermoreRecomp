@@ -169,6 +169,8 @@ if(SOE_NODE)
     add_test(NAME import_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/import.test.mts)
     add_test(NAME renderer_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/renderer.test.mts)
     add_test(NAME release_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/release.test.mts)
+    # AGENTS.md and .agents/: loadable, small, and every path and switch they name exists
+    add_test(NAME ai_context COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/ai-context.test.mts)
     # the generated bindings (src/soe_leaves.*, the hle block) match recomp/bindings.txt and the imported manifest
     add_test(NAME bindings_generated COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tools/bindings.mts --check)
 endif()

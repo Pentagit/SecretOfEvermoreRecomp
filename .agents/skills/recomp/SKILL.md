@@ -1,65 +1,52 @@
 ---
 name: recomp
-description: Use when building, running or testing the Secret of Evermore recompilation: regen and build, the tests and replays, the seeds from everscript-vscode, our glue, the framework patch, headless runs.
-applyTo: "**"
+description: Build and run the Secret of Evermore recompilation. Use to regenerate the C from the ROM, build, run ctest, import seeds or bound C from everscript-vscode, build a variant, or run the game headless.
 ---
 
-# Skill: the SoE recomp
+# Skill: build and run the recomp
 
-Docs: `docs/README.md` (map), `setup.md` (build, new seeds), `testing.md` (tests, replays, MesenCE), `game-rtl.md` (our
-glue), `headless-exploration.md` (driving the game from a script), `debugging.md` (modes, dumps, bisection),
-`bugs-and-todos.md` (each solved bug with its lesson: read it before a new hunt, the same failure classes repeat).
-
-## Commands
+## Build
 
 ```sh
-bash tools/regen.sh --rom <rom>                      # ROM -> src/gen/ (~2-3 min); the log says `29 bank(s) emitted` (2026-12-05)
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOE_TEST_ROM=<rom> && cmake --build build -j
-ctest --test-dir build --output-on-failure           # ~3 min: tool tests, generated bindings, reset, save state, 01 and 02 (plain, widescreen)
+bash tools/regen.sh --rom <rom>                 # ROM -> src/gen/, 2-3 min (16 s when the analysis is cached)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOE_TEST_ROM=<rom>
+cmake --build build -j
+ctest --test-dir build --output-on-failure      # about 3 min, most of it replay 02
 ```
 
-- Headless: `build/SecretOfEvermoreSNESRecomp --no-launcher --script s.txt <rom>` with `SNESRECOMP_DUMP_DIR`. Copy `build/`
-  to a scratch folder before experimenting: `saves/`, `config.ini` belong to the user.
-- `regen.sh` generates with the switches in `recomp/generate.toml` (timing, compiled resume; the player's launcher reads the same file, so never put one into the script) and deletes its
-  output folder first. Compare switches in a variant beside the normal build (`--out-dir`, docs/testing.md Variants).
-- New seeds, bound C, names: `npm run recomp` in an everscript-vscode checkout (writes nothing here), then
-  `node tools/import.mts --from <checkout>` (it also regenerates the generic bindings from `recomp/bindings.txt`; a changed
-  `hle` block needs one more export and import before the regen). Nothing else reads another checkout. Binding: skill `c-bindings`.
-- No `timeout` on macOS: bound a long run with `perl -e 'alarm 900; exec @ARGV' <command>`.
+What to repeat after a change:
 
-## Which replays to run
+| Changed | Repeat |
+|---|---|
+| `src/`, `src/bound-c/` | build |
+| anything in `recomp/`, the framework pin | regen, build |
+| `recomp/bindings.txt` | skill `c-bindings`: its import runs twice |
+| `<everscript>` seeds, names, C | the import below, regen, build |
 
-The committed replays are MesenCE movies from power-on (`tools/compare/replays/`, testing.md):
-- **`01-no-inputs-1-loop.mmo` is mandatory** for every change: `ctest` (against the stored run), and against MesenCE itself
-  before committing a timing change (`compare.mts mesen recomp ... --verbose`, about 2 minutes). Native against
-  interpreted needs no MesenCE: `tools/compare/probes/native-vs-interp.mts`.
-- `02-new-game-to-flowers.mmo` runs in `ctest` too; against MesenCE it takes about 5 minutes. Run it before a commit that
-  touches input, the field or sound.
-- Replays in `replays/local/` are extra: run them when it costs nothing, from a copy of the executable, and never block a
-  commit on them. A full-game recording does not sync: never use it for parity or native share.
-- A replay becomes mandatory only once it is known to contain one specific action, and then for changes to that action.
-- **Replays run vanilla:** WRAM and picture are compared with no mod active unless the user asks. A mod that changes the
-  game (above all *Widescreen (experimental)*, which changes how enemies sleep, spawn and aggro; the practice hotkeys) never
-  has to match a replay. The game reads the launcher's shared `build/mods/preloaded/state.toml`, and the kill switches
-  (`SOE_WS_ALIVE=0 SOE_CHEATS=0`) do not cover the HUD or the debug overlay, which draw into the picture. So
-  `tools/compare/recomp.mts` runs a hard-linked copy with no mod catalog (`out/compare/vanilla/`) unless a run passes
-  `--mods` or `--mesen-lua`. Trap (2026-11-10): with the HUD on top, replay 01's picture parted at 1227 even with `--fade`.
+Generation switches live only in `recomp/generate.toml`, because the player's launcher reads that file and not `regen.sh`. To try
+other switches, build a variant beside the normal one (docs/testing.md "Variants"). Setup errors: docs/setup.md §5.
 
-## Ownership
+## Import from everscript-vscode
 
-- Ours: `src/` (but `src/gen/`, `src/bound-c/` and the generated `src/soe_leaves.*`), `tools/`, `tests/`, `docs/`,
-  `recomp/bindings.txt`, `recomp/seed-exclusions.txt` (but its generated `hle` block),
-  `recomp/symbols.toml`, `framework/snesrecomp.patch`.
-- Imported, never edited here: `recomp/bank8x..9x.cfg`, the data-region block of `recomp/bank00.cfg`, `src/bound-c/`.
-- `snesrecomp/` is upstream plus `framework/snesrecomp.patch`; to change the patch, work on a framework branch and
-  regenerate the patch (`docs/framework.md`). `docs/pr/` holds each change as an upstream PR.
-- `src/gen/` is derived from the ROM: never commit it. No ROM bytes, dumps or screenshots in git.
+```sh
+(cd <everscript> && npm run recomp)             # exports to its out/recomp/, writes nothing here
+node tools/import.mts --from <everscript>
+```
 
-## Bugs
+A routine the compiler gets wrong is excluded with a line in `recomp/seed-exclusions.txt`, which the export reads (docs/setup.md §4).
 
-Reproducing, comparing, classifying and fixing a recomp bug: **`recomp-debugging` skill**.
+## Run headless
 
-## Finishing
+`build/` holds the player's `saves/`, `config.ini`, `keybinds.ini` and mod selection
+(`build/mods/preloaded/state.toml`), and they may be playing. Copy it to a scratch folder and run the copy:
 
-The bug with its lesson in `docs/bugs-and-todos.md`, a difference from MesenCE in `docs/imperfections/`; game facts go to
-everscript-vscode's knowledge entries. Work on `develop`; `main` only takes releases. Commit only your files, by path.
+```sh
+SNESRECOMP_DUMP_DIR=<dir> ./SecretOfEvermoreSNESRecomp --no-launcher --script s.txt <rom>
+```
+
+- Script commands: docs/debugging.md §5.1. Reaching a room, a fight or a save: docs/headless-exploration.md.
+- For a walking test, turn on God mode's no-clip and invincibility in the copy's mod selection.
+- No display or audio device: `SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=disk SDL_AUDIO_DISK_OUTPUT_FILE=/dev/null`.
+- macOS has no `timeout`: `perl -e 'alarm 900; exec @ARGV' <command>`.
+
+Done when the test that rule 5 of `AGENTS.md` asks for passes; which one, and at what cost: skill `replay-testing`.

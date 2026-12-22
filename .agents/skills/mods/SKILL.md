@@ -1,7 +1,6 @@
 ---
 name: mods
-description: Use when making, changing or reviewing a mod: a .snesmod package with its trusted plugin, its MesenCE Lua twin, the parity check between them, packing, the docs/mods page.
-applyTo: "**"
+description: Make, change or review a mod. Use for a .snesmod package, its trusted C plugin, its MesenCE Lua twin, the parity check between the two, packing, or a page in docs/mods.
 ---
 
 # Skill: mods and their MesenCE twins
@@ -35,19 +34,17 @@ commands, the page template) and the table of every mod; read it and the mod's p
    a control that never parts means the input missed the mod.
 5. **Pack.** `node tools/mods/pack.mts <id>`, then `python3 -I -m zipfile -t out/mods/<id>-<version>.snesmod`.
 6. **Page and table.** `docs/mods/<mod>.md` from the template, a dated row per check with its numbers; the README row's
-   *Same?* says the parity result or why there is no twin. `ctest` green (8 tests), `docs/README.md` links the folder.
+   *Same?* says the parity result or why there is no twin. `ctest` green.
 
 ## Traps
 
-- **Replays are vanilla.** A mod that changes the game is never matched against a replay; replays and their MesenCE runs
-  compare WRAM and picture with no mod active unless the user asks. The parity check above is the one exception: the mod
-  on both sides, input written for it (`--mesen-lua` keeps the mods on). Otherwise `tools/compare` runs a copy with no mod
-  catalog, so a new mod needs nothing there; one that changes the game still gets its `=0` in `tests/replay_recorded.sh`.
+- **Replays are vanilla** (skill `replay-testing`): never match a mod that changes the game against one. The parity check is the one
+  exception, with the mod on both sides and input written for it (`--mesen-lua` keeps the mods on).
 - `build/mods/preloaded/state.toml` is the player's selection, shared by every run of `build/`: test from a copy of the
   build with its own `state.toml`, or through the `SOE_<NAME>` switch; never edit the player's.
 - The NMI counter (compare's key) runs behind the movie's frames: no NMI during loads. Input appended after replay 02's
   23,756 frames acts near key 23,000.
-- MesenCE `--testrunner` Lua has no `io`; exec callbacks see one bank (`$8E:E45C`, not `$0E:E45C`).
+- MesenCE exec callbacks see one bank: register `$8E:E45C`, not `$0E:E45C`.
 - Lua `emu.write` and the plugin's C both cost no emulated cycles; a twin that waits for `endFrame` instead of the hook
   writes at another moment and parts.
 - Hook inside the game's tick through an existing `hle` entry (`src/soe_bindings.c`); a new one is a

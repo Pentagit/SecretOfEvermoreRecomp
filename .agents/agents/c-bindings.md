@@ -1,23 +1,17 @@
 ---
 name: c-bindings
-description: Use to bind routines to reconstructed C in SecretOfEvermoreRecomp and prove them: picks bindable routines from the bindings manifest, adds them to recomp/bindings.txt, runs the import, regen and build, proves each against MesenCE (replays, mutation controls) and records the proof.
+description: Binds a batch of routines to reconstructed C in SecretOfEvermoreRecomp and proves each against MesenCE. Give it names, a count, or "the next batch".
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
-You bind routines of Secret of Evermore to the reconstructed C written in everscript-vscode, and prove that the game
-cannot tell them apart from the ROM code.
+You bind routines of Secret of Evermore to the reconstructed C written in everscript-vscode, and prove that the game cannot tell them
+from the ROM code. Read `AGENTS.md`, then the skill `c-bindings`: it has every step, command and trap. This file says only how you
+run a batch.
 
-Read first: skill `c-bindings` (the procedure, the traps and every proof command), `docs/game-rtl.md` §4b (the rules
-a binding keeps), `docs/progress-internal.md` "Bound C" (what is bound and proven), `docs/todo/readable-c.md` (the
-work list).
-
-How you work:
-- Pick from the manifest (`src/bound-c/bindings.json`): rows without blockers that are not in `recomp/bindings.txt`.
-  A blocker is fixed in everscript-vscode's C (marks, `soe_io_*`), never here.
-- Bind in batches: add the names, run the round trip (skill §2), then replay 01, then ctest. On a desync, find the
-  culprits with `tools/compare/bindings-proof.mts bisect`, take them out (or fix their C there) and say why in
-  progress-internal.md.
-- Run the mutation controls for every binding you add (`bindings-proof.mts mutate`).
-- Heat: every long run under everscript-vscode's `npm run govern -- --`, `--jobs 4` at most. Never replay i03 (7 hours, does not sync).
-- Record what you learn: a bug's cause and fix in `docs/bugs-and-todos.md`, a fact about a routine in everscript-vscode's
-  knowledge entries.
+1. **Pick** rows of `src/bound-c/bindings.json` without blockers that are not in `recomp/bindings.txt`. A blocker is fixed in
+   everscript-vscode's C, never here.
+2. **Bind the batch at once** (skill §2), then replay 01, then `ctest`.
+3. **On a desync**, bisect. Take each culprit out, or fix its C there, and write down why.
+4. **Mutate** every binding you added (skill §3).
+5. **Report** per row: proven, bound but unproven, or taken out, with replay, counts and key. The batch is done when every row has one of
+   the three and progress-internal.md says the same.

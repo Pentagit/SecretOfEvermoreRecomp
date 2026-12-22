@@ -114,7 +114,7 @@ Solved on 2026-12-05, in the glue, with no framework change: C calls ROM code (`
 | One hand-written helper per binding | the glue, not the C, is the cost of each binding | `src/soe_bindings.c` |
 | Admission is all or nothing per call | a long routine runs as C only if it fits a slice; the raycast had to be split into steps | [game-rtl.md](game-rtl.md) §4b |
 | The first instruction at a deadline is interpreted | the largest interpreted item left (about 0.2 M of 0.3 M on 01) | [roadmap.md](roadmap.md) §6 |
-| Only replay 01 is a mandatory proof | a routine replay 01 never calls cannot be proven by the usual loop | AGENTS.md rule 5, `c-bindings` skill §4 |
+| Only replay 01 is a mandatory proof | a routine replay 01 never calls cannot be proven by the usual loop | AGENTS.md rule 5, `c-bindings` skill §3 |
 
 ---
 
@@ -405,7 +405,7 @@ one. P2 and P3 run side by side.
 | 7. Prove in the game | here | `SOE_HLE_STATS=1` (C path ran), replay 01 against MesenCE, `SOE_HLE_MUTATE=<name>` caught | replay 01 |
 | 8. Record | here | a row in progress-internal.md, "Bound C"; game-rtl §4b's table | — |
 
-**Batching.** Steps 3–5 run in parallel in the `c-binding` worktree (AGENTS.md rule 8) or by the `c-bindings` and
+**Batching.** Steps 3–5 run in parallel in the `c-binding` worktree (`c-bindings` skill §4) or by the `c-bindings` and
 `decomp-curator` personas. Step 7 runs once per batch, and a failing batch is bisected. Mutation controls are one run
 each, at most four in parallel, under `npm run govern`.
 

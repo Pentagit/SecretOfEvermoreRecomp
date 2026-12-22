@@ -111,3 +111,10 @@ latch logs (`SNESRECOMP_DMA_LOG`, `SNESRECOMP_HV_LOG`, `SNESRECOMP_PPU_READ_LOG`
   key list: a MesenCE hash cache that ended at key 9406 hid the attract replay's parting at 9866.
 - "99 %" bytes equal and "identical keys" are different measures: one differing byte (an RNG seed) makes every later
   key differ.
+- The interpreter reaches registers and APU ports at an instruction's *start* clock (it adds the clocks after running it); MesenCE
+  samples 2 clocks into the access cycle (+20 for an absolute `LDA`/`BIT`/`CMP`).
+- MesenCE SPC callbacks need `emu.cpuType.spc, emu.memType.spcMemory`, and their `masterClock` is frozen (the SPC runs in catch-up
+  batches): time them with `spc.cycle / spc.clockRatio`.
+- Moving long-interpreted code to compiled code can surface the compiled tier's leftovers from older timing models (the `$4212`
+  polling tick moved the beam 64 clocks per read): bisect with `clock-trace.mts`, then print the beam per instruction from
+  `g_interp_bridge_pc_hook`.
