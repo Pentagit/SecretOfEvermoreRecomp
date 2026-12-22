@@ -61,4 +61,5 @@ These rules apply to every AI agent working in this repository.
 `replay-testing` (test budget: memories and interval, MesenCE hashes kept as truth, bracketing a fault),
 `release` (branch, newest snesrecomp, every test, publish, merge back).
 
-Personas (`.agents/agents/`, `.claude/agents` for Claude Code): `c-bindings`.
+Personas (`.agents/agents/`, `.claude/agents` for Claude Code): `c-bindings`, `release-manager` (judges a release: gitflow,
+tests, versions, dependencies, licenses, credits, README, dead files; go or no-go).

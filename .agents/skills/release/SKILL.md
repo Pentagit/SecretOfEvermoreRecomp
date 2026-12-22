@@ -50,6 +50,8 @@ Done when each has a result written down, failures included.
 
 ## 4. Publish
 
+First the persona `release-manager` inspects the release branch as an independent reader; a finding that blocks goes back to step 3.
+
 Only with the owner's go. The tested commit itself must become `main`, no merge commit, or its packs are not found:
 
 ```sh
