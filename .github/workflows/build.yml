@@ -1,0 +1,145 @@
+# The setup packs for Linux, Windows, macOS arm64 and macOS Intel, with their checks. Called by main.yml (every commit on
+# main) and release.yml (every commit on release), so both build the same way.
+#
+# A pack is not the game. src/gen/*.c is recompiler output derived from ROM bytes: never committed, never in CI, never in
+# a zip. CI builds the SETUP HOST, the same executable without recompiled code, and packs it with the recompiler and this
+# source tree. On the player's machine the launcher takes their own ROM, generates, rebuilds and starts the real game.
+#
+# The build tools (cmake-clang-v1) are the ones the player's rebuild uses: if they cannot build this game, it must fail
+# here. The packs do not contain them, the launcher downloads them once: a pack stays small, and we do not redistribute
+# Clang, CMake and Python (THIRD_PARTY_NOTICES.md).
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version compiled into the program and written into the pack'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  EXE_NAME: SecretOfEvermoreSNESRecomp
+  ZIP_PREFIX: secretofevermore
+  TOOLCHAIN_TAG: v1.0.14
+
+jobs:
+  checks:
+    name: Checks without a ROM
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Submodules are the pinned ones
+        run: bash snesrecomp/tools/ci/record_pins.sh --check framework_pins.txt
+      - name: Unit tests
+        run: |
+          set -uo pipefail
+          status=0
+          for t in tests/compare-units.test.mts tests/import.test.mts tests/renderer.test.mts tests/release.test.mts "tools/bindings.mts --check"; do
+            echo "== $t"
+            # shellcheck disable=SC2086
+            node $t || { echo "::error::$t failed"; status=1; }
+          done
+          exit $status
+
+  pack:
+    name: ${{ matrix.artifact }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04   # the analyzer links the runner's glibc: 2.35, as the pack's README promises
+            artifact: linux-x64
+          - os: windows-2022
+            artifact: windows-x64
+          - os: macos-15
+            artifact: macos-arm64
+          - os: macos-15-intel
+            artifact: macos-x64
+    defaults:
+      run:
+        shell: bash
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Assert no generated C in the tree
+        run: |
+          if compgen -G 'src/gen*/*.c' >/dev/null || [[ -f recomp/funcs.h ]]; then
+            echo "::error::generated C is in the checkout"; exit 1
+          fi
+
+      - name: Cache build tools
+        uses: actions/cache@v4
+        with:
+          path: .cache/toolchain-pack
+          key: cmake-clang-v1-${{ matrix.artifact }}-${{ env.TOOLCHAIN_TAG }}
+
+      - name: Fetch build tools
+        run: bash snesrecomp/tools/ci/fetch_toolchain.sh --artifact "${{ matrix.artifact }}" --tag "$TOOLCHAIN_TAG"
+
+      # The macOS tools have no SDL3; it is built from runner.cmake's pinned source.
+      - name: Cache SDL3 source (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/cache@v4
+        with:
+          path: .cache/sdl3-src
+          key: sdl3-src-3.4.10
+
+      - name: Prefetch SDL3 source (macOS)
+        if: runner.os == 'macOS'
+        run: bash snesrecomp/tools/ci/prefetch_sdl3.sh --out-dir .cache/sdl3-src
+
+      - name: Build the setup host
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC1091
+          source "${TOOLCHAIN_DIR}/env.sh"
+          # No FreeType: the runner's own copy would end up in the pack, built for the runner's OS version. The launcher
+          # falls back to outline emoji.
+          ARGS=(-DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SETUP_HOST=ON -DSNESRECOMP_ENABLE_TRACE=OFF
+                -DSNESRECOMP_BUILD_VERSION="${RELEASE_VERSION}" -DCMAKE_DISABLE_FIND_PACKAGE_Freetype=ON)
+          if [[ -n "${SNESRECOMP_SDL3_SOURCE_DIR:-}" ]]; then
+            ARGS+=("-DSNESRECOMP_SDL3_SOURCE_DIR=${SNESRECOMP_SDL3_SOURCE_DIR}")
+          fi
+          JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
+          # soe_reference_c compiles every imported C file, bound or not (gate G0).
+          if ! { cmake -S . -B build-ci -G Ninja "${ARGS[@]}" &&
+                 cmake --build build-ci -j"${JOBS}" --target "${EXE_NAME}" soe_reference_c; } 2>&1 | tee build.log; then
+            grep -E 'error|Error|undefined' build.log | head -8 | sed 's/^/::error::/'
+            exit 1
+          fi
+
+      - name: Pack
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC1091
+          source "${TOOLCHAIN_DIR}/env.sh"
+          # The analyzer must start on a Windows without the Visual C++ runtime.
+          if [[ "${{ runner.os }}" == "Windows" ]]; then export RUSTFLAGS="-C target-feature=+crt-static"; fi
+          if ! bash scripts/package_release.sh build-ci "${{ matrix.artifact }}" 2>&1 | tee pack.log; then
+            tail -n 5 pack.log | sed 's/^/::error::/'
+            exit 1
+          fi
+          "$(command -v python3 || command -v python)" tools/ci/check_pack.py "dist/${ZIP_PREFIX}-${RELEASE_VERSION}-${{ matrix.artifact }}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP_PREFIX }}-${{ matrix.artifact }}
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

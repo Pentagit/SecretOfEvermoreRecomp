@@ -21,15 +21,15 @@ it. It is a judgement from the measurements on this page and the sources named; 
 | **WRAM sync** (identical to MesenCE, clock for clock) | **9/10** | Replays 01 and 02 (and the local 05, 06, 07) identical at every NMI in WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, S-DSP state and the picture (below) | The sample stream is not compared; since 2026-12-22 it holds on plain upstream main with our glue |
 | **100 % native** (nothing in the interpreter) | **9/10** | 99.88 % of replay 01 and 99.87 % of 02 compiled or C ([Shares](#shares-most-recent)) | 74 interpreter-only variants, the first instruction of bound routines, block moves; on plain upstream main without our PRs 41.6 % ([research/bound-c-on-main.md](research/bound-c-on-main.md)); PRs 9-12 open as #401-#404 ([pr/README.md](pr/README.md)) |
 | **100 % C** (every routine as readable reconstructed C) | **3/10** | All 321 of everscript-vscode's C bindings bound (19 hand-written helpers, 302 generated from its manifest), 22.2 % of the 1,448 recorded running; 299 of the 302 generated rows run as C on 01, 02 and the local 05-07, all in sync; 90 proven with a caught mutation (6.2 %); a binding is one line ([c-port.md](c-port.md), [todo/readable-c.md](todo/readable-c.md)) | 3 rows no replay enters (`sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3`); ~75 rows hand over to the ROM at their first call (refresh-stop deadline); `bindings-proof.mts mutate` for the new rows; the other 1,127 routines |
-| **The whole game proven** | **2/10** | About 9 minutes of play in sync: power-on through the attract demo, a new game to Prehistoria | Milestone checks, a full-game recording checked by events, one synced replay per act ([roadmap.md](roadmap.md) §3) |
-| **Tests and CI** | **4/10** | `ctest`: tool tests, reset, save state, replays 01 and 02 against stored MesenCE runs | No CI on push; native against interpreted and the runtime tripwires not yet standing checks ([roadmap.md](roadmap.md) §4) |
+| **The whole game proven** | **6/10** | `04-complete-run`, 311,006 NMIs (about 86 minutes) from power-on, identical to MesenCE to its end (2026-12-22) | Milestone checks, a full-game recording checked by events, one synced replay per act ([roadmap.md](roadmap.md) §3) |
+| **Tests and CI** | **6/10** | Every commit on `main`: the ROM-free tests and four setup packs on GitHub ([releasing.md](releasing.md)). Locally `ctest`: tool tests, reset, save state, replays 01 and 02 against stored MesenCE runs | The replays cannot run in CI (no ROM); native against interpreted and the runtime tripwires not yet standing checks ([roadmap.md](roadmap.md) §4) |
 | **Upstream** (our framework changes in snesrecomp) | **6/10** | PRs 1, 2, 6 and 7 merged; 3 obsolete; 9, 10, 11, 12 and the PR 5 fix open as #401-#405 (2026-12-05) | Reviews; close #281 and #283 in favour of #405 and #401 |
 | **Mods and player features** | **5/10** | Six mods built in (`mods/preloaded/packages/`): widescreen, adaptive HUD, convenience, practice cheats, debug overlay, combat RNG; save states | Rewind, "all mods off equals vanilla" as a test ([roadmap.md](roadmap.md) §10) |
-| **First release** | **1/10** | `release.yml` and the package script exist | License and copyright not settled, never built or tested on Windows or Linux, no player README, no tag ([roadmap.md](roadmap.md) §1, §5) |
+| **First release** | **7/10** | License, notices, player README, versioned and tagged releases from the `release` branch ([releasing.md](releasing.md)) | A pack played through on Windows, Linux and Intel macOS; signing; the push to `release` |
 
-**Overall: 5/10.** The core of a recomp, a native build that plays exactly as the reference emulator, is nearly done
-(sync and native share 9/10 each). The third goal, readable C, has only begun (3/10), and nothing is released or proven
-beyond 9 minutes of play.
+**Overall: 6/10.** The core of a recomp, a native build that plays exactly as the reference emulator, is nearly done
+(sync and native share 9/10 each) and proven over a complete run. The third goal, readable C, has only begun (3/10), and nothing is
+released yet.
 
 ## Shares (most recent)
 
@@ -41,7 +41,7 @@ walked instructions), with every binding of `recomp/bindings.txt` on.
 
 | Replay | Instructions | C | Compiled | Interpreted | **Native** | Measured |
 |---|---|---|---|---|---|---|
-| `01-no-inputs-1-loop` | 128.3 M | **75.35 %** | 24.56 % | 0.094 % | **99.91 %** | 2026-12-09, `develop`, the follower, the camera, the projectiles and the HUD bound |
+| `01-no-inputs-1-loop` | 128.3 M | **64.87 %** | 34.99 % | 0.14 % | **99.86 %** | 2026-12-22, plain upstream main `7ef57e08`: more entries of the C routines are declined because the slice's deadline is too near; why is open |
 | `02-new-game-to-flowers` | 350.6 M | **54.69 %** | 45.17 % | 0.136 % | **99.86 %** | 2026-12-08, `develop`, the sprite assembler bound (in sync with every later row, share not re-measured) |
 
 Routines: **336** of the 1,448 recorded running are bound to C (**23.2 %**; 299 of the 302 generated rows ran as C on 01, 02 and the local 05-07, all in sync), **99** of them proven (**6.8 %**: C ran, both
@@ -55,6 +55,7 @@ History (replay 01):
 
 | Date | C | Native | Bound / proven | What changed |
 |---|---|---|---|---|
+| 2026-12-22 | 64.87 % | 99.86 % | 336 / 99 | moved to plain upstream main `7ef57e08` |
 | 2026-12-09 | 75.35 % | 99.91 % | 336 / 99 | the follower's step task, steering and roam target, the map-edge test, the point probe, the camera frame, the tilemap streamer, the projectile pool and its sprites, the HUD step; `SOE_LOAD` at ALU instructions |
 | 2026-12-08 | 61.90 % | 99.86 % | 326 / 92 | the entity pass `$8F:AFAE`, the entity tick `$8F:CC1E`, the follower's breadcrumb `$8F:9967`; `JMP (abs,x)` tails in the walk |
 | 2026-12-08 | 59.77 % | 99.87 % | 323 / 90 | the sprite assembler `$80:9033-$9478` (2 entries, one C), `SOE_LOAD` in the walk |

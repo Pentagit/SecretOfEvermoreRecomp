@@ -14,12 +14,13 @@
 #                 habit, and SNESRECOMP_ROM sets it once for a shell.
 #   --no-verify   skip the ROM digest check (for a revision this project has
 #                 not been pinned to yet — expect the generated C to differ)
-#   --cfg-roots   seed analysis from every func declaration in recomp/*.cfg
-#                 (on by default: recomp/bank8x..91.cfg are the CDL seeds)
 #   --out-dir <dir> generate there instead of src/gen, its funcs.h with it: a
 #                 variant next to the normal build (docs/testing.md, Variants)
 #   --gen-arg <a> pass one more argument to snesrecomp's generate (repeatable),
 #                 for example --gen-arg --instruction-blocks
+# How the C is generated (CDL seeds as roots, timing, compiled resume) is recomp/generate.toml, not a flag here: the
+# launcher's Generate & rebuild on a player's machine reads the same file. SOE_GEN_PLAIN=1 generates without it
+# (block-folded charges, no resume: docs/imperfections/compiled-cycle-charges.md); add switches with --gen-arg.
 # The native analysis is cached in out/analysis-cache/ (tools/analysis-cache.mts):
 # it does not depend on the emission switches. SOE_ANALYSIS_CACHE=0 skips it.
 #   -h|--help     this message
@@ -30,7 +31,6 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT"
 
 VERIFY=1
-CFG_ROOTS=1
 ROM=""
 OUT_DIR=src/gen
 EXTRA_GEN=()
@@ -38,7 +38,6 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --rom) ROM=$2; shift 2 ;;
     --no-verify) VERIFY=0; shift ;;
-    --cfg-roots) CFG_ROOTS=1; shift ;;
     --out-dir) OUT_DIR=$2; shift 2 ;;
     --gen-arg) EXTRA_GEN+=("$2"); shift 2 ;;
     -h|--help) sed -n '2,/^set -euo/p' "$0" | sed -n '/^# /p' | sed 's/^# //'; exit 0 ;;
@@ -59,14 +58,14 @@ PYTHON=${PYTHON:-}
 if [ -z "$PYTHON" ]; then
   # Windows App Execution Aliases can exist on PATH without running Python.
   for _snes_python in python3 python; do
-    if "$_snes_python" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then
+    if "$_snes_python" -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1; then
       PYTHON=$_snes_python
       break
     fi
   done
 fi
 if [ -z "$PYTHON" ]; then
-  echo "regen.sh: no python3 on PATH" >&2
+  echo "regen.sh: no Python 3.11+ on PATH (recomp/generate.toml needs its tomllib)" >&2
   exit 1
 fi
 
@@ -98,21 +97,20 @@ else
   echo "== Skipping ROM verification (--no-verify) =="
 fi
 
-# Compiled code charged per instruction as the interpreter charges it (upstream's --instruction-blocks --region-paced),
-# so native runs keep MesenCE's timing, and compiled resume (--aot-resume, framework/snesrecomp.patch, docs/pr/04): every
-# instruction of a compiled variant is also an entry, so code a CPU slice stopped in goes on compiled. SOE_GEN_PLAIN=1
-# leaves all three out (block-folded charges, docs/imperfections/compiled-cycle-charges.md). At run time
-# SNESRECOMP_AOT_RESUME=0 turns resume off, =2 keeps only suspended frames.
-TIMING_GEN=(--instruction-blocks --region-paced --aot-resume)
-if [ "${SOE_GEN_PLAIN:-0}" = 1 ]; then TIMING_GEN=(); fi
+CFG_DIR=recomp
+if [ "${SOE_GEN_PLAIN:-0}" = 1 ]; then
+  # The framework applies generate.toml to every generate from its folder: a copy of the seeds without it.
+  CFG_DIR=out/plain-cfg
+  rm -rf "$CFG_DIR" && mkdir -p "$CFG_DIR"
+  cp recomp/bank*.cfg recomp/symbols.toml "$CFG_DIR/"
+  EXTRA_GEN=(--cfg-roots "${EXTRA_GEN[@]+"${EXTRA_GEN[@]}"}")
+fi
 
 FUNCS_H=recomp/funcs.h
 if [ "$OUT_DIR" != src/gen ]; then FUNCS_H="$OUT_DIR/funcs.h"; fi
-GEN_ARGS=(--rom "$ROM" --cfg-dir recomp --out-dir "$OUT_DIR"
+GEN_ARGS=(--rom "$ROM" --cfg-dir "$CFG_DIR" --out-dir "$OUT_DIR"
           --funcs-h "$FUNCS_H" --project-root "$ROOT")
-if [ "$CFG_ROOTS" -eq 1 ]; then GEN_ARGS+=(--cfg-roots); fi
 if [ "$VERIFY" -eq 1 ]; then GEN_ARGS+=("${VERIFY_ARGS[@]}"); fi
-if [ ${#TIMING_GEN[@]} -gt 0 ]; then GEN_ARGS+=("${TIMING_GEN[@]}"); fi
 if [ ${#EXTRA_GEN[@]} -gt 0 ]; then GEN_ARGS+=("${EXTRA_GEN[@]}"); fi
 
 if [ "${SOE_ANALYSIS_CACHE:-1}" != 0 ] && [ -z "${SNESRECOMP_NATIVE_ANALYZER:-}" ] && command -v node >/dev/null 2>&1; then

@@ -25,7 +25,10 @@ These rules apply to every AI agent working in this repository.
    everscript-vscode's knowledge entries.
 7. **A picture is not a running game.** Verify headless ([docs/headless-exploration.md](docs/headless-exploration.md)):
    the room id, `$7E0B19` advancing, a picture that matches the game.
-8. **Branches and the shared checkout.** Work on `develop`; `main` holds releases. Several agents may share this checkout:
+8. **Commit and push every change.** Work on `develop`; when a task is done and tested, commit it and push `develop`, without being
+   asked (owner, 2026-12-22), then fast-forward `main` (`git push origin develop:main`): GitHub builds the four packs for every
+   commit there, look at the run. A push to `release` publishes a version: only when the owner says so
+   ([docs/releasing.md](docs/releasing.md)). A change a player notices gets a line in `CHANGELOG.md`. Several agents may share this checkout:
    stage only your own files by path, never `git add -A` or `git commit -a`.
    `c-binding` is the helper branch for binding work done in parallel to `develop` (its worktree is
    `c-binding/`, git-excluded): merge `develop` into it, run the tests, merge it back, then
@@ -41,10 +44,11 @@ These rules apply to every AI agent working in this repository.
 | `src/soe_ppu_fixes.c` | PPU and register behaviour snesrecomp lacks, applied through its hooks, for DMA (open bus, writes during rendering) |
 | `src/soe_bindings.c`, `src/bound-c/`, `recomp/bindings.txt` | routines run as reconstructed C: hand-written helpers and the generic rows generated from `bindings.txt` and everscript-vscode's manifest (`src/soe_leaves.*`, the `hle` block; rules in `docs/game-rtl.md` §4b) |
 | `src/soe_mesen_state.c` | a MesenCE save state as a run's start (`SOE_COMPARE_MESEN_STATE`) |
-| `recomp/` | seeds (`bank*.cfg`), `seed-exclusions.txt`, `symbols.toml` |
+| `recomp/` | `generate.toml` (how the C is generated, for us and for players), seeds (`bank*.cfg`), `seed-exclusions.txt`, `symbols.toml` |
 | `mods/` | `preloaded/packages/` (the mods the build ships), `mesen/` (their MesenCE Lua twins); docs/mods/README.md |
 | `tests/` | ctest scripts and `recorded/` (stored MesenCE runs, CRCs only) |
 | `tools/` | `regen.sh` (ROM to C), `compare/` (MesenCE against the recomp, replays, probes), `mods/` (pack, parity input), `import.mts`, `bindings.mts`, `compare/bindings-proof.mts` (bisect a set of bindings, mutation controls), `bisect.js`, `renderer/` (prototype: a room in 3D as pictures, docs/renderer) |
+| `.github/workflows/`, `tools/ci/`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md` | the builds and releases (docs/releasing.md) |
 | `docs/` | [docs/README.md](docs/README.md): guides, the PR tracker, research notes |
 
 ## Skills

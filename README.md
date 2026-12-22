@@ -6,23 +6,46 @@ A native recompilation of **Secret of Evermore** (SNES, USA), built on
 > **You must own the game.** No ROM data is distributed with this project, in the repository or in any release. The C code
 > is generated on your machine from your own copy and is never committed.
 
-## Progress
+The game runs natively and plays exactly as the reference emulator, MesenCE 2.2.1, on every recorded replay, the longest a complete
+run of 86 minutes. Version 0.1.0 is an early preview: [CHANGELOG.md](CHANGELOG.md) names what works and what is untested.
 
-The game runs natively and plays exactly as the reference emulator over the replays recorded so far; turning it into
-readable C has begun. There is no release yet. From easiest to hardest (2026-12-09, replay 01 / replay 02 where a share
-depends on the run):
+## Play
 
-| Goal | Done | What it counts |
-|---|---|---|
-| Native | **99.91 % / 99.86 %** | Instructions run compiled or as C, not in the interpreter |
-| ROM recorded | **90 %** | ROM bytes seen as code or data while the game was played; the seeds for the recompiler come from it |
-| Instructions run as C | **75.35 % / 54.69 %** | Instructions run inside reconstructed C; most of it the two loops that wait for the next frame |
-| Routines written in C | **≈ 36 %** | 529 files of reconstructed C in everscript-vscode against the 1,448 routines the game was seen running (309 ready to bind, the rest sketches) |
-| C bindings | **23.2 %** | 336 of the 1,448 routines run as reconstructed C instead of compiled code |
-| Proven C | **6.8 %** | 99 routines bound, run, both replays in sync, and a deliberate bug in their C caught by the tests |
-| Whole game proven | **≈ 9 min** | Two replays, power-on through the attract demo and a new game to Prehistoria; the rest of the game not yet |
+1. Get the pack for your system from [Releases](https://github.com/r-bin/SecretOfEvermoreRecomp/releases) and unpack it to a folder you
+   can write to, with a short path. Until the first release is out, [build it](#build) yourself. A pack is a setup program, not the
+   game: it builds the game on your machine from your ROM.
+2. Start `SecretOfEvermoreSNESRecomp`. The programs are not signed, so the first start needs a yes:
 
-Each goal rated, with what is missing: [docs/progress.md](docs/progress.md); the open work: [docs/roadmap.md](docs/roadmap.md).
+   | System | Needs | First start |
+   |---|---|---|
+   | Windows x64 | Windows 10 or later | "Windows protected your PC": *More info*, *Run anyway* |
+   | macOS 11 or later, Apple Silicon (`macos-arm64`) or Intel (`macos-x64`) | the Xcode Command Line Tools: `xcode-select --install` | in Terminal: `xattr -dr com.apple.quarantine <the unpacked folder>`, then start it |
+   | Linux x64 | glibc 2.35 (Ubuntu 22.04, SteamOS 3) and OpenGL | start it from a terminal if nothing happens, it prints why |
+
+3. Let it download the build tools (once; 90 to 800 MB depending on the system), choose your ROM, and press *Generate & rebuild*.
+   Generating takes several minutes and building several more, and needs about 5 GB of free disk. The game then starts; from then on run it from `build/`.
+
+The ROM must be *Secret of Evermore* (USA), 3 MB without a copier header; the launcher checks it:
+
+| | |
+|---|---|
+| CRC32 | `a5c0045e` |
+| SHA-256 | `17c864a76d498feb6479eee8e7d6807b951c66225033228622bb66754baab1db` |
+
+Default keys (change them in the launcher or in `keybinds.ini` and `config.ini`; a game controller works at once):
+
+| SNES | Key | | Program | Key |
+|---|---|---|---|---|
+| D-pad | arrow keys | | Load, save state 1 to 10 | F1 to F10, Shift+F1 to F10 |
+| A, B, X, Y | X, Z, S, A | | Save-state browser, rewind | F11, F12 |
+| L, R | C, V | | Turbo (hold) | Tab |
+| Start, Select | Return, right Shift | | Pause | Shift+P |
+| | | | Full screen | Alt+Return |
+
+Saves, `config.ini` and `keybinds.ini` live beside the executable and survive rebuilds.
+
+**Something wrong?** [Open an issue](https://github.com/r-bin/SecretOfEvermoreRecomp/issues) with the version, your system, what you did, and
+`last_run_report.json` or the newest `crash_report_*.json` from beside the executable. Never attach a ROM or a save state.
 
 ## Mods
 
@@ -41,25 +64,35 @@ Built in (`mods/preloaded/packages/`), all off by default.
 
 Each mod's page, and whether its MesenCE Lua twin does the same: [docs/mods/README.md](docs/mods/README.md).
 
+## Progress
+
+From easiest to hardest (2026-12-22; replay 01 / replay 02 where a share depends on the run):
+
+| Goal | Done | What it counts |
+|---|---|---|
+| Native | **99.86 %** (01) | Instructions run compiled or as C, not in the interpreter |
+| ROM recorded | **90 %** | ROM bytes seen as code or data while the game was played; the seeds for the recompiler come from it |
+| Same as MesenCE | **a complete run, ≈ 86 min** | 311,006 frames from power-on, every memory and the picture at every frame |
+| Instructions run as C | **64.87 %** (01) | Instructions run inside reconstructed C; most of it the two loops that wait for the next frame |
+| Routines written in C | **≈ 36 %** | 529 files of reconstructed C in everscript-vscode against the 1,448 routines the game was seen running |
+| C bindings | **23.2 %** | 336 of the 1,448 routines run as reconstructed C instead of compiled code |
+| Proven C | **6.8 %** | 99 routines bound, run, both replays in sync, and a deliberate bug in their C caught by the tests |
+
+Each goal rated, with what is missing: [docs/progress.md](docs/progress.md); the open work: [docs/roadmap.md](docs/roadmap.md).
+
 ## Build
 
-Needs Python 3.9+, Rust (cargo), CMake 3.20+, a C11 compiler, and node 23.6+ for the tests.
+Needs Python 3.11+, Rust (cargo), CMake 3.20+, a C11 compiler, and node 23.6+ for the tests.
 
 ```sh
 git clone --recursive https://github.com/r-bin/SecretOfEvermoreRecomp && cd SecretOfEvermoreRecomp
-bash tools/regen.sh --rom /path/to/rom.sfc      # verifies the ROM, applies the framework patch, generates src/gen/
+bash tools/regen.sh --rom /path/to/rom.sfc      # verifies the ROM, generates src/gen/
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
 
-`tools/regen.sh` refuses any ROM but the one below. Instead of `--rom` you can set `SNESRECOMP_ROM`. Re-run it after
+`tools/regen.sh` refuses any ROM but the one [above](#play). Instead of `--rom` you can set `SNESRECOMP_ROM`. Re-run it after
 anything under `recomp/` changes. Details and troubleshooting: [docs/setup.md](docs/setup.md).
-
-| ROM | |
-|---|---|
-| Title | Secret of Evermore (USA), headerless, HiROM, 3 MB |
-| CRC32 | `a5c0045e` |
-| SHA-256 | `17c864a76d498feb6479eee8e7d6807b951c66225033228622bb66754baab1db` |
 
 ## Test
 
@@ -81,9 +114,6 @@ against MesenCE itself (the 2.2.1 release, nesdev-org/MesenCE commit `20ba206c`)
 ./build/SecretOfEvermoreSNESRecomp /path/to/rom.sfc   # or name it
 ```
 
-The launcher checks the ROM against the digests above before anything boots. Saves, `config.ini` and `keybinds.ini` live
-beside the executable and survive rebuilds.
-
 ## Layout
 
 | Path | What |
@@ -91,13 +121,14 @@ beside the executable and survive rebuilds.
 | `src/` | Our glue: `game_rtl.c` (hooks, save states, compare harness), `soe_frame_driver.c` (frame and interrupt timing, free time), `soe_ppu_fixes.c` (PPU and register behaviour the framework lacks), `soe_bindings.c` (routines run as C), the mods (`soe_widescreen.c`, `soe_hud.c`, `soe_maps3d*.c`, `soe_cheats.c`, ...), `main.c` |
 | `src/bound-c/` | Reconstructed C of the bound routines and its manifest, imported from [everscript-vscode](https://github.com/r-bin/everscript-vscode) |
 | `src/gen/` | Generated C, never committed |
-| `recomp/` | Analysis input: `bank*.cfg` (seeds), `seed-exclusions.txt`, `symbols.toml`; `bindings.txt` (which routines run as C) |
-| `framework/snesrecomp.patch` | Our snesrecomp changes, applied by `tools/regen.sh` ([docs/framework.md](docs/framework.md)) |
+| `recomp/` | `generate.toml` (how the C is generated), analysis input: `bank*.cfg` (seeds), `seed-exclusions.txt`, `symbols.toml`; `bindings.txt` (which routines run as C) |
+| `framework/snesrecomp.patch` | Empty: snesrecomp runs as upstream has it ([docs/framework.md](docs/framework.md)) |
 | `snesrecomp/`, `recomp-ui/` | Submodules at the commits in `framework_pins.txt` |
 | `mods/` | `preloaded/packages/` (the mods the build ships), `mesen/` (their MesenCE Lua twins) |
 | `tools/` | `regen.sh` (ROM to C), `compare/` (MesenCE against the recomp, replays, probes), `import.mts` (new seeds and C), `bindings.mts` (the generated bindings), `mods/`, debugging helpers |
 | `tests/` | ctest scripts and the stored MesenCE runs (CRCs only) |
-| `scripts/`, `.github/workflows/` | Release packaging; `release.yml` runs only by hand and builds the setup host, never the game |
+| `scripts/`, `tools/ci/`, `.github/workflows/` | The packs: built for every commit on `main`, tagged and published from `release` ([docs/releasing.md](docs/releasing.md)) |
+| `licenses/`, `THIRD_PARTY_NOTICES.md` | Everything here that others wrote, and its license |
 | `docs/` | Status, setup, testing, debugging, the framework PRs, mods: [docs/README.md](docs/README.md) |
 
 The seeds and the bound C come from everscript-vscode, which records the running game. Build and test need nothing but
@@ -105,8 +136,8 @@ this repository; only new seeds need an everscript-vscode checkout ([docs/setup.
 
 ## Sync with MesenCE
 
-"Correct" here means identical to MesenCE 2.2.1 (nesdev-org/MesenCE commit `20ba206c`) at every NMI from power-on: on both
-committed replays (8,592 and 23,756 NMIs) WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, the S-DSP state and the rendered picture
+"Correct" here means identical to MesenCE 2.2.1 (nesdev-org/MesenCE commit `20ba206c`) at every NMI from power-on: on
+replays 01 and 02 (8,592 and 23,756 NMIs) and the complete run (311,006) WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, the S-DSP state and the rendered picture
 (with MesenCE's brightness rule) match byte for byte, with nothing copied in or masked, natively and fully interpreted
 alike; the audio sample stream is not compared yet. Since 2026-12-22 this runs on
 plain upstream snesrecomp: our changes are merged there, `framework/snesrecomp.patch` is empty, and what main still lacks is made
@@ -122,11 +153,11 @@ runtime and frame driver, and to its maintainers for reviewing and merging our p
 
 ## License
 
-This project's own source is under PolyForm Noncommercial 1.0.0 (`LICENSE`). The scaffold and `src/soe_frame_driver.c`
-derive from snesrecomp under the same terms. snesrecomp, and `framework/snesrecomp.patch` as changes to it, carry
-snesrecomp's terms: `snesrecomp/LICENSE`, `snesrecomp/THIRD_PARTY_ATTRIBUTION.md`. Neither covers the game, which is not
-distributed here.
+Copyright 2026 [r-bin](https://github.com/r-bin) and contributors, under the [PolyForm Noncommercial License 1.0.0](LICENSE): use, change and
+share it for any noncommercial purpose. The project scaffold and the frame driver derive from snesrecomp, copyright Matthew
+Stanley and contributors, under the same terms. Every other component and its license:
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). None of it covers the game.
 
-This is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by Square Enix. *Secret of Evermore*
-is a trademark of Square Enix; all rights to the game belong to their owners. This repository contains no part of the game.
-To play, you need your own legally obtained copy of the ROM.
+This is an unofficial, noncommercial fan project. It is not affiliated with, endorsed by or sponsored by Square Enix or Nintendo.
+*Secret of Evermore* is a trademark of Square Enix; all rights to the game belong to their owners. This repository and its releases
+contain no part of the game. To play, you need your own legally obtained copy.

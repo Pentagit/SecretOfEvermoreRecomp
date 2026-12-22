@@ -8,7 +8,7 @@ repository and its submodules.
 | Component | Version | Used by |
 |---|---|---|
 | Your ROM | Secret of Evermore (USA), headerless, SHA-256 in `rom_identity.txt` | everything; keep it outside the repository |
-| Python | 3.9+ | `tools/regen.sh` (snesrecomp's recompiler) |
+| Python | 3.11+ | `tools/regen.sh` (snesrecomp's recompiler) |
 | Rust (cargo) | stable | snesrecomp's analyzer, built on the first regen (about 30 s) |
 | CMake | 3.20+ | the build |
 | C compiler | C11 | AppleClang, GCC or MSVC |
@@ -31,7 +31,7 @@ cmake --build build -j
 
 | Step | What happens |
 |---|---|
-| `tools/regen.sh` | checks the ROM against `rom_identity.txt`, applies `framework/snesrecomp.patch` to the submodule ([framework.md](framework.md)), lifts the code the seeds in `recomp/*.cfg` reach to C in `src/gen/` (never committed; the log says `29 bank(s) emitted`, 2026-12-05) |
+| `tools/regen.sh` | checks the ROM against `rom_identity.txt`, applies `framework/snesrecomp.patch` to the submodule ([framework.md](framework.md)), lifts the code the seeds in `recomp/*.cfg` reach to C in `src/gen/`, with the switches in `recomp/generate.toml` (timing, compiled resume; the launcher's *Generate & rebuild* reads the same file) (never committed; the log says `29 bank(s) emitted`, 2026-12-05) |
 | CMake | `build/SecretOfEvermoreSNESRecomp`, with `assets/` and `mods/` beside it |
 
 The ROM path: `--rom`, else `SNESRECOMP_ROM`, else `rom.sfc` at the repository root, else the path the launcher saved in
@@ -88,6 +88,7 @@ reconstructed C ([game-rtl.md](game-rtl.md) §4b).
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| `Python < 3.11 requires tomli` or `no Python 3.11+ on PATH` | an older Python | 3.11 or later; `PYTHON=/path/to/python3` picks one |
 | `cargo: command not found` | Rust not on `PATH` | `export PATH="$HOME/.cargo/bin:$PATH"` |
 | `snesrecomp submodule missing` | submodules not checked out | `git submodule update --init --recursive` |
 | `apply-framework-patch: snesrecomp is at neither the pinned commit nor the patched state` | the submodule was changed by hand | `git submodule update --init --force snesrecomp`, then `git -C snesrecomp clean -fd` (discards changes in the submodule) |

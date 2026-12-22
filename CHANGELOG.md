@@ -1,0 +1,23 @@
+# Changelog
+
+One section per release, newest first; the release page shows it. `VERSION` names the release `main` works towards.
+
+## 0.1.0
+
+First release, an early preview.
+
+- *Secret of Evermore* (USA) as a native program, built on your machine from your own ROM. The pack contains no part of the game.
+- Plays exactly as the reference emulator MesenCE 2.2.1 on every recorded replay, the longest a complete run of 311,006
+  frames (about 86 minutes): memory, picture and sound state match at every frame.
+- Save states, rewind, controllers, shaders and an OpenGL or SDL picture, from the snesrecomp host.
+- Mods, all off by default: widescreen, adaptive HUD, 3D maps (two rooms so far), convenience, God mode, practice hotkeys, debug
+  overlay, combat RNG.
+
+Known limits:
+
+- Only the USA ROM. Other releases are refused.
+- Played and tested on macOS (Apple Silicon). The Windows, Linux and Intel Mac packs are built and checked automatically, but no
+  one has played through on them yet: please [report](https://github.com/r-bin/SecretOfEvermoreRecomp/issues) how it goes.
+- The programs are not signed, so Windows and macOS warn on the first start (see the README).
+- With widescreen's *Whole room alive* and other mods on, memory in room `0x38` (South Jungle) can differ from the original
+  game's. No visible effect is known; without mods the replays show no difference.

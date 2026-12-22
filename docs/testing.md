@@ -32,6 +32,8 @@ ctest --test-dir build --output-on-failure        # about 3 minutes on an M-seri
 |---|---|---|
 | `compare_units` | node | the compare tool's logic, on synthetic data; the committed replays hold input and settings only |
 | `import_units` | node | `tools/import.mts`, `tools/bindings.mts` and `tools/annotate.mts`, on synthetic folders |
+| `renderer_units` | node | the 3D rooms' geometry, on synthetic data |
+| `release_units` | node | every license in the tree is in `THIRD_PARTY_NOTICES.md`, one place for the generation switches, CI's version numbers ([releasing.md](releasing.md)) |
 | `bindings_generated` | node | the generated bindings (`src/soe_leaves.*`, the `hle` block) match `recomp/bindings.txt` and the imported manifest |
 | `reset_equals_boot` | ROM | a console reset brings the game back as power-on does |
 | `save_state_resume` | ROM | a save state resumes the run |
@@ -39,7 +41,7 @@ ctest --test-dir build --output-on-failure        # about 3 minutes on an M-seri
 | `replay_02_recorded` | ROM, node | replay 02 equals the stored MesenCE run at every 60th NMI |
 | `replay_01_widescreen`, `replay_02_widescreen` | ROM, node | the same runs with widescreen 21:9, the HUD and the debug overlay on: these may change only the drawing |
 
-Node 23.6 or later (the tools are TypeScript run directly). Without `-DSOE_TEST_ROM` only the first three run. The build
+Node 23.6 or later (the tools are TypeScript run directly). Without `-DSOE_TEST_ROM` only the first five run (they also run on GitHub for every commit on `main`). The build
 also compiles every imported reconstructed C file (`soe_reference_c`, gate G0): a file that does not compile fails the build.
 
 The `recorded` tests need no MesenCE: `tests/recorded/<replay>.crc` holds MesenCE's CRCs of WRAM, VRAM, CGRAM and OAM every

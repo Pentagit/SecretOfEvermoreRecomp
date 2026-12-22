@@ -1,0 +1,14 @@
+# How this game's C is generated: the one place for the switches. snesrecomp reads it for every generate in this
+# project, from tools/regen.sh and from the launcher's "Generate & rebuild" on a player's machine alike, so both build
+# the same game (docs/setup.md §2). Needs Python 3.11+ (tomllib).
+schema = 1
+identity_file = "rom_identity.txt"
+
+# Analysis starts from every func line in recomp/bank*.cfg (the CDL seeds).
+cfg_roots = true
+
+# Compiled code is charged per instruction, as the interpreter charges it, so native runs keep MesenCE's timing; and
+# every instruction of a compiled variant is also an entry, so code a CPU slice stopped in goes on compiled.
+instruction_blocks = true
+region_paced = true
+aot_resume = true

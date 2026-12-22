@@ -20,7 +20,7 @@ ctest --test-dir build --output-on-failure           # ~3 min: tool tests, gener
 
 - Headless: `build/SecretOfEvermoreSNESRecomp --no-launcher --script s.txt <rom>` with `SNESRECOMP_DUMP_DIR`. Copy `build/`
   to a scratch folder before experimenting: `saves/`, `config.ini` belong to the user.
-- `regen.sh` generates with `--instruction-blocks --region-paced --aot-resume` (upstream's timing, our PR 4) and deletes its
+- `regen.sh` generates with the switches in `recomp/generate.toml` (timing, compiled resume; the player's launcher reads the same file, so never put one into the script) and deletes its
   output folder first. Compare switches in a variant beside the normal build (`--out-dir`, docs/testing.md Variants).
 - New seeds, bound C, names: `npm run recomp` in an everscript-vscode checkout (writes nothing here), then
   `node tools/import.mts --from <checkout>` (it also regenerates the generic bindings from `recomp/bindings.txt`; a changed

@@ -35,7 +35,7 @@ Three goals, in this order, each resting on the one before: **WRAM sync** (the r
 
 | | Task | Done when |
 |---|---|---|
-| 🔴👤 | **Settle `LICENSE`.** It is the scaffold's PolyForm Noncommercial with the scaffold author's copyright | The owner has picked the license and copyright line |
+| ✅ | **`LICENSE`** (2026-12-22): PolyForm Noncommercial, licensor r-bin; snesrecomp's required notice stays | Done |
 | 🔴 | **Check a clean clone** on a machine with no local state: clone, `tools/regen.sh`, build, `ctest` | It passes |
 | 🟡 | **Send the framework changes upstream** as separate PRs, smallest first ([pr/README.md](pr/README.md)) | `framework_pins.txt` names upstream commits and the replays still sync |
 
@@ -69,7 +69,7 @@ Three goals, in this order, each resting on the one before: **WRAM sync** (the r
 
 | | Task | Done when |
 |---|---|---|
-| 🔴 | **ROM-free CI on every push:** the setup-host build and `compare_units` / `import_units` | Green on GitHub, on Windows, Linux and macOS |
+| 🟡 | **ROM-free CI on every push** to `main` (`main.yml`, 2026-12-22): the unit tests and the setup packs | Green on GitHub, on Windows, Linux and macOS |
 | 🟡 | **Native against interpreted as a standing check** (`tools/compare/probes/native-vs-interp.mts`) after each regeneration | One command with an exit code |
 | 🟡 | **Arm snesrecomp's runtime tripwires in headless runs** (M/X claim, DB, stack drift, phantom PC) | A trip fails the run |
 | 🟡 | **Event-based regression test** for gameplay outcomes (§3's checks) | In `ctest`, skipped without a ROM |
@@ -80,8 +80,8 @@ Three goals, in this order, each resting on the one before: **WRAM sync** (the r
 | | Task | Done when |
 |---|---|---|
 | 🔴 | **Build and run on Windows and Linux.** `release.yml` targets them; every measurement so far is from a Mac | The replay tests pass on each |
-| 🟡 | **Player README:** controls, how to report problems | A stranger can follow it |
-| 🟡 | **Tag a setup pack** with `scripts/package_release.sh` and `release.yml` | A public release with no ROM data or generated C |
+| ✅ | **Player README** (2026-12-22): install per system, controls, how to report problems | Done |
+| 👤 | **Release 0.1.0:** push `develop` to `release` ([releasing.md](releasing.md)); `release.yml` builds, tags and publishes | A public release with no ROM data or generated C |
 | 🟡 | **Session replay recording:** in memory, hashes per frame on disk, capped | A player's report replays in `compare.mts` |
 | 🟢 | **Other ROM releases** need their own addresses; keep refusing them with a clear message until then | — |
 
