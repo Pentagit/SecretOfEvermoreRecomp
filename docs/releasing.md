@@ -35,6 +35,18 @@ Clang, CMake and Python with their licenses.
 `tools/ci/check_pack.py` opens each finished pack: licenses, mods, analyzer and program present and executable; no ROM, generated
 C, save state or file of one machine; every mod off by default.
 
+## The player's path, by hand
+
+CI has no ROM, so after a change to `recomp/`, `tools/regen.sh` or the framework, build once as a player does: unpack a pack into
+an empty folder, start it, *Generate & rebuild*, then run the ROM tests on that program:
+
+```sh
+bash tests/replay_recorded.sh <pack>/build/SecretOfEvermoreSNESRecomp <rom> 01-no-inputs-1-loop   # and 02-new-game-to-flowers
+bash tests/reset_equals_boot.sh <pack>/build/SecretOfEvermoreSNESRecomp <rom>                    # and save_state_resume.sh
+```
+
+A checkout's own `build/` proves less: its `src/gen/` can be older than the framework it stands next to.
+
 ## Rules
 
 - No ROM byte, generated C, logo, box art, screenshot or music in the repository, a pack or the release text.
