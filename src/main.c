@@ -32,6 +32,7 @@
 #include "soe_combat_rng.h"
 #include "soe_debug_overlay.h"
 #include "soe_hud.h"
+#include "soe_maps3d.h"
 #include "soe_widescreen.h"
 void SoeAfterConfig(void);   /* src/game_rtl.c */
 void SoePrepareFrame(int drawable_w, int drawable_h, int *frame_w, int *frame_h);   /* src/game_rtl.c */
@@ -50,12 +51,20 @@ void SoePrepareFrame(int drawable_w, int drawable_h, int *frame_w, int *frame_h)
 #define SNES_GAME_VERSION "dev"
 #endif
 
-/* After the raster: widescreen blacks the margins outside the room, the debug overlay draws over the
+/* What the PPU is about to draw with. */
+static void SoeBeginSimFrame(unsigned number)
+{
+    SoeWsBeginFrame(number);
+    SoeMaps3dBeginFrame();
+}
+
+/* After the raster: widescreen blacks the margins outside the room, 3D maps redraws the room, the debug overlay draws over the
  * room, the combat RNG labels over that, then the HUD mod draws the HUD it captured (it may sit in those
  * margins, over the overlay). */
 static void SoeEndSimFrame(const uint8_t *field, unsigned number)
 {
     SoeWsEndFrame(field, number);
+    SoeMaps3dEndFrame((uint8_t *)(uintptr_t)field, number);
     SoeDebugEndFrame(field, number);
     SoeCombatRngEndFrame(field, number);
     SoeHudEndFrame(field, number);
@@ -80,8 +89,9 @@ static const SnesDesktopHostGame kGameHost = {
      * launcher switch, so widescreen_supported stays 0 (src/soe_widescreen.c). */
     .native_widescreen   = 1,
     .prepare_frame       = SoePrepareFrame,
-    .begin_sim_frame     = SoeWsBeginFrame,
+    .begin_sim_frame     = SoeBeginSimFrame,
     .end_sim_frame       = SoeEndSimFrame,
+    .present_frame       = SoeMaps3dPresent,   /* 0 (the host's own path) unless 3D maps drew this frame */
     .window_base_width   = SoeWsWindowBaseWidth,
 };
 

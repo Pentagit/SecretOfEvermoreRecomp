@@ -34,6 +34,7 @@
 #include "soe_convenience.h"
 #include "soe_debug_overlay.h"
 #include "soe_hud.h"
+#include "soe_maps3d.h"
 #include "soe_widescreen.h"
 #include "desktop/host_main.h"
 
@@ -498,6 +499,7 @@ void SoeAfterConfig(void) {
  * A field whose HUD the adaptive-HUD mod captures gets it too: only that renderer captures. */
 void SoePrepareFrame(int drawable_w, int drawable_h, int *frame_w, int *frame_h) {
     SoeWsPrepareFrame(drawable_w, drawable_h, frame_w, frame_h);
+    SoeMaps3dPrepareFrame(drawable_h, *frame_w, *frame_h);
     SoeDebugPrepareFrame(*frame_w);
     SoeCombatRngPrepareFrame(*frame_w);
     const int hud = SoeHudPrepareFrame(*frame_w);

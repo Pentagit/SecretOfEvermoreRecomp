@@ -200,7 +200,7 @@ static int CellWord(int cx, int cy)
 }
 
 /* maps/collision.ts geometryMask: is pixel (px, py) of a cell with this geometry solid? */
-static int GeometrySolid(int code, int px, int py)
+int SoeCollisionSolid(int code, int px, int py)
 {
     switch (code) {
     case 0x0f: return 1;
@@ -431,7 +431,7 @@ static void Collision(int cam_x, int cam_y, int boy_plane)
             for (int sx = 0; sx < w; sx++) {
                 const int wx = sx + x_min + cam_x, wy = sy + cam_y;
                 const int cw = CellWord(wx >> 4, wy >> 4);
-                s_mask[sy * w + sx] = cw < 0 ? 2 : GeometrySolid(Passability(cw, p), wx & 15, wy & 15);
+                s_mask[sy * w + sx] = cw < 0 ? 2 : SoeCollisionSolid(Passability(cw, p), wx & 15, wy & 15);
             }
         Contour(1);
         /* The Boy's plane: walls tinted where no line of it lies (overlay-shapes.ts drawContours). */

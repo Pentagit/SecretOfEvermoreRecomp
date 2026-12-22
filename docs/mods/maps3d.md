@@ -1,0 +1,71 @@
+# 3D maps
+
+Draws rooms as 3D models, made from the game's own tiles while it runs, through the game's own fixed camera. So far two
+rooms: Strong Heart's hut, outside (`0x33`) and inside (`0x34`); every other room stays 2D. Package
+`soe.enhancement.maps3d` 1.0.0, feature `maps3d`, plugin `soe.maps3d`, off by default. Presentation only: the game runs
+exactly as without it. How a picture becomes a shape: [renderer/README.md](../renderer/README.md).
+
+## Features and options
+
+| Option | Values | What it does |
+|---|---|---|
+| Depth | Subtle, **Normal**, Strong | How near the camera is (1000, 600, 400 map pixels). Nearer means more depth and more distortion towards the edges |
+| Resolution | **Window**, Game | Window draws at up to three times the game's resolution. Game keeps the game's own pixels and costs least |
+
+Characters, HUD, dialogue and menus stay flat pictures. The camera never turns.
+
+## How it works
+
+Each frame, between `begin_sim_frame` and `end_sim_frame` (`src/main.c`), before the debug overlay, the combat labels and
+the HUD mod draw:
+
+1. **Gate.** The field's PPU mode (`$2105` = `$39`, its two maps in place, display on), a room with a profile, and the
+   room grid in WRAM equal to at least 90 % of the tilemap words on screen. Otherwise the frame is the game's: menu pages,
+   Mode 7, a room still loading.
+2. **Room** (`src/soe_maps3d_scene.c`). The grid at `$7F:0000` and its stamps give BG1, BG2 and collision per cell. When
+   a cell changes (a gourd opens), the model is built again.
+3. **Shape** (`src/soe_maps3d_interior.c`, `src/soe_maps3d_outdoor.c`, numbers in `src/soe_maps3d_profiles.c`). A port of
+   the prototype in `tools/renderer/`. Colours are recognised by CGRAM index and known things by a hash of their tiles, so
+   a fade or another palette changes neither. A room that does not look as its profile says stays 2D.
+4. **Paint.** The textures are filled from VRAM and CGRAM every frame: tile animation, fades and the dimming under a menu
+   follow by themselves.
+5. **Characters.** The sprites in OAM. Which dots show is the PPU's own rule (OAM order, priorities), so what hides a
+   character in the game hides them here; in the window's glow the light is added onto them, as the game does. Each
+   sprite is matched to its entity by the entity's sprite record and stands on that entity's feet.
+6. **Windows.** BG3's dots are copied from the finished picture. Sprites without an entity (portraits, menu icons) stay
+   at their place on the screen.
+
+The result goes into the field at the game's resolution, so dumps and the other mods work on it, and to the window
+through the host's `present_frame` at up to 3x, with whatever the other mods drew since on top. When the mod did not draw
+a frame, `present_frame` returns 0 and the host takes its normal path.
+
+Writes no guest state. Switches: `SOE_MAPS3D=0|1` (off, or on without the launcher),
+`SOE_MAPS3D_DEPTH=subtle|normal|strong|flat`, `SOE_MAPS3D_SCALE=1..4` (dots per game pixel), `SOE_MAPS3D_LOG=1` (builds and
+time per frame), `SOE_MAPS3D_SHOT=<dir>` with `SOE_MAPS3D_SHOT_FRAMES=<n,...>` (the game's picture, ours, the window's).
+`flat` is the game's own projection, unlit: the check that nothing is misplaced.
+
+## Known limits
+
+- In the window's resolution the host skips its own steps for that frame: frame blending has no effect, its messages are
+  smaller, and the save-state menu's backdrop is the last frame the host drew itself.
+- In a wide picture, characters the widescreen mod adds in the margins are not drawn in these two rooms.
+- Where perspective moves the edge of a thing, a character behind it is cut along the game's edge, a pixel or two off.
+- The faults of the shapes themselves: [renderer/progress.md](../renderer/progress.md).
+
+## MesenCE counterpart
+
+None: only the picture changes, so there is no guest state to compare.
+
+## Checks
+
+| Date | What | Result |
+|---|---|---|
+| 2026-12-22 | Headless from save states in `0x33` and `0x34`, `flat` against the game's picture of the same frame, sprites and HUD included | `0x33` differs in 0.07 % of the pixels, `0x34` in 8.15 %: the surround's frayed edge over the wall and the outlines of the furniture |
+| 2026-12-22 | By eye in both rooms: walking, a gourd opened (the model changes), found-item text, the ring menu with its window and dimming, Strong Heart in the window's glow, the fades of the room change, Boy and Dog in the doorway | as the game shows them, with depth |
+| 2026-12-22 | On against off after the same script (gourd, room change): WRAM, VRAM, CGRAM, OAM, SRAM at two points; the first also with widescreen and the HUD at the top | identical |
+| 2026-12-22 | Widescreen (342 px) with the HUD mod at the top, the window's picture | the HUD lies sharp over the 3D room at the picture's edges |
+| 2026-12-22 | An isolated copy of the build with its own `state.toml`: no selection, feature off, feature on with each resolution | drawn only when selected; the options are read |
+| 2026-12-22 | `ctest`, with this mod on in `replay_0x_widescreen` too (those replays do not enter the two rooms: they check that it stays out of the way) | 10/10 |
+| 2026-12-22 | Time per drawn frame, Apple Silicon, quick build | 2.1 ms at 1x, 5 ms at 2x, 9 ms at 3x; nearly all of it filling triangles. No weaker machine measured |
+
+Not checked: a real window (all runs were headless), a long dialogue in these rooms, a fight.

@@ -9,7 +9,7 @@ What it is and how it works: [README.md](README.md).
 | R1 Hut inside `0x34`, object states change the model | ✅ 2026-12-22, still pictures |
 | R2 Hut outside `0x33`: rising ground, canopy, hut | ✅ 2026-12-22, still pictures |
 | R3 Fixed camera with the game's framing | ✅ 2026-12-22 |
-| R4 In the game: `draw_frame`, live grid, characters, HUD (README §9) | open |
+| R4 In the game, as the mod [3D maps](../mods/maps3d.md): live grid, characters, HUD | ✅ 2026-12-22 |
 | R5 The nine huts `0x51`, a jungle room | open |
 | R6 A box room: the inn `0x0C` | open: flat walls, box shapes |
 | Lighting and shaders | later |
@@ -34,4 +34,6 @@ R1 began in everscript-vscode v0.607.0 and moved here the same day.
 - `0x33`: plants on the bank lie on it like paint; only the bank and the canopy have height.
 - The canopy's height, the bank, the hut's measurements and the path colours are set by hand.
 - Pictures are brightened (`--gain 1.35`) and shaded a little; `--flat --gain 1` shows the plain art.
-- The characters are placed by hand.
+- The characters are placed by hand (pictures only; the game has the real ones).
+- The profiles exist twice: `tools/renderer/profiles.mts` (RGB, ROM graphic numbers) and `src/soe_maps3d_profiles.c` (CGRAM
+  indexes, tile hashes). Change both.

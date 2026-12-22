@@ -32,6 +32,7 @@ Built in (`mods/preloaded/packages/`), all off by default.
 |---|---|---|
 | Widescreen | Shows more of each room to the sides. *Vanilla*: the room's map in the margins; *vanilla extended*: also the characters and projectiles the game already holds; *experimental*: the whole room alive | vanilla modes no, experimental yes |
 | Adaptive HUD | Moves the HUD to the top, to the screen edges of a wide picture, or hides it | no |
+| 3D maps | Draws rooms as 3D models from the game's own tiles; so far Strong Heart's hut, inside and outside | no |
 | Convenience | *Instant loads* (black screens and music uploads take no time), *run without mashing* (with the Jaguar Ring), *hold to talk* through text boxes | loads no, run and talk yes |
 | Practice hotkeys | Start + a direction: no clip, the Atlas glitch, all items, weapon levels 3 | yes |
 | Debug overlay | Draws collision, grass, triggers, map objects, characters and their strikes over the game, as everscript-vscode's map editor does | no |
@@ -68,7 +69,7 @@ ctest --test-dir build --output-on-failure
 ```
 
 The replay tests check the recomp against stored MesenCE runs, so MesenCE is not needed; each replay runs twice, once
-plain and once with widescreen, the adaptive HUD and the debug overlay on, which may change only the picture. To compare
+plain and once with widescreen, the adaptive HUD, the debug overlay and 3D maps on, which may change only the picture. To compare
 against MesenCE itself (the 2.2.1 release, nesdev-org/MesenCE commit `20ba206c`), and for what each test proves:
 [docs/testing.md](docs/testing.md).
 
@@ -86,7 +87,7 @@ beside the executable and survive rebuilds.
 
 | Path | What |
 |---|---|
-| `src/` | Our glue: `game_rtl.c` (hooks, save states, compare harness), `soe_frame_driver.c` (frame and interrupt timing, free time), `soe_ppu_fixes.c` (PPU and register behaviour the framework lacks), `soe_bindings.c` (routines run as C), the mods (`soe_widescreen.c`, `soe_hud.c`, `soe_cheats.c`, ...), `main.c` |
+| `src/` | Our glue: `game_rtl.c` (hooks, save states, compare harness), `soe_frame_driver.c` (frame and interrupt timing, free time), `soe_ppu_fixes.c` (PPU and register behaviour the framework lacks), `soe_bindings.c` (routines run as C), the mods (`soe_widescreen.c`, `soe_hud.c`, `soe_maps3d*.c`, `soe_cheats.c`, ...), `main.c` |
 | `src/bound-c/` | Reconstructed C of the bound routines and its manifest, imported from [everscript-vscode](https://github.com/r-bin/everscript-vscode) |
 | `src/gen/` | Generated C, never committed |
 | `recomp/` | Analysis input: `bank*.cfg` (seeds), `seed-exclusions.txt`, `symbols.toml`; `bindings.txt` (which routines run as C) |

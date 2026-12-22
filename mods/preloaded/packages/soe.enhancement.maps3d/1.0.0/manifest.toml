@@ -1,0 +1,56 @@
+format_version = 1
+id = "soe.enhancement.maps3d"
+version = "1.0.0"
+name = "3D maps"
+author = "r-bin"
+description = "Draws rooms as 3D models from the game's own tiles, through the game's own fixed camera. So far Strong Heart's hut, inside and outside; every other room stays 2D. Only the picture changes: the game runs exactly as without it."
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "secretofevermore-usa"
+rom_sha256 = "17c864a76d498feb6479eee8e7d6807b951c66225033228622bb66754baab1db"
+
+[[feature]]
+id = "maps3d"
+name = "3D maps"
+description = "Rooms with a 3D shape (so far Strong Heart's hut, inside and outside) get depth; characters, HUD and dialogue stay flat. Presentation only (src/soe_maps3d.c)."
+group = "Display"
+default_enabled = false
+presentation_only = true
+
+[[option]]
+feature = "maps3d"
+id = "depth"
+label = "Depth"
+description = "How near the camera is: nearer means more depth and more distortion towards the edges."
+type = "choice"
+default = "normal"
+[[option.choice]]
+value = "subtle"
+label = "Subtle"
+[[option.choice]]
+value = "normal"
+label = "Normal"
+[[option.choice]]
+value = "strong"
+label = "Strong"
+
+[[option]]
+feature = "maps3d"
+id = "sharpness"
+label = "Resolution"
+description = "Window draws the 3D picture at up to three times the game's resolution; Game keeps the game's own pixels and costs least."
+type = "choice"
+default = "window"
+[[option.choice]]
+value = "window"
+label = "Window"
+[[option.choice]]
+value = "game"
+label = "Game"
+
+[[plugin]]
+feature = "maps3d"
+id = "soe.maps3d"

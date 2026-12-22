@@ -2,7 +2,7 @@
 
 Can the recomp draw Evermore's 2D rooms in 3D? **Yes, for rooms like these, and most of the work is already in the
 ROM.** A prototype turns two rooms into models: Strong Heart's hut from outside (`0x33`) and inside (`0x34`). It writes
-still pictures; nothing runs in the game yet. What does not come for free is shape: each kind of room needs a small
+still pictures; the mod [3D maps](../mods/maps3d.md) draws the same two rooms in the running game (§9). What does not come for free is shape: each kind of room needs a small
 profile.
 
 Decisions, open work and known faults: [progress.md](progress.md). Code: `tools/renderer/`.
@@ -114,19 +114,20 @@ not how high it is.
 
 ## 9. In the game
 
-Nothing in snesrecomp has to change (read in the checkout of 2026-12-05, not yet tried):
+The mod [3D maps](../mods/maps3d.md) (off by default) draws the same shapes in the running game; snesrecomp needed no change.
+What a live room needs, and where it comes from:
 
-| Need | What exists |
+| Need | Source |
 |---|---|
-| The live room | the whole room stays in WRAM at `$7F:0000`: the grid of metatile ids, then each metatile's BG1, BG2 and collision word. Compare the grid each frame, rebuild on a change |
-| Pixels | VRAM and CGRAM |
-| Drawing triangles | `runner/src/host_mesh.h`: textured, depth-tested, on the CPU |
-| Showing the result | the host's optional `draw_frame` hook hands the game an empty frame to fill |
-| HUD, dialogue | the overlay capture the [HUD mod](../mods/hud.md) uses |
-| Characters | entity positions in WRAM; their pixels through the same capture, or decoded from the ROM |
+| The live room | WRAM `$7F:0000`: the grid of metatile ids, each an offset in bank `$7F` to its BG1, BG2 and collision word (every cell of `0x33` and `0x34` equals the ROM decode) |
+| Pixels, colours | VRAM and CGRAM, every frame |
+| What a thing is | a hash of its 16x16 tile in VRAM; the running game has no ROM graphic number at hand |
+| Characters | OAM for the dots, the entities for the place they stand on |
+| HUD, dialogue | BG3's dots, copied from the finished picture |
+| Drawing | our own rasteriser (`src/soe_maps3d_raster.c`): `host_mesh.h` wants a new immutable mesh whenever a texture changes, and here the textures change with every fade |
+| Showing it | the field, and the host's `present_frame` for more dots than the game has |
 
-It would be a presentation mod: it only reads game memory, so replays stay identical. Rooms without a profile, Mode 7
-and menus fall back to the normal picture.
+Rooms without a profile, Mode 7 and menu pages fall back to the normal picture.
 
 ## 10. How others do it
 

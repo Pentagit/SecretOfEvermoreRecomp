@@ -251,6 +251,8 @@ int SoeHudPrepareFrame(int frame_w)
     return 1;
 }
 
+int SoeHudCapturedFrom(void) { return s_cap.active ? s_cap.y0 : kLines; }
+
 /* Copies one surface's band to the field, each half moved by its own offset. */
 static void Blit(uint32_t *field, const uint32_t *surface)
 {

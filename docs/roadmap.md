@@ -150,6 +150,6 @@ All are mods that leave vanilla intact, and none starts before the mod hook laye
 | 🟡 | Widescreen | Researched: [widescreen/README.md](widescreen/README.md). Needs room prefill clipped to the camera limits, HUD placement, a menu/field gate; sprites past the original edge are culled by the game |
 | 🟡 | Fix for the 5-status-effects bug | Cause known: [everscript-vscode docs/5-status-effects-bug.md](https://github.com/r-bin/everscript-vscode/blob/develop/docs/5-status-effects-bug.md) |
 | 🟢 | Quality of life: hotkeys, hitbox overlay, translations | |
-| 🟡 | Rooms in 3D | Prototype of two rooms as still pictures; next is drawing them in the game: [renderer/progress.md](renderer/progress.md) |
+| 🟡 | Rooms in 3D | Two rooms run in the game as the mod [3D maps](mods/maps3d.md), off by default; next is more rooms: [renderer/progress.md](renderer/progress.md) |
 | 🟢 | MSU-1 music | Sound port commands are known |
 | 🟢 | Co-op, then netplay | Last: they change game state, so §3 comes first |
