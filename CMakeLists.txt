@@ -132,6 +132,7 @@ find_program(SOE_NODE node)
 if(SOE_NODE)
     add_test(NAME compare_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/compare-units.test.mts)
     add_test(NAME import_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/import.test.mts)
+    add_test(NAME renderer_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/renderer.test.mts)
     # the generated bindings (src/soe_leaves.*, the hle block) match recomp/bindings.txt and the imported manifest
     add_test(NAME bindings_generated COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tools/bindings.mts --check)
 endif()

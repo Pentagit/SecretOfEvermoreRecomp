@@ -42,7 +42,7 @@ These rules apply to every AI agent working in this repository.
 | `recomp/` | seeds (`bank*.cfg`), `seed-exclusions.txt`, `symbols.toml` |
 | `mods/` | `preloaded/packages/` (the mods the build ships), `mesen/` (their MesenCE Lua twins); docs/mods/README.md |
 | `tests/` | ctest scripts and `recorded/` (stored MesenCE runs, CRCs only) |
-| `tools/` | `regen.sh` (ROM to C), `compare/` (MesenCE against the recomp, replays, probes), `mods/` (pack, parity input), `import.mts`, `bindings.mts`, `compare/bindings-proof.mts` (bisect a set of bindings, mutation controls), `bisect.js` |
+| `tools/` | `regen.sh` (ROM to C), `compare/` (MesenCE against the recomp, replays, probes), `mods/` (pack, parity input), `import.mts`, `bindings.mts`, `compare/bindings-proof.mts` (bisect a set of bindings, mutation controls), `bisect.js`, `renderer/` (prototype: a room in 3D as pictures, docs/renderer) |
 | `docs/` | [docs/README.md](docs/README.md): guides, the PR tracker, research notes |
 
 ## Skills

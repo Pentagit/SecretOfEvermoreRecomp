@@ -1,0 +1,37 @@
+# Rooms in 3D: progress
+
+What it is and how it works: [README.md](README.md).
+
+## Status
+
+| Step | State |
+|---|---|
+| R1 Hut inside `0x34`, object states change the model | ✅ 2026-12-22, still pictures |
+| R2 Hut outside `0x33`: rising ground, canopy, hut | ✅ 2026-12-22, still pictures |
+| R3 Fixed camera with the game's framing | ✅ 2026-12-22 |
+| R4 In the game: `draw_frame`, live grid, characters, HUD (README §9) | open |
+| R5 The nine huts `0x51`, a jungle room | open |
+| R6 A box room: the inn `0x0C` | open: flat walls, box shapes |
+| Lighting and shaders | later |
+
+R1 began in everscript-vscode v0.607.0 and moved here the same day.
+
+## Decisions (owner, 2026-12-22)
+
+- **Camera:** fixed, same as vanilla.
+- **Uncertain shapes stay 2D**, characters included.
+- **Imperfections are fine:** no work on small seams for their own sake.
+- **No viewer in the extension** for now.
+- **Unwalkable green lies visibly higher than the path**, so the incline explains itself.
+- **Everything about the renderer lives in this repository.**
+
+## Known faults
+
+- Seen from the side, things are flatter than they should be: they are as deep as the artist drew them. The fixed camera
+  never shows it.
+- `0x34`: small steps at the floor's front corners; a mirrored pattern where the wall texture repeats; the corners outside
+  the hut show the background.
+- `0x33`: plants on the bank lie on it like paint; only the bank and the canopy have height.
+- The canopy's height, the bank, the hut's measurements and the path colours are set by hand.
+- Pictures are brightened (`--gain 1.35`) and shaded a little; `--flat --gain 1` shows the plain art.
+- The characters are placed by hand.

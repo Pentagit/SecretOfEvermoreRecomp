@@ -28,6 +28,7 @@ end are background, dated and not kept current.
 | [bugs-and-todos.md](bugs-and-todos.md) | Open and solved bugs, each with its root cause and lesson |
 | [roadmap.md](roadmap.md) | The open work, in working order |
 | [widescreen/README.md](widescreen/README.md) | Widescreen research: what the game does past 256 px, the settings, enemy modes, the order of work |
+| [renderer/README.md](renderer/README.md) | Rooms in 3D, a prototype: how a 2D room becomes a model, what the game would need, what is open |
 | [mods/README.md](mods/README.md) | Every mod (practice hotkeys, widescreen): what it does, its MesenCE counterpart, whether both do the same |
 | [release-checklist.md](release-checklist.md) | What to settle before the first binary release: licenses and notices, the game, borrowed names |
 | [cdl-and-seeds.md](cdl-and-seeds.md) | How good the recording behind the seeds is, and why only the seeds are committed |
