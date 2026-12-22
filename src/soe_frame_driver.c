@@ -224,8 +224,8 @@ uint32_t soe_frame_driver_last_pc(void) { return snes_beam_frame_driver_last_pc(
 static uint64_t s_bank_insns[256];
 static int s_bank_stats = -1;
 static void note_instruction(uint32_t pc24, int m_flag, int x_flag) {
-    (void)pc24; (void)m_flag; (void)x_flag;
-    soe_mesen_rules_instruction();
+    (void)m_flag; (void)x_flag;
+    soe_mesen_rules_instruction(pc24);
 }
 static uint32_t *s_pc_counts; /* SOE_PC_COUNTS=<file>: runs per PC, written at exit as "<pc24> <count>" lines */
 /* SOE_PC_COUNTS_INTERP=1: count only the instructions the interpreter runs (it publishes the PC it is at in

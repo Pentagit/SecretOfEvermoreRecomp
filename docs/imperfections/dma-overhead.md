@@ -31,6 +31,9 @@ start alignment changes: one DMA of the attract replay's frame 4975 (H=22 of lin
 MesenCE, and every NMI after it 6 clocks later. snesrecomp's `$420B` rule (PR 1) takes it from
 the beam's line.
 
+The end wait then belongs to the cycle the held-back DMA really stops, not the second one: `04-complete-run` NMI 123,412
+([../snesrecomp-bugs/dma-end-cycle-at-line-0.md](../snesrecomp-bugs/dma-end-cycle-at-line-0.md), 2026-12-22).
+
 ## Limits
 The clock is taken as the instruction's start plus 30 (`SNESRECOMP_DMA_LEAD`), right for `STA abs` in FastROM code
 run by the interpreter; compiled code reports its block clock (compiled-cycle-charges.md). The end wait assumes

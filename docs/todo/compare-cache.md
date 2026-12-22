@@ -30,5 +30,6 @@ Legend: `[ ]` open, `[~]` started, `[x]` done.
       `tests/compare-units.test.mts` (no ROM).
 - [ ] compare.mts: use the cache for the `mesen` setup; `--every`; `--no-cache` to force MesenCE.
 - [ ] Automatic bracket after a difference (replaces the rerun-to-K that only hands over bytes).
-- [ ] MesenCE save states every M seconds, and the recomp starting a bracket from one.
+- [x] MesenCE save states every N NMIs, and a compare starting at one: `tools/compare/checkpoints.mts` (2026-12-22). By hand:
+      picking the checkpoint before a difference is part of the automatic bracket above.
 - [ ] Skill `replay-testing` and tools/compare/README.md updated as each part lands.

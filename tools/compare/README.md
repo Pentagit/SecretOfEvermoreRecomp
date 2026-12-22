@@ -58,6 +58,7 @@ Comparing everything, MesenCE against the recomp:
 | `game.mts` | the Evermore fact it aligns on: the frame counter `$7E0100` |
 | `movie.mts`, `replay.mts` | the `.evsmv` and `.mmo` formats; a replay for the backends |
 | `recorded.mts` | a reference run kept in a file |
+| `checkpoints.mts` | `<movie> [--every 10000]`: MesenCE plays the movie once and keeps its state every N NMIs, each as a movie from there (`.cache/compare/checkpoints/`, local only). `compare.mts --replay <checkpoint>.mmo --reference <the whole movie's file>` starts there; its key k is NMI `<checkpoint> + k` |
 | `mesen-state.mts` | `<movie.mmo or state.mss> <out>`: a state's fields, which `SOE_COMPARE_MESEN_STATE=<out>` starts from |
 | `report.mts`, `paths.mts` | the Markdown report; the repo root and the default ROM |
 

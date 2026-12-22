@@ -8,11 +8,13 @@
 // SaveState.mss: "MSS", u32 emulator version, u32 format, u32 console, u32 frame buffer size, width, height, scale,
 // compressed size, the compressed frame; u32 name length, the ROM's name; u8 compressed, u32 size, u32 compressed size,
 // zlib data: fields of a NUL-ended key, a u32 length and the bytes, one after another.
-import { inflateRawSync, inflateSync } from 'node:zlib';
+import { crc32, deflateRawSync, inflateRawSync, inflateSync } from 'node:zlib';
 
 const KEYS = 'ABXYLRSTUDLR';
 const MMO_BITS = [0x0080, 0x8000, 0x0040, 0x4000, 0x0020, 0x0010, 0x2000, 0x1000, 0x0800, 0x0400, 0x0200, 0x0100];
 const MID_GAME_LINE = 225;        // where MesenCE leaves its frame loop, the only moment a state is saved
+/** In a checkpoint's movie: "nmi <n>", the NMIs taken before its state (checkpoints.mts). */
+export const CHECKPOINT_FILE = 'Checkpoint.txt';
 const RESET_CLOCK_LIMIT = 1000;   // master clocks: a state taken at the reset vector has run nothing yet
 
 /** The pads of an .evsmv recording. A rewind ('L') cannot be replayed. */
@@ -48,6 +50,37 @@ function readZip(buf: Buffer): { name: string; data: Buffer }[] {
     return out;
 }
 
+/** A zip of these files (a movie; checkpoints.mts). */
+export function writeZip(files: { name: string; data: Buffer }[]): Buffer {
+    const bodies: Buffer[] = [], directory: Buffer[] = [];
+    let at = 0;
+    for (const { name, data } of files) {
+        const body = deflateRawSync(data), label = Buffer.from(name);
+        const head = Buffer.alloc(30), entry = Buffer.alloc(46);
+        head.writeUInt32LE(0x04034b50, 0);
+        head.writeUInt16LE(20, 4);              // version needed
+        head.writeUInt16LE(8, 8);               // deflate
+        head.writeUInt32LE(crc32(data), 14);
+        head.writeUInt32LE(body.length, 18);
+        head.writeUInt32LE(data.length, 22);
+        head.writeUInt16LE(label.length, 26);
+        entry.writeUInt32LE(0x02014b50, 0);
+        entry.writeUInt16LE(20, 4);             // version made by
+        head.copy(entry, 6, 4, 30);             // the same fields again
+        entry.writeUInt32LE(at, 42);
+        bodies.push(head, label, body);
+        directory.push(entry, label);
+        at += head.length + label.length + body.length;
+    }
+    const list = Buffer.concat(directory), end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06054b50, 0);
+    end.writeUInt16LE(files.length, 8);
+    end.writeUInt16LE(files.length, 10);
+    end.writeUInt32LE(list.length, 12);
+    end.writeUInt32LE(at, 16);
+    return Buffer.concat([...bodies, list, end]);
+}
+
 /** The names of the files in a zip (a movie). */
 export function zipNames(file: Buffer): string[] {
     return readZip(file).map(f => f.name);
@@ -76,7 +109,7 @@ export function inflateState(state: Buffer): Buffer {
     return compressed ? inflateSync(state.subarray(p, p + packed)) : state.subarray(p, p + size);
 }
 
-function stateFields(data: Buffer): Map<string, Buffer> {
+export function stateFields(data: Buffer): Map<string, Buffer> {
     const fields = new Map<string, Buffer>();
     for (let q = 0; q < data.length;) {
         const end = data.indexOf(0, q);
@@ -114,5 +147,6 @@ export function parseMesenMovie(file: Buffer) {
         // What the state's SPC700 and S-DSP do not cover of a reset of a running console: FastROM on.
         start = { state, midGame, fields: data, wram, sram, aram, dsp, hw: Buffer.from([fields.get('internalRegisters.enableFastRom')?.[0] ?? 0]) };
     }
-    return { pads, count: pads.length, start };
+    const nmi = Number(files.get(CHECKPOINT_FILE)?.toString('latin1').split(' ')[1] ?? 0);
+    return { pads, count: pads.length, start, nmi };
 }

@@ -10,6 +10,10 @@ set -euo pipefail
 EXE=$1 ROM=$2
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
+# Without the mods selected beside the executable (build/mods/preloaded/state.toml, the launcher's choice): they draw too.
+mkdir "$WORK/exe"
+ln "$EXE" "$WORK/exe/" 2>/dev/null || cp "$EXE" "$WORK/exe/"
+EXE=$WORK/exe/$(basename "$EXE")
 export SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=disk SDL_AUDIO_DISK_OUTPUT_FILE=/dev/null
 
 run() {   # <name> <script>

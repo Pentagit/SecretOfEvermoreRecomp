@@ -30,8 +30,10 @@ quickly. Heavy runs go under everscript-vscode's governor (`npm run govern -- --
    build with `--reference F` and no MesenCE (replay 05 to key 5,212: 76 s with MesenCE, 10 s against the file). A record
    holds one stride and one region list: record at the finest stride and the widest list any later run needs.
 3. **Bracket a fault.** A run parts at checkpoint K; the last good one is K − interval. Run only that span again at every
-   key with every memory (the earliest key with a difference, and all memories there, is the fault). Done when the first
-   differing key and its bytes are named.
+   key with every memory (the earliest key with a difference, and all memories there, is the fault). In a long movie start
+   at the checkpoint before it: `checkpoints.mts <movie> --every 10000` (MesenCE plays it once), then `compare.mts --replay
+   .cache/compare/checkpoints/<movie>/<movie>@<nmi>.mmo` with the same `--reference`; the states are MesenCE's and stay
+   good after a rebuild. Done when the first differing key and its bytes are named.
 4. **Keep what was learned**: a new reference record (another stride, region or range) is kept next to the others, never
    thrown away.
 
@@ -42,9 +44,8 @@ difference and reruns both sides to that key for the bytes; `--record` / `--refe
 a file you name; starts from a MesenCE save state for movies that have one (`replays/local/05-08`).
 
 Not built yet ([docs/todo/compare-cache.md](../../../docs/todo/compare-cache.md)): the automatic cache in `.cache/compare/`
-(gitignored; looked up and extended by every run), an interval in seconds (`--every`), the automatic frame-by-frame
-bracket, and save states every N seconds so a bracket starts near the fault instead of at the movie's start. Until then do
-steps 2 and 3 by hand: `--frames` ends a run at the bracket's end; a run from power-on still replays the past.
+(gitignored; looked up and extended by every run), an interval in seconds (`--every`) and the automatic frame-by-frame
+bracket. Until then do steps 2 and 3 by hand: `--frames` ends a run at the bracket's end.
 
 Traps: one compare per build folder at a time (two runs, or ctest beside a compare, part replay 02 at 17,109); a reference
 record from another MesenCE build or harness change is not truth (record again); `--reference` cannot hand over bytes

@@ -8,6 +8,7 @@
 //   --interpreted: the recomp all-interpreted
 //   --fade: the recomp scales brightness by MesenCE's rule, to see what else differs in the picture
 //   --record: keep the reference's hashes in a file; --reference: compare with that file, no MesenCE needed
+//   a checkpoint of a long movie (checkpoints.mts) as --replay: --reference is still the whole movie's file
 //   --mesen-lua <file>: run a MesenCE mod (mods/mesen/*.lua) with MesenCE, for a mod's parity check (docs/mods/README.md)
 //   --mods: the recomp with the mods selected beside its executable (implied by --mesen-lua); without it a copy with no
 //   mod catalog runs (recomp.mts vanillaExe), whatever the launcher selected
@@ -112,8 +113,15 @@ const regions = inOrder([
 const movie = replay ? readReplay(replay) : null;
 const movieCount = movie?.count ?? 0;
 const fromState = movie?.start?.midGame ?? false;   // both start from one machine state: nothing to copy, every key counts
-const frames = Number(opt('frames') || (replay ? movieCount : DEFAULT_FRAMES));
 const recorded = opt('reference') ? loadRecorded(resolve(opt('reference')!)) : null;
+// A checkpoint counts its keys from its state; the reference of the whole movie counts them from power-on.
+const before = movie?.nmi ?? 0;
+if (recorded && before) {
+    if (recorded.stride !== 1) { console.error('a checkpoint needs a --reference of every key (--verbose)'); process.exit(2); }
+    recorded.keys = new Map([...recorded.keys].filter(([k]) => k > before).map(([k, c]) => [k - before, c]));
+    console.log(`checkpoint: key k is NMI ${before} + k of the whole movie`);
+}
+const frames = Number(opt('frames') || (recorded && before ? recorded.keys.size : replay ? movieCount : DEFAULT_FRAMES));
 if (recorded && recorded.regions.join() !== regions.join()) { console.error(`--reference holds ${recorded.regions.join(',')}: use --regions with that`); process.exit(2); }
 const stride = recorded ? recorded.stride : opts.verbose || opts.full ? 1 : 60;
 const keepGoing = !!(opts['keep-going'] || opts.full);

@@ -6,6 +6,7 @@ Framework: plain upstream main `7ef57e08` (2026-12-22, includes #450 with our #4
 |---|---|---|---|---|---|
 | [apu-clock-rate.md](apu-clock-rate.md) | option | yes, replay 01 needs it from NMI 320 | `39e1014c`, with test | not raised | PR: the rate follows `SNESRECOMP_APU_REFERENCE` |
 | [midline-display-off.md](midline-display-off.md) | bug, picture | yes, `04-complete-run` needs it at NMI 26,463 | `38f87034`, with test | not raised | PR |
+| [dma-end-cycle-at-line-0.md](dma-end-cycle-at-line-0.md) | bug, timing | yes, `04-complete-run` needs it at NMI 123,412 | no | not raised | PR |
 | [per-clock-dsp-in-native-builds.md](per-clock-dsp-in-native-builds.md) | option | yes, by CMake | no (our #402 option was reverted) | decided against once | ask first |
 | [cgram-writes-during-rendering.md](cgram-writes-during-rendering.md) | missing behaviour | for DMA, colour 0 | no | known in their source | issue with the evidence |
 | [reset-keeps-cpu-registers.md](reset-keeps-cpu-registers.md) | bug | yes | no | not raised | PR |
@@ -27,9 +28,11 @@ S-DSP, sound and the picture (`--fade`); SRAM too for `04-complete-run`.
 
 | Replay | NMIs | Result |
 |---|---|---|
-| 01, 04 (local), 05, 06, 07, 08, 02-boy | 8,592 / 25,923 / 8,434 / 4,683 / 4,446 / 2,715 / 17,948 | identical to the end |
-| 02, 03, 01-4m | 23,756 / 75,966 / 14,424 | identical to the end, on the build just before the DMA rule was removed; 02 again on the final build in ctest (four memories, every 60th NMI) |
-| `04-complete-run` | first 27,000 of 311,006 | identical; the rest not run (only when we are nearly sure it passes) |
+| 01, 04 (local), 05, 06, 07, 08, 02-boy | 9,000 / 25,923 / 8,434 / 4,683 / 4,446 / 2,715 / 17,948 | identical to the end |
+| 02, 03, 01-4m | 23,756 / 75,966 / 14,424 | identical to the end |
+| `04-complete-run` | 311,006 | identical to the end, from power-on in one run (30 min) |
+
+All on one build. The first full run parted at NMI 123,414: [dma-end-cycle-at-line-0.md](dma-end-cycle-at-line-0.md).
 
 `ctest` 10 of 10, both widescreen replays included. Replay 01: native 99.86 %, C 64.87 % (75.35 % on 2026-12-09, on the old framework: more
 entries of the C routines are declined because the slice's deadline is too near; why is open).

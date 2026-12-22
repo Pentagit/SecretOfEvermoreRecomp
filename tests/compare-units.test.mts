@@ -11,7 +11,8 @@ import { generateMesenLua, harnessSettings, harnessHome } from '../tools/compare
 import { summaryLine, type RunInfo } from '../tools/compare/report.mts';
 import { parseArgs } from '../tools/compare/compare.mts';
 import { nmiKey } from '../tools/compare/game.mts';
-import { parseEvsmv, parseMesenMovie, zipNames, unzipText } from '../tools/compare/movie.mts';
+import { parseEvsmv, parseMesenMovie, zipNames, unzipText, writeZip, CHECKPOINT_FILE } from '../tools/compare/movie.mts';
+import { inputFrom } from '../tools/compare/checkpoints.mts';
 import { loadRecorded, saveRecorded } from '../tools/compare/recorded.mts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'compare-units-'));
@@ -251,3 +252,14 @@ test('a recorded reference reads back as written', () => {
 rmSync(scratch, { recursive: true, force: true });
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
+
+test('a checkpoint movie holds the input from its frame on and the NMIs before it', () => {
+    const pads = Uint16Array.of(0, 0x8000, 0x0080, 0xFFF0, 0x0200, 0x1000);   // pads[0]: before the first row
+    const movie = parseMesenMovie(writeZip([
+        { name: 'Input.txt', data: Buffer.from(inputFrom(pads, 2)) },
+        { name: 'GameSettings.txt', data: Buffer.from('MesenVersion 2.2.1\n') },
+        { name: CHECKPOINT_FILE, data: Buffer.from('nmi 20001\n') },
+    ]));
+    assert.deepStrictEqual([...movie.pads], [0xFFF0, 0x0200, 0x1000]);
+    assert.strictEqual(movie.nmi, 20001);
+});

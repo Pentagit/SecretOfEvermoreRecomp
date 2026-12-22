@@ -13,6 +13,7 @@
  * steps aside: with the framework's switch off, neither does it (docs/pr/11-register-fidelity.md).
  */
 #include "soe_ppu_fixes.h"
+#include "soe_mesen_rules.h"
 #include "soe_frame_driver.h"
 
 #include <stdbool.h>
@@ -190,6 +191,7 @@ static void charge_dma(Snes *snes, uint64_t clocks) {
             const bool ending_timed = s_in_dma;
             s_in_dma = false;
             s_vram_dma.left = 0;
+            if (ending_timed) clocks = soe_mesen_rules_dma_tail(clocks);
             if (!ending_timed) {
                 const uint64_t start = dma_start_clock(snes);
                 for (int i = 0; i < 8 && !PPU_forcedBlank(g_ppu); i++) {
@@ -205,6 +207,7 @@ static void charge_dma(Snes *snes, uint64_t clocks) {
              * followed by 8-clock channel/byte slots before each byte. Only arm on the startup slot. */
             s_in_dma = true;
             s_vram_dma.left = 0;
+            clocks = soe_mesen_rules_dma_start(snes, clocks);
             const uint64_t start = dma_start_clock(snes);
             for (int i = 0; i < 8 && !PPU_forcedBlank(g_ppu); i++) {
                 const DmaChannel *c = &snes->dma->channel[i];
