@@ -7,8 +7,8 @@ One section per release, newest first; the release page shows it. `VERSION` name
 First release, an early preview.
 
 - *Secret of Evermore* (USA) as a native program, built on your machine from your own ROM. The pack contains no part of the game.
-- Plays exactly as the reference emulator MesenCE 2.2.1 on every recorded replay, the longest a complete run of 311,006
-  frames (about 86 minutes): memory and sound state match at every frame, and so does the picture except that dimmed and
+- Plays exactly as the reference emulator MesenCE 2.2.1 in the recorded runs it is tested with, among them a complete run of
+  311,006 frames (about 86 minutes): memory and sound state match at every frame, and so does the picture except that dimmed and
   fading screens can be one shade brighter.
 - Save states, rewind, controllers, shaders and an OpenGL or SDL picture, from the snesrecomp host.
 - Mods, all off by default: widescreen, adaptive HUD, 3D maps (two rooms so far), convenience, God mode, practice hotkeys, debug
