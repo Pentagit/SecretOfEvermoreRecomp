@@ -1,12 +1,16 @@
 /*
  * 3D maps: a model's memory, and drawing it: textured triangles with a depth buffer on the CPU, nearest pixel. Every
  * triangle covers a few map pixels, so stepping its texture and light straight across it is as good as dividing per dot.
+ * The picture is cut into horizontal bands that a few threads take one after another: at three dots per pixel one core
+ * alone needs most of a frame.
  */
 #include "soe_maps3d_model.h"
 
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "desktop/sdl_compat.h"
 
 void M3dFreeModel(M3dModel *m)
 {
@@ -77,16 +81,18 @@ void M3dProject(const M3dCamera *c, float x, float y, float z, float *sx, float 
 
 typedef struct Dot { float x, y, depth; } Dot;
 
+/* The rows top to bottom - 1 of one triangle. */
 static void Triangle(const M3dVertex *v, const Dot p[3], const M3dTexture *t, int one_sided, int lit, uint32_t *out,
-                     float *depth, int w, int h)
+                     float *depth, int w, int top, int bottom)
 {
     const float ex1 = p[1].x - p[0].x, ey1 = p[1].y - p[0].y, ex2 = p[2].x - p[0].x, ey2 = p[2].y - p[0].y;
     const float area = ex1 * ey2 - ex2 * ey1;
     if (area == 0 || (one_sided && area < 0) || p[0].depth < 1 || p[1].depth < 1 || p[2].depth < 1) return;
     const int xa = (int)fmaxf(0, ceilf(fminf(p[0].x, fminf(p[1].x, p[2].x)) - 0.5f));
     const int xb = (int)fminf((float)w - 1, floorf(fmaxf(p[0].x, fmaxf(p[1].x, p[2].x)) - 0.5f));
-    const int ya = (int)fmaxf(0, ceilf(fminf(p[0].y, fminf(p[1].y, p[2].y)) - 0.5f));
-    const int yb = (int)fminf((float)h - 1, floorf(fmaxf(p[0].y, fmaxf(p[1].y, p[2].y)) - 0.5f));
+    const int ya = (int)fmaxf((float)top, ceilf(fminf(p[0].y, fminf(p[1].y, p[2].y)) - 0.5f));
+    const int yb = (int)fminf((float)bottom - 1, floorf(fmaxf(p[0].y, fmaxf(p[1].y, p[2].y)) - 0.5f));
+    if (ya > yb || xa > xb) return;
     const float inv = 1 / area, db1 = ey2 * inv, db2 = -ey1 * inv;
     const float du1 = v[1].u - v[0].u, du2 = v[2].u - v[0].u, dv1 = v[1].v - v[0].v, dv2 = v[2].v - v[0].v;
     const float dl1 = v[1].light - v[0].light, dl2 = v[2].light - v[0].light;
@@ -114,17 +120,82 @@ static void Triangle(const M3dVertex *v, const Dot p[3], const M3dTexture *t, in
     }
 }
 
-void M3dDraw(const M3dModel *m, const M3dCamera *c, int lit, uint32_t back, uint32_t *out, float *depth, int w, int h)
+/* ---- the picture, in bands ---- */
+
+enum { kBands = 16, kMaxWorkers = 3 };
+
+/* What all threads draw, set before they are woken. */
+static struct {
+    const M3dModel *model;
+    const Dot *dot;              /* the projected vertices */
+    int lit, w, h;
+    uint32_t back, *out;
+    float *depth;
+    SDL_atomic_t next;           /* the next band nobody has taken */
+    SDL_sem *start, *done;
+    int workers;                 /* -1: not started yet */
+} s_job = { .workers = -1 };
+
+static void Bands(void)
 {
-    const size_t n = (size_t)w * (size_t)h;
-    for (size_t i = 0; i < n; i++) out[i] = back, depth[i] = 1e9f;
-    for (int i = 0; i < m->meshes; i++) {
-        const M3dMesh *mesh = &m->mesh[i];
-        for (int k = mesh->first; k < mesh->first + mesh->count; k += 3) {
-            const M3dVertex *v = &m->vertex[k];
-            Dot p[3];
-            for (int j = 0; j < 3; j++) M3dProject(c, v[j].x, v[j].y, v[j].z, &p[j].x, &p[j].y, &p[j].depth);
-            Triangle(v, p, &m->texture[mesh->texture], mesh->one_sided, lit, out, depth, w, h);
+    const M3dModel *m = s_job.model;
+    for (int band; (band = SDL_AtomicAdd(&s_job.next, 1)) < kBands;) {
+        const int w = s_job.w, top = s_job.h * band / kBands, bottom = s_job.h * (band + 1) / kBands;
+        for (size_t i = (size_t)top * (size_t)w; i < (size_t)bottom * (size_t)w; i++) s_job.out[i] = s_job.back, s_job.depth[i] = 1e9f;
+        for (int i = 0; i < m->meshes; i++) {
+            const M3dMesh *mesh = &m->mesh[i];
+            for (int k = mesh->first; k < mesh->first + mesh->count; k += 3)
+                Triangle(&m->vertex[k], &s_job.dot[k], &m->texture[mesh->texture], mesh->one_sided, s_job.lit, s_job.out,
+                         s_job.depth, w, top, bottom);
         }
     }
+}
+
+static int SDLCALL Worker(void *unused)
+{
+    (void)unused;
+    for (;;) {
+        SDL_SemWait(s_job.start);
+        Bands();
+        SDL_SemPost(s_job.done);
+    }
+    return 0;
+}
+
+/* Once: as many helpers as there are spare cores, up to kMaxWorkers; none where threads cannot be had. */
+static void StartWorkers(void)
+{
+    const int spare = SDL_GetCPUCount() - 1;
+    s_job.workers = 0;
+    s_job.start = SDL_CreateSemaphore(0);
+    s_job.done = SDL_CreateSemaphore(0);
+    while (s_job.start && s_job.done && s_job.workers < kMaxWorkers && s_job.workers < spare) {
+        SDL_Thread *t = SDL_CreateThread(Worker, "maps3d", NULL);
+        if (!t) break;
+        SDL_DetachThread(t);
+        s_job.workers++;
+    }
+}
+
+void M3dDraw(const M3dModel *m, const M3dCamera *c, int lit, uint32_t back, uint32_t *out, float *depth, int w, int h)
+{
+    static Dot *dot;
+    static int capacity;
+    if (m->vertices > capacity) {
+        Dot *grown = realloc(dot, (size_t)m->vertices * sizeof *grown);
+        if (!grown) return;
+        dot = grown;
+        capacity = m->vertices;
+    }
+    for (int k = 0; k < m->vertices; k++) {
+        const M3dVertex *v = &m->vertex[k];
+        M3dProject(c, v->x, v->y, v->z, &dot[k].x, &dot[k].y, &dot[k].depth);
+    }
+    if (s_job.workers < 0) StartWorkers();
+    s_job.model = m, s_job.dot = dot, s_job.lit = lit, s_job.w = w, s_job.h = h;
+    s_job.back = back, s_job.out = out, s_job.depth = depth;
+    SDL_AtomicSet(&s_job.next, 0);
+    for (int i = 0; i < s_job.workers; i++) SDL_SemPost(s_job.start);
+    Bands();
+    for (int i = 0; i < s_job.workers; i++) SDL_SemWait(s_job.done);
 }

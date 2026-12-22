@@ -380,9 +380,11 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
             /* Above the feet the dot stands upright there; below them (a shadow) it lies on the ground. */
             const float x = (float)(sx + s_now.scroll_x), row = (float)(sy + s_now.scroll_y), feet = s_now.owners.o[owner].y;
             const float z0 = fmaxf(row, feet), z1 = fmaxf(row + 1, feet);
-            float x0, y0, x1, y1, d;
+            float x0, y0, x1, y1, unused, d;
             M3dProject(camera, x, z0 - row, z0, &x0, &y0, &d);
-            M3dProject(camera, x + 1, z1 - row - 1, z1, &x1, &y1, &d);
+            /* The right edge at the top edge's depth, so it is the next dot's left edge: else holes, a black grid. */
+            M3dProject(camera, x + 1, z0 - row, z0, &x1, &unused, &d);
+            M3dProject(camera, x, z1 - row - 1, z1, &unused, &y1, &d);
             Fill(Round(x0), Round(y0), Round(x1), Round(y1), colour, w, h);
         }
 }

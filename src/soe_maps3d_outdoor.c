@@ -60,15 +60,15 @@ static int BoxShare(Field *f, const uint8_t *set, int r)
 }
 
 /* Everything the shapes need to know per pixel. */
-typedef struct Ground { Field rise, cover, inside; uint8_t *leaves; int has_leaves; } Ground;
+typedef struct Ground { Field rise, cover, inside, wall; uint8_t *leaves; int has_leaves; } Ground;
 
 static int Measure(Ground *g, const M3dScene *s, const M3dProfile *p)
 {
     const size_t n = M3dPixels(s);
     uint8_t *set = malloc(n), *leaves = malloc(n);
-    Field *all[3] = { &g->rise, &g->cover, &g->inside };
+    Field *all[4] = { &g->rise, &g->cover, &g->inside, &g->wall };
     int ok = set && leaves;
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 4; i++) {
         *all[i] = (Field){ s->w, s->h, malloc(n * sizeof(float)) };
         ok = ok && all[i]->v;
     }
@@ -84,6 +84,9 @@ static int Measure(Ground *g, const M3dScene *s, const M3dProfile *p)
         for (int y = 0; y < s->h; y++)
             for (int x = 0; x < s->w; x++) set[y * s->w + x] = M3dOpen(s, x, y) || g->cover.v[y * s->w + x] > 0.45f;
         DistanceTo(&g->rise, set);
+        /* And the other way round: how near the low ground is to the bank. */
+        for (size_t o = 0; o < n; o++) set[o] = g->rise.v[o] > 0;
+        DistanceTo(&g->wall, set);
         /* A bank at the edge, then a slow rise; never steeper than a pixel per pixel, or the picture folds over itself. */
         for (size_t o = 0; o < n; o++) {
             const float d = g->rise.v[o];
@@ -110,8 +113,10 @@ static M3dVertex GroundPoint(const Ground *g, const M3dProfile *p, float x, floa
     const float h = At(&g->rise, x, v), z = v + h;
     const float under = g->has_leaves ? At(&g->cover, x, z - p->canopy.height) : 0;
     const float d = hypotf((x - p->building.x) / p->building.radius, (z - p->building.base) / (p->building.radius * p->building.squash));
-    /* A dark crease at the foot of the bank and a lit crest: the step has to be seen, it says "no way through". */
-    const float bank = h < 0.2f ? 1 : 0.45f + 0.7f * M3dSmoothstep(h / p->rise.bank);
+    /* The step has to be seen, it says "no way through": dark where the bank meets the path, on both sides, lit towards
+     * the crest. Dark on the bank's side alone reads the other way round, as a raised path and its shadow. */
+    const float bank = h < 0.2f ? 0.6f + 0.4f * M3dSmoothstep(At(&g->wall, x, v) / 16)
+                                : 0.6f + 0.45f * M3dSmoothstep(h / p->rise.bank);
     return (M3dVertex){ x, h, z, x, v, (1 - 0.45f * under) * (0.5f + 0.5f * M3dSmoothstep((d - 0.95f) / 0.6f)) * bank };
 }
 
@@ -233,6 +238,7 @@ int M3dBuildOutdoor(M3dModel *m, const M3dScene *s, const M3dProfile *p)
     free(g.rise.v);
     free(g.cover.v);
     free(g.inside.v);
+    free(g.wall.v);
     free(g.leaves);
     return ok && !m->failed;
 }

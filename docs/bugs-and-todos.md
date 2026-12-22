@@ -172,3 +172,10 @@ These issues should be submitted to the [RetroPortingToolKit/snesrecomp](https:/
 The open tasks, in working order: [roadmap.md](roadmap.md). Done from the first roadmap:
 intro and attract loop across cycles (replay 01), input into the game (replays 02 to 06), deep lockstep against MesenCE, first
 `hle_func` bindings ([progress-internal.md](progress-internal.md), "Bound C"), CDL coverage of 90.3 % ([cdl-and-seeds.md](cdl-and-seeds.md)).
+
+## Open: stale canopy columns in room `0x38` (2026-12-22, owner's report)
+
+Hard-edged 16 px strips in the canopy (BG1), with widescreen on or off. In the reproduction the tilemap in VRAM differs
+from the room grid in whole columns while BG2 matches; the widescreen margins are filled from the grid and are right, so a
+stale column shows next to them. Reproduced only after writing the Boy's position (the camera jumps); not yet by walking,
+and not compared with MesenCE. Next: a walked input recording to the spot, then the same in MesenCE.

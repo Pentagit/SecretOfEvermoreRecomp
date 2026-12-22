@@ -35,5 +35,8 @@ R1 began in everscript-vscode v0.607.0 and moved here the same day.
 - The canopy's height, the bank, the hut's measurements and the path colours are set by hand.
 - Pictures are brightened (`--gain 1.35`) and shaded a little; `--flat --gain 1` shows the plain art.
 - The characters are placed by hand (pictures only; the game has the real ones).
+- `0x33`: with a camera this far, a 26 px bank shifts by only about 4 % of the picture: the shading carries the step.
+- `0x34`: the open near side has no wall, but the game's black surround still hides a character there, so at the lower
+  left and right the Boy looks cut off by nothing. Owner to decide: draw something there, or show him whole.
 - The profiles exist twice: `tools/renderer/profiles.mts` (RGB, ROM graphic numbers) and `src/soe_maps3d_profiles.c` (CGRAM
   indexes, tile hashes). Change both.

@@ -35,6 +35,8 @@ the HUD mod draw:
 6. **Windows.** BG3's dots are copied from the finished picture. Sprites without an entity (portraits, menu icons) stay
    at their place on the screen.
 
+The rasteriser cuts the picture into horizontal bands that the frame's thread and up to three helpers take in turn.
+
 The result goes into the field at the game's resolution, so dumps and the other mods work on it, and to the window
 through the host's `present_frame` at up to 3x, with whatever the other mods drew since on top. When the mod did not draw
 a frame, `present_frame` returns 0 and the host takes its normal path.
@@ -67,5 +69,8 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-22 | An isolated copy of the build with its own `state.toml`: no selection, feature off, feature on with each resolution | drawn only when selected; the options are read |
 | 2026-12-22 | `ctest`, with this mod on in `replay_0x_widescreen` too (those replays do not enter the two rooms: they check that it stays out of the way) | 10/10 |
 | 2026-12-22 | Time per drawn frame, Apple Silicon, quick build | 2.1 ms at 1x, 5 ms at 2x, 9 ms at 3x; nearly all of it filling triangles. No weaker machine measured |
+| 2026-12-22 | The owner's window (widescreen, 342 px, 3x: 1026 px wide) gave about 40 fps in the two rooms; then drawn in bands on four threads | `0x33` 11.5 → 4.3 ms, `0x34` 7.7 → 3.4 ms a frame (headless; the frame rate in a real window not measured again) |
+| 2026-12-22 | `flat` in a wide picture, before and after the bands | identical to each other; both differ from the game's picture in 6.5 % (`0x33`) and 22.9 % (`0x34`) of the dots, not looked into (the first row above was a 4:3 picture) |
+| 2026-12-22 | A black grid over the Boy and Dog: each dot's right edge was projected at the next row's depth | fixed; by eye in `0x33` |
 
 Not checked: a real window (all runs were headless), a long dialogue in these rooms, a fight.

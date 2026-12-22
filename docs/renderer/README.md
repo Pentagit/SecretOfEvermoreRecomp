@@ -84,8 +84,9 @@ Every surface is the picture itself, lifted: a pixel raised by `h` moves along t
 camera cannot tell the difference, whatever the heights are.
 
 - **Low ground** is where the Boy can stand (collision, to the pixel) plus what has the path's mud colours.
-- **The green around it rises**: a bank of 26 px over 42 px, then a slow climb. A dark crease at its foot makes the step
-  readable as "no way through". A bank never climbs faster than one pixel per pixel, or the picture would fold over itself.
+- **The green around it rises**: a bank of 26 px over 42 px, then a slow climb. The corner where they meet is darkened on
+  both sides and the crest is lit, which makes the step readable as "no way through" (the prototype still draws a crease on
+  the bank's side only, which reads as a raised path). A bank never climbs faster than one pixel per pixel, or the picture would fold over itself.
 - **The canopy** is a sheet 44 px up, higher away from the clearing, so its edge hangs into view. It darkens the ground
   below it.
 - **The hut** is a drum with a straw bowl on top, straw hanging from the eaves. Its few measurements are in
