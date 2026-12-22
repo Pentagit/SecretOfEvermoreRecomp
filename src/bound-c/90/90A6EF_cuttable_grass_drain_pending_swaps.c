@@ -13,7 +13,7 @@
  * - Compiled C ASM:   458 instructions [Calypsi 65816 -O1 --speed]
  * - Code Expansion:   13.5x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      e81e0f773a398381
+ * - Rating Hash:      a3a520d210993d4d
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -49,6 +49,7 @@ SOE_BIND(cuttable_grass_drain_pending_swaps, 0x90A6EF, RTL)
                 soe_nz16(r, r->a);
                 DP16(r, 0x48) = r->a;
                 uint16_t saved_x = r->x;
+                SOE_PUSH(0xA71D, saved_x);      /* PHX: the ROM's own PLX pulls it when the call yields */
                 soe_call_rts(0x90A739, r);
                 r->x = saved_x;
             }

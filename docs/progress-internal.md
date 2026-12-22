@@ -266,7 +266,7 @@ gives the first reason per call (`SOE_HLE_STATS`): DB outside `$7E/$7F` where th
 | `$8F:C0A5` `entity_hp_add_clamped` | -4 / 0 (4 left at a call) | 0 / 0 | C never ran | bound, unproven |
 | `$8F:D787` `ai_companion_pick_target` | -261 / 11 (287 left at a call) | -578 / 18 (640 left at a call) | caught at key 3960 on 01 | proven |
 | `$90:86A9` `animation_step_direction_if_flag_2000` | 14,795 / 668 (753 left at a call) | 60,837 / 2,466 (7 left at a call) | NOT caught | bound, unproven; declined: deadline 668 |
-| `$90:A6EF` `cuttable_grass_drain_pending_swaps` | 0 / 7,209 | 0 / 22,078 | C never ran | bound, unproven; declined: DB 7209 |
+| `$90:A6EF` `cuttable_grass_drain_pending_swaps` | 0 / 7,209 | 0 / 22,078 | C never ran | bound; no longer declined on DB; cutting grass (2026-12-22): 1,405 in C, equal to the ROM code at 55 points, not checked against MesenCE |
 | `$90:D55F` `palette_family_reload_queue_process` | 0 / 7,209 | 0 / 22,590 | C never ran | bound, unproven; declined: DB 7209 |
 | `$91:98EE` `alchemy_all_slots_frame_tick` | 0 / 7,209 | 0 / 22,078 | C never ran | bound, unproven; declined: DB 7209 |
 | `$8F:A463` `sub_8FA463` | 15,860 / 640 | 109,024 / 4,023 | caught at key 420 on 01 | proven |
