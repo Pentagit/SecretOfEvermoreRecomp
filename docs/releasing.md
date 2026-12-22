@@ -58,3 +58,5 @@ A checkout's own `build/` proves less: its `src/gen/` can be older than the fram
 - **Signing, when it comes:** in `release.yml` before the pack is made (checksums and attestation follow it), secrets in a GitHub
   environment that only release branches reach, a timestamp on each signature, never on develop builds.
 - **A played-through pack on Windows, Linux and Intel macOS.** CI builds and checks them; no one has generated and played there.
+- **Ask snesrecomp's author** whether they want anything beyond the license (a credit line, a notice in the release text). The license does
+  not require it; it is polite in a small community.

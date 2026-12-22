@@ -12,7 +12,7 @@ run of 86 minutes. Version 0.1.0 is an early preview: [CHANGELOG.md](CHANGELOG.m
 ## Play
 
 1. Get the pack for your system from [Releases](https://github.com/r-bin/SecretOfEvermoreRecomp/releases) and unpack it to a folder you
-   can write to, with a short path. Until the first release is out, [build it](#build) yourself. A pack is a setup program, not the
+   can write to, with a short path. Or [build it](#build) yourself. A pack is a setup program, not the
    game: it builds the game on your machine from your ROM.
 2. Start `SecretOfEvermoreSNESRecomp`. The programs are not signed, so the first start needs a yes:
 

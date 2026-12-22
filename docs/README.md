@@ -33,7 +33,6 @@ end are background, dated and not kept current.
 | [renderer/README.md](renderer/README.md) | Rooms in 3D: how a 2D room becomes a model, the prototype, what is open; in the game it is the mod [3D maps](mods/maps3d.md) |
 | [mods/README.md](mods/README.md) | Every mod (practice hotkeys, widescreen): what it does, its MesenCE counterpart, whether both do the same |
 | [releasing.md](releasing.md) | Branches, version, the steps of a release, what a pack holds and what checks it |
-| [release-checklist.md](release-checklist.md) | What to settle before the first binary release: licenses and notices, the game, borrowed names |
 | [cdl-and-seeds.md](cdl-and-seeds.md) | How good the recording behind the seeds is, and why only the seeds are committed |
 | [progress-internal.md](progress-internal.md) | The local replays (save states, battery RAM: not in git) and the measurements behind progress.md: native share, speed, banks, bound C |
 

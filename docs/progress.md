@@ -25,11 +25,11 @@ it. It is a judgement from the measurements on this page and the sources named; 
 | **Tests and CI** | **6/10** | Every push to `develop`: the ROM-free tests and four setup packs on GitHub ([releasing.md](releasing.md)). Locally `ctest`: tool tests, reset, save state, replays 01 and 02 against stored MesenCE runs | The replays cannot run in CI (no ROM); native against interpreted and the runtime tripwires not yet standing checks ([roadmap.md](roadmap.md) §4) |
 | **Upstream** (our framework changes in snesrecomp) | **6/10** | PRs 1, 2, 6 and 7 merged; 3 obsolete; 9, 10, 11, 12 and the PR 5 fix open as #401-#405 (2026-12-05) | Reviews; close #281 and #283 in favour of #405 and #401 |
 | **Mods and player features** | **5/10** | Six mods built in (`mods/preloaded/packages/`): widescreen, adaptive HUD, convenience, practice cheats, debug overlay, combat RNG; save states | Rewind, "all mods off equals vanilla" as a test ([roadmap.md](roadmap.md) §10) |
-| **First release** | **7/10** | License, notices, player README, versioned and tagged releases, `release/X.Y.Z` to `main` ([releasing.md](releasing.md)) | A pack played through on Windows, Linux and Intel macOS; signing |
+| **Releases** (0.1.0, 2026-12-22) | **8/10** | License, notices, player README, versioned and tagged releases, `release/X.Y.Z` to `main` ([releasing.md](releasing.md)) | A pack played through on Windows, Linux and Intel macOS; signing |
 
 **Overall: 6/10.** The core of a recomp, a native build that plays exactly as the reference emulator, is nearly done
-(sync and native share 9/10 each) and proven over a complete run. The third goal, readable C, has only begun (3/10), and nothing is
-released yet.
+(sync and native share 9/10 each) and proven over a complete run. The third goal, readable C, has only begun (3/10), and 0.1.0 is
+the first release (2026-12-22).
 
 ## Shares (most recent)
 

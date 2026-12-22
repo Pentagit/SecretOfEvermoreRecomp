@@ -29,7 +29,7 @@ Three goals, in this order, each resting on the one before: **WRAM sync** (the r
 | Tests | `ctest`: tool tests, the generated bindings, reset, save state, both replays against stored MesenCE runs, plain and widescreen ([testing.md](testing.md)) |
 | Framework | Upstream snesrecomp main `11d58148` plus `framework/snesrecomp.patch` = PRs 9-12 and the #281 fix, all open upstream as #401-#405; PRs 1, 2, 6, 7 merged ([pr/README.md](pr/README.md)) |
 | What the proof leaves out | The audio sample stream, and all but about 9 minutes of play |
-| Release and player features | No release; save states only |
+| Release and player features | 0.1.0 (2026-12-22), four setup packs |
 
 ## 1. Publish
 
@@ -81,7 +81,7 @@ Three goals, in this order, each resting on the one before: **WRAM sync** (the r
 |---|---|---|
 | 🔴 | **Build and run on Windows and Linux.** `release.yml` targets them; every measurement so far is from a Mac | The replay tests pass on each |
 | ✅ | **Player README** (2026-12-22): install per system, controls, how to report problems | Done |
-| 👤 | **Release 0.1.0:** `release/0.1.0`, then `main` ([releasing.md](releasing.md)) | A public release with no ROM data or generated C |
+| ✅ | **[0.1.0](https://github.com/r-bin/SecretOfEvermoreRecomp/releases/tag/v0.1.0)** (2026-12-22): `release/0.1.0`, then `main` ([releasing.md](releasing.md)) | Done |
 | 🟡 | **Session replay recording:** in memory, hashes per frame on disk, capped | A player's report replays in `compare.mts` |
 | 🟢 | **Other ROM releases** need their own addresses; keep refusing them with a clear message until then | — |
 

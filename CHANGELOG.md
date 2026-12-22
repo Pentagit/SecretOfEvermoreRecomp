@@ -2,6 +2,8 @@
 
 One section per release, newest first; the release page shows it. `VERSION` names the release `develop` works towards.
 
+## 0.1.1
+
 ## 0.1.0
 
 First release, an early preview.
