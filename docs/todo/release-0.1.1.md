@@ -6,6 +6,9 @@ From the `release-manager` inspection of 0.1.0 (2026-12-22). Tick off in the com
 - [ ] No pictures of other games: `snesrecomp/docs/assets/` (14 screenshots) and `recomp-ui/assets/consoles/genesis/img/boxart_sonic1.tga` come
   in because upstream's `stage_setup_host.sh` copies every tracked submodule file. Take them out in `scripts/package_release.sh`, refuse them
   in `tools/ci/check_pack.py`, then one player build from such a pack. Look at the other consoles' logos and pads; ask upstream for an exclude option.
+- [ ] Nintendo's marks in the launcher itself: `assets/img/pad.tga` (a controller lettered "Super Nintendo") and `brand_mark.tga` (the Super Famicom
+  symbol), recomp-ui's defaults; Lufia 2's release ships the same two. Draw our own neutral ones and stage them through `recomp_ui.cmake`'s
+  pad and brand options; the launcher's look is then checked by eye. Both also sit in `recomp-ui/assets/`, copied with the source.
 - [ ] The pack's `README.txt` says 2 GB of disk, our README 5 GB; it lacks the macOS quarantine command. Measure, then one text.
 
 **Dependencies**
