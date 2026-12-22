@@ -31,10 +31,10 @@ jobs:
     name: Checks without a ROM
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Submodules are the pinned ones
@@ -72,7 +72,7 @@ jobs:
       RELEASE_VERSION: ${{ inputs.version }}
       MACOSX_DEPLOYMENT_TARGET: '11.0'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -83,18 +83,24 @@ jobs:
           fi
 
       - name: Cache build tools
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .cache/toolchain-pack
           key: cmake-clang-v1-${{ matrix.artifact }}-${{ env.TOOLCHAIN_TAG }}
 
       - name: Fetch build tools
-        run: bash snesrecomp/tools/ci/fetch_toolchain.sh --artifact "${{ matrix.artifact }}" --tag "$TOOLCHAIN_TAG"
+        run: |
+          set -uo pipefail
+          for try in 1 2; do
+            if bash snesrecomp/tools/ci/fetch_toolchain.sh --artifact "${{ matrix.artifact }}" --tag "$TOOLCHAIN_TAG" 2>&1 | tee fetch.log; then exit 0; fi
+            tail -n 4 fetch.log | sed "s/^/::warning::try $try: /"
+          done
+          echo "::error::the build tools could not be fetched"; exit 1
 
       # The macOS tools have no SDL3; it is built from runner.cmake's pinned source.
       - name: Cache SDL3 source (macOS)
         if: runner.os == 'macOS'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .cache/sdl3-src
           key: sdl3-src-3.4.10
@@ -136,7 +142,7 @@ jobs:
           fi
           "$(command -v python3 || command -v python)" tools/ci/check_pack.py "dist/${ZIP_PREFIX}-${RELEASE_VERSION}-${{ matrix.artifact }}.zip"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ env.ZIP_PREFIX }}-${{ matrix.artifact }}
           path: dist/*.zip
