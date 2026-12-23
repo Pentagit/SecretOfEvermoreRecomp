@@ -15,6 +15,8 @@ Reached from [SKILL.md](SKILL.md). Three groups: the C aborts or is written wron
 - A loop that can outlast a frame (an APU poll, a DMA per row): `SOE_AT_LOOP(pc, r)` at its head and a bound per
   pass (`SOE_HLE_MEASURE=1` gives the longest pass); the registers at the head must be the asm's there, or the ROM
   resumes the loop on wrong ones. A routine that waits for the NMI is G1-UNTESTABLE (the harness raises none).
+- `STA n,s` over an earlier push: name the stored word at that PC (`SOE_PUSH(0xD77A, v)`), not at the push.
+- An RTL-by-stack jump (`LDA #x; PHA; RTS`) is a jump to x + 1 for the marks; everscript-vscode's tools follow it (`$8C:98C9`).
 - A push the walk cannot know, open across a `soe_call_*`, crashes: when the callee yields, the ROM pulls
   the bytes the walk never wrote (grass, `$90:A71D`). Check every PHA/PHX/PHY that is open across a call.
 
@@ -35,7 +37,8 @@ Reached from [SKILL.md](SKILL.md). Three groups: the C aborts or is written wron
 
 ## A replay parts
 
-- A desync with only stack bytes below S different is timing: diff `SOE_HLE_LOG=2` (every row entry, master clock) without
+- First: `node tools/compare/probes/bindings-part.mts <rom> <replay> none <row>` names the NMI and the bytes in a minute.
+- A desync with only stack bytes below S different is timing (or a push named wrongly): diff `SOE_HLE_LOG=2` (every row entry, master clock) without
   and with the row; `SNESRECOMP_CYC_WATCH=<lo>-<hi>` gives the start clock of each I/O instruction in both runs. Marks are
   proven in everscript-vscode first (`<everscript>/tools/c-to-rom/walk-check.mts --explain`). Stack bytes the ROM pushes from a register the walk
   lost (loaded from memory in a C callee) need `SOE_PUSH` in the C (the raycast's `PHX; PHY`, replay 02 key 13800).

@@ -1662,12 +1662,24 @@ static void c_leave(RecompReturn ret) {
     s_run->ret = ret;
     longjmp(s_run->jb, 1);
 }
+/* The C's next stretch, behind a call or at a loop head: may it run? The refreshes crossed so far are paid now, as the raycast
+ * pays them between its steps, so the clock is true and a refresh stop behind it is no reason to leave: only the next stop
+ * that is not a refresh is (fits_more). With `fits` here, a loop left the C at the first refresh it crossed, about 1,300
+ * clocks in, and the ROM code ran the rest (the LZSS decompressor, 2026-12-23). */
+static bool goes_on(const CRun *run) {
+    soe_frame_driver_settle_refresh();
+    return fits_more(run->bound);
+}
 static void call_rom(uint32_t target, soe_regs r) {
     CRun *run = s_run;
     if (!run) { fprintf(stderr, "soe_bindings: a call to $%06X from C outside the generic helper (SOE_LEAVES)\n", (unsigned)target); abort(); }
     CpuState *cpu = run->cpu;
     uint32_t site; unsigned frame;
     soe_cost_call(target, &site, &frame);
+    /* The bank of the code that calls: a C reached by a direct call or a JML from another bank's C ($90:81C0 into the sprite
+     * assembler $80:9033) runs in its own bank, not the row's. With the row's bank the ROM code went on at $90:A4B5 instead
+     * of $80:A4B5 (replay 02 at key 19740, 2026-12-23). hle_leaf puts the row's bank back when the C returns. */
+    cpu->PB = (uint8_t)(site >> 16);
     SoeCostTrace t;
     soe_cost_take(&t);
     const Cost c = { t.cycles, t.fetches, t.data };
@@ -1722,7 +1734,7 @@ static void call_rom(uint32_t target, soe_regs r) {
     run->seg_start = cpu->master_cycles;
     soe_cost_returned(cpu->S, !cpu->m_flag, !cpu->x_flag, cpu->DB, cpu->D, cpu->A, cpu->X, cpu->Y, cpu->P);
     /* The C's next part must fit as its first did; else the ROM code takes over behind the call. */
-    if (interp_bridge_in_lle_scheduler() && !measuring() && !fits(cpu, run->bound, run->which)) {
+    if (interp_bridge_in_lle_scheduler() && !measuring() && !goes_on(run)) {
         run_log(run->which, "no time after a call");
         c_leave(interp_bridge_lle_yield_unwind(cpu, (uint32_t)cpu->PB << 16 | ((site + frame + 1) & 0xFFFF)));
     }
@@ -1734,6 +1746,7 @@ void soe_stp(void) {
     if (!run) { fprintf(stderr, "soe_bindings: STP from C outside the generic helper (SOE_LEAVES)\n"); abort(); }
     CpuState *cpu = run->cpu;
     const uint32_t pc = soe_cost_to_stp();
+    cpu->PB = (uint8_t)(pc >> 16);
     SoeCostTrace t;
     soe_cost_take(&t);
     const Cost c = { t.cycles, t.fetches, t.data };
@@ -1757,6 +1770,7 @@ void soe_tcs(uint32_t at, soe_regs r) {
 static void leave_by_rom_return(CRun *run, const soe_regs_t *r, const char *why) {
     CpuState *cpu = run->cpu;
     const uint32_t pc = soe_cost_to_return();
+    cpu->PB = (uint8_t)(pc >> 16);
     SoeCostTrace t;
     soe_cost_take(&t);
     const Cost c = { t.cycles, t.fetches, t.data };
@@ -1787,8 +1801,7 @@ void soe_at_loop(uint16_t pc, void *regs) {
     charge(cpu, &c);
     segment_end(run);
     run->seg_start = cpu->master_cycles;
-    if (measuring() || fits(cpu, run->bound, run->which)) return;
-    soe_frame_driver_settle_refresh();
+    if (measuring() || goes_on(run)) return;
     const soe_regs_t *r = regs;
     take_regs(cpu, r);
     cpu->D = r->d; cpu->DB = r->db;
@@ -1812,7 +1825,7 @@ static uint32_t io_begin(uint16_t addr, unsigned *bytes) {
     charge(cpu, &c);
     soe_frame_driver_settle_refresh();     /* the access (a DMA's 8-clock alignment) at the absolute clock the asm's has */
     uint32_t fetch = 0;
-    for (unsigned i = 0; i < len; i++) fetch += cpu_region_speed((uint32_t)cpu->PB << 16 | (uint16_t)(pc + i));
+    for (unsigned i = 0; i < len; i++) fetch += cpu_region_speed((pc & 0xFF0000u) | (uint16_t)(pc + i));
     if (!interp_bridge_aot_io_begin(cpu, fetch, len)) {
         fprintf(stderr, "soe_bindings: %s: I/O $%04X outside the bridge\n", s_bind[s_run->which].name, (unsigned)addr);
         abort();
@@ -1910,6 +1923,7 @@ static RecompReturn hle_leaf(CpuState *cpu, int which, const Leaf *leaf, void (*
     if (why < 0 && on && !admit) s_bind[which].why[5]++;
     if (admit) {
         CRun run = { .cpu = cpu, .which = which, .bound = l->bound };
+        const uint8_t entry_pb = cpu->PB;         /* a call from another bank's C leaves cpu->PB there */
         const uint16_t entry_s = cpu->S;          /* a call leaves cpu->S where the C's pushes put it: S at the RTL is this */
         CRun *outer = s_run;
         soe_regs_t r = { cpu->A, cpu->X, cpu->Y, cpu->D, cpu->DB, cpu->P };
@@ -1930,6 +1944,7 @@ static RecompReturn hle_leaf(CpuState *cpu, int which, const Leaf *leaf, void (*
         static uint8_t *snap;                     /* the mutation control: the C's WRAM writes are dropped */
         if (s_bind[which].mutate) { if (!snap) snap = malloc(0x20000); memcpy(snap, g_ram, 0x20000); }
         bind(&r);
+        cpu->PB = entry_pb;
         soe_cost_save(&t);
         if (t.moved_s) leave_by_rom_return(&run, &r, "return on a moved stack");   /* does not return */
         if (!return_paired(cpu, entry_s, l->rtl, l->entry)) leave_by_rom_return(&run, &r, "return not to its host caller");

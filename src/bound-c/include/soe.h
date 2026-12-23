@@ -61,7 +61,8 @@ void soe_at_loop(uint16_t pc, void *r);
  * SOE_PUSH(pc, value): the asm's push at $pc (PHA, PHX, PHY, PHP) leaves this value below S. The recomp writes those
  * bytes as the asm does (the replays hash all of WRAM); its walk knows most pushed values itself (entry registers,
  * immediates, transfers, pulls, returned calls) and needs this only for a register the asm loaded from memory or
- * computed. Give it before the next mark after the push. Nothing in the ROM build.
+ * computed. Give it before the next mark after the push. The same for an `STA n,s` over an earlier push (its $pc, the
+ * value stored): those bytes stay below S after the return too. Nothing in the ROM build.
  */
 #ifdef SOE_COST
 void soe_push_value(uint16_t pc, uint16_t value);

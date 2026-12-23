@@ -19,6 +19,7 @@
 #include "soe_frame_driver.h"
 #include "soe_ppu_fixes.h"
 #include "soe_mesen_rules.h"
+#include "soe_state_capture.h"
 #include "no_generated_code.h"
 
 #include <stdbool.h>
@@ -244,6 +245,11 @@ static void count_pc(uint32_t pc24, int m_flag, int x_flag) {
     s_bank_insns[(pc24 >> 16) & 0xFF]++;
     if (s_pc_counts && (!s_pc_counts_interp || g_interp_wlog_pc24 == (pc24 & 0xFFFFFFu))) s_pc_counts[pc24 & 0xFFFFFF]++;
 }
+/* SOE_STATE_CAPTURE (soe_state_capture.c): the interpreter's instructions only, whose registers are in g_cpu. */
+static void capture_state(uint32_t pc24, int m_flag, int x_flag) {
+    note_instruction(pc24, m_flag, x_flag);
+    if (g_interp_wlog_pc24 == (pc24 & 0xFFFFFFu)) soe_state_capture(pc24);
+}
 static void print_bank_stats(void) {
     for (int b = 0; b < 256; b++)
         if (s_bank_insns[b]) fprintf(stderr, "[bank] $%02X: %llu\n", b, (unsigned long long)s_bank_insns[b]);
@@ -259,6 +265,7 @@ static void bank_stats_init(void) {
     const char *e = getenv("SOE_BANK_STATS");
     s_bank_stats = e && e[0] == '1';
     g_interp_bridge_pc_hook = note_instruction; /* the driver's own hook calls it at every instruction */
+    if (soe_state_capture_init()) g_interp_bridge_pc_hook = capture_state;
     if (!s_bank_stats) return;
     if (getenv("SOE_PC_COUNTS")) s_pc_counts = calloc(0x1000000u, sizeof *s_pc_counts);
     s_pc_counts_interp = getenv("SOE_PC_COUNTS_INTERP") && getenv("SOE_PC_COUNTS_INTERP")[0] == '1';

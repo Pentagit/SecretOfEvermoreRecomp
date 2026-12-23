@@ -35,6 +35,8 @@ Why a binding is exact (admission, cost walk, calls, I/O): `docs/game-rtl.md` §
 3. `npm run recomp` there, `node tools/import.mts --from <everscript>` here (it runs `tools/bindings.mts`). A new name
    changes the `hle` block, which the seeds read: run `npm run recomp` and the import **once more**, then
    `tools/regen.sh` and `cmake --build build`. A changed row (bound, C) needs only the import and a build.
+   To try a new row first: `node tools/import.mts --from <everscript> --c-only` (C and bindings, seeds untouched) and the small
+   pack (`docs/small-pack.md`), which reads no seeds. The full import and a regen follow before the merge.
 4. Prove it (§3) and add its row to progress-internal.md, "Bound C".
 
 What the generic helper (`hle_leaf`) admits, and what the C may do: game-rtl.md §4b. In short: WRAM and ROM directly
@@ -57,6 +59,9 @@ G1's states come from the no-input run, so a row only other play reaches is unpr
 | Replays against their stored MesenCE runs | `ctest --test-dir build --output-on-failure` (01 and 02, plain and widescreen) |
 | Which bindings break a replay | `node tools/compare/bindings-proof.mts bisect <rom> [--replay 02-new-game-to-flowers] [--names a,b]` |
 | Mutation controls (the C's WRAM writes dropped, A flipped: must be caught) | `node tools/compare/bindings-proof.mts mutate <rom> [--replay ...]` |
+| Where one row parts the run, without MesenCE: the first NMI, its clock and the bytes | `node tools/compare/probes/bindings-part.mts <rom> <replay.mmo> none <name> [--to <nmi>]` |
+| A build other than `build/` (the small pack needs no regen: minutes, not 20) | `--exe out/build-small/SecretOfEvermoreSNESRecomp` for `bindings-proof`, `run-stats`, `bindings-part` |
+| Real entry states for G1 from a replay in sync (menus, fights: the no-input run has none) | `node tools/compare/probes/capture-states.mts <rom> <replay.mmo> --entries <file> --out <everscript>/out/c-to-rom/states` |
 | A loop's bound | `SOE_HLE_MEASURE=1` with the stats run above (not exact: a probe only), then `bound=` above `longest` |
 | The walk's cost per instruction | `SOE_COST_TRACE=1` |
 | One line per generic C run (`enter`, `done`, `left at a call`) | `SOE_HLE_LOG=1` |

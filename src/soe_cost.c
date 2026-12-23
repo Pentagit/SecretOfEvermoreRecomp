@@ -144,7 +144,15 @@ static void alu(uint8_t op, uint32_t pc, unsigned w) {
         step(6 + m + dl(), 2); wram(2);
         if (s_t.kx) data(db | dp_word((uint16_t)(rom8(pc + 1) + s_t.x)), w); else wram(w);
         break;
-    case 0x03: step(4 + m, 2); wram(w); break;                                           /* sr,s */
+    case 0x03: {                                                                         /* sr,s */
+        uint16_t v;
+        if (store && noted((uint16_t)pc, &v)) {      /* STA sr,s: a value written over an earlier push (SOE_PUSH) */
+            const uint16_t at = (uint16_t)(s_t.s + rom8(pc + 1));
+            g_ram[at] = (uint8_t)v;
+            if (w == 2) g_ram[(uint16_t)(at + 1)] = (uint8_t)(v >> 8);
+        }
+        step(4 + m, 2); wram(w); break;
+    }
     case 0x05: step(3 + m + dl(), 2); wram(w); break;                                    /* dp */
     case 0x07: case 0x17: {                                                              /* [dp], [dp],y */
         const uint16_t dp = (uint16_t)(s_t.d + rom8(pc + 1));
@@ -499,8 +507,11 @@ void soe_cost_call(uint32_t target, uint32_t *site, unsigned *frame) {
     for (int n = 0;; n++) {
         const uint32_t pc = s_t.pc;
         const uint8_t op = rom8(pc);
-        /* at the target: a tail it fell into, or one a branch reached (the C marked the target, so the walk landed there) */
-        if ((n > 0 || s_t.landed) && same_code(pc, target)) { s_t.landed = false; *site = pc; *frame = 0; return; }
+        /* at the target: a tail it fell into, or one a branch reached and the C marked. Without `marked` the walk went on
+         * through the ROM code of the target to its RTL, and that code then ran with S past the return address: a BRK (the
+         * three rows parked on 2026-12-23 with a "tail to"; 2026-12-24) */
+        if ((n > 0 || s_t.landed || s_t.marked) && same_code(pc, target)) { s_t.landed = s_t.marked = false; *site = pc; *frame = 0; return; }
+        s_t.marked = false;
         if (op == 0x22 && same_code(rom16(pc + 1) | (uint32_t)rom8(pc + 3) << 16, target)) {
             g_soe_cost_insns++;
             step(8, 4); wram(3);
@@ -648,7 +659,7 @@ uint32_t soe_cost_to_return(void) {
         walk_traced();
     }
 }
-void soe_cost_skip(unsigned len) { g_soe_cost_insns++; s_t.pc += len; s_t.landed = true; }
+void soe_cost_skip(unsigned len) { g_soe_cost_insns++; s_t.pc += len; s_t.landed = true; s_t.marked = false; }
 
 /* The cost so far, for a binding that charges as it goes. */
 void soe_cost_take(SoeCostTrace *out) {
@@ -679,11 +690,11 @@ void soe_at(uint16_t pc) {
         if ((s_t.pc & 0xFFFF) != pc) stop_at("first mark is not the entry", s_t.pc);
         return;
     }
-    if (s_t.landed && (s_t.pc & 0xFFFF) == pc) { s_t.landed = false; return; }
+    if (s_t.landed && (s_t.pc & 0xFFFF) == pc) { s_t.landed = false; s_t.marked = true; return; }
     s_t.landed = false;
     for (int n = 0;; n++) {
         walk_traced();
-        if ((s_t.pc & 0xFFFF) == pc) return;
+        if ((s_t.pc & 0xFFFF) == pc) { s_t.marked = true; return; }
         if (s_t.done || n > 512) stop_at("mark not reached", s_t.pc);
     }
 }

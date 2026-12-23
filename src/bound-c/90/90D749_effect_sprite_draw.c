@@ -6,6 +6,18 @@
  * Computes the starting screen X/Y from the slot's target entity (+$0ECC,y), frame count (+$0ECE,y),
  * and spacing (+$0ECF,y), then loops over the remaining frames calling direct_sprite_draw_oam ($80:9033).
  */
+
+/*
+ * Routine Rating & Verification:
+ * - Target Routine:   effect_sprite_draw ($90D749) [RTL]
+ * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
+ * - Initial ROM ASM:  66 instructions (130 bytes)
+ * - Compiled C ASM:   360 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   5.5x instructions vs ROM
+ * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
+ * - Rating Hash:      bce131bc048c00e6
+ * - Rating Status:    VALID (unmodified since rating)
+ */
 #include "soe.h"
 #include "soe_ram.h"
 
@@ -44,7 +56,7 @@ SOE_BIND(effect_sprite_draw, 0x90D749, RTL)
     DP16(r, DP_SCREEN_X) = screen_x;
 
     uint16_t ent_y = LONG16(0x7E001Cu + ent);
-    SOE_PUSH(0xD74E, ent_y); /* $04,s overwritten by STA $04,s at $D77A */
+    SOE_PUSH(0xD77A, ent_y); /* STA $04,s, over the $00CC pushed at $D74E */
     DP16(r, DP_OAM_PRIORITY) = 0x0036u;
 
     uint16_t cur_x = slot_y;

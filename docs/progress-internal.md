@@ -398,10 +398,129 @@ The 12 that never do:
 | longer than a frame between calls | `window_tilemap_buffer_init` (407,660 clocks of DMA loop before its first call) |
 | never entered on any replay | `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3` (once on `04-complete-run`, which leaves the route) |
 
+### Two batches on real states, and the four parked rows (2026-12-24): 416 generic rows
+
+Branch `c-bindings` here and in everscript-vscode (from 0.611.1). 83 new routines and the four rows parked on 2026-12-23. All measured on
+the small pack (`-DSOE_INTERPRETER_ONLY=ON`, `out/build-small`), all 416 rows on, no row parked:
+
+| Replay | Compared with | Result |
+|---|---|---|
+| 01, 02 (recorded, widescreen) | MesenCE's stored values, every 60th NMI | in sync to the end (8,592 and 23,756) |
+| 03 (75,966 NMIs, to Magmar) | this build with every generic row off (`SOE_HLE_ONLY=none`), every 60th NMI | in sync, 1,267 keys |
+| 04 (311,007 NMIs, the South Jungle) | the same | in sync, 5,184 keys |
+
+The run without the C is not MesenCE. It equals MesenCE's stored values on 01; for 03 and 04 the proof is "C = ROM code here", and MesenCE's
+own comparison of this build is still to be run (no MesenCE on that machine).
+
+**Each routine:** G1 on its real entry states (up to 48; rare routines have 1 to 7; captured from 01, 02 and 04, `capture-states.mts`) and on
+random ones, and walk-check, all pass; `freeze_dog` has no state on any replay. **Never entered as C:** the eight new rows with a dash in every column, and
+`sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3`, `sub_9099CE`, `sub_909A58`, `sub_90D31E`, `spell_projectile_boundary_reflection_physics`,
+`hdma_vertical_scanline_table_interpolate`. `multiply_angle_components_8bit` and `unfreeze_characters` run inside their callers' C now.
+
+Counts: runs that finished in C, in brackets those that left at a call. Mutation: on 02. A dash there: no run finished in C on 02, so
+only 03 and 04 show the row, where no mutation was run.
+
+| Row | Entry | 01 | 02 | 03 | 04 | Mutation |
+|---|---|---:|---:|---:|---:|---|
+| `trig_sine_fixed_point_scale` | `$80:AD28` | – | 38 | 24 | 36 | key 19740 |
+| `mode7_camera_altitude_matrix_parameters_set` | `$80:C308` | – | – | – | – | – |
+| `mode7_camera_altitude_zoom_perspective_calc` | `$80:C35E` | – | 512 | 509 | 511 | key 19740 |
+| `calc_quadratic_attenuation_from_timer` | `$80:C3E2` | – | 511 | 508 | 510 | key 19740 |
+| `apu_fade_volume_step_from_scene_timer` | `$80:C40A` | – | 0 (+512) | 0 (+509) | 0 (+511) | – |
+| `ppu_fade_brightness_step_from_scene_timer` | `$80:C450` | – | 512 | 509 | 511 | key 19740 |
+| `camera_accumulate_fractional_subpixel_scroll` | `$80:C48D` | – | 1,020 | 1,017 | 1,019 | key 19740 |
+| `camera_scroll_velocity_friction_damp` | `$80:CE72` | – | 502 | 498 | 96 | not caught |
+| `mode7_camera_matrix_projection_update` | `$80:CFA9` | – | 491 | 493 | 492 | key 19860 |
+| `hide_window_frame_sprites` | `$80:D763` | – | 497 | 497 | 496 | not caught |
+| `calc_screen_rotation_sin_cos` | `$80:DAA6` | – | 17 | 18 | 16 | not caught |
+| `calc_rotated_velocity_vector` | `$80:DACC` | – | 17 | 18 | 16 | not caught |
+| `mode7_flight_speed_inertia_friction_step` | `$80:DB36` | – | – | – | – | – |
+| `sign_extend_camera_delta_vector` | `$80:DB8D` | – | – | – | – | – |
+| `apply_rotated_camera_translation_step` | `$80:DB04` | – | 17 | 18 | 16 | not caught |
+| `camera_rotated_pan_step` | `$80:DA9A` | – | 496 | 492 | 496 | not caught |
+| `mode7_flight_speed_and_altitude_throttle_update` | `$80:DBB3` | – | 509 | 497 | 503 | key 19740 |
+| `fade_brightness_step_towards_target` | `$80:DE96` | – | 487 | 495 | 495 | key 19740 |
+| `mode7_flight_compass_needle_smooth_tracking_step` | `$80:DEC4` | – | 500 | 497 | 499 | key 19740 |
+| `dialogue_text_dte_mte_decoder` | `$8C:CD84` | – | 42 | 33 | 37 | key 900 |
+| `method_0x03_lzss_window` | `$8C:98C9` | 5 (+23) | 4 (+16) | 5 (+21) | 82 (+24) | key 3240 |
+| `string_length_count_null_terminated` | `$80:B15A` | – | 1 | 13 | 65 | not caught |
+| `ppu_reset_bg3_scroll_and_shadows` | `$80:BE09` | – | 1 | 1 | 1 | key 19560 |
+| `cgram_palette_dma_upload_512_bytes` | `$80:C17F` | – | 1 | 1 | 1 | not caught |
+| `mode7_aircraft_banking_roll_matrix_calc` | `$80:D8AA` | – | 494 | 498 | 494 | key 19800 |
+| `vram_high_byte_dma_stream_ch5` | `$80:DD1C` | – | – | – | – | – |
+| `vram_dma_channel_5_upload_16kb` | `$80:DD47` | – | 1 | 1 | 1 | – |
+| `scene_transition_enqueue_vram_tile_block` | `$80:E0D9` | – | 1 | 1 | 1 | key 19560 |
+| `count_quest_progress_flags` | `$8C:C3F8` | – | – | 11 | 400 | – |
+| `sum_collected_chest_flags_tally` | `$8C:C41B` | – | – | 12 | 398 | – |
+| `cutscene_script_enqueue` | `$8C:C521` | – | 2 | 1 | 3 | key 17400 |
+| `script_thread_wake_busy_bits` | `$8C:D04A` | 1,156 (+22) | 1,467 (+40) | 1,432 (+40) | 1,666 (+45) | not caught |
+| `script_thread_wake_camera_still` | `$8C:D065` | – | 761 (+22) | 762 (+23) | 756 (+23) | key 420 |
+| `script_thread_wake_bytes_match` | `$8C:D086` | 0 (+1) | 12 (+1) | 12 (+1) | 12 (+1) | not caught |
+| `script_op_ad_write_temp_tile_pair` | `$8C:D752` | – | 6 | 6 | 6 | key 6720 |
+| `script_op_0d_set_temp_flag` | `$8C:D82E` | – | 0 (+10) | 0 (+10) | 0 (+9) | – |
+| `unfreeze_boy` | `$8C:DAC5` | – | 2 (+1) | 2 | 3 (+1) | key 16920 |
+| `unfreeze_boy_and_dog` | `$8C:DACF` | – | 0 (+1) | 0 (+1) | 0 (+3) | – |
+| `freeze_boy` | `$8C:DB1B` | – | 2 (+1) | 1 (+1) | 3 (+1) | not caught |
+| `freeze_dog` | `$8C:DB20` | – | – | – | – | – |
+| `script_op_58_music_fade_in` | `$8C:DC87` | – | 0 (+11) | 0 (+11) | 0 (+12) | – |
+| `ring_menu_draw_title_header_marker` | `$8D:A099` | – | – | 637 (+1) | 13,566 (+2) | – |
+| `ring_menu_draw_cursor_arrow_prompt` | `$8D:A0B6` | – | – | 637 (+1) | 13,561 (+4) | – |
+| `alchemy_target_cursor_draw` | `$8D:B1B5` | – | – | 14,197 (+3) | 9,856 (+11) | – |
+| `calc_equipped_armor_defense` | `$8E:99D2` | – | – | 11 | 398 | – |
+| `ring_alchemy_build` | `$8E:9B3A` | – | – | 12 | 401 | – |
+| `combat_kill_milestone_event_trigger` | `$8F:97C0` | – | – | – | 8 | – |
+| `entity_add_pending_damage_or_status_proc` | `$8F:C143` | – | – | – | 7 | – |
+| `entity_move_sub_velocity_f46` | `$8F:C379` | – | 3 | 55 | 175 | key 17340 |
+| `entity_move_add_velocity_f46` | `$8F:C387` | – | – | 29 | 314 | – |
+| `entity_move_step_north` | `$8F:C3BA` | – | 2 | 1 | 2 | key 17340 |
+| `entity_move_step_east` | `$8F:C3C9` | – | – | – | 13 | – |
+| `entity_move_step_south` | `$8F:C3D8` | – | – | – | 253 | – |
+| `entity_move_step_west` | `$8F:C3E7` | – | – | – | – | – |
+| `spell_hit_target_bounding_box_test` | `$8F:C84C` | – | – | – | 158 | – |
+| `anim_record_draw_sprite_to_oam_fast` | `$90:81C0` | – | 1,206 (+6) | 31,308 (+41) | 224,866 (+126) | key 19740 |
+| `animation_script_inc_duration_if_elevation` | `$90:86C3` | – | 16 | 166 | 107 | not caught |
+| `animation_script_write_record_word` | `$90:8B00` | – | 2 | 2 | 2 | key 12540 |
+| `animation_script_clear_two_record_words` | `$90:8B6C` | – | 2 | 2 | 15 | key 17940 |
+| `animation_script_branch_if_entity_active` | `$90:8C09` | – | 3 | 30 | 34 | key 14100 |
+| `animation_script_rotate_flag_into_zero` | `$90:8C75` | – | – | – | 1 | – |
+| `camera_center_and_clamp` | `$90:94AB` | 0 (+18) | 0 (+16) | 0 (+15) | 0 (+18) | – |
+| `screen_shake_start` | `$90:9897` | – | 1 | 1 | 1 | key 13200 |
+| `entities_sync_palette_slots_and_refresh_chr` | `$90:CC69` | – | – | 10 | 406 | – |
+| `entities_apply_menu_dimming_palette` | `$90:CCB5` | – | – | 12 | 399 | – |
+| `palette_staging_buffer_flags_clear_direct` | `$90:CCEC` | – | – | 61 | 103 | – |
+| `entity_apply_palette_slot` | `$90:CDDC` | – | – | – | 0 (+5) | – |
+| `palette_slot_assign_to_entity` | `$90:CE15` | – | – | – | 1 | – |
+| `palette_cache_bind_slot_6` | `$90:CE78` | – | 1 (+1) | 1 (+1) | 2 (+3) | key 18180 |
+| `entity_restore_stolen_palette_slot_4` | `$90:CED6` | – | – | – | 2 | – |
+| `dim_cgram_palette_buffer_by_half` | `$90:CFF0` | – | – | 12 | 400 | – |
+| `projectile_cluster_clear_slot` | `$90:D743` | – | – | – | 4 | – |
+| `alchemy_effect_slot_set_timer` | `$91:973E` | – | – | – | – | – |
+| `alloc_anim_alchemy_slot` | `$91:9759` | – | – | – | – | – |
+| `alchemy_effect_check_entity_flag_100` | `$91:99D8` | – | – | – | 1 | – |
+| `alchemy_effect_slot_deactivate` | `$91:9B5C` | – | – | – | 1 | – |
+| `alchemy_effect_write_offset_word` | `$91:9C1A` | – | – | – | 2 | – |
+| `alchemy_effect_set_flag_1000_targets` | `$91:9E48` | – | – | – | 1 | – |
+| `alchemy_effect_clear_flag_1000_targets` | `$91:9EA2` | – | – | – | 1 | – |
+| `alchemy_particle_step_or_expire_on_inidisp` | `$91:9F7D` | – | – | – | 60 | – |
+| `alchemy_cleanse_party_status_flags` | `$91:AC58` | – | – | – | 1 | – |
+| `entity_status_collect_active_proc_bitmask` | `$91:ACBD` | – | – | – | 7 | – |
+| `alchemy_vfx_clear_palette_reservation` | `$91:C64A` | – | – | – | 1 | – |
+| `effect_sprite_draw` | `$90:D749` | 0 (+153) | 0 (+232) | 4 (+2,596) | 8 (+3,902) | – |
+| `dialogue_queue_tick` | `$8C:C436` | 6,871 | 21,148 (+4) | 50,308 (+2) | 183,010 (+5) | key 17400 |
+| `raster_irq_timer_poll_countdown` | `$90:A41C` | 6,710 (+182) | 20,993 (+243) | 50,088 (+235) | 183,303 (+246) | not caught |
+| `combat_player_charge_attack_gauge_tick` | `$8F:946B` | 4,062 (+13) | 13,452 (+12) | 31,696 (+12) | 148,362 (+17) | not caught |
+
+C share on the small pack: 01 66.17 → 69.89 %, 02 64.32 → 68.25 %, nearly all of it from the loop fix (bugs-and-todos.md §2), not from the new
+rows: they are small or run rarely. Hand-overs at a call fell from 110,698 to 65,957 on 01 and from 333,566 to 179,879 on 02.
+
+`companion_follow_step_task` still runs past its bound (138,970; 190,434 clocks on 04): a bound that covers it would almost never fit a
+slice. It needs `SOE_AT_LOOP` in its C. `oam_finalize_and_blank_unused` and `entity_shadow_oam_sprite_render` did so on 04 too; their
+bounds are now 1.5x the longest path there.
+
 ### Field effects, particles, camera cull, tilemap scroll and HDMA (2026-12-23): 329 generic rows
 
 everscript-vscode 0.611.0. Twelve new generic rows bound (`recomp/bindings.txt`), with four parked for later
-(`effect_sprite_draw`, `dialogue_queue_tick`, `raster_irq_timer_poll_countdown`, `combat_player_charge_attack_gauge_tick`).
+(`effect_sprite_draw`, `dialogue_queue_tick`, `raster_irq_timer_poll_countdown`, `combat_player_charge_attack_gauge_tick`; bound 2026-12-24, above).
 Renamed four existing bindings to match the knowledge base (`play_sound`, `unfreeze_characters`, `freeze_characters`, `ring_close`).
 
 | Row | Entry | Bound | Mutation (01, else 02) |

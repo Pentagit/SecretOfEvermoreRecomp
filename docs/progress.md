@@ -44,8 +44,12 @@ walked instructions), with every binding of `recomp/bindings.txt` on.
 | `01-no-inputs-1-loop` | 126.8 M | **65.09 %** | 34.76 % | 0.150 % | **99.85 %** | 2026-12-23, `develop`, 348 bound (12 new generic rows); plain upstream main `7ef57e08` |
 | `02-new-game-to-flowers` | 351.0 M | **62.80 %** | 37.04 % | 0.167 % | **99.83 %** | 2026-12-23, `develop`, 348 bound (12 new generic rows) |
 
-Routines: **348** of the 1,448 recorded running are bound to C (**24.0 %**; 19 hand-written helpers and 329 generic rows), **105** of them proven (**7.3 %**: C ran, both
-replays in sync, mutation caught); per routine in [progress-internal.md](progress-internal.md), "Bound C".
+On branch `c-bindings` (2026-12-24, 435 bound), measured on the small pack, which has no compiled code: C **69.89 %** of 01 and **68.25 %**
+of 02. The native build of that branch is not made yet (its seeds need `npm run recomp`, a full import and a regen), so the
+compiled and native columns above are `develop`'s.
+
+Routines: **435** of the 1,448 recorded running are bound to C (**30.0 %**; 19 hand-written helpers and 416 generic rows), **132** of them proven (**9.1 %**: C ran, both
+replays in sync, mutation caught); 398 of the 416 generic rows run as C on 01, 02, 03 or 04. Per routine in [progress-internal.md](progress-internal.md), "Bound C".
 
 The C share flatters: most of it is the two NMI waits (`wait_for_nmi`, `field_spare_time_loop`), loops that spin until the
 NMI ([research/bound-c-on-main.md](research/bound-c-on-main.md)). Without them it is not measured yet (metric M2 of
@@ -55,6 +59,7 @@ History (replay 01):
 
 | Date | C | Native | Bound / proven | What changed |
 |---|---|---|---|---|
+| 2026-12-24 | 69.89 % (small pack) | not measured | 435 / 132 | 83 routines in two batches (the scripted Mode 7 flight, text and LZSS decoders, menus, script VM, effects, palettes), the four parked rows, and three faults of the helper, one of which cut every long C loop at its first DRAM refresh (+3.7 points) |
 | 2026-12-23 | 65.09 % | 99.85 % | 348 / 105 | 12 new generic rows (particles, child reposition, ambient/screen effects, tilemap H-scroll, H-blank window, 8-bit angle multiply, script wake timer, frustum cull, palette reload, spell reflection, HDMA interpolate, target lock); 4 renamed |
 | 2026-12-22 | 64.87 % | 99.86 % | 336 / 99 | moved to plain upstream main `7ef57e08` |
 | 2026-12-09 | 75.35 % | 99.91 % | 336 / 99 | the follower's step task, steering and roam target, the map-edge test, the point probe, the camera frame, the tilemap streamer, the projectile pool and its sprites, the HUD step; `SOE_LOAD` at ALU instructions |

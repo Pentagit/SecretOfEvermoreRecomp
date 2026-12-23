@@ -64,7 +64,7 @@ sub_8FA47F
 # 2026-12-05: every routine the manifest admitted that had no binding yet (bound=999999: a loop not yet measured, never admitted; the rest measured with SOE_HLE_MEASURE)
 joypad_acknowledge_or_clear_buttons
 joypad_button_typematic_repeat
-oam_finalize_and_blank_unused bound=11920  # 2026-12-06: measure mode saw 2898 clocks; the exact replay 01 ran 7944 (PAST ITS BOUND at 4400): x1.5
+oam_finalize_and_blank_unused bound=28640  # 2026-12-24: longest 19080 clocks over the complete run (04, SOE_HLE_STATS), x1.5; 7944 on 01
 face_cardinal bound=480  # loops: twice the longest path measured on 01 and 02 (SOE_HLE_MEASURE, 2026-12-05)
 play_sound
 apu_send_sfx_command
@@ -323,7 +323,7 @@ companion_neighbor_cell_collision_test bound=6520  # 2026-12-08: map edge, then 
 entity_screen_tile_projection bound=6100  # 2026-12-08: the point-vs-solid-shape probe (room bounds, two cells, up to two rows); longest 4062 clocks on 01 (SOE_HLE_MEASURE), x1.5
 projectile_pool_update bound=1720  # 2026-12-08: 8 projectile records, a handler each (ROM); longest 1142 clocks on 01 (SOE_HLE_MEASURE), x1.5
 hud_compass_needle_update bound=46820  # 2026-12-08: the BG1/BG2 tilemap streamer (row and column builders bound C); longest 31208 clocks on 01 (SOE_HLE_MEASURE), x1.5
-entity_shadow_oam_sprite_render bound=2150  # 2026-12-08: the projectile pool's sprite pass (the insert through the ROM hook); longest 1430 clocks on 01 (SOE_HLE_MEASURE), x1.5
+entity_shadow_oam_sprite_render bound=4660  # 2026-12-24: the projectile pool's sprite pass (the insert through the ROM hook); longest 3102 clocks over the complete run (04, SOE_HLE_STATS), x1.5; 1430 on 01
 camera_viewport_overworld_scroll_and_clamp bound=4430  # 2026-12-08: the field camera's frame through $9F21; longest 2948 clocks on 01 (SOE_HLE_MEASURE), x1.5
 companion_waypoint_prune_and_steer bound=9900  # 2026-12-08: the follower's waypoint prune and octant steer (tails through the ROM); longest 6594 clocks on 01 (SOE_HLE_MEASURE), x1.5
 companion_dog_ingredient_dig_find_trigger bound=1910  # 2026-12-08: the Dog's roam target (RNG through the ROM hook); longest 1270 clocks on 01 (SOE_HLE_MEASURE), x1.5
@@ -331,16 +331,103 @@ field_cutscene_dialogue_sound_cleanup bound=1360  # 2026-12-08: the field HUD's 
 particle_emitter_check_priority_and_enqueue bound=10000
 entity_child_reposition bound=20000
 field_ambient_animation_and_screen_effects_tick bound=45000
-# effect_sprite_draw bound=20000  # parked: differs at key 4380 on 01 (key 17940 on 02)
+effect_sprite_draw bound=20000  # was parked until 2026-12-24 (a fault of the helper or, for effect_sprite_draw, of its C: bugs-and-todos.md)
 room_tilemap_bg1_h_scroll_matrix_stream
-# dialogue_queue_tick bound=10000  # parked: aborts inside HleFieldTick_body_M0X0 on 02 (tail outside scheduler)
+dialogue_queue_tick bound=10000  # was parked until 2026-12-24 (a fault of the helper or, for effect_sprite_draw, of its C: bugs-and-todos.md)
 script_thread_wake_timer bound=10000
-# raster_irq_timer_poll_countdown bound=10000  # parked: differs at key 1500 on 01 (key 420 on 02), tail to $90A429
+raster_irq_timer_poll_countdown bound=10000  # was parked until 2026-12-24 (a fault of the helper or, for effect_sprite_draw, of its C: bugs-and-todos.md)
 camera_frustum_cull_test
 hblank_scanline_window_bounds_type_a
 multiply_angle_components_8bit
-# combat_player_charge_attack_gauge_tick bound=20000  # parked: differs at key 360 on 01/02, tail to $8F9471
+combat_player_charge_attack_gauge_tick bound=20000  # was parked until 2026-12-24 (a fault of the helper or, for effect_sprite_draw, of its C: bugs-and-todos.md)
 spell_projectile_boundary_reflection_physics bound=20000
 hdma_vertical_scanline_table_interpolate bound=40000
 entity_set_flag_0800_target_lock bound=20000
 map_palette_change_and_cgram_reload_enqueue bound=50000
+
+# The Mode 7 flight, the text decoder and the LZSS decompressor (2026-12-23)
+trig_sine_fixed_point_scale
+mode7_camera_altitude_matrix_parameters_set
+mode7_camera_altitude_zoom_perspective_calc bound=9000
+calc_quadratic_attenuation_from_timer
+apu_fade_volume_step_from_scene_timer bound=6000
+ppu_fade_brightness_step_from_scene_timer
+camera_accumulate_fractional_subpixel_scroll
+camera_scroll_velocity_friction_damp
+mode7_camera_matrix_projection_update
+hide_window_frame_sprites
+calc_screen_rotation_sin_cos
+calc_rotated_velocity_vector bound=3000
+mode7_flight_speed_inertia_friction_step
+sign_extend_camera_delta_vector
+apply_rotated_camera_translation_step
+camera_rotated_pan_step bound=9000
+mode7_flight_speed_and_altitude_throttle_update
+fade_brightness_step_towards_target
+mode7_flight_compass_needle_smooth_tracking_step
+dialogue_text_dte_mte_decoder bound=30000
+method_0x03_lzss_window bound=12000
+
+# Small routines of every bank that the replays reach: menus, script threads, effects, palettes (2026-12-23)
+string_length_count_null_terminated bound=600
+ppu_reset_bg3_scroll_and_shadows
+cgram_palette_dma_upload_512_bytes bound=9000  # a 512-byte DMA alone is 4096 clocks: the bound the walk gives (3520) does not count it
+mode7_aircraft_banking_roll_matrix_calc
+vram_high_byte_dma_stream_ch5 bound=140000  # a 16 KB DMA is 131072 clocks
+vram_dma_channel_5_upload_16kb bound=140000  # a 16 KB DMA is 131072 clocks
+scene_transition_enqueue_vram_tile_block
+count_quest_progress_flags bound=20000
+sum_collected_chest_flags_tally bound=6000
+cutscene_script_enqueue
+script_thread_wake_busy_bits
+script_thread_wake_camera_still
+script_thread_wake_bytes_match
+script_op_ad_write_temp_tile_pair
+script_op_0d_set_temp_flag
+unfreeze_boy
+unfreeze_boy_and_dog
+freeze_boy
+freeze_dog
+script_op_58_music_fade_in
+ring_menu_draw_title_header_marker bound=4500
+ring_menu_draw_cursor_arrow_prompt bound=5000
+alchemy_target_cursor_draw bound=4500
+calc_equipped_armor_defense bound=25000
+ring_alchemy_build bound=10000
+combat_kill_milestone_event_trigger bound=2000
+entity_add_pending_damage_or_status_proc
+entity_move_sub_velocity_f46
+entity_move_add_velocity_f46
+entity_move_step_north
+entity_move_step_east
+entity_move_step_south
+entity_move_step_west
+spell_hit_target_bounding_box_test
+anim_record_draw_sprite_to_oam_fast bound=4500
+animation_script_inc_duration_if_elevation
+animation_script_write_record_word
+animation_script_clear_two_record_words
+animation_script_branch_if_entity_active
+animation_script_rotate_flag_into_zero
+camera_center_and_clamp
+screen_shake_start
+entities_sync_palette_slots_and_refresh_chr bound=25000
+entities_apply_menu_dimming_palette bound=25000
+palette_staging_buffer_flags_clear_direct
+entity_apply_palette_slot
+palette_slot_assign_to_entity
+palette_cache_bind_slot_6
+entity_restore_stolen_palette_slot_4 bound=1000
+dim_cgram_palette_buffer_by_half bound=50000
+projectile_cluster_clear_slot
+alchemy_effect_slot_set_timer
+alloc_anim_alchemy_slot bound=4000
+alchemy_effect_check_entity_flag_100
+alchemy_effect_slot_deactivate
+alchemy_effect_write_offset_word
+alchemy_effect_set_flag_1000_targets bound=6000
+alchemy_effect_clear_flag_1000_targets bound=6000
+alchemy_particle_step_or_expire_on_inidisp
+alchemy_cleanse_party_status_flags
+entity_status_collect_active_proc_bitmask
+alchemy_vfx_clear_palette_reservation

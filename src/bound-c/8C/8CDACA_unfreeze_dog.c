@@ -9,10 +9,10 @@
  * - Target Routine:   unfreeze_characters ($8CDADB) [RTS]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  22 instructions (54 bytes)
- * - Compiled C ASM:   189 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   8.6x instructions vs ROM
+ * - Compiled C ASM:   211 instructions [Calypsi 65816 -O1 --speed]
+ * - Code Expansion:   9.6x instructions vs ROM
  * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      74a45559b7dce301
+ * - Rating Hash:      2e9c3a0f2cd0a580
  * - Rating Status:    VALID (unmodified since rating)
  */
 #include "soe.h"
@@ -44,6 +44,7 @@ void unfreeze_characters_bind(soe_regs r) {
             soe_call_rtl(0x8FCD4Du, r);
             mask = DP16(r, 0x02u);
             r->a = mask;
+            soe_nz16(r, mask);
         } else {
             SOE_AT(0xDAF1);
         }
@@ -52,15 +53,18 @@ void unfreeze_characters_bind(soe_regs r) {
     }
     if (mask & ENTITY_SELECT_BOY_BIT) {
         r->y = ENTITY_PLAYER_BOY_ADDR;
+        soe_nz16(r, r->y);
         DP16(r, DP_PARENT_ENTITY) = ENTITY_PLAYER_BOY_ADDR;
         soe_call_rtl(0x8FCD4Du, r);
         mask = DP16(r, 0x02u);
         r->a = mask;
+        soe_nz16(r, mask);                                  /* LDA $02: N stays to the RTS (freeze and unfreeze the Boy) */
     } else {
         SOE_AT(0xDB01);
     }
     if (mask & ENTITY_SELECT_DOG_BIT) {
         r->y = ENTITY_COMPANION_DOG_ADDR;
+        soe_nz16(r, r->y);
         DP16(r, DP_PARENT_ENTITY) = ENTITY_COMPANION_DOG_ADDR;
         soe_call_rtl(0x8FCD4Du, r);
     } else {

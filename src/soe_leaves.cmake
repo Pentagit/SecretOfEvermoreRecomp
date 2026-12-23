@@ -300,15 +300,73 @@ set(SOE_GENERIC_C
     8F/8FA774_particle_emitter_check_priority_and_enqueue.c
     8F/8FA7D3_entity_child_reposition.c
     8F/8F9535_field_ambient_animation_and_screen_effects_tick.c
+    90/90D749_effect_sprite_draw.c
     90/909BA7_room_tilemap_bg1_h_scroll_matrix_stream.c
+    8C/8CC436_dialogue_queue_tick.c
     8C/8CD037_script_thread_wake_timer.c
+    90/90A41C_raster_irq_timer_poll_countdown.c
     90/909545_camera_frustum_cull_test.c
     90/909B75_hblank_scanline_window_bounds_type_a.c
     80/80ACF5_multiply_angle_components_8bit.c
+    8F/8F946B_combat_player_charge_attack_gauge_tick.c
     91/91C0BA_spell_projectile_boundary_reflection_physics.c
     91/91C3A4_hdma_vertical_scanline_table_interpolate.c
     8F/8F9C15_entity_set_flag_0800_target_lock.c
-    90/90D481_map_palette_change_and_cgram_reload_enqueue.c)
+    90/90D481_map_palette_change_and_cgram_reload_enqueue.c
+    80/80AD28_trig_sine_fixed_point_scale.c
+    80/80C308_mode7_camera_altitude_matrix_parameters_set.c
+    80/80C3E2_calc_quadratic_attenuation_from_timer.c
+    80/80C40A_apu_fade_volume_step_from_scene_timer.c
+    80/80C450_ppu_fade_brightness_step_from_scene_timer.c
+    80/80C48D_camera_accumulate_fractional_subpixel_scroll.c
+    80/80CE72_camera_scroll_velocity_friction_damp.c
+    80/80CFA9_mode7_camera_matrix_projection_update.c
+    80/80D763_hide_window_frame_sprites.c
+    80/80DAA6_calc_screen_rotation_sin_cos.c
+    80/80DACC_calc_rotated_velocity_vector.c
+    80/80DB36_mode7_flight_speed_inertia_friction_step.c
+    80/80DB8D_sign_extend_camera_delta_vector.c
+    80/80DB04_apply_rotated_camera_translation_step.c
+    80/80DBB3_mode7_flight_speed_and_altitude_throttle_update.c
+    80/80DE96_fade_brightness_step_towards_target.c
+    80/80DEC4_mode7_flight_compass_needle_smooth_tracking_step.c
+    8C/8CCD84_dialogue_text_dte_mte_decoder.c
+    8C/8C98C9_method_0x03_lzss_window.c
+    80/80B15A_string_length_count_null_terminated.c
+    80/80BE09_ppu_reset_bg3_scroll_and_shadows.c
+    80/80C17F_cgram_palette_dma_upload_512_bytes.c
+    80/80D8AA_mode7_aircraft_banking_roll_matrix_calc.c
+    80/80DD1C_vram_dma_channel_5.c
+    80/80E0D9_scene_transition_enqueue_vram_tile_block.c
+    8C/8CC3F8_count_quest_progress_flags.c
+    8C/8CC41B_sum_collected_chest_flags_tally.c
+    8C/8CC521_cutscene_script_enqueue.c
+    8C/8CD04A_script_thread_wake.c
+    8C/8CD752_script_op_ad_write_temp_tile_pair.c
+    8C/8CDAC5_unfreeze_and_freeze.c
+    8C/8CDC87_script_op_58_music_fade_in.c
+    8D/8DA099_menu_fixed_sprites.c
+    8E/8E99D2_calc_equipped_armor_defense.c
+    8E/8E9B3A_ring_alchemy_build.c
+    8F/8F97C0_combat_kill_milestone_event_trigger.c
+    8F/8FC143_entity_add_pending_damage_or_status_proc.c
+    8F/8FC379_entity_move_velocity_f46.c
+    8F/8FC3BA_entity_move_step.c
+    8F/8FC84C_spell_hit_target_bounding_box_test.c
+    90/9081C0_anim_record_draw_sprite_to_oam_fast.c
+    90/9086C3_animation_script_inc_duration_if_elevation.c
+    90/908B00_animation_script_record_words.c
+    90/908C09_animation_script_branch_if_entity_active.c
+    90/908C75_animation_script_rotate_flag_into_zero.c
+    90/9094AB_camera_center_and_clamp.c
+    90/909897_screen_shake_start.c
+    90/90CC69_menu_entity_palettes.c
+    90/90CDDC_entity_palette_slots.c
+    90/90CE78_palette_cache_bind_slot_6.c
+    90/90D743_projectile_cluster_clear_slot.c
+    91/91973E_alchemy_effect_slot.c
+    91/9199D8_alchemy_effect_opcodes.c
+    91/91ACBD_entity_status_collect_active_proc_bitmask.c)
 set(SOE_REFERENCE_C
     80/8080AE78_face_cardinal.c
     80/808507_enable_nmi_auto_joypad.c
@@ -331,12 +389,35 @@ set(SOE_REFERENCE_C
     80/809685_init_entity_pool.c
     80/8096BB_update_entity_physics.c
     80/80ACF5_multiply_angle_components_8bit.c
+    80/80AD28_trig_sine_fixed_point_scale.c
     80/80AEAC_math_vector_2d_angle_and_distance_calc.c
     80/80B149_strcpy_24bit_pointers.c
+    80/80B15A_string_length_count_null_terminated.c
     80/80B21F_format_32bit_integer_to_decimal_ascii.c
     80/80B3B0_title_screen_ppu_layer_registers_init.c
     80/80B406_title_screen_background_graphics_and_palette_dma.c
+    80/80BE09_ppu_reset_bg3_scroll_and_shadows.c
+    80/80C17F_cgram_palette_dma_upload_512_bytes.c
+    80/80C308_mode7_camera_altitude_matrix_parameters_set.c
+    80/80C3E2_calc_quadratic_attenuation_from_timer.c
+    80/80C40A_apu_fade_volume_step_from_scene_timer.c
+    80/80C450_ppu_fade_brightness_step_from_scene_timer.c
+    80/80C48D_camera_accumulate_fractional_subpixel_scroll.c
+    80/80CE72_camera_scroll_velocity_friction_damp.c
+    80/80CFA9_mode7_camera_matrix_projection_update.c
+    80/80D763_hide_window_frame_sprites.c
+    80/80D8AA_mode7_aircraft_banking_roll_matrix_calc.c
     80/80D934_mode7_flight_heading_yaw_rotation_matrix_calc.c
+    80/80DAA6_calc_screen_rotation_sin_cos.c
+    80/80DACC_calc_rotated_velocity_vector.c
+    80/80DB04_apply_rotated_camera_translation_step.c
+    80/80DB36_mode7_flight_speed_inertia_friction_step.c
+    80/80DB8D_sign_extend_camera_delta_vector.c
+    80/80DBB3_mode7_flight_speed_and_altitude_throttle_update.c
+    80/80DD1C_vram_dma_channel_5.c
+    80/80DE96_fade_brightness_step_towards_target.c
+    80/80DEC4_mode7_flight_compass_needle_smooth_tracking_step.c
+    80/80E0D9_scene_transition_enqueue_vram_tile_block.c
     8C/8C805B_spc700_ipl_stream_uploader.c
     8C/8C818D_spc700_stream_advance_bank_pointer_short.c
     8C/8C8195_spc700_stream_advance_bank_pointer.c
@@ -344,6 +425,7 @@ set(SOE_REFERENCE_C
     8C/8C81FD_spc_handshake.c
     8C/8C831D_apu_send_sfx_command.c
     8C/8C8619_audio_music_fade_step.c
+    8C/8C98C9_method_0x03_lzss_window.c
     8C/8C9D41_font_shift_table.c
     8C/8C9DAF_font_metrics_table_setup.c
     8C/8C9DE7_dialogue_window_init_line_wrap_table.c
@@ -354,10 +436,14 @@ set(SOE_REFERENCE_C
     8C/8CAFEB_dialogue_window_arrow_cursor_draw.c
     8C/8CAFFC_mode7_tilemap_row_dma_stream.c
     8C/8CB5A4_dialogue_window_glyph_vram_buffer_alloc.c
+    8C/8CC3F8_count_quest_progress_flags.c
+    8C/8CC41B_sum_collected_chest_flags_tally.c
     8C/8CC436_dialogue_queue_tick.c
+    8C/8CC521_cutscene_script_enqueue.c
     8C/8CC543_cutscene_pause_activate.c
     8C/8CC6CB_field_transient_effects_and_particles_oam_render.c
     8C/8CCCF5_dialogue_window.c
+    8C/8CCD84_dialogue_text_dte_mte_decoder.c
     8C/8CCE2A_script_spawn_room_enter_script.c
     8C/8CCE86_script_queue_thread.c
     8C/8CCE99_script_start_room_enter_script.c
@@ -365,6 +451,7 @@ set(SOE_REFERENCE_C
     8C/8CCF18_script_allocate_slot.c
     8C/8CCFF4_wram_word_or_mask_at_x_plus_9.c
     8C/8CD037_script_thread_wake_timer.c
+    8C/8CD04A_script_thread_wake.c
     8C/8CD20F_script_op_a8_sleep.c
     8C/8CD217_script_op_a7_sleep.c
     8C/8CD224_sub_8CD224.c
@@ -380,6 +467,7 @@ set(SOE_REFERENCE_C
     8C/8CD44A_sub_8CD44A.c
     8C/8CD6A7_opcode_30_32_play_sound.c
     8C/8CD71F_script_op_ae_write_local_tile_pair.c
+    8C/8CD752_script_op_ad_write_temp_tile_pair.c
     8C/8CD76B_script_op_1b_write_tile_pair.c
     8C/8CD781_sub_8CD781.c
     8C/8CD79D_opcode_17_write_word_immediate.c
@@ -392,11 +480,13 @@ set(SOE_REFERENCE_C
     8C/8CDA28_opcode_6f_walk_by_direct.c
     8C/8CDA60_opcode_6e_walk_to_tile_direct.c
     8C/8CDAA6_script_face_target_or_jitter.c
+    8C/8CDAC5_unfreeze_and_freeze.c
     8C/8CDACA_unfreeze_dog.c
     8C/8CDB25_freeze_boy_and_dog.c
     8C/8CDB67_script_op_freeze_entity.c
     8C/8CDC10_opcode_27_fade_out.c
     8C/8CDC74_script_op_59_music_fade_out.c
+    8C/8CDC87_script_op_58_music_fade_in.c
     8C/8CDC9A_script_op_a2_spawn_at.c
     8C/8CDCC3_opcode_3c_ba_c2_spawn.c
     8C/8CDD19_opcode_spawning.c
@@ -423,11 +513,14 @@ set(SOE_REFERENCE_C
     8C/8CE81B_opcode_b5_projectile.c
     8C/8CEC8E_script_entity_operand.c
     8D/8DA07F_ring_menu_load_icon_palette_attributes.c
+    8D/8DA099_menu_fixed_sprites.c
     8D/8DB478_sram_compute_checksum.c
     8D/8DB481_sub_8DB481.c
     8D/8DC905_sram_verify_all_save_slots.c
+    8E/8E99D2_calc_equipped_armor_defense.c
     8E/8E9A86_init_equipment_screen_slots.c
     8E/8E9B16_sub_8E9B16.c
+    8E/8E9B3A_ring_alchemy_build.c
     8E/8EAD67_sub_8EAD67.c
     8E/8EB520_mode7_flight_sprite_projection.c
     8E/8EE08B_field_screen_ppu_layers_and_hud_vram_init.c
@@ -440,6 +533,7 @@ set(SOE_REFERENCE_C
     8F/8F9210_equipment_weapon_equip_and_buff_sync.c
     8F/8F946B_combat_player_charge_attack_gauge_tick.c
     8F/8F9535_field_ambient_animation_and_screen_effects_tick.c
+    8F/8F97C0_combat_kill_milestone_event_trigger.c
     8F/8F9877_multipart_child_get_or_create_primary.c
     8F/8F98A4_multipart_child_create_with_flag_1000.c
     8F/8F98B5_multipart_child_get_or_create_secondary.c
@@ -509,13 +603,17 @@ set(SOE_REFERENCE_C
     8F/8FC07E_combat_calculate_damage_jitter.c
     8F/8FC0A5_entity_hp_add_clamped.c
     8F/8FC0D3_dispatch_hit_reaction_and_knockback.c
+    8F/8FC143_entity_add_pending_damage_or_status_proc.c
     8F/8FC17F_combat_attacker_attribution_bind.c
     8F/8FC2D1_entity_set_position.c
+    8F/8FC379_entity_move_velocity_f46.c
+    8F/8FC3BA_entity_move_step.c
     8F/8FC40F_entity_sleep_wake.c
     8F/8FC514_entity_go_to_sleep.c
     8F/8FC6C5_sprite_sorting_canopy_occlusion_and_render_depth.c
     8F/8FC773_entity_sprite_depth.c
     8F/8FC7C4_sub_8FC7C4.c
+    8F/8FC84C_spell_hit_target_bounding_box_test.c
     8F/8FCC1E_entity_gravity_and_ground_contact_tick.c
     8F/8FCD4D_entity_unfreeze_mobilize.c
     8F/8FCD78_entity_freeze_immobilize.c
@@ -534,6 +632,7 @@ set(SOE_REFERENCE_C
     90/908124_anim_start_record.c
     90/908139_anim_record_check_script_ref_matches.c
     90/90817B_anim_record_init_from_script_ref.c
+    90/9081C0_anim_record_draw_sprite_to_oam_fast.c
     90/90824B_entity_anim_set_walk.c
     90/908260_sub_908260.c
     90/908279_sub_908279.c
@@ -554,6 +653,7 @@ set(SOE_REFERENCE_C
     90/9085A8_animation_script_read_two_offset_words.c
     90/90866C_animation_step_direction_dispatch.c
     90/9086A9_animation_step_direction_if_flag_2000.c
+    90/9086C3_animation_script_inc_duration_if_elevation.c
     90/9086D4_animation_script_inc_duration_if_above_e96.c
     90/9086E5_animation_script_branch_if_elevation_threshold.c
     90/90877D_anim_op_loop.c
@@ -564,14 +664,19 @@ set(SOE_REFERENCE_C
     90/9088F3_animation_script_send_apu_command_30.c
     90/908921_animation_script_play_direct_sfx.c
     90/90894E_play_random_environmental_sfx_from_script.c
+    90/908B00_animation_script_record_words.c
     90/908BBE_animation_script_loop_counter_branch.c
+    90/908C09_animation_script_branch_if_entity_active.c
+    90/908C75_animation_script_rotate_flag_into_zero.c
     90/908E80_room_header_reader_entry_stub.c
     90/90934B_vram_stream_16x16_tile_column_batch.c
     90/909379_calc_visible_tilemap_bounds_from_scroll.c
     90/9093AA_room_tilemap_camera_scroll_seam_update.c
+    90/9094AB_camera_center_and_clamp.c
     90/909545_camera_frustum_cull_test.c
     90/909561_entity_screen_tile_projection.c
     90/909815_tile_property_at_pixel_xy.c
+    90/909897_screen_shake_start.c
     90/9098A5_screen_shake_jitter.c
     90/9098ED_screen_flash_effect_timer_tick.c
     90/9098FA_hud_compass_needle_update.c
@@ -595,10 +700,13 @@ set(SOE_REFERENCE_C
     90/90CBB3_reload_families_when_a_script_changes_map_palett.c
     90/90CBC8_cgram_dma_commit_15_palettes.c
     90/90CC1A_tile_family_animation_reset_and_init.c
+    90/90CC69_menu_entity_palettes.c
     90/90CCF6_combat_enemy_defeated_soul_vapor_fx_init.c
     90/90CD5C_entity_alloc_and_assign_sprite_palette.c
     90/90CD80_sprite_palette_allocator.c
+    90/90CDDC_entity_palette_slots.c
     90/90CE20_oam_dynamic_sprite_palette_slot_release.c
+    90/90CE78_palette_cache_bind_slot_6.c
     90/90CF3A_load_sprite_palette.c
     90/90CFB8_sprite_tile_vram_dma_enqueue.c
     90/90D020_palette_families.c
@@ -617,6 +725,7 @@ set(SOE_REFERENCE_C
     90/90D6E3_projectile_cluster_set_rate_negative_16.c
     90/90D6EB_projectile_cluster_inc_decay_timer_if_even.c
     90/90D732_projectile_particle_frame_tick_or_expire.c
+    90/90D743_projectile_cluster_clear_slot.c
     90/90D749_effect_sprite_draw.c
     90/90D7CB_alchemy_projectile_slot_array_clear.c
     90/90DB9E_entity_shadow_oam_sprite_render.c
@@ -626,8 +735,11 @@ set(SOE_REFERENCE_C
     90/90DE5E_projectile_pool_update.c
     90/90DE7B_sub_90DE7B.c
     90/90DFA9_projectile_motion_and_trail_render_tick.c
+    91/91973E_alchemy_effect_slot.c
     91/919795_alchemy_all_slots_clear.c
     91/9198EE_alchemy_all_slots_frame_tick.c
+    91/9199D8_alchemy_effect_opcodes.c
+    91/91ACBD_entity_status_collect_active_proc_bitmask.c
     91/91BB95_entities_active_list_dirty_refresh.c
     91/91C0BA_spell_projectile_boundary_reflection_physics.c
     91/91C3A4_hdma_vertical_scanline_table_interpolate.c

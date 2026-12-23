@@ -237,7 +237,9 @@ manifest sets `wdb` only for operands DB could move into `$2000-$7FFF`: `abs,X`/
 does not count. `y_ptr_span` (an `abs,Y` pointer nothing changes) admits a system-bank DB when Y + span ≤ `$2000`;
 `db_risky` names what keeps a row gated. A row whose C declares `SOE_DB_GATE(name)` (listed in `SOE_DB_GATES`) is admitted under any other DB its gate accepts from the entry registers; `soe_bus` serves WRAM, ROM and save RAM (`$20-$3F/$A0-$BF:$6000-$7FFF`). Otherwise the helper yields at the entry and the ROM code runs (interpreted from the
 entry: no generic `first` yet). With `SOE_HLE_LOG=1` a run that leaves at a call says why: "callee yielded" (the slice's
-deadline, often a refresh stop the C crossed, came inside the ROM callee) or "no time after a call".
+deadline, often a refresh stop the C crossed, came inside the ROM callee) or "no time after a call". Behind a call and at a loop
+head the C goes on past DRAM refreshes (`goes_on`: paid, then only the next stop that is not a refresh counts). The ROM code takes
+over in the bank the walk stands in, which is not the row's when the C runs another bank's C.
 At the RTL the helper puts back the S the routine was entered with (a call leaves `cpu->S` where the C's pushes put it) and
 aborts when the walk's S disagrees. It returns `RECOMP_RETURN_NORMAL` to its host caller only when the frame the RTL/RTS
 pops is that call's: a `JSL`/`JSR` to this routine stands before the return address, or the frame is the entry frame of the

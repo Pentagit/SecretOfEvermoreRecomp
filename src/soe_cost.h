@@ -23,6 +23,7 @@ typedef struct {
      * an indexed operand hits (its speed), never for pushes, flags or branches. */
     bool ga, gx, gy;
     unsigned unknown_pushes;
+    bool marked;                /* the walk stands on the mark the C gave last (soe_at): a call to that address is a tail */
     bool landed;
     uint16_t note_pc[4], note_val[4];   /* SOE_PUSH: values the C gives for pushes the walk cannot know */
     unsigned notes;   /* at s_t.pc by a returned call or an I/O step, not by walking: a mark here is reached as it is */
