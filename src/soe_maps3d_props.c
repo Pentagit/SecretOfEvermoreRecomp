@@ -1,0 +1,311 @@
+/*
+ * 3D maps, props (docs/renderer/props.md): gourds as round bodies, flowers as upright cutouts, and where a fire smokes.
+ *
+ * The rooms' two sheets bend with the ground. What stands on it bent with them: a gourd at a cliff was torn askew, a flower smeared over
+ * the leaves it is painted on. So their dots are taken out of the sheets, and the ground goes on below them.
+ */
+#include "soe_maps3d_props.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { kMaxMasks = 96, kMaxGourds = 32, kMaxFlowers = 2048, kMaxHearths = 24, kGourd = 32, kPetal = 9 /* in every palette the leaves come first */ };
+
+/* The gourd's outline without its painted shadow, measured in the drawing: a bit per dot, the leftmost highest. */
+static const uint32_t kOutline[kGourd] = {
+    0x0003E000, 0x0007F000, 0x0007F000, 0x001FF000, 0x007FFE00, 0x01FFFF80, 0x07FFFFE0, 0x0FFFFFF0, 0x1FFFFFF8, 0x3FFFFFFC, 0x3FFFFFFC,
+    0x7FFFFFFE, 0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x7FFFFFFE, 0x3FFFFFFC, 0x7FFFFFFE, 0x1FFFFFFC,
+    0x3FFFFF9E, 0x7FF3EF9E, 0x71F7EF0E, 0x6003C006, 0x2003C004, 0x0003C000, 0x0001C000, 0x00018000, 0, 0 };
+#define kFoot 30.0f              /* the row it stands on */
+
+/* The upper left tile of a gourd: closed; opened; both, painted together with the ground (BG2). */
+static const uint32_t kGourds[4] = { 0xCCEB0F4F, 0x86EB9E91, 0x4994EFA5, 0x3EEA4DD5 };
+/* Leaf tiles with flowers on them, all on BG2. */
+static const uint32_t kFlowers[5] = { 0x8066C6EF, 0xAFEE4285, 0x92215D98, 0x241F0254, 0xFB73B28B };
+/* A ring of stones round a fire: its upper left tile; the two upper tiles of a cold one's inside, and those below. */
+static const uint32_t kRing = 0xA64DCE59, kCold[4] = { 0xB44644B9, 0xC33B815D, 0xE9EEBCD9, 0x524F6881 };
+
+/* What of a cell is taken out: the dots of one word, the way the cell shows it. */
+typedef struct Mask { uint16_t word, body[16], shadow[16]; uint8_t fill[256]; int part; uint8_t rects, rect[4][4]; } Mask;
+static Mask s_mask[kMaxMasks];
+static int s_masks;
+static uint8_t *s_cell[2];       /* per cell, BG1 and BG2: mask + 1 */
+static uint8_t *s_pit;           /* per cell: a part of a cold pit's inside + 1 */
+static size_t s_cells;
+static struct { int x, y; float ground; } s_gourd[kMaxGourds];
+static struct { int16_t x0, y0, x1, y1; float ground; } s_flower[kMaxFlowers];
+static M3dHearth s_hearth[kMaxHearths];
+static int s_gourds, s_flowers, s_hearths;
+
+int M3dIsGourd(uint32_t graphic) { return graphic == kGourds[0] || graphic == kGourds[1]; }
+
+/* ---- finding them ---- */
+
+static int Bit(const uint16_t rows[16], int x, int y) { return rows[y & 15] >> (15 - (x & 15)) & 1; }
+
+/* Per dot taken out the nearest one of the cell that stays, up and down first: leaves are drawn as upright strokes. */
+static void Fill(Mask *m)
+{
+    for (int i = 0; i < 256; i++) {
+        const int x = i & 15, y = i >> 4;
+        m->fill[i] = (uint8_t)i;
+        if (!Bit(m->body, x, y)) continue;
+        int best = 1 << 20;
+        for (int k = 0; k < 256; k++) {
+            const int dx = abs((k & 15) - x), dy = abs((k >> 4) - y), far = dx * 3 + dy;
+            if (far < best && !Bit(m->body, k & 15, k >> 4)) best = far, m->fill[i] = (uint8_t)k;
+        }
+    }
+}
+
+static int NewMask(uint16_t word, int part)
+{
+    for (int i = 0; i < s_masks; i++) if (s_mask[i].word == word && s_mask[i].part == part) return -i - 1;      /* known */
+    if (s_masks == kMaxMasks) return 0;
+    memset(&s_mask[s_masks], 0, sizeof *s_mask);
+    s_mask[s_masks].word = word, s_mask[s_masks].part = part;
+    return ++s_masks;
+}
+
+/* A quarter of a gourd: the outline says what is body. An opened one has a rim of its own above. */
+static int GourdMask(const uint16_t *vram, uint32_t tiles, uint16_t word, int quarter, int layer, int opened)
+{
+    const int n = NewMask(word, quarter + 1 + 4 * layer + 8 * opened);
+    if (n <= 0) return -n;
+    Mask *m = &s_mask[n - 1];
+    for (int i = 0; i < 256; i++) {
+        const int x = i & 15, y = i >> 4, row = y + (quarter >> 1) * 16, dot = M3dWorldDot(vram, tiles, word, x, y);
+        const int col = x + (quarter & 1) * 16;
+        const int in = opened && row < 12 && !layer ? dot != 0 : opened && row < 4 ? row && abs(2 * col - 31) < 14 + 4 * row : kOutline[row] >> (31 - col) & 1;
+        if (dot && in) m->body[y] |= (uint16_t)(1 << (15 - x));
+        else if (dot && !layer) m->shadow[y] |= (uint16_t)(1 << (15 - x));
+    }
+    if (layer) Fill(m);
+    return n;
+}
+
+/* The petals of a leaf tile: its bright second half of the palette and the dark dots between them. Each group of them is a flower. */
+static int FlowerMask(const uint16_t *vram, uint32_t tiles, uint16_t word)
+{
+    enum { kLeast = 6 };         /* dots */
+    const int n = NewMask(word, 0);
+    if (n <= 0) return -n;
+    Mask *m = &s_mask[n - 1];
+    uint8_t is[256], group[256] = { 0 };
+    for (int i = 0; i < 256; i++) is[i] = (M3dWorldDot(vram, tiles, word, i & 15, i >> 4) & 15) >= kPetal;
+    for (int i = 0; i < 256; i++) {
+        const int x = i & 15, y = i >> 4;
+        const int near = (x && is[i - 1] == 1) + (x < 15 && is[i + 1] == 1) + (y && is[i - 16] == 1) + (y < 15 && is[i + 16] == 1);
+        if (!is[i] && near >= 2 && (M3dWorldDot(vram, tiles, word, x, y) & 15) == kPetal - 1) is[i] = 2;
+    }
+    int rects = 0, r[32][4];
+    for (int s = 0; s < 256; s++) {
+        int todo[256], end = 1, x0 = 16, y0 = 16, x1 = 0, y1 = 0;
+        if (!is[s] || group[s]) continue;
+        todo[0] = s, group[s] = 1;
+        for (int k = 0; k < end; k++) {
+            const int x = todo[k] & 15, y = todo[k] >> 4;
+            x0 = x < x0 ? x : x0, x1 = x >= x1 ? x + 1 : x1, y0 = y < y0 ? y : y0, y1 = y >= y1 ? y + 1 : y1;
+            for (int j = y - 1; j <= y + 1; j++) for (int i = x - 1; i <= x + 1; i++)
+                if (i >= 0 && j >= 0 && i < 16 && j < 16 && is[j * 16 + i] && !group[j * 16 + i]) group[j * 16 + i] = 1, todo[end++] = j * 16 + i;
+        }
+        if (end < kLeast || rects == 32) continue;
+        for (int k = 0; k < end; k++) m->body[todo[k] >> 4] |= (uint16_t)(1 << (15 - (todo[k] & 15)));
+        r[rects][0] = x0, r[rects][1] = y0, r[rects][2] = x1, r[rects++][3] = y1;
+    }
+    /* Cutouts are rectangles: two that overlap would show each other's dots, so they are one. */
+    for (int more = 1; more;) {
+        more = 0;
+        for (int a = 0; a < rects && !more; a++) for (int b = a + 1; b < rects && !more; b++)
+            if (rects > 4 || (r[a][0] < r[b][2] && r[b][0] < r[a][2] && r[a][1] < r[b][3] && r[b][1] < r[a][3])) {
+                r[a][0] = r[a][0] < r[b][0] ? r[a][0] : r[b][0], r[a][1] = r[a][1] < r[b][1] ? r[a][1] : r[b][1];
+                r[a][2] = r[a][2] > r[b][2] ? r[a][2] : r[b][2], r[a][3] = r[a][3] > r[b][3] ? r[a][3] : r[b][3];
+                memcpy(r[b], r[--rects], sizeof *r);
+                more = 1;
+            }
+    }
+    m->rects = (uint8_t)rects;
+    for (int k = 0; k < rects; k++) for (int c = 0; c < 4; c++) m->rect[k][c] = (uint8_t)r[k][c];
+    Fill(m);
+    return n;
+}
+
+static int Room(size_t cells)
+{
+    if (cells > s_cells) {
+        free(s_cell[0]), free(s_cell[1]), free(s_pit);
+        s_cell[0] = malloc(cells), s_cell[1] = malloc(cells), s_pit = malloc(cells);
+        s_cells = s_cell[0] && s_cell[1] && s_pit ? cells : 0;
+    }
+    return s_cells != 0;
+}
+
+void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
+{
+    static uint32_t hash[2][0x400];
+    static uint8_t looked[2][0x400];
+    const int cw = w->cells_w, cells = cw * w->cells_h;
+    memset(looked, 0, sizeof looked);
+    s_masks = s_gourds = s_flowers = s_hearths = 0;
+    if (!Room((size_t)cells)) return;
+    memset(s_cell[0], 0, (size_t)cells), memset(s_cell[1], 0, (size_t)cells), memset(s_pit, 0, (size_t)cells);
+    if (w->veil) return;
+    for (int c = 0; c < cells; c++)
+        for (int k = w->apart; k < 2; k++) {      /* a BG1 that scrolls by itself is no part of the ground */
+            const uint16_t word = k ? w->bg2[c] : w->bg1[c], slot = word & 0x3FF;
+            const uint32_t tiles = k ? tiles2 : tiles1;
+            if (!looked[k][slot]) looked[k][slot] = 1, hash[k][slot] = M3dGraphicHash(vram, tiles, word);
+            const uint32_t is = hash[k][slot];
+            for (int g = 0; g < 4; g++) {
+                if (is != kGourds[g] || k != g >> 1 || word & 0xC000 || c % cw + 1 >= cw || c + cw >= cells || s_gourds == kMaxGourds) continue;
+                for (int q = 0; q < 4; q++) { const int at = c + (q & 1) + (q >> 1) * cw; s_cell[k][at] = (uint8_t)GourdMask(vram, tiles, k ? w->bg2[at] : w->bg1[at], q, k, g & 1); }
+                s_gourd[s_gourds].x = c % cw * 16, s_gourd[s_gourds].y = c / cw * 16, s_gourd[s_gourds++].ground = 0;
+            }
+            for (int f = 0; k && f < 5; f++) {
+                if (is != kFlowers[f]) continue;
+                const int n = FlowerMask(vram, tiles, word);
+                s_cell[1][c] = (uint8_t)n;
+                for (int r = 0; n && r < s_mask[n - 1].rects && s_flowers < kMaxFlowers; r++) {
+                    const uint8_t *b = s_mask[n - 1].rect[r];
+                    s_flower[s_flowers].x0 = (int16_t)(c % cw * 16 + b[0]), s_flower[s_flowers].y0 = (int16_t)(c / cw * 16 + b[1]);
+                    s_flower[s_flowers].x1 = (int16_t)(c % cw * 16 + b[2]), s_flower[s_flowers++].y1 = (int16_t)(c / cw * 16 + b[3]);
+                }
+            }
+            for (int p = 0; !k && p < 4; p++) if (is == kCold[p]) s_pit[c] = (uint8_t)(p + 1);
+            if (!k && is == kRing && s_hearths < kMaxHearths)
+                s_hearth[s_hearths++] = (M3dHearth){ 0x100000 + c, (float)(c % cw * 16 + 34), (float)(c / cw * 16 + 27), 0, 9, 1, 1 };
+        }
+    for (int i = 0; i < s_hearths; i++) {
+        const int c = (int)(s_hearth[i].row / 16 - 1) * cw + (int)s_hearth[i].x / 16;
+        if (c >= 0 && c < cells && (s_pit[c] || s_pit[c - 1])) s_hearth[i].burns = 0;
+    }
+    /* Embers in a bowl or a hearth smoke a little. A sign that shines does not, nor does a candle. */
+    for (int i = 0; i < w->emitters && s_hearths < kMaxHearths; i++) {
+        const M3dEmitter *e = &w->emitter[i];
+        const float x = (float)(e->x0 + e->x1) / 2, y = (float)(e->y0 + e->y1) / 2;
+        const int c = ((e->y1 - 1) >> 4) * cw + ((int)x >> 4), wide = e->x1 - e->x0, tall = e->y1 - e->y0;
+        const M3dTile *t = c >= 0 && c < cells ? (w->tile1[c] && w->tile1[c]->shines ? w->tile1[c] : w->tile2[c]) : NULL;
+        int known = e->kind != kEmitStill || !t || !t->shines || t->is != kM3dDecor || wide < 32 || wide > 80 || tall > 64 || wide < tall;
+        for (int k = 0; k < s_hearths; k++) known |= fabsf(s_hearth[k].x - x) < 40 && fabsf(s_hearth[k].row - y) < 40;
+        if (!known) s_hearth[s_hearths++] = (M3dHearth){ 0x200000 + e->id, x, y, 0, fminf((float)wide / 5, 9), 0.45f, 1 };
+    }
+}
+
+int M3dPropsFlowers(void) { return s_flowers; }
+
+int M3dPropsNode(const M3dWorld *w, int node)
+{
+    const int x = node % w->nodes_w * kM3dNode, y = node / w->nodes_w * kM3dNode;
+    for (int i = 0; i < s_gourds; i++)
+        if (x >= s_gourd[i].x && y >= s_gourd[i].y && x < s_gourd[i].x + kGourd && y < s_gourd[i].y + kGourd) return y >= s_gourd[i].y + kGourd / 2 ? 2 : 1;
+    return 0;
+}
+
+/* ---- where they stand ---- */
+
+static float GroundAt(const M3dWorld *w, int x, int y)
+{
+    const int gx = x / kM3dNode, gy = y / kM3dNode;
+    return w->low[(gy < w->nodes_h ? gy : w->nodes_h - 1) * w->nodes_w + (gx < w->nodes_w ? gx : w->nodes_w - 1)];
+}
+
+void M3dPropsRings(M3dWorld *w)
+{
+    for (int n = 0; n < s_hearths; n++) {
+        if (s_hearth[n].id >> 20 != 1) continue;
+        const int cell = s_hearth[n].id & 0xFFFFF, x0 = cell % w->cells_w * 16, y0 = cell / w->cells_w * 16;
+        const float level = M3dWorldLevel(w, (int)s_hearth[n].x, y0 + 50 < w->h ? y0 + 50 : w->h - 1);
+        for (int y = y0; y < y0 + 48 && y < w->h; y += kM3dNode)
+            for (int x = x0; x < x0 + 64 && x < w->w; x += kM3dNode) {
+                const int i = y / kM3dNode * w->nodes_w + x / kM3dNode;
+                const float dx = ((float)(x - x0) + 2 - 31.5f) / 31, dy = ((float)(y - y0) + 2 - 22) / 22, off = 1 - fabsf(sqrtf(dx * dx + dy * dy) - 0.74f) / 0.26f;
+                w->low[i] = w->level[i] = level, w->high[i] = level + (off > 0 ? 7 * off * (2 - off) : 0);
+            }
+    }
+}
+
+void M3dPropsStand(M3dWorld *w)
+{
+    const int gw = w->nodes_w;
+    for (int n = 0; n < s_gourds; n++) {
+        const int x0 = s_gourd[n].x, y0 = s_gourd[n].y;
+        const float ground = s_gourd[n].ground = M3dWorldLevel(w, x0 + kGourd / 2, y0 + kGourd + 2 < w->h ? y0 + kGourd + 2 : w->h - 1);
+        for (int y = y0 + kGourd / 2; y < y0 + kGourd; y += kM3dNode)
+            for (int x = x0; x < x0 + kGourd; x += kM3dNode) { const int i = y / kM3dNode * gw + x / kM3dNode; w->low[i] = w->high[i] = w->level[i] = ground; }
+        /* To the light it is a round thing on its feet. */
+        const float mx = (float)x0 + 16, mz = (float)y0 + 21 + ground;
+        for (int z = (int)(mz - 9) / kM3dNode; z <= (int)(mz + 9) / kM3dNode; z++)
+            for (int x = x0 / kM3dNode; x < (x0 + kGourd) / kM3dNode; x++) {
+                const float dx = ((float)(x * kM3dNode + 2) - mx) / 15, dz = ((float)(z * kM3dNode + 2) - mz) / 9, in = 1 - dx * dx - dz * dz;
+                if (in <= 0 || z < 0 || z >= w->nodes_h) continue;
+                const float top = ground + 10 + 15 * sqrtf(in);
+                w->top[z * gw + x] = fmaxf(w->top[z * gw + x], top), w->top_down[z * gw + x] = fmaxf(w->top_down[z * gw + x], top);
+                w->tallest = fmaxf(w->tallest, top);
+            }
+    }
+    for (int n = 0; n < s_flowers; n++) {
+        const float ground = GroundAt(w, (s_flower[n].x0 + s_flower[n].x1) / 2, s_flower[n].y1);
+        s_flower[n].ground = w->apart ? fminf(ground, 20) : ground;       /* below the sheet of leaves over such a room */
+    }
+    for (int n = 0; n < s_hearths; n++) s_hearth[n].ground = M3dWorldLevel(w, (int)s_hearth[n].x, (int)s_hearth[n].row);
+}
+
+int M3dHearths(const M3dHearth **out) { *out = s_hearth; return s_hearths; }
+
+/* ---- painting ---- */
+
+int M3dPropsDot(int cell, int x, int y, int *fill)
+{
+    for (int k = 0; k < 2; k++) {
+        if (!s_cell[k] || !s_cell[k][cell]) continue;
+        const Mask *m = &s_mask[s_cell[k][cell] - 1];
+        if (Bit(m->shadow, x, y)) return kM3dPropShadow;
+        if (!Bit(m->body, x, y)) continue;
+        *fill = k ? m->fill[(y & 15) * 16 + (x & 15)] : -1;
+        return k + 1;
+    }
+    return 0;
+}
+
+int M3dPitDot(const M3dWorld *w, int cell, int x, int y, int dot)
+{
+    if (!s_pit || !s_pit[cell] || (dot & 15) > 4) return dot;
+    (void)w;
+    /* Pale strokes over the charred wood, inside the stones: the wood's own dark instead. */
+    const int part = s_pit[cell] - 1;
+    const float dx = (float)((x & 15) + (part & 1) * 16) - 16.5f, dy = (float)((y & 15) + (part >> 1) * 16) - 20;
+    if (dx * dx / (13.5f * 13.5f) + dy * dy / (9.5f * 9.5f) > 1) return dot;
+    static const uint8_t kChar[5] = { 0, 5, 5, 6, 6 };
+    return (dot & 0x70) | kChar[dot & 15];
+}
+
+/* ---- bodies ---- */
+
+/* A point of the drawing that stands at depth z and height h: pushed `out` towards us along the line of sight it stays where it was drawn. */
+static M3dVertex GourdPoint(float x, float y, float ground, int px, int py)
+{
+    const float a = ((float)px - 16) / 16.5f, b = ((float)py - 17) / 13.5f, in = 1 - a * a - b * b, out = in > 0 ? 8 * sqrtf(in) : 0;
+    return (M3dVertex){ x + (float)px, ground + kFoot - (float)py + out, y + kFoot + ground + out, x + (float)px, y + (float)py, 0.82f + 0.18f * (in > 0 ? sqrtf(in) : 0) };
+}
+
+void M3dGourd(M3dModel *m, float x, float y, float ground)
+{
+    for (int py = 0; py < kGourd; py += 2)
+        for (int px = 0; px < kGourd; px += 2)
+            M3dQuad(m, GourdPoint(x, y, ground, px, py), GourdPoint(x, y, ground, px + 2, py), GourdPoint(x, y, ground, px + 2, py + 2), GourdPoint(x, y, ground, px, py + 2));
+}
+
+void M3dPropsModel(const M3dWorld *w, M3dModel *m, int texture)
+{
+    const int x1 = w->x + w->view_w, y1 = w->y + w->view_h;
+    M3dBeginMesh(m, texture, 0);
+    for (int n = 0; n < s_gourds; n++)
+        if (s_gourd[n].x < x1 && s_gourd[n].x + kGourd > w->x && s_gourd[n].y < y1 && s_gourd[n].y + kGourd > w->y)
+            M3dGourd(m, (float)s_gourd[n].x, (float)s_gourd[n].y, s_gourd[n].ground);
+    for (int n = 0; n < s_flowers; n++) {
+        const float u0 = s_flower[n].x0, u1 = s_flower[n].x1, v0 = s_flower[n].y0, v1 = s_flower[n].y1, h = s_flower[n].ground, z = v1 + h + 1, tall = v1 - v0 + 1;
+        if (u0 >= (float)x1 || u1 <= (float)w->x || v0 >= (float)y1 || v1 <= (float)w->y) continue;
+        M3dQuad(m, (M3dVertex){ u0, h + tall, z, u0, v0, 1 }, (M3dVertex){ u1, h + tall, z, u1, v0, 1 }, (M3dVertex){ u1, h + 1, z, u1, v1, 1 }, (M3dVertex){ u0, h + 1, z, u0, v1, 1 });
+    }
+}

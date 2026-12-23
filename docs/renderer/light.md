@@ -52,6 +52,8 @@ a lake shines from everywhere at once, so it has no hard shadow. Before, one lam
 **A window is a beam, no lamp** (`Beam`, `Dust`): daylight enters through the panes and falls down into the room, growing wider and softer, onto the
 floor and whoever stands in it. Between us and the floor the beam itself shows, in streaks: 14 looks along the line of sight. The panes are the
 brightest thing in the room; the wall around them gets little. As a lamp before the wall it burned the wall white and left the floor dark.
+A pane is wide, so its shadows are soft: each spot looks at five places across it (`SeesWindow`) and is as bright as many of them it sees. Asked of the
+middle alone, furniture cut the patch on the floor into black blocks and stripes.
 
 **What shines is never darker than painted** (`M3dWorldShines`): embers, a sign. Only its bright dots, so letters stay readable.
 

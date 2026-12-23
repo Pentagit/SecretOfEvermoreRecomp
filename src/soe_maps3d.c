@@ -36,6 +36,7 @@
 #include "soe_hud.h"
 #include "soe_maps3d_lava.h"
 #include "soe_maps3d_light.h"
+#include "soe_maps3d_smoke.h"
 #include "soe_maps3d_model.h"
 #include "soe_maps3d_water.h"
 #include "soe_maps3d_world.h"
@@ -129,6 +130,14 @@ static int Clouds(void)
 {
     char b[16];
     const char *v = Option("clouds", "SOE_MAPS3D_CLOUDS", b, sizeof b);
+    return strcmp(v, "false") != 0 && strcmp(v, "0") != 0;
+}
+
+/* Fires smoke (soe_maps3d_smoke.c). */
+static int Smoke(void)
+{
+    char b[16];
+    const char *v = Option("smoke", "SOE_MAPS3D_SMOKE", b, sizeof b);
     return strcmp(v, "false") != 0 && strcmp(v, "0") != 0;
 }
 
@@ -427,6 +436,7 @@ static int UpdateModel(void)
 {
     const int every = EveryRoom(), light = Light() != kLightOff || Lamps();
     s_world.water = every && Water();
+    s_world.smoke = every && Smoke();
     s_world.veil = s_now.veil;
     s_world.bands = s_now.bands;
     for (int i = 0; i < s_now.bands; i++) s_world.band[i].y = s_now.band[i].line + s_now.scroll_y, memcpy(s_world.band[i].shift, s_now.band[i].shift, sizeof s_world.band[i].shift);
@@ -440,7 +450,7 @@ static int UpdateModel(void)
                       GridIsShown(s_world.bg1, s_world.bg2, s_world.cells_w, s_world.cells_h);
     s_lightable = world && light;
     s_world.view = View();
-    if (s_world.view == kM3dArt && !(level && world) && UpdateHandmade()) return 1;
+    if (s_world.view == kM3dArt && !((level || (every && M3dProfileOf(s_now.room) && M3dProfileOf(s_now.room)->outdoor)) && world) && UpdateHandmade()) return 1;
     if (!world || (!every && !level && s_world.view == kM3dArt)) {
         static int told = -1;
         if (Log() && told != s_now.room)
@@ -805,6 +815,9 @@ static void FindLights(void)
     M3dLightsEnd();
 }
 
+/* How bright grey smoke is: as the room, darker where fires are its only light. */
+static float s_grey = 0.6f;
+
 static void LightUp(const M3dCamera *camera, int w, int h)
 {
     static M3dLighting l;
@@ -828,6 +841,7 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     l.clouds = Clouds() ? 0.55f : 0, l.wind_x = wind, l.wind_z = wind * 0.4f;
     l.ambient = sun ? 1.02f - l.sun : dramatic ? 0.88f - 0.38f * mood.dark : 0.96f - 0.18f * mood.dark;
     l.power = dramatic ? 1.25f : 0.8f;
+    s_grey = 0.62f * (l.ambient + 0.5f * l.sun);
     l.sheen = 18.0f * (float)s_now.brightness[31] / 255;
     for (int i = 0; i < s_now.owners.count && l.casters < kM3dMaxCasters; i++) {
         const Owner *o = &s_now.owners.o[i];
@@ -836,6 +850,22 @@ static void LightUp(const M3dCamera *camera, int w, int h)
                                              s_sprites.box[i + 1].x1, s_sprites.box[i + 1].y1 };
     }
     M3dTrace(&l, s_window, s_depth, s_id, w, h, s_drawn_scale);
+}
+
+static void DrawSmoke(const M3dCamera *camera, int w, int h)
+{
+    static float was[8];
+    M3dStir stir[8];
+    int n = 0;
+    for (int i = 0; i < s_now.owners.count && i < 8; i++) {
+        const Owner *o = &s_now.owners.o[i];
+        const float x = (float)o->x, vx = x - was[i];
+        was[i] = x;
+        if (!o->shot && fabsf(vx) < 8) stir[n++] = (M3dStir){ x, (float)o->y + LevelOf(o), vx };
+    }
+    const float fade = (float)s_now.brightness[31] / 255;
+    M3dSmokeStep(s_now.room, camera, stir, n);
+    M3dSmokeDraw(s_window, s_depth, w, h, s_drawn_scale, camera, (s_lightable ? s_grey : 0.6f) * fade, Light() == kLightDramatic ? fade : 0.7f * fade);
 }
 
 /* What the darkness on BG1 leaves of a colour at a dot of the screen. */
@@ -1052,6 +1082,7 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     for (size_t i = 0; i < (size_t)w * (size_t)h; i++) s_window[i] |= 0xFF000000u;      /* from here on it is a picture */
     Took(kTimeSprites);
     if (s_lightable && s_world.view != kM3dShape) LightUp(&camera, w, h);
+    if (s_world.smoke && s_world.view != kM3dShape && s_world.room == s_now.room) DrawSmoke(&camera, w, h);
     if (s_now.veil) DrawVeil(w);
     Took(kTimeLight);
     if (s_lightable && s_world.view != kM3dArt) MarkLights(&camera, w, h);

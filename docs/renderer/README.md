@@ -3,7 +3,7 @@
 Can the recomp draw Evermore's 2D rooms in 3D? **Yes, for rooms like these, and most of the work is already in the
 ROM.** A prototype turns two rooms into models: Strong Heart's hut from outside (`0x33`) and inside (`0x34`). It writes
 still pictures; the mod [3D maps](../mods/maps3d.md) draws the same two rooms in the running game (§9), and every other room by a general rule
-([world.md](world.md)), with ray-traced light ([light.md](light.md)) and living water ([water.md](water.md)). What does not come for free is shape: each kind of room needs a small
+([world.md](world.md)), with ray-traced light ([light.md](light.md)), living water ([water.md](water.md)), standing gourds and flowers ([props.md](props.md)) and smoke ([smoke.md](smoke.md)). What does not come for free is shape: each kind of room needs a small
 profile.
 
 Where all 3D work stands: [3d/progress.md](../3d/progress.md). Decisions and faults of the two huts: [progress.md](progress.md). Code: `tools/renderer/`.
@@ -74,7 +74,7 @@ Known limits: two touching things of one palette merge into one, and furniture d
 - **Floor and wall:** per pixel column of BG2, the first and last wall colour give the wall's top and foot, the last
   floor colour the front edge. The wall measures 76 px, 4.8 tiles. It goes all the way round but is visible from inside
   only, so the near side is open.
-- **Round things** (pot, bowl, stump table; the gourd was one until its feet and painted shadow, turned round, made a sack of it: it is a card now): the outline gives the radius at every height. `profiles.mts` adds
+- **Round things** (pot, bowl, stump table; the gourd was one until its feet and painted shadow, turned round, made a sack of it: it is an upright drawing with a gentle bulge now, [props.md](props.md)): the outline gives the radius at every height. `profiles.mts` adds
   how flat the circles are drawn and whether the top is a surface, **per tile graphic**, so one entry serves every room.
   The four things of this hut occur in at least 13 of the 127 rooms.
 - **Everything else stays 2D:** a thing without an entry is a flat card standing on its lowest row, like the characters.

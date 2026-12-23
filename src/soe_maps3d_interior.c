@@ -4,6 +4,7 @@
  * nobody knows stays the flat picture it is.
  */
 #include "soe_maps3d_model.h"
+#include "soe_maps3d_props.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -251,6 +252,7 @@ static Foot Card(M3dModel *m, const M3dScene *s, int part)
     const M3dPart *q = &s->part[part];
     const float z = (float)(q->y1 + 1), x0 = (float)q->x0, x1 = (float)(q->x1 + 1);
     M3dBeginMesh(m, PartTexture(m, s, part), 0);
+    if (M3dIsGourd(q->graphic)) { M3dGourd(m, (float)(q->x0 & ~15), (float)(q->y0 & ~15), 0); return (Foot){ (x0 + x1) / 2, z - 6, (x1 - x0) / 2, 8 }; }
     for (float y = 0; y < z - (float)q->y0; y += 8) {
         const float up = fminf(y + 8, z - (float)q->y0);
         M3dQuad(m, (M3dVertex){ x0, y, z, x0, z - y, 1 }, (M3dVertex){ x0, up, z, x0, z - up, 1 },

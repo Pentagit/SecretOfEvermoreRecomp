@@ -52,6 +52,11 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **To check hiding, count.** For each character: dots drawn, seen in 2D, seen in 3D, and what kind of dot hid the rest. Over all rooms that took
   a minute and named 20 places; most were only characters past the picture's edge, which perspective moves outward.
 
+- **What depth uncovers was never meant to be seen.** BG2 below a canopy holds odd pieces of leaves with hard edges; they were the "torn grass" of the
+  village. Look at each layer alone before blaming the heights.
+- **Some drawings are no part of the ground.** No heights made the gourds and flowers right; taking them off the sheet did ([props.md](../renderer/props.md)).
+- **"Outdoors" is no property of plants.** `0x36` has a roof and the same flower beds. Tie a rule to the thing it is about.
+
 ## Working with agents
 
 - **The judge earns its place:** both failures of the pilot were real and had been called done by the separator.

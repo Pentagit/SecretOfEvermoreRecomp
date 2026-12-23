@@ -356,9 +356,25 @@ static float Dust(const M3dLight *a, Point p)
         const float s = 4 + 8 * (float)k, y = p.y + s * 0.7071f, z = p.z + s * 0.7071f, at = Beam(a, p.x, y, z);
         if (at <= 0) continue;
         const float t = (z - a->z) / kBeamZ, u = (p.x - a->x - kBeamX * t) * a->wide / (a->wide + 0.10f * t);
-        sum += at * (0.15f + 1.7f * Noise(u / 5 + 64, a->x / 16, 31)) / (1 + t / 110);
+        sum += at * (0.62f + 0.76f * Noise(u / 9 + 64, a->x / 16, 31)) / (1 + t / 110);
     }
     return 1 - expf(-sum * 0.085f);
+}
+
+/* How much of the window a place sees, 0 to 1. The window is wide, so nothing throws a hard shadow in its light: what stands close to the place
+ * covers all of it, what stands far away a part. Asked along the middle of the beam alone, every pot cut a black staircase into the floor. */
+static float SeesWindow(const M3dLighting *l, const M3dLight *a, Point from, Point p, int id, float t)
+{
+    static const float kPane[5][2] = { { 0, 0 }, { -0.9f, 0.3f }, { 0.9f, -0.3f }, { -0.45f, -0.5f }, { 0.45f, 0.5f } };
+    float sum = 0;
+    for (int k = 0; k < 5; k++) {
+        float dx = -kBeamX * t + kPane[k][0] * a->wide, dy = -kBeamY * t + kPane[k][1] * a->tall, dz = -kBeamZ * t;
+        const float far = sqrtf(dx * dx + dy * dy + dz * dz) + 1e-3f;
+        dx /= far, dy /= far, dz /= far;
+        const float clear = Clear(l->world, from, dx, dy, dz, far - 8);
+        if (clear > 0) sum += clear * PastCasters(l, p, id, 0, dx, dy, dz, far);
+    }
+    return sum / 5;
 }
 
 /* How much of this place in the picture is room: 1 on anything drawn, less and less out in the black around it. Nothing is there to be lit;
@@ -450,8 +466,7 @@ static void Rays(int band, int bands, void *data)
                     }
                     if (at > 0 && t > 6) {
                         const float facing = fmaxf(0, -(nrm.x * kBeamX + nrm.y * kBeamY + nrm.z * kBeamZ));
-                        const float s = l->power * 4.4f * at * (0.25f + 0.75f * facing) * Clear(l->world, from, -kBeamX, -kBeamY, -kBeamZ, t - 6) *
-                                        PastCasters(l, p, id, 0, -kBeamX, -kBeamY, -kBeamZ, t);
+                        const float s = l->power * 4.4f * at * (0.25f + 0.75f * facing) * SeesWindow(l, a, from, p, id, t);
                         r += s * a->r, g += s * a->g, b += s * a->b;
                     }
                     /* What the lit floor throws back into the room: weak, from everywhere. */

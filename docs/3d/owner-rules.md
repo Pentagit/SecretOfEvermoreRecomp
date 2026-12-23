@@ -38,7 +38,8 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Pits and wells are perfect cylinders | one ellipse for both walls |
 | The street of the first scene (`0x31`, no collision): one front after the other, each with its own form. Awnings lean at 45°, the cinema has its sign, booth and doors | `0x31` `0x32` |
 | The mansion's front `0x02` (the four notes of 2026-12-23): a wall with taller posts at its end and the gate between, mirrored; stairs that go round the corner; the entrance level with posts and statues; the balcony one can walk on, a wall before it | `0x02`, taken over from `0x03` |
-| Gourds look like the drawing | a card: [renderer](../renderer/README.md) |
+| Gourds look like the drawing, in every room | [props.md](../renderer/props.md) |
+| Flowers stand up as flat cutouts over a green floor; leaves make no huge bulges | [props.md](../renderer/props.md) |
 | The makers' test map `0x15` is flat; its yellow marks shine | `Sparks` in [world §4](../renderer/world.md) |
 | The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |
 
@@ -52,6 +53,8 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | The green act 4 weapons shine; the flash at 100 % stamina does not | [light.md](../renderer/light.md) |
 | Painted shadows go, real ones take their place | `shade` in [tiles.md](tiles.md) |
 | A window is the brightest light in its room, with visible rays, and not white-hot itself | `Beam` in [light.md](../renderer/light.md) |
+| No weird shadows in a window's rays: soft, no blocks or stripes | `SeesWindow` in [light.md](../renderer/light.md) |
+| Fires smoke, as a simulation | [smoke.md](../renderer/smoke.md) |
 | Around a stove it is bright, not dark; no blocky shadows from a stump or at a hut's door | [light.md](../renderer/light.md) |
 | The cinema glows | [light.md](../renderer/light.md) |
 | Lava glows and bubbles | *Lava* in [light.md](../renderer/light.md) |

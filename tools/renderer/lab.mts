@@ -207,7 +207,7 @@ async function look(places: string[], opt: Record<string, string>): Promise<void
 }
 
 async function flat(places: string[]): Promise<void> {
-    const off = { SOE_MAPS3D_DEPTH: '2d', SOE_MAPS3D_LIGHT: 'off', SOE_MAPS3D_WATER: '0', SOE_MAPS3D_SCALE: '1' };
+    const off = { SOE_MAPS3D_DEPTH: '2d', SOE_MAPS3D_LIGHT: 'off', SOE_MAPS3D_WATER: '0', SOE_MAPS3D_SMOKE: '0', SOE_MAPS3D_SCALE: '1' };
     const at = places.map(place), pic = (n: string): Buffer => readFileSync(join(LAB, 'runs', n, 'dump/z.fb.bgrx'));
     await each(at.flatMap(p => [0, 1].map(m => ({ p, m }))), async ({ p, m }) => {
         await run({ name: `flat${m}-${p.name}`, state: join(STATES, `${p.room}.sav`), script: standScript(p, 280, false), env: { ...off, SOE_MAPS3D: String(m) } });

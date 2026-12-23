@@ -14,6 +14,7 @@ exactly as without it. How a picture becomes a shape: [renderer/world.md](../ren
 | Light | Off, **Soft**, Dramatic | Ray-traced light. Dramatic makes rooms with fires of their own much darker. Off keeps the game's own brightness |
 | Living water (`water`) | **on**, off | Water gets waves that bend what one sees through it and in it and break light into glints: [renderer/water.md](../renderer/water.md) |
 | Cloud shadows (`clouds`) | **on**, off | Soft shadows of clouds drift over the ground outdoors, where the sun shines. Needs Light |
+| Smoke (`smoke`) | **on**, off | Smoke rises from fire pits and hearths and swirls around who walks through it: [renderer/smoke.md](../renderer/smoke.md). Not with *Hand-made only* |
 | Rooms | **Every room**, Hand-made only | Hand-made only is the mod as it was in release 0.1.0: the two huts |
 | Depth | None (2D), Subtle, **Normal**, Strong | How near the camera is (1000, 600, 400 map pixels). Nearer means more depth and more distortion towards the edges. None: the game's flat picture, with the light on it |
 | Resolution | **Window**, Game | Window draws at up to three times the game's resolution. Game keeps the game's own pixels and costs least |
@@ -62,7 +63,7 @@ through the host's `present_frame` at up to 3x, with whatever the other mods dre
 a frame, `present_frame` returns 0 and the host takes its normal path.
 
 Writes no guest state. Switches: `SOE_MAPS3D=0|1` (off, or on without the launcher),
-`SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_WATER=0|1`, `SOE_MAPS3D_CLOUDS=0|1`, `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
+`SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_WATER=0|1`, `SOE_MAPS3D_CLOUDS=0|1`, `SOE_MAPS3D_SMOKE=0|1`, `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
 keys in a run without a keyboard), `SOE_MAPS3D_SCALE=1..4` (dots per game pixel), `SOE_MAPS3D_LOG=1` (builds,
 time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_SHOT=<dir>` with `SOE_MAPS3D_SHOT_FRAMES=<n,...>` (the game's picture, ours, the window's).
 `2d` (or `flat`) with `SOE_MAPS3D_LIGHT=off` is the game's own projection, unlit: the check that nothing is misplaced.
@@ -134,3 +135,6 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | The same build, at 3x on a quiet machine, old against new in turn, two runs each | `0x34` 6.2 → 6.4, `0x25` 7.6 → 8.4, `0x65` 13.5 → 14.0, `0x15` 5.6 → 7.6, `0x32` 6.0 → 6.9, `0x3B` 16.4 → 8.0 ms a frame; single frames up to 87 ms (`0x65`) |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, the rooms from end to end, a weaker machine.
+| 2026-12-23 | Gourds, flowers, beds of leaves, soft window shadows, smoke, by eye in about 15 rooms (`0x25` `0x33` `0x34` `0x36` `0x38` `0x5C` and others with gourds), dramatic; the village also in soft light and in a wide picture, smoke at two moments | good; left over: a small dark green rectangle in `0x36`. Nobody has watched the smoke move in a window yet |
+| 2026-12-23 | The same build: `flat` in 15 rooms, 16 places; `lab.mts sync` | 0.00 to 0.29 %; four of four in sync, with and without the mod |
+| 2026-12-23 | Its cost (widescreen, 3x, dramatic; headless, two runs each, a game running beside; not compared with the build before) | `0x25` 13.4 and 13.9, `0x34` 10.9 and 11.1, `0x38` 12.4 twice; single frames up to 50 ms while a room is built |

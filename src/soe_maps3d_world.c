@@ -19,6 +19,7 @@
 
 #include "soe_debug_overlay.h"
 #include "soe_maps3d_lava.h"
+#include "soe_maps3d_props.h"
 #include "soe_maps3d_water.h"
 
 enum { kBank7F = 0x10000, kCellsW = 0x08EE, kCellsH = 0x08F0, kPriority = 0x2000, kMaxSide = 255, kLiquid = 6, kBlock = 3, kLedge = 14 /* nodes */, kWindow = 32, kWindows = 2 };
@@ -26,6 +27,8 @@ enum { kBank7F = 0x10000, kCellsW = 0x08EE, kCellsH = 0x08F0, kPriority = 0x2000
 #define kFront 96.0f             /* a wall seen from the south, where no line of soe_maps3d_rough.inc says more */
 #define kSteep 3.0f              /* pixels up per pixel, from any other side: built walls */
 #define kSlope 1.5f              /* rocks under the open sky; leaves rise 1 */
+#define kBed 0.2f                /* a bed of leaves: hardly at all, over kBedMost no more */
+#define kBedMost 10.0f
 #define kTallThing 48.0f         /* a known tile of a pillar, a wall, a tree */
 #define kCrown 72.0f
 #define kCanopy 44.0f
@@ -689,6 +692,78 @@ static void Known(M3dWorld *w, uint8_t *hangs)
     }
 }
 
+/* A cell of BG1 or BG2 whose dots are mostly leaves. */
+static int Leafy(const uint16_t *vram, uint32_t tiles, uint16_t word, const uint16_t *cgram)
+{
+    int dots = 0, green = 0, petals = 0;
+    for (int k = 0; k < 64; k++) {
+        const int dot = M3dWorldDot(vram, tiles, word, k % 8 * 2 + (k >> 3 & 1), k / 8 * 2), c = cgram[dot], r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+        const int leaf = dot && g + 1 >= r && g - b >= 3;
+        dots += dot != 0, green += leaf, petals += !leaf && (dot & 15) >= 8;       /* a flower is among leaves */
+    }
+    return dots && (green + petals) * 10 >= dots * 7 && green * 5 >= dots;
+}
+
+/* A bed of leaves and flowers is one soft mound. Tile by tile it was not: one of its drawings was known as a plant 30 pixels high, its neighbour as
+ * ground, and what lay between them was pulled apart into sails. From the ground around it it rises a little, and it has no steps. */
+static void Beds(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *hangs)
+{
+    const int gw = w->nodes_w, gh = w->nodes_h, n = gw * gh, cw = w->cells_w;
+    uint8_t *bed = calloc((size_t)n, 1), *leafy = calloc((size_t)(cw * w->cells_h), 1);
+    float *h = malloc((size_t)n * sizeof *h), *from = malloc((size_t)n * sizeof *from);
+    if (bed && leafy && h && from) {
+        for (int c = 0; c < cw * w->cells_h; c++) leafy[c] = (uint8_t)((!w->apart && Leafy(vram, tiles1, w->bg1[c], cgram)) | Leafy(vram, tiles2, w->bg2[c], cgram) << 1);
+        for (int i = 0; i < n; i++) {
+            const int c = (i / gw >> 2) * cw + (i % gw >> 2);
+            /* What is no bed: a described shape, a hut, and what the ground alone does not show. */
+            bed[i] = leafy[c] & 2 && !w->walk[i] && !w->hutted[c] && !(w->described && (!isnan(w->said[0][i]) || w->meant[i] & 2)) && !(w->tile2[c] && w->tile2[c]->stands >= kHangs);
+            h[i] = from[i] = w->low[i];
+            if (bed[i]) h[i] = 1e6f;
+        }
+#define NEAR(dx, dy, d) if (x + (dx) >= 0 && x + (dx) < gw && y + (dy) >= 0 && y + (dy) < gh) { const int k = (y + (dy)) * gw + x + (dx); const float v = h[k] + ((h[k] - from[k]) < kBedMost ? (d) : 0); if (h[k] < 1e5f && v < h[i]) h[i] = v, from[i] = from[k]; }
+        for (int pass = 0; pass < 2; pass++) {
+            for (int y = 0; y < gh; y++) for (int x = 0; x < gw; x++) { const int i = y * gw + x; if (bed[i]) { NEAR(-1, 0, kBed * 4) NEAR(0, -1, kBed * 4) NEAR(-1, -1, kBed * 5.5f) NEAR(1, -1, kBed * 5.5f) } }
+            for (int y = gh - 1; y >= 0; y--) for (int x = gw - 1; x >= 0; x--) { const int i = y * gw + x; if (bed[i]) { NEAR(1, 0, kBed * 4) NEAR(0, 1, kBed * 4) NEAR(1, 1, kBed * 5.5f) NEAR(-1, 1, kBed * 5.5f) } }
+        }
+#undef NEAR
+        for (int pass = 0; pass < 6; pass++) {
+            memcpy(from, h, (size_t)n * sizeof *h);
+            for (int y = 1; y < gh - 1; y++)
+                for (int x = 1; x < gw - 1; x++) {
+                    const int i = y * gw + x, near[4] = { i - 1, i + 1, i - gw, i + gw };
+                    float sum = from[i];
+                    int all = 1;
+                    if (!bed[i]) continue;
+                    for (int k = 0; k < 4; k++) if (bed[near[k]] && from[near[k]] < 1e5f) sum += from[near[k]], all++;
+                    h[i] = sum / (float)all;
+                }
+        }
+        for (int i = 0; i < n; i++) {
+            const int c = (i / gw >> 2) * cw + (i % gw >> 2);
+            const M3dTile *one = w->cover[i] ? w->tile1[c] : NULL;
+            if (bed[i] && h[i] < 1e5f) w->low[i] = h[i]; else bed[i] = 0;
+            if (w->apart) { if (bed[i]) w->low[i] = fminf(w->low[i], kCanopy - 20); continue; }      /* flowers have to fit under the leaves above */
+            if (!w->cover[i]) { w->high[i] = w->low[i]; continue; }
+            if (one && (one->is == kM3dCanopy || one->is == kM3dFixture)) continue;
+            /* Leaves of BG1 over the bed are its own. */
+            if (bed[i] && leafy[c] & 1) w->high[i] = w->low[i], hangs[i] = 0, bed[i] = 2;
+        }
+        /* And so are those that reach out of it over the ground beside it, as far as they are one drawing. */
+        for (int more = !w->apart, round = 0; more && round < 8; round++) {
+            more = 0;
+            for (int y = 1; y < gh - 1; y++)
+                for (int x = 1; x < gw - 1; x++) {
+                    const int i = y * gw + x, c = (y >> 2) * cw + (x >> 2);
+                    const M3dTile *one = w->tile1[c];
+                    if (bed[i] || !w->cover[i] || !(leafy[c] & 1) || hangs[i] == kM3dHangs || (one && (one->is == kM3dCanopy || one->is == kM3dFixture))) continue;
+                    if (w->described && !isnan(w->said[1][i])) continue;
+                    if (bed[i - 1] || bed[i + 1] || bed[i - gw] || bed[i + gw]) w->high[i] = w->low[i], hangs[i] = 0, bed[i] = 2, more = 1;
+                }
+        }
+    }
+    free(bed), free(leafy), free(h), free(from);
+}
+
 /* Terrain that drops to the south: a short blocked band between two floors, or its lower half where the map says so. Seen
  * from the south it is a wall; who stands on it looks over it, and so does his light. */
 static void FindLedges(M3dWorld *w, uint8_t *ledge)
@@ -1059,6 +1134,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
         }
         free(mark);
     }
+    M3dPropsFind(w, vram, tiles1, tiles2);
     int black = 0;
     for (int y = 0; y < gh; y++)
         for (int x = 0; x < gw; x++) {
@@ -1068,6 +1144,9 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
             for (int k = 0; k < 4 && !drawn && !w->veil && !M3dSunken(w, cell); k++) drawn = M3dWorldDot(vram, tiles1, w->bg1[cell], px - 1 + (k & 1) * 2, py - 1 + (k >> 1) * 2);
             w->cover[i] = (uint8_t)(drawn != 0);
             if (drawn ? OnFloor(w->tile1[cell], py) : OnFloor(w->tile2[cell], py)) w->walk[i] = 1;
+            /* A gourd is no part of the room's sheets: the floor goes on at its foot. */
+            const int prop = M3dPropsNode(w, i);
+            if (prop) w->cover[i] = 0, w->walk[i] |= prop == 2;
             const uint16_t c = cgram[drawn ? drawn : M3dWorldDot(vram, tiles2, w->bg2[cell], px, py)];
             black += (c & 31) + (c >> 5 & 31) + (c >> 10 & 31) < 6;
         }
@@ -1113,9 +1192,12 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     /* What goes on under a roof or under leaves (a trunk, a wall, a plant) never comes through them. */
     for (int i = 0; !w->apart && i < gw * gh; i++) if (w->cover[i] && (!w->described || !isnan(w->said[1][i])) && w->low[i] > w->high[i]) w->low[i] = w->high[i];
     for (int i = 0; i < gw * gh; i++) if (under[i] || front[i] || rough.kind[i] == kRoughSparks + 1) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
+    if ((w->outdoors || M3dPropsFlowers()) && !w->veil) Beds(w, vram, tiles1, tiles2, cgram, hangs);
+    M3dPropsRings(w);
     FindLedges(w, ledge);
     Occupy(w, hangs, ledge);
     OccupyHuts(w);
+    M3dPropsStand(w);
     Around(w, w->top, w->near_top);
     M3dClassifyCover(w, hangs);
     if (w->water) M3dWaterFind(w, vram, tiles1, tiles2);
@@ -1436,9 +1518,28 @@ static void Paint(int band, int bands, void *data)
                 if (mine & 2 || !two) ground = colour[M3dWorldDot(vram, tiles2, w->bg2[from], from % w->cells_w * 16 + (rx & 15), from / w->cells_w * 16 + (ry & 15))];
                 else ground = colour[two];
                 m->texture[0].argb[o] = w->view ? Tinted(w, w->ground, w->low, rx, ry, ground) : ground;
+                m->texture[3].argb[o] = 0;
                 m->texture[1].argb[o] = mine & 1 || !over ? 0 : M3dAs(w->view ? Tinted(w, w->over, w->high, rx, ry, cover) : cover, roof1);
                 continue;
             }
+            /* What stands on its own (soe_maps3d_props.c) goes to a sheet of its own. */
+            m->texture[3].argb[o] = 0;
+            int fill = -1;
+            const int cell = (ry >> 4) * w->cells_w + (rx >> 4), prop = M3dPropsDot(cell, rx, ry, &fill);
+            if (prop == kM3dPropShadow && over) { m->texture[0].argb[o] = M3dAs(cover, kM3dIsGround), m->texture[1].argb[o] = 0; continue; }
+            if (prop == 1 && over) {
+                m->texture[3].argb[o] = M3dAs(cover, kM3dIsThing);
+                m->texture[0].argb[o] = M3dAs(two ? ground : 0xFF000000u, roof2), m->texture[1].argb[o] = 0;
+                continue;
+            }
+            if (prop == 2 && (!over || w->apart)) {
+                m->texture[3].argb[o] = M3dAs(ground, kM3dIsThing);
+                ground = colour[M3dWorldDot(vram, tiles2, w->bg2[cell], fill & 15, fill >> 4)];
+            }
+            if (over && w->smoke) { const int bare = M3dPitDot(w, cell, rx, ry, one); if (bare != one) cover = colour[bare]; }
+            /* The artist hid things under the leaves that hang over the room: halves of bushes, bare edges. With depth one looks a little
+             * under the leaves, and finds more leaves. */
+            if (over && !w->flat && !w->apart && w->tile1[cell] && w->tile1[cell]->stands == kHangs) ground = 0xFF000000u | (cover >> 1 & 0x7F7F7F) + (cover >> 2 & 0x3F3F3F);
             const int lifted = Lifted(w, rx, ry);
             if (lifted && !over) cover = ground;
             if (lifted || Shaded(w, rx, ry)) ground = colour[Bare(w, vram, tiles2, rx, ry)];
@@ -1488,15 +1589,16 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     if (y1 > w->h) y1 = w->h;
     if (x1 <= x0 || y1 <= y0) return 0;
     w->x = x0, w->y = y0, w->view_w = x1 - x0, w->view_h = y1 - y0;
-    if (m->textures != 3 || m->texture[0].w != w->view_w || m->texture[0].h != w->view_h) {
+    if (m->textures != 4 || m->texture[0].w != w->view_w || m->texture[0].h != w->view_h) {
         M3dFreeModel(m);
         M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
         M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
         M3dAddTexture(m, 0, 0, kM3dHutTexture, kM3dHutSize);
+        M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
         if (m->failed) { M3dFreeModel(m); return 0; }
     }
     if (w->huts) PaintHut(w, &m->texture[2], vram, tiles1, tiles2, c);
-    m->texture[0].x = m->texture[1].x = x0, m->texture[0].y = m->texture[1].y = y0;
+    m->texture[0].x = m->texture[1].x = m->texture[3].x = x0, m->texture[0].y = m->texture[1].y = m->texture[3].y = y0;
     Painting p = { w, m, vram, tiles1, tiles2, c };
     M3dParallel(Paint, &p);
     if (w->water && w->view != kM3dShape) M3dWaterPaint(w, m, vram, tiles1, tiles2, c);
@@ -1509,6 +1611,7 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     Sheet(w, m, 0, w->low, NULL);
     Border(w, m, 0, w->low, NULL);
     if (w->described) Blocks3d(w, m, 1), Apron(w, m, 0);
+    M3dPropsModel(w, m, 3);
     for (int n = 0; !w->flat && n < w->huts; n++)
         if (w->hut[n].x < x1 && w->hut[n].x + kM3dHutSize > x0 && w->hut[n].y < y1 && w->hut[n].y + kM3dHutSize > y0)
             M3dHut(m, 2, (float)w->hut[n].x, (float)w->hut[n].y, w->hut[n].ground, 0, 0, kM3dHutSize + 8);

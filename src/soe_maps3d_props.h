@@ -1,0 +1,35 @@
+/*
+ * 3D maps, props (docs/renderer/props.md): drawings that are taken out of the room's two sheets and stand on their own. A gourd is one
+ * round body, a flower an upright cutout; the ground goes on below them.
+ */
+#ifndef SOE_MAPS3D_PROPS_H
+#define SOE_MAPS3D_PROPS_H
+
+#include "soe_maps3d_world.h"
+
+/* Which props the room has, and where a fire smokes. After the room's tiles are read. */
+void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);
+int M3dPropsFlowers(void);       /* how many flowers: where they grow there are beds of leaves, even under a roof of trees */
+/* A gourd's nodes: 0 none; 1 the wall may be behind it; 2 its foot, where the floor goes on. */
+int M3dPropsNode(const M3dWorld *w, int node);
+/* A ring of stones is round and low, and the soil painted around it is ground. Before the light's heights are taken. */
+void M3dPropsRings(M3dWorld *w);
+/* Once the ground is measured: they stand on it, and stop light. */
+void M3dPropsStand(M3dWorld *w);
+/* What a dot of a cell is: 0 no prop's; else the layer it is taken from, and in *fill the dot of the same cell to show there instead (-1: what
+ * lies under it). A gourd's painted shadow stays on the ground: kM3dPropShadow. */
+enum { kM3dPropShadow = 4 };
+int M3dPropsDot(int cell, int x, int y, int *fill);
+/* Their bodies; `texture` holds the dots taken out, at their place in the room. */
+void M3dPropsModel(const M3dWorld *w, M3dModel *m, int texture);
+/* The gourd's round front, for any picture of one: a drawing 32 dots wide and high whose upper left corner is (x, y). */
+void M3dGourd(M3dModel *m, float x, float y, float ground);
+int M3dIsGourd(uint32_t graphic);
+
+/* A fire that smokes: the middle of its embers. */
+typedef struct M3dHearth { int id; float x, row, ground, wide, strength; int burns; } M3dHearth;
+int M3dHearths(const M3dHearth **out);
+/* The cold fire pit has its smoke painted on: the darker dot of the same palette to show there instead, or the dot itself. */
+int M3dPitDot(const M3dWorld *w, int cell, int x, int y, int dot);
+
+#endif

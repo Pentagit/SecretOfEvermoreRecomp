@@ -48,6 +48,10 @@ One section per release, newest first; the release page shows it. `VERSION` name
 - 3D maps: the pyramid is a stepped pyramid now, with plateaus and stairs. Its inner walls are straight, with sloped sides, and no longer
   have black patches beside the torches. A forest crossing, a mansion's front and Strong Heart's hut have real shapes too.
 - 3D maps: the volcano's peaks no longer vanish; clouds and mist drift around them as in the game.
+- 3D maps, plants and gourds: gourds stand upright and round in every room. Flowers stand up over green leaves, and beds of leaves are low and soft
+  instead of bulging. The torn plants in the village are whole.
+- 3D maps, light: shadows in the light of a hut's window are soft, without black blocks and stripes.
+- 3D maps, smoke: fire pits and hearths smoke. It rises, curls and drifts, takes the fire's colour and swirls when someone walks through it. Option *Smoke*.
 - Widescreen, *Whole room alive*: the arena in Nobilia and the volcano's top no longer crash.
 - 3D maps: see-through floors and shades (the palace, the arena) look as in the game.
 - God mode: press Start in the field to take off in the Windwalker from anywhere. Hold B over a fire pit to land.

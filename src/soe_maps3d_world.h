@@ -101,6 +101,7 @@ typedef struct M3dWorld {
     int view;                    /* kM3dArt, or what each surface is taken for: as lines over the art, or filled */
     int flat;                    /* seen from straight above, as the game draws it: nothing unpainted may show */
     int shadows;                 /* the light throws its own: painted ones are left out */
+    int smoke;                   /* fires smoke by themselves (soe_maps3d_smoke.c): the smoke painted on a cold one goes */
     int water, had_water;        /* known water moves and mirrors (soe_maps3d_water.c); as it was when measured */
     int x, y, view_w, view_h;    /* the piece of the room the model covers now */
     unsigned measured, built;    /* counts the measurings; the one the model was built from, and for which place */

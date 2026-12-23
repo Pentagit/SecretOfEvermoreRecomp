@@ -64,6 +64,14 @@ default = true
 
 [[option]]
 feature = "maps3d"
+id = "smoke"
+label = "Smoke"
+description = "Smoke rises from fire pits and hearths, drifts with the wind and swirls when someone walks through it."
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
 id = "rooms"
 label = "Rooms"
 description = "Every room gets its shape from its walkable ground, with mistakes here and there. Hand-made is only Strong Heart's hut, inside and outside."

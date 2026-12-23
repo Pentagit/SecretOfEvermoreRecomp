@@ -13,6 +13,8 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Rooms described by agents and by hand | 36 of 127 tell their things, 28 of them their space too | below |
 | Light: flames, glowing and bubbling lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
 | Shadows of clouds outdoors | works | [light](../renderer/light.md) |
+| Gourds, flowers and fire pits stand on their own, in every room | works | [props](../renderer/props.md) |
+| Smoke over fire pits and hearths, simulated | works | [smoke](../renderer/smoke.md) |
 | Living water: waves, mirror images, shores | works where water is described | [water](../renderer/water.md) |
 | Painted shadows replaced by real ones | in `0x0A` `0x0C` `0x3E`; everywhere else both show | [tiles](tiles.md) |
 | Speed at 3x, the owner's settings | 4 to 16 ms a frame of the 16.6 there are | [checks](../mods/maps3d.md) |
@@ -81,7 +83,7 @@ Faults of one room are in the table. These show in many:
 - A room nobody described keeps its guess: a table is a block, curtains are wavy, a pit rises like a wall unless
   `src/soe_maps3d_rough.inc` names it ([world §4](../renderer/world.md)).
 - Seen while looking through all of them: very dark in `0x22` `0x47`, spiky pillars at the
-  southern edge of `0x64`, black pillar tops in `0x0F`, dark square cells in `0x36` and beside the logs of `0x65`, a torn gorge in `0x67`,
+  southern edge of `0x64`, black pillar tops in `0x0F`, a hard edge of light and square cells by the fire of `0x2E`, torn rock in `0x59` `0x69`, dark square cells in `0x36` and beside the logs of `0x65`, a torn gorge in `0x67`,
   a dark wedge at the right of `0x72`, a strip where waterfall and pool of `0x21` meet, furniture at the lower edge of `0x14`.
 - Walls of several storeys bulge at the sides: `0x6E`, and the right wall of `0x54`.
 - Shadows of tree crowns are hard triangles.
@@ -106,7 +108,8 @@ Faults of one room are in the table. These show in many:
 | | `0b2b7ab` | The ten round huts share one body: cylinder and cone ([huts](../renderer/huts.md)) |
 | | `086eea6` | Huts in the drawing's form and size; what stands in front in 3D hides characters, not the game's layers ([world](../renderer/world.md)) |
 | | `bde812b` | The general rule again: floors that end over black end cleanly, posts and small plants stand, the ground goes on past the room's border, room light no longer turns white, no windows where there are none ([world §3](../renderer/world.md), [light](../renderer/light.md)) |
-| | this commit | Lava glows and bubbles; candle light burns at the flame; floor goes on under furniture and things stand before the wall; the street of the first scene; the flat test map; windows throw beams, the cinema glows, round shadows of furniture; the mansion of the first scene |
+| | `f68cb73` | Lava glows and bubbles; candle light burns at the flame; floor goes on under furniture and things stand before the wall; the street of the first scene; the flat test map; windows throw beams, the cinema glows, round shadows of furniture; the mansion of the first scene |
+| | this commit | Round gourds, flowers as cutouts over low beds of leaves, whole village plants, soft shadows in window beams, smoke |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

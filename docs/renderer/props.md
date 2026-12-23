@@ -1,0 +1,25 @@
+# Gourds, flowers, fire pits
+
+Some drawings look wrong on the room's two lifted sheets however good the heights are: a gourd becomes a squashed sack, a flower a green bulge.
+The mod [3D maps](../mods/maps3d.md) takes them out of the sheets and lets them stand on their own (`src/soe_maps3d_props.c`). They are found by their graphics
+(the tile hashes of [tiles.md](../3d/tiles.md)), so they are right in every room, described or not.
+
+| Drawing | Shape | Below it |
+|---|---|---|
+| Gourd, closed or opened | an upright round front: the drawing's own outline, 8 pixels deep in the middle. It stops light as a round body | the floor goes on; its painted shadow stays on the floor |
+| Flower | an upright cutout, as characters are: petals and the dark dots between them | leaves, filled in from the same tile |
+| Fire pit | the ring of stones is round and at most 7 pixels high | the soil around it is ground, not stone |
+
+**What is a petal?** The leaf tiles use the lower half of their palette for green, petals the upper half. That one question separates them in
+every colour the flowers come in; the purple ones start one entry lower.
+
+**A bed of leaves is one low mound** (`Beds` in `src/soe_maps3d_world.c`): leaves rise gently from their edge to at most 10 pixels. Before, each row
+of leaves rose like a wall of its own: the bulges and sails in the village and the jungle. This runs outdoors, and wherever these flowers grow.
+
+**Leaves under a canopy.** BG2 often goes on below the leaves of BG1, with drawings nobody was meant to see. With depth one sees past the edge of
+the canopy, so what lies there is painted as dark leaves. Not in the flat picture, where nothing slides.
+
+## Known faults
+
+- `0x36`: a small dark green rectangle at the right edge of the paved ground.
+- Other small plants are not in the list and stay on the sheets. A new one is a hash in `src/soe_maps3d_props.c` and a look at it in the game.
