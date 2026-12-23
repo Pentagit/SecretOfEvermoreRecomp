@@ -37,6 +37,8 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 
 Then the tester's list, [bugs.md](bugs.md): the dark fill on cliff sides (1) and the torn blocked rock (15) touch the most rooms. The volcano
 rooms `0x3B` to `0x3F` were left out of the test and need a run with a newly frozen program.
+The tester stopped after `0x2C` (54 rooms, 58 open bugs, 10 of them A); it goes on at `0x2D`. Second cause to repair: a tall thing (pillar,
+statue, column) gets several heights on one sheet and buckles (33 42 44 45 49 54).
 
 ## Next, in this order
 
