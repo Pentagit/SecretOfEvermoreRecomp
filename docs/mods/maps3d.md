@@ -117,5 +117,6 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | `0x58` `0x70` `0x3E`, by eye, three to five places each; `2d` against a run without the mod, twelve places in ten rooms | good; 0.01 to 0.8 %, and 2.5 to 4 % where half-transparent or moving water and flames are in view |
 | 2026-12-23 | `0x5A` `0x01` `0x23` and the swamp's water, by eye, three to five places each; `2d` against a run without the mod | good; 0.5 to 0.6 %, and 4.7 to 7.6 % where moving water is in view |
 | 2026-12-23 | The same, cost | `0x5A` 3.8 to 5.1, `0x01` 7.1, `0x23` 4 ms a frame |
+| 2026-12-23 | `0x20` `0x52` `0x44`, by eye, two to six places each; `2d` against a run without the mod | good; `0x44` 0.7 to 7 % (light beams a step on, the Dog), `0x52` 2.4 % (drifting mist), `0x20` 0.05 %. Fast-forward shifts the drift and the white flash by a frame or two: compare those without it. Cost 3.8 to 7.7 ms a frame |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, most of the 127 rooms, a weaker machine.

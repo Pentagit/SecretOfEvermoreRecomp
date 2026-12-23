@@ -688,6 +688,17 @@ static void Line(const M3dWorld *w, const uint16_t *map, const uint16_t *vram, u
     }
 }
 
+/* A layer's line where the room shifts it by itself: its map goes round, as wide as the room. */
+static void ShiftedLine(const M3dWorld *w, const uint16_t *map, const uint16_t *vram, uint32_t tiles, int shift, int y, uint8_t *out)
+{
+    memset(out, 0, (size_t)w->view_w);
+    for (int x = 0, n; x < w->view_w; x += n) {
+        const int from = ((w->x + x + shift) % w->w + w->w) % w->w;
+        n = w->w - from < w->view_w - x ? w->w - from : w->view_w - x;
+        Line(w, map, vram, tiles, from, y, n, out + x);
+    }
+}
+
 typedef struct Painting { const M3dWorld *w; M3dModel *m; const uint16_t *vram; uint32_t tiles1, tiles2; const M3dColours *c; } Painting;
 
 static void Paint(int band, int bands, void *data)
@@ -706,8 +717,12 @@ static void Paint(int band, int bands, void *data)
     for (int y = w->view_h * band / bands; y < w->view_h * (band + 1) / bands; y++) {
         uint8_t line1[kMaxSide * 16], line2[kMaxSide * 16];
         const int ry = y + w->y;
-        Line(w, w->bg1, vram, tiles1, w->x + w->shift_x, ry + w->shift_y, w->view_w, line1);
-        Line(w, w->bg2, vram, tiles2, w->x, ry, w->view_w, line2);
+        int band = w->bands - 1;
+        while (band >= 0 && ry < w->band[band].y) band--;
+        if (band >= 0 && w->band[band].shift[0]) ShiftedLine(w, w->bg1, vram, tiles1, w->band[band].shift[0], ry, line1);
+        else Line(w, w->bg1, vram, tiles1, w->x + w->shift_x, ry + w->shift_y, w->view_w, line1);
+        if (band >= 0 && w->band[band].shift[1]) ShiftedLine(w, w->bg2, vram, tiles2, w->band[band].shift[1], ry, line2);
+        else Line(w, w->bg2, vram, tiles2, w->x, ry, w->view_w, line2);
         for (int x = 0; x < w->view_w; x++) {
             const int rx = x + w->x, one = line1[x] & 0x7F, two = line2[x] & 0x7F;
             const int over = one && (!two || line1[x] >= 0x80 || line2[x] < 0x80);

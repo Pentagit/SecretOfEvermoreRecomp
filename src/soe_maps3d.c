@@ -45,6 +45,7 @@
 enum {
     kLines = 224, kMaxScale = 4, kSharpScale = 3,
     kRoomId = 0x0ADB, kCellsW = 0x08EE, kScrollBg1H = 0x010E, kScrollBg1V = 0x0110, kScrollBg2H = 0x0112, kScrollBg2V = 0x0114,
+    kIrqHook = 0x012B, kBandIrq = 0x9C3B, kBands = 0x1518, kBandScrolls = 0x0C,
     kAwakeHead = 0x3DDF, kSlotFirst = 0x3DE5, kSlotEnd = 0x4FE5, kBoy = 0x4E89, kDog = 0x4F37,
     kProjectiles = 0x6387, kProjectileCount = 8, kProjectileStride = 44,
     kShotSpells = 0x3564, kShotSpellStride = 0x76, kPlaySpells = 0x3364, kPlaySpellStride = 0x40, kSpellSlots = 8, kOpenRing = 0x95,
@@ -204,6 +205,8 @@ typedef struct Owners { int count; Owner o[kMaxOwners]; } Owners;
 static struct {
     int ready, room, scroll_x, scroll_y;
     int shift_x, shift_y;             /* BG1's scroll less BG2's */
+    int bands;                        /* where the room changes both down the screen: from which line of the field on, how far ahead */
+    struct { int line, shift[2]; } band[kM3dMaxBands];
     uint8_t obsel, main;
     uint16_t bg3_map, bg3_tiles, bg3_h, bg3_v;
     uint32_t tiles1, tiles2;
@@ -279,6 +282,24 @@ void SoeMaps3dPrepareFrame(int drawable_h, int frame_w, int frame_h)
     if (s_scale > kMaxScale) s_scale = kMaxScale;
 }
 
+/* A room may change its scroll at fixed lines, by an interrupt ($90:9C3B): the volcano's peaks stand still while the clouds
+ * above and the mist below them drift. The registers then hold the last band's value until the first interrupt, so they say nothing
+ * here: the list for the coming frame does (lines, then BG1's scroll for each, then BG2's; the first
+ * line only starts it, with the camera's scroll). */
+static void ReadBands(void)
+{
+    s_now.bands = 0;
+    if (W(kIrqHook) != kBandIrq || g_ram[kIrqHook + 2] != 0x90) return;
+    const uint32_t list = W(kBands);
+    s_now.scroll_x = (int16_t)W(kScrollBg2H), s_now.scroll_y = (int16_t)W(kScrollBg2V) + 1;
+    s_now.shift_x = (int16_t)W(kScrollBg1H) - s_now.scroll_x, s_now.shift_y = (int16_t)W(kScrollBg1V) + 1 - s_now.scroll_y;
+    for (uint32_t i = 0; i < kM3dMaxBands && !(W(list + 2 * i) & 0x8000); i++) {
+        s_now.band[i].line = W(list + 2 * i) & 0xFF;
+        for (uint32_t k = 0; k < 2; k++) s_now.band[i].shift[k] = !i ? 0 : ((W(list + kBandScrolls * (k + 1) + 2 * i) - s_now.scroll_x + 512) & 1023) - 512;
+        s_now.bands++;
+    }
+}
+
 void SoeMaps3dBeginFrame(void)
 {
     s_now.ready = 0;
@@ -294,6 +315,7 @@ void SoeMaps3dBeginFrame(void)
     s_now.scroll_y = DrawnScroll(g_ppu->vScroll[1], W(kScrollBg2V)) + 1;      /* line 0 of the field is scanline 1 */
     s_now.shift_x = DrawnScroll(g_ppu->hScroll[0], W(kScrollBg1H)) - s_now.scroll_x;
     s_now.shift_y = DrawnScroll(g_ppu->vScroll[0], W(kScrollBg1V)) + 1 - s_now.scroll_y;
+    ReadBands();
     s_now.main = g_ppu->screenEnabled[0];
     s_now.obsel = g_ppu->obsel;
     s_now.bg3_map = PPU_bgTilemapAdr(g_ppu, 2);
@@ -386,6 +408,8 @@ static int UpdateModel(void)
 {
     const int every = EveryRoom(), light = Light() != kLightOff || Lamps();
     s_world.water = every && Water();
+    s_world.bands = s_now.bands;
+    for (int i = 0; i < s_now.bands; i++) s_world.band[i].y = s_now.band[i].line + s_now.scroll_y, memcpy(s_world.band[i].shift, s_now.band[i].shift, sizeof s_world.band[i].shift);
     for (int i = 0; s_world.water && i < s_now.owners.count && i < kM3dMaxWaders; i++)
         if (!s_now.owners.o[i].z) M3dWaterTouch(&s_world, i, s_now.owners.o[i].x, s_now.owners.o[i].y);
     /* The light needs the heights of a hand-made room too: they are what stops its rays. */

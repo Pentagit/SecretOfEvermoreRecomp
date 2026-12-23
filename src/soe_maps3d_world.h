@@ -9,7 +9,7 @@
 
 #include "soe_maps3d_model.h"
 
-enum { kM3dNode = 4, kM3dMaxEmitters = 512 };
+enum { kM3dNode = 4, kM3dMaxEmitters = 512, kM3dMaxBands = 6 };
 
 /* How much of a cell's graphic changes. A flame draws itself anew (33 dots of 256 and more in every room of the game), a
  * guard shifts his weight (4). */
@@ -69,6 +69,8 @@ typedef struct M3dWorld {
     float *near_top;             /* per cell: the highest top within 16 pixels of anywhere in it */
     uint8_t *moving;             /* per cell: kM3dStirs or more when its graphic changed since the room was entered */
     int shift_x, shift_y;        /* BG1 scrolls ahead of BG2 by this much now: a canopy nearer than the ground */
+    int bands;                   /* the room changes its scroll down the screen (drifting clouds, fixed peaks, drifting mist): */
+    struct { int y, shift[2]; } band[kM3dMaxBands];   /* from this row of the room on, BG1 and BG2 are this far ahead */
     const M3dTile **tile1, **tile2;   /* per cell: what is known of BG1's and BG2's graphic, or NULL */
     int apart;                   /* BG1 has a scroll of its own in this room: its cells do not lie over BG2's */
     int outdoors, sunny;         /* no ceiling over it; and the picture is not one of the night */

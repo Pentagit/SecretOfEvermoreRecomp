@@ -21,9 +21,11 @@ One section per release, newest first; the release page shows it. `VERSION` name
 - 3D maps, Nobilia: the fire pit's court, the square, the market, the inn and the way to the palace with its grounds have real walls now, as high as they are drawn, with
   buttresses, straight gates one looks through, statues on solid podiums, a round fire pit, and calm water below its rim. Whoever stands behind a
   house is behind it, trees are one piece, and some painted shadows give way to real ones. The same for the hall of
-  the pyramid, the ramparts of Ivor Tower, the volcano's pipe caves, the swamp hut, the ledge over the river and a dark cellar.
+  the pyramid, the ramparts of Ivor Tower, the volcano's pipe caves and its top, the swamp hut, the ledge over the river, a dark
+  cellar, a forest clearing and a dark machine hall.
   Other rooms still get guessed walls.
 - 3D maps, living water: a swamp stays murky and green, and its leaves float on the water.
+- 3D maps: the volcano's peaks no longer vanish; clouds and mist drift around them as in the game.
 - 3D maps: see-through floors and shades (the palace, the arena) look as in the game.
 - God mode: press Start in the field to take off in the Windwalker from anywhere. Hold B over a fire pit to land.
 - Not measured yet: the small pack's speed on slow machines, above all with widescreen and 3D maps.

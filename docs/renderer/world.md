@@ -42,6 +42,7 @@ the Boy stands on.
 | BG1 over blocked ground | stands on the southern foot of that ground, up to 72 px; a taller roof stays at 72 |
 | Hanging | 44 px above the floor |
 | BG1 that scrolls at another speed than BG2 (the jungle `0x38`: 1.25 times) | one flat sheet at canopy height, moved by the difference |
+| Scroll that changes down the screen (`0x52`: clouds and mist drift, the peaks stand still) | each layer's row is read with its band's scroll, the shape stays. The bands are an interrupt's list (`$90:9C3B`, pointer `$1518`): first lines, at +`$0C` BG1's scroll, at +`$18` BG2's; the first line only starts the list. The scroll registers still hold the last band's values when the frame begins |
 
 Inside, walls and black count as endless for light: nothing shines over them, as if there were a ceiling. Outside light passes
 over what is low. Which rooms lie under the open sky is a list (`kOpenSky`): no measure of the picture tells a jungle at
