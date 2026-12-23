@@ -4,6 +4,8 @@
 //   node tools/renderer/lab.mts build                        # clone of build/ once, then only src/soe_maps3d*.c, ~5 s
 //   node tools/renderer/lab.mts go <room ...> --from <everscript>       # a save state in each room, through the script of a door
 //        [--wait 700]: frames after the door. A room whose enter script sends the Boy on needs fewer
+//   node tools/renderer/lab.mts empty <room[@x,y] ...>        # the same without the room's own script: teleport, fade in, nobody there.
+//        For rooms no door leads into, or whose script leads on. What the script would set (palette, objects) is missing
 //   node tools/renderer/lab.mts look <room[@x,y] ...> [--out name] [--frame 280] [--cols 3] [--view grid|shape] [--script file]
 //   node tools/renderer/lab.mts flat <room[@x,y] ...>        # the flat picture against a run without the mod
 //   node tools/renderer/lab.mts sync                         # the recorded replays, each plain and with widescreen + 3D
@@ -18,7 +20,7 @@ import { png } from './shots.mts';
 
 const LAB = join(REPO, 'out/renderer/lab'), BUILD = join(LAB, 'build'), GAME = 'SecretOfEvermoreSNESRecomp', EXE = join(BUILD, GAME), STATES = join(LAB, 'states');
 const JOBS = Math.min(4, cpus().length), OBJECTS = 'CMakeFiles/SecretOfEvermoreSNESRecomp.dir';
-type Run = { name: string; state?: string; script: string; env?: Record<string, string>; frame?: number };
+type Run = { name: string; state?: string; script: string; env?: Record<string, string>; frame?: number; rom?: string };
 
 /* ---- scripts and WRAM, pure: tests/rooms-3d.test.mts ---- */
 
@@ -91,7 +93,7 @@ function program(): string {
 /* ---- runs ---- */
 
 async function run(job: Run): Promise<string> {
-    const dir = join(LAB, 'runs', job.name), rom = defaultRom();
+    const dir = join(LAB, 'runs', job.name), rom = job.rom ?? defaultRom();
     rmSync(dir, { recursive: true, force: true });
     if (!rom) throw new Error('no ROM: rom.cfg or SNESRECOMP_ROM');
     if (job.state && !existsSync(job.state)) throw new Error(`no state ${basename(job.state)}: run \`lab.mts go ${basename(job.state, '.sav')}\` first`);
@@ -99,12 +101,14 @@ async function run(job: Run): Promise<string> {
     linkSync(program(), join(dir, 'game'));
     symlinkSync(join(BUILD, 'assets'), join(dir, 'assets'));
     // No state.toml: only what the environment switches on.
-    clone(join(BUILD, 'mods/preloaded/packages'), join(dir, 'mods/preloaded/packages'));
+    // A changed ROM is refused as long as there is a list of mods; one that cannot be read means: no mods.
+    if (job.rom) { mkdirSync(join(dir, 'mods/preloaded/packages/none/1.0.0'), { recursive: true }); writeFileSync(join(dir, 'mods/preloaded/packages/none/1.0.0/manifest.toml'), 'none'); writeFileSync(join(dir, 'mods/preloaded/state.toml'), 'none'); }
+    else clone(join(BUILD, 'mods/preloaded/packages'), join(dir, 'mods/preloaded/packages'));
     writeFileSync(join(dir, 'config.ini'), readFileSync(join(BUILD, 'config.ini'), 'utf8').replace(/^Autosave.*$/m, 'Autosave = 0'));
     if (existsSync(join(BUILD, 'keybinds.ini'))) copyFileSync(join(BUILD, 'keybinds.ini'), join(dir, 'keybinds.ini'));
     if (job.state) copyFileSync(job.state, join(dir, 'saves/save0.sav'));
     writeFileSync(join(dir, 'script.txt'), job.script);
-    const env = { SOE_GOD_MODE: '1', SOE_MAPS3D: '1', SOE_MAPS3D_DEBUG: '1', SOE_MAPS3D_VIEW: 'game', SOE_MAPS3D_LOG: '1', ...process.env, SDL_VIDEODRIVER: 'dummy', SDL_VIDEO_DRIVER: 'dummy',
+    const env = { ...(job.rom ? {} : { SOE_GOD_MODE: '1', SOE_MAPS3D: '1' }), SOE_MAPS3D_DEBUG: '1', SOE_MAPS3D_VIEW: 'game', SOE_MAPS3D_LOG: '1', ...process.env, SDL_VIDEODRIVER: 'dummy', SDL_VIDEO_DRIVER: 'dummy',
         SDL_AUDIODRIVER: 'dummy', SDL_AUDIO_DRIVER: 'dummy', SNESRECOMP_DUMP_DIR: join(dir, 'dump'), SOE_MAPS3D_SHOT: join(dir, 'shot'), SOE_MAPS3D_SHOT_FRAMES: String(job.frame ?? 0), ...job.env };
     const child = spawn('./game', ['--no-launcher', '--script', 'script.txt', rom], { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: 100000 });
     let log = '';
@@ -151,6 +155,31 @@ async function go(rooms: string[], from: string | undefined, frames: number): Pr
             return;
         }
         console.log(`${room}: ${doors.length ? 'none of its doors led there' : 'no door leads there'}`), process.exitCode = 1;
+    });
+}
+
+/** A copy of the ROM in which a room's enter script only fades in (call_id $36), with a teleport into the room right behind it. */
+export function emptyRoomRom(rom: Uint8Array, room: number, x: number, y: number): { rom: Buffer; teleport: number } {
+    const out = Buffer.from(rom), head = out.length % 0x8000, at = (r: number): number => head + 0x12801B + 5 * r;
+    if (!out.readUIntLE(at(room), 3)) out.copy(out, at(room), at(0), at(0) + 3);      // no script of its own: borrow the title's
+    const packed = out.readUIntLE(at(room), 3);
+    const enter = 0x928000 + (packed & 0x7FFF) + ((packed & 0xFF8000) << 1);
+    Buffer.from([0xA3, 0x36, 0x00, 0x22, x >> 3, y >> 3, room, 0x00, 0x00]).copy(out, head + (enter & 0x3FFFFF));
+    return { rom: out, teleport: enter + 3 };
+}
+
+async function empty(places: string[], frames: number): Promise<void> {
+    const start = join(STATES, '08.sav'), rom = readFileSync(defaultRom() ?? '');
+    const wram = readFileSync(join(await run({ name: 'go-start', state: start, script: 'loadstate 0\nturbo on\nwait 60\ndump z\nquit\n' }), 'dump/z.wram.bin'));
+    await each(places.map(place), async p => {
+        const id = parseInt(p.room, 16), made = emptyRoomRom(rom, id, p.x ?? 128, p.y ?? 128), file = join(LAB, `empty-${p.room}.sfc`);
+        writeFileSync(file, made.rom);
+        try {
+            const dir = await run({ name: `go-${p.room}`, state: start, rom: file, script: doorScript(wram, made.teleport, frames) }), now = readFileSync(join(dir, 'dump/z.wram.bin'));
+            if (now[0xADB] !== id) { console.log(`${p.room}: ended in ${now[0xADB].toString(16)}`), process.exitCode = 1; return; }
+            copyFileSync(join(dir, 'saves/save1.sav'), join(STATES, `${p.room}.sav`));
+            console.log(`${p.room}: empty, the Boy at ${now.readUInt16LE(0x4EA3)},${now.readUInt16LE(0x4EA5)}`);
+        } finally { rmSync(file, { force: true }); }
     });
 }
 
@@ -211,6 +240,7 @@ async function main(argv: string[]): Promise<void> {
     for (let i = 1; i < argv.length; i++) if (argv[i].startsWith('--')) opt[argv[i].slice(2)] = argv[++i]; else names.push(argv[i]);
     if (argv[0] === 'build') build();
     else if (argv[0] === 'go' && names.length) await go(names, opt.from ?? process.env.EVERSCRIPT, +(opt.wait ?? 700));
+    else if (argv[0] === 'empty' && names.length) await empty(names, +(opt.wait ?? 700));
     else if (argv[0] === 'look' && names.length) await look(names, opt);
     else if (argv[0] === 'flat' && names.length) await flat(names);
     else if (argv[0] === 'sync') await sync();

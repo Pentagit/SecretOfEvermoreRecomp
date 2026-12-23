@@ -46,13 +46,16 @@ and flat `2d` must give the game's own picture.
 export SNESRECOMP_ROM=<rom>                                     # when rom.cfg does not name one
 node tools/renderer/lab.mts build                               # only the mod's files: seconds
 node tools/renderer/lab.mts go 57 --from <everscript>           # once per room: a save state in it
+node tools/renderer/lab.mts empty 15 61@200,300                 # no door leads there, or its script leads on: teleport, only fade in
 node tools/renderer/lab.mts look 06 06@400,960 57 --out before  # one sheet of several places: open the PNG
 node tools/renderer/lab.mts look 06@400,960 --view shape        # the heights as bodies; --view grid: the cells
 ```
 
 1. Take the picture **before** the change, from the place where the fault was seen.
-2. Change, `build`, `look` with another `--out`, compare by eye. Look at two or three other rooms as well: a shared rule changes them all.
-3. Something that moves (waves, a flash) needs several frames: `--frame`, or `--script` with commands from [debugging.md](../../../docs/debugging.md) §5.
+2. A room nobody described and the general rule gets wrong (a pit, a swamp, a taller hall): a line in `src/soe_maps3d_rough.inc`
+   ([world §4](../../../docs/renderer/world.md)), never a room number in C.
+3. Change, `build`, `look` with another `--out`, compare by eye. Look at two or three other rooms as well: a shared rule changes them all.
+4. Something that moves (waves, a flash) needs several frames: `--frame`, or `--script` with commands from [debugging.md](../../../docs/debugging.md) §5.
 
 All switches are environment variables, listed in [the mod's page](../../../docs/mods/maps3d.md); the lab passes them on, e.g. `SOE_MAPS3D_LIGHT=off`.
 A run leaves its log, dumps and shots in `out/renderer/lab/runs/`.

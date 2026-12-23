@@ -2,7 +2,7 @@
 // rules, and the checks find what is wrong. No ROM. Run: node tests/rooms-3d.test.mts
 import assert from 'node:assert';
 import type { Room } from '../tools/renderer/rooms/room.mts';
-import { doorScript, place, standScript } from '../tools/renderer/lab.mts';
+import { doorScript, emptyRoomRom, place, standScript } from '../tools/renderer/lab.mts';
 import { buildModel, lint } from '../tools/renderer/rooms/shape.mts';
 import type { Shape, ShapeFile, Thing, ThingsFile } from '../tools/renderer/rooms/shape.mts';
 
@@ -93,5 +93,13 @@ test('the lab: a place is read, the Boy is put there, a door script takes the la
     const text = doorScript(wram, 0x96BF64);
     assert.match(text, new RegExp(`poke ${(last - 79).toString(16)} 64bf960200`));
     assert.match(text, /poke 2f2c 8a2e0000\npoke 86 0600/);
+});
+test('the lab: an empty room only fades in, and the teleport stands behind it', () => {
+    const rom = Buffer.alloc(0x300000), pointer = 0x12801B;
+    rom.writeUIntLE(0x18123, pointer, 3);                                /* packed: bank 3, offset $0123 */
+    const { rom: out, teleport } = emptyRoomRom(rom, 5, 128, 256);
+    assert.equal(teleport, 0x958126);                                    /* room 5 has no script: it takes room 0's */
+    assert.deepEqual([...out.subarray(0x158123, 0x15812C)], [0xA3, 0x36, 0, 0x22, 16, 32, 5, 0, 0]);
+    assert.equal(rom[0x158123], 0, 'the ROM given stays as it was');
 });
 process.exitCode = failed ? 1 : 0;

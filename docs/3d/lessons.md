@@ -37,6 +37,12 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **One scroll per frame is not enough.** `0x52` changes it down the screen by an interrupt; the registers hold the last band's value.
 - **The same blue can come from two palettes** in one shore tile. Count colours by palette.
 
+- **A rule for all rooms is cheaper than all rooms.** Better wall heights and 40 lines by eye did for 90 rooms what descriptions
+  would have cost millions of tokens. Describe a room when it deserves more than rough.
+- **A higher wall comes through whatever hung above it.** `0x38`'s sheet of leaves hangs at 44; walls of 96 pushed plants through it. No eye
+  saw it, `flat` did: run it over **every** room after a change of the general rule.
+- **A tile knows its place in one thing only.** See the zigzag pillars in [world.md §3](../renderer/world.md).
+
 ## Working with agents
 
 - **The judge earns its place:** both failures of the pilot were real and had been called done by the separator.

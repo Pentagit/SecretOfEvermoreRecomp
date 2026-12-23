@@ -22,6 +22,17 @@ const M3dTile *M3dTileOf(uint32_t graphic)
     return NULL;
 }
 
+static const M3dRough kRough[] = {
+#include "soe_maps3d_rough.inc"
+};
+
+const M3dRough *M3dRoughOf(int room, int *next)
+{
+    for (size_t k = (size_t)*next; k < sizeof kRough / sizeof *kRough; k++)
+        if (kRough[k].room == room) { *next = (int)k + 1; return &kRough[k]; }
+    return NULL;
+}
+
 /* ---- the space of a room ---------------------------------------------------------------------- */
 
 enum { kFloorAt, kPoolAt, kWallOn, kRampAlong, kBankUp, kDomeOver, kConeOver, kEmpty, kThingOn };

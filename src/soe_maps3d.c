@@ -213,6 +213,7 @@ typedef struct Owners { int count; Owner o[kMaxOwners]; } Owners;
 
 static struct {
     int ready, room, scroll_x, scroll_y;
+    int veil, veil_x, veil_y;    /* BG1 is darkness over the picture, scrolled by this much */
     int shift_x, shift_y;             /* BG1's scroll less BG2's */
     int bands;                        /* where the room changes both down the screen: from which line of the field on, how far ahead */
     struct { int line, shift[2]; } band[kM3dMaxBands];
@@ -309,6 +310,13 @@ static void ReadBands(void)
     }
 }
 
+/* The dark cave 0x4B: BG1 is no part of the room but darkness with a hole round the Boy. Only the sub screen shows it, to be taken
+ * away from the ground. */
+static int IsVeil(void)
+{
+    return (g_ppu->screenEnabled[0] & 3) == 2 && (g_ppu->screenEnabled[1] & 1) && (g_ppu->cgadsub & 0x82) == 0x82;
+}
+
 void SoeMaps3dBeginFrame(void)
 {
     s_now.ready = 0;
@@ -318,8 +326,9 @@ void SoeMaps3dBeginFrame(void)
     ReadOwners(&s_next_owners);
     /* The field's own mode: BG1 and BG2 with 16x16 tiles, BG3 on top, the maps where the engine keeps them. */
     if (!s_frame_ok || (g_ppu->inidisp & 0x80) || g_ppu->bgmode != 0x39 || g_ppu->bgXsc[0] != 0x00 || g_ppu->bgXsc[1] != 0x04 ||
-        (g_ppu->screenEnabled[0] & 3) != 3 || (!M3dProfileOf(W(kRoomId)) && !EveryRoom())) return;
+        ((g_ppu->screenEnabled[0] & 3) != 3 && !IsVeil()) || (!M3dProfileOf(W(kRoomId)) && !EveryRoom())) return;
     s_now.room = W(kRoomId);
+    s_now.veil = IsVeil(), s_now.veil_x = g_ppu->hScroll[0], s_now.veil_y = g_ppu->vScroll[0] + 1;
     s_now.scroll_x = DrawnScroll(g_ppu->hScroll[1], W(kScrollBg2H));
     s_now.scroll_y = DrawnScroll(g_ppu->vScroll[1], W(kScrollBg2V)) + 1;      /* line 0 of the field is scanline 1 */
     s_now.shift_x = DrawnScroll(g_ppu->hScroll[0], W(kScrollBg1H)) - s_now.scroll_x;
@@ -367,7 +376,7 @@ static int GridIsShown(const uint16_t *bg1, const uint16_t *bg2, int cells_w, in
             if (cx < 0 || cy < 0 || cx >= cells_w || cy >= cells_h) continue;
             const int at = (cy & 31) * 32 + (cx & 31), i = cy * cells_w + cx;
             const int ax = (s_now.scroll_x + s_now.shift_x + x) >> 4, ay = (s_now.scroll_y + s_now.shift_y + y) >> 4;
-            const int one = ax < 0 || ay < 0 || ax >= cells_w || ay >= cells_h || s_now.vram[(ay & 31) * 32 + (ax & 31)] == bg1[ay * cells_w + ax];
+            const int one = s_now.veil || ax < 0 || ay < 0 || ax >= cells_w || ay >= cells_h || s_now.vram[(ay & 31) * 32 + (ax & 31)] == bg1[ay * cells_w + ax];
             cells++;
             same += one && s_now.vram[0x400 + at] == bg2[i];
         }
@@ -417,6 +426,7 @@ static int UpdateModel(void)
 {
     const int every = EveryRoom(), light = Light() != kLightOff || Lamps();
     s_world.water = every && Water();
+    s_world.veil = s_now.veil;
     s_world.bands = s_now.bands;
     for (int i = 0; i < s_now.bands; i++) s_world.band[i].y = s_now.band[i].line + s_now.scroll_y, memcpy(s_world.band[i].shift, s_now.band[i].shift, sizeof s_world.band[i].shift);
     for (int i = 0; s_world.water && i < s_now.owners.count && i < kM3dMaxWaders; i++)
@@ -823,6 +833,26 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     M3dTrace(&l, s_window, s_depth, s_id, w, h, s_drawn_scale);
 }
 
+/* What the darkness on BG1 leaves of a colour at a dot of the screen. */
+static uint32_t Veiled(int sx, int sy, uint32_t c)
+{
+    const int x = sx + s_now.veil_x, y = sy + s_now.veil_y;
+    const uint32_t v = Colour(s_now.cgram[M3dWorldDot(s_now.vram, s_now.tiles1, s_now.vram[(y >> 4 & 31) * 32 + (x >> 4 & 31)], x, y)]);
+    uint32_t out = 0xFF000000u;
+    for (int k = 0; k < 24; k += 8) { const int left = (int)(c >> k & 255) - (int)(v >> k & 255); if (left > 0) out |= (uint32_t)left << k; }
+    return out;
+}
+
+static void DrawVeil(int w)
+{
+    const int n = s_drawn_scale, extra = (s_drawn_w - 256) / 2;
+    for (int y = 0; y < kLines * n; y++)
+        for (int x = 0; x < w; x++) {
+            const size_t o = (size_t)y * (size_t)w + (size_t)x;
+            if (s_id[o] == kM3dRoom) s_window[o] = Veiled(x / n - extra, y / n, s_window[o]);
+        }
+}
+
 /* A sprite dot's colour, 0 where the room covers it. Mode 1: OBJ3, BG1 high, BG2 high, OBJ2, BG1 low, BG2 low, OBJ1,
  * OBJ0. In a window's glow BG2 covers a character and colour math adds them back onto it: they stand in the light. */
 static uint32_t SpriteColour(int sx, int sy)
@@ -834,7 +864,7 @@ static uint32_t SpriteColour(int sx, int sy)
     const int cell = (y >> 4) * s_room.cells_w + (x >> 4);
     const int ox = x + s_now.shift_x, oy = y + s_now.shift_y, in = ox >= 0 && oy >= 0 && ox < s_room.w && oy < s_room.h;
     const uint16_t word1 = in ? s_room.bg1[(oy >> 4) * s_room.cells_w + (ox >> 4)] : 0, word2 = s_room.bg2[cell];
-    const int one = in ? M3dWorldDot(s_now.vram, s_now.tiles1, word1, ox, oy) : 0, two = M3dWorldDot(s_now.vram, s_now.tiles2, word2, x, y);
+    const int one = in && !s_now.veil ? M3dWorldDot(s_now.vram, s_now.tiles1, word1, ox, oy) : 0, two = M3dWorldDot(s_now.vram, s_now.tiles2, word2, x, y);
     if (one && (word1 & 0x2000))      /* a polished floor over them: their reflection */
         return (s_now.colours.cgadsub & 1) && (s_now.colours.sub & 0x10) && !(two && (word2 & 0x2000))
             ? Colour(M3dThrough(&s_now.colours, 1, s_now.cgram[one], own, 0x10)) : 0;
@@ -870,6 +900,8 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
             const int behind = !colour && s_sprites.dot[sy][sx] && owner >= 0 && deep;
             if (behind) colour = Colour(s_now.cgram[s_sprites.dot[sy][sx]]);
             if (!colour) continue;
+            /* Colour math leaves sprites of the first four palettes alone. */
+            if (s_now.veil && (s_now.colours.cgadsub & 0x10) && s_sprites.dot[sy][sx] >= 192) colour = Veiled(sx, sy, colour);
             if (owner < 0) {
                 Fill((sx + extra) * n, sy * n, (sx + extra + 1) * n, (sy + 1) * n, colour, 1, kM3dUnlit, w, h);
                 continue;
@@ -1001,6 +1033,7 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     DrawSprites(&camera, w, h);
     Took(kTimeSprites);
     if (s_lightable && s_world.view != kM3dShape) LightUp(&camera, w, h);
+    if (s_now.veil) DrawVeil(w);
     Took(kTimeLight);
     if (s_lightable && s_world.view != kM3dArt) MarkLights(&camera, w, h);
     if (s_lightable) LogLights(number);

@@ -24,6 +24,9 @@ One section per release, newest first; the release page shows it. `VERSION` name
   the pyramid, the ramparts of Ivor Tower, the volcano's pipe caves and its top, the swamp hut, the ledge over the river, a dark
   cellar, a forest clearing and a dark machine hall.
   Other rooms still get guessed walls.
+- 3D maps, every room: those guessed walls are as high as drawn now, with steep sides and straight pillars. Pits and shafts go down,
+  swamps lie low, streets of houses and skies stand upright, and the dark cave has depth too. Shapes stay rough. Five places
+  that are a single picture (a skyline, a waterfall) stay flat.
 - 3D maps, living water: a swamp stays murky and green, and its leaves float on the water. Along the shores of Antiqua the whole sea moves
   now, up to its edge, and the rock below the surface shows through. The foam no longer makes endless ripples.
 - 3D maps, light: the shadows of clouds drift slowly over the ground outdoors. Option *Cloud shadows*. Sand and water no longer glow by

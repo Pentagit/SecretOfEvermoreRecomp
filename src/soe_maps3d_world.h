@@ -44,6 +44,13 @@ void M3dShapeStands(struct M3dWorld *w, int room);        /* the roofs a scene p
 int M3dShapeAlive(int room, float x, float y);      /* an animal or a person is painted at this map pixel */
 int M3dShapeBlock(int room, int *next, M3dBlock *b);
 
+/* What a room nobody described is like, by rectangles (soe_maps3d_rough.inc): walls this high; what one cannot walk on lies this far
+ * below the floor it touches, or level and only so much lower; a front that stands upright on y1; the game's flat picture;
+ * sky or depth between platforms, a smooth sheet that hangs this far below them, and they all lie level. */
+enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky };
+typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; } M3dRough;
+const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
+
 enum { kM3dArt, kM3dGrid, kM3dShape };
 
 /* A place in the room whose graphic keeps changing and has the colours of fire or magic. */
@@ -75,6 +82,7 @@ typedef struct M3dWorld {
     uint8_t wet[128];            /* the colours of this room's water: what tells it from the shore in one tile (M3dWet) */
     const M3dTile **tile1, **tile2;   /* per cell: what is known of BG1's and BG2's graphic, or NULL */
     int apart;                   /* BG1 has a scroll of its own in this room: its cells do not lie over BG2's */
+    int veil;                    /* BG1 is darkness over the picture, nothing of it is in the room */
     int outdoors, sunny;         /* no ceiling over it; and the picture is not one of the night */
     M3dEmitter emitter[kM3dMaxEmitters];
     int emitters;

@@ -120,5 +120,8 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | The same, cost | `0x5A` 3.8 to 5.1, `0x01` 7.1, `0x23` 4 ms a frame |
 | 2026-12-23 | `0x20` `0x52` `0x44`, by eye, two to six places each; `2d` against a run without the mod | good; `0x44` 0.7 to 7 % (light beams a step on, the Dog), `0x52` 2.4 % (drifting mist), `0x20` 0.05 %. Fast-forward shifts the drift and the white flash by a frame or two: compare those without it. Cost 3.8 to 7.7 ms a frame |
 | 2026-12-23 | The three act 4 weapons in `0x4F`, held and swung; an attack, then rest until full, with the lights logged every frame | each weapon lights its surroundings, none while the hand is empty; no light from the flash |
+| 2026-12-23 | The rough shape of every room nobody described, by eye, one place each, two dozen large ones at a second | they read as rooms; `0x02` `0x50` `0x53` `0x61` `0x6A` stay flat on purpose; faults in [progress.md](../3d/progress.md) |
+| 2026-12-23 | `2d`, light and water off, against a run without the mod, one place in **all 127 rooms** | 121 below 0.8 %. `0x68` 1.1 and `0x52` 2.6 % (moving water, mist), `0x4B` 4.1 % (rounding at the rim of the darkness), `0x34` 8.1 % (the hand-made hut), `0x22` 52 and `0x74` 83 % (the same picture, a fade one step on) |
+| 2026-12-23 | Cost of the higher walls (widescreen, 3x, dramatic; headless, one run each) | `0x65` 10.0, `0x1B` 9.3, `0x78` 6.9 ms a frame; the frame that builds the room up to 50 ms |
 
-Not checked: a real window (all runs were headless), a long dialogue, a longer fight, most of the 127 rooms, a weaker machine.
+Not checked: a real window (all runs were headless), a long dialogue, a longer fight, the rooms from end to end, a weaker machine.

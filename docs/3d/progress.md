@@ -9,7 +9,7 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 
 | Part | State | Page |
 |---|---|---|
-| Every room in 3D by a general rule | works; shapes are guesses | [world](../renderer/world.md) |
+| Every room in 3D by a general rule and a line per room where it fails | 122 of 127 rooms; shapes are guesses. `0x02` `0x50` `0x53` `0x61` `0x6A` stay flat: single pictures without a floor to build on | [world](../renderer/world.md) |
 | Rooms described by agents and by hand | 33 of 127 tell their things, 25 of them their space too | below |
 | Light: flames, lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
 | Shadows of clouds outdoors | works | [light](../renderer/light.md) |
@@ -24,6 +24,11 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 2. The next batches by how many tiles they explain: `6f 17 79`, then `5d 07 64`. With them 40 rooms cover 90 % of all cells of the game.
 3. Space for the rooms that have only their things: `0x04` `0x25` `0x2C` `0x36` `0x3F` `0x4A` `0x51` `0x5C` `0x77`.
 4. The faults below.
+
+Asked by the owner on 2026-12-23: **bump maps for tiles.** Possible without new art. `Rays` in `src/soe_maps3d_light.c` has a surface normal per game
+pixel (from the 3D shape); a relief per tile would tilt it before the lights are summed, as the water's waves do already. The relief comes at runtime from
+the tile's own brightness (dark joints low, bright faces high) and is kept per graphic. Traps: painted light is no relief (a tile drawn with
+a shadow would be lit twice), dithering must be smoothed first, leaves need less than stone. Strength per class; an option.
 
 Ideas without a date: light shafts through the jungle canopy and windows, a slowly moving sun, a glow per spell element, light as a shader on the GPU
 ([light](../renderer/light.md)).
@@ -71,7 +76,10 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 
 Faults of one room are in the table. These show in many:
 
-- A room nobody described keeps its guess: walls stop at 40 pixels, a table is a block, a pit can rise like a wall.
+- A room nobody described keeps its guess: a table is a block, curtains are wavy, a pit rises like a wall unless
+  `src/soe_maps3d_rough.inc` names it ([world §4](../renderer/world.md)).
+- Seen while looking through all of them: dark square shadows in `0x07`, very bright in `0x64`, very dark in `0x22` `0x47` `0x5F` `0x73`,
+  small black bars on the house fronts of `0x32`.
 - Shadows of tree crowns are hard triangles.
 - The dark blob the game draws under people shows beside their real shadow.
 - Behind the pyramid's lowest rim (`0x06`) lies a strip of still water; only someone flying north of it sees it.
@@ -90,6 +98,7 @@ Faults of one room are in the table. These show in many:
 | | `e48b909` | All of Nobilia: solid podiums and houses, real depth, painted shadows replaced |
 | | `3bd7243` `51341df` `dda3e47` | Nine rooms more; murky swamp water; the volcano's drifting sky |
 | | `285f2de` | Whole seas, cloud shadows instead of stray lights, glowing act 4 weapons, the pyramid as a pyramid |
+| | this commit | Every room at least roughly: walls as high as drawn with steep sides, a line per room for pits, swamps, fronts and skies, the dark cave |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 
