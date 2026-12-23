@@ -72,7 +72,7 @@ void M3dQuad(M3dModel *m, M3dVertex a, M3dVertex b, M3dVertex c, M3dVertex d)
 
 void M3dProject(const M3dCamera *c, float x, float y, float z, float *sx, float *sy, float *depth)
 {
-    const float toward = y + z - c->z;
+    const float toward = y + z - 2 * c->level - c->z;
     const float s = c->distance > 0 ? c->scale * c->distance / (c->distance - toward) : c->scale;
     *sx = c->half_w + s * (x - c->x);
     *sy = c->half_h + s * (z - y - c->z);

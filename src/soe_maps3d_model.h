@@ -88,8 +88,8 @@ void M3dQuad(M3dModel *m, M3dVertex a, M3dVertex b, M3dVertex c, M3dVertex d);
 void M3dRefreshTextures(M3dModel *m, const uint32_t *pictures);
 
 /* The game's framing with depth: a fixed 45 degree camera whose picture is stretched so ground and height keep their full
- * size. distance in map pixels; 0 is the game's own projection. */
-typedef struct M3dCamera { float x, z, distance, scale, half_w, half_h; } M3dCamera;
+ * size. distance in map pixels; 0 is the game's own projection. level: the floor that is seen at the picture's own size. */
+typedef struct M3dCamera { float x, z, distance, scale, half_w, half_h, level; } M3dCamera;
 void M3dProject(const M3dCamera *c, float x, float y, float z, float *sx, float *sy, float *depth);
 /* Runs work(0..bands-1) on this thread and up to three helpers; back when all are done. */
 typedef void M3dBand(int band, int bands, void *data);

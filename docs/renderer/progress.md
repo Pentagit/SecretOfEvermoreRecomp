@@ -12,6 +12,8 @@ What it is and how it works: [README.md](README.md).
 | R4 In the game, as the mod [3D maps](../mods/maps3d.md): live grid, characters, HUD | ✅ 2026-12-22 |
 | R7 Every room by a general rule, in the game: [world.md](world.md) | ✅ 2026-12-23, seen on still pictures of 18 rooms |
 | R8 Lights that are followed, ray-traced light and shadows: [light.md](light.md) | ✅ 2026-12-23 |
+| R10 Classes, levels from stairs, the grid and lamps of *3D debugging*, light without 3D, auras: [world.md](world.md) | ✅ 2026-12-23. Open: **things as tagged objects** (stool, candle, carpet ...) by tile graphic, so each gets its own shape and light once for all rooms |
+| R11 God rays: jungle canopy, windows; a slowly moving sun | open |
 | R9 The light as a shader on the GPU | open |
 | R5 The nine huts `0x51`, a jungle room | open |
 | R6 A box room: the inn `0x0C` | open: flat walls, box shapes |

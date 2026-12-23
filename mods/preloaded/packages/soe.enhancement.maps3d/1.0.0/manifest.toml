@@ -1,6 +1,6 @@
 format_version = 1
 id = "soe.enhancement.maps3d"
-version = "1.1.0"
+version = "1.0.0"
 name = "3D maps"
 author = "r-bin"
 description = "Draws the world as 3D rooms from the game's own tiles, through the game's own fixed camera, and lights it with ray tracing: torches, lava, shots and spells shine and throw shadows. Only the picture changes: the game runs exactly as without it."
@@ -19,6 +19,15 @@ description = "Rooms get depth and light; characters, HUD and dialogue stay flat
 group = "Display"
 default_enabled = false
 presentation_only = true
+
+[[feature]]
+id = "debug"
+name = "3D debugging"
+description = "Keys while you play: 1 grid (off, lines, coloured surfaces), 2 the Boy and the Dog glow as lamps, 3 light (off, soft, dramatic), 4 flat or 3D. With the debug overlay on, hold Shift: it uses the same keys. The options say how it starts."
+group = "Display"
+default_enabled = false
+presentation_only = true
+requires = "soe.enhancement.maps3d/maps3d"
 
 [[option]]
 feature = "maps3d"
@@ -55,9 +64,12 @@ label = "Hand-made only"
 feature = "maps3d"
 id = "depth"
 label = "Depth"
-description = "How near the camera is: nearer means more depth and more distortion towards the edges."
+description = "How near the camera is: nearer means more depth and more distortion towards the edges. None keeps the game's own flat picture, with the light on top."
 type = "choice"
 default = "normal"
+[[option.choice]]
+value = "2d"
+label = "None (2D)"
 [[option.choice]]
 value = "subtle"
 label = "Subtle"
@@ -85,3 +97,38 @@ label = "Game"
 [[plugin]]
 feature = "maps3d"
 id = "soe.maps3d"
+
+[[option]]
+feature = "debug"
+id = "view"
+label = "Grid (key 1)"
+description = "Lines draws the mesh over the art, coloured by what the mod takes each surface for. Surfaces fills them: blue floor, yellow stairs, cyan liquid, green bush, red wall, orange thing, purple decoration, light green hanging, pink creature, white glowing. Crosses are lights."
+type = "choice"
+default = "grid"
+[[option.choice]]
+value = "game"
+label = "Off"
+[[option.choice]]
+value = "grid"
+label = "Lines"
+[[option.choice]]
+value = "shape"
+label = "Surfaces"
+
+[[option]]
+feature = "debug"
+id = "lamps"
+label = "Boy and Dog glow (key 2)"
+description = "The Boy carries a warm lamp, the Dog a blue one: walk around to see how light and shadows fall."
+type = "choice"
+default = "off"
+[[option.choice]]
+value = "off"
+label = "Off"
+[[option.choice]]
+value = "on"
+label = "On"
+
+[[plugin]]
+feature = "debug"
+id = "soe.maps3d.debug"

@@ -673,6 +673,8 @@ static void Strikes(int cam_x, int cam_y)
     s_strikes.count = kept;
 }
 
+int SoeDebugOn(void) { return Enabled(); }
+
 /* ---- hotkeys ---------------------------------------------------------------------------------- */
 
 static void ToggleLayer(int i)
@@ -698,7 +700,7 @@ static void Hotkeys(void)
     const uint8_t *keyboard = snesrecomp_sdl_get_keyboard_state();
     unsigned keys = 0;
     for (int i = 0; keyboard && i < 9; i++)
-        if (keyboard[kKeys[i]]) keys |= 1u << i;
+        if (keyboard[kKeys[i]] && !keyboard[SDL_SCANCODE_LSHIFT] && !keyboard[SDL_SCANCODE_RSHIFT]) keys |= 1u << i;   /* Shift: 3D debugging */
     const unsigned pressed = keys & ~s_prev_keys;
     s_prev_keys = keys;
     for (int i = 0; i < kLayerCount; i++)

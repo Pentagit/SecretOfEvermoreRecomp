@@ -3,18 +3,48 @@
 How the mod [3D maps](../mods/maps3d.md) gives a shape to a room nobody made a profile for (`src/soe_maps3d_world.c`). The two
 hand-made huts keep their own models ([README.md](README.md)). Light: [light.md](light.md).
 
-## The rule
+## 1. What is what
 
-The game stores no heights. It stores what one can walk on, and that is enough for a believable guess:
+Every 4x4 pixels of both layers get a class (`src/soe_maps3d_class.c`); height and light follow from it. **To see it, switch on
+*3D debugging* and press 1** ([maps3d.md](../mods/maps3d.md)): lines or whole surfaces in these colours, a line every tile, a cross on
+every light.
 
-| What the room says | Shape |
+| Class | Colour | How it is recognised |
+|---|---|---|
+| Floor | blue | one can stand here (collision, to the pixel) |
+| Stairs | yellow | collision bit 13 with drift 0, 1 or 2, on whichever layer they are drawn |
+| Liquid | cyan | 6 or more connected cells whose tiles keep changing, or lava colours |
+| Bush | green | blocked, and at least half of the cell's dots are leaf green |
+| Wall | red | blocked, and connected to the map's edge or larger than 24 cells |
+| Thing | orange | blocked, small, standing alone; or BG1 standing on such a foot |
+| Nothing there | dark grey | blocked and black |
+| Decoration | purple | BG1 lying flat on walkable floor or on a liquid: a carpet, lily pads |
+| Hanging | light green | BG1 with priority over walkable floor: a canopy, an arch |
+| Creature | pink | small animated tiles that change little: goats, chickens, guards drawn as tiles |
+| Glowing | white | small animated tiles that change a lot: flames, displays |
+
+## 2. How high the floors lie
+
+**The plane bits do not say it.** Measured over all rooms (2026-12-23): nearly every room uses plane 1 only, and of 453 straight
+stairs 444 join plane 1 to plane 1. Planes say who can meet whom, not who is higher.
+
+**Stairs do.** The mod walks through the room: a floor is level, straight stairs climb half a pixel per pixel up the screen (the
+other half is depth), side stairs climb one pixel per pixel towards the side their drift nibble names. Where two ways to a floor
+disagree, the first wins and a step shows. A room without stairs has one level. The picture is drawn at its own size on the level
+the Boy stands on.
+
+## 3. Heights
+
+| Class | Shape |
 |---|---|
-| One can stand here (collision, to the pixel) | ground, height 0 |
-| Blocked, drawn on BG2 | rises 1 px per px away from the nearest walkable place, up to 40 px |
+| Floor, stairs, liquid, decoration | on its level |
+| Blocked, on BG2 | rises 1 px per px away from the nearest floor, up to 40 px. Between a high floor and a low one south of it: the wall that carries the high one |
 | BG1 over blocked ground | stands on the southern foot of that ground, up to 72 px; a taller roof stays at 72 |
-| BG1 with priority over walkable ground | hangs 44 px up: a canopy, an arch, a bridge's near rail |
-| A connected patch of 6 or more cells whose tiles keep changing, or that glows like lava | a flat liquid, even though one cannot walk there |
-| BG1 scrolls at another speed than BG2 (the jungle `0x38`: 1.25 times) | one flat sheet at canopy height, moved by the difference |
+| Hanging | 44 px above the floor |
+| BG1 that scrolls at another speed than BG2 (the jungle `0x38`: 1.25 times) | one flat sheet at canopy height, moved by the difference |
+
+Inside, walls and black count as endless for light: nothing shines over them, as if there were a ceiling. Outside light passes
+over what is low. Inside or outside: a room with next to no black in its picture is outside.
 
 Both layers are sheets of the picture, lifted. A lifted pixel moves along the line of sight, so through the game's own
 projection every room must give the game's picture back, whatever the heights are. That is the test: `SOE_MAPS3D_DEPTH=flat`.
@@ -26,6 +56,8 @@ A room stays the game's flat picture when less than 2 % of it is walkable, when 
 ## Known faults
 
 - Heights are a guess: a pit rises like a wall, a table is a block, stairs are a ramp.
+- Classes are a guess too: dark hedges can count as wall, a statue as half thing, half hanging. Floors reached only by a door or a
+  jump lie at level 0. Things are not yet objects with a name (stool, candle, carpet): [progress.md](progress.md) R10.
 - Past the room's edge there is nothing: near the border a black wedge shows at the side.
 - Slopes are made of 4 px squares and look faceted where light grazes them.
 - `0x52` (the volcano's top) stayed 2D in the one try; not looked into.

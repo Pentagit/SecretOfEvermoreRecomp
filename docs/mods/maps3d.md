@@ -3,7 +3,7 @@
 Draws the world as 3D rooms, made from the game's own tiles while it runs, through the game's own fixed camera, and lights them
 with ray tracing: torches, lava, shots and spells shine, move and throw shadows. Strong Heart's hut (`0x33`, `0x34`) has a
 hand-made shape, every other room one by a general rule. Mode 7 and menu pages stay as they are. Package
-`soe.enhancement.maps3d` 1.1.0, feature `maps3d`, plugin `soe.maps3d`, off by default. Presentation only: the game runs
+`soe.enhancement.maps3d` 1.0.0, feature `maps3d`, plugin `soe.maps3d`, off by default. Presentation only: the game runs
 exactly as without it. How a picture becomes a shape: [renderer/world.md](../renderer/world.md) (any room), [renderer/README.md](../renderer/README.md)
 (the huts). Where the light is and how it moves: [renderer/light.md](../renderer/light.md).
 
@@ -12,9 +12,21 @@ exactly as without it. How a picture becomes a shape: [renderer/world.md](../ren
 | Option | Values | What it does |
 |---|---|---|
 | Light | Off, **Soft**, Dramatic | Ray-traced light. Dramatic makes rooms with fires of their own much darker. Off keeps the game's own brightness |
-| Rooms | **Every room**, Hand-made only | Hand-made only is the mod as it was in 1.0.0: the two huts |
-| Depth | Subtle, **Normal**, Strong | How near the camera is (1000, 600, 400 map pixels). Nearer means more depth and more distortion towards the edges |
+| Rooms | **Every room**, Hand-made only | Hand-made only is the mod as it was in release 0.1.0: the two huts |
+| Depth | None (2D), Subtle, **Normal**, Strong | How near the camera is (1000, 600, 400 map pixels). Nearer means more depth and more distortion towards the edges. None: the game's flat picture, with the light on it |
 | Resolution | **Window**, Game | Window draws at up to three times the game's resolution. Game keeps the game's own pixels and costs least |
+
+**3D debugging** is a second feature (`debug`, plugin `soe.maps3d.debug`, off by default; it switches 3D maps on). Keys while you play:
+
+| Key | Does | Starts as (option) |
+|---|---|---|
+| 1 | Grid: off, lines over the art, coloured surfaces ([colours](../renderer/world.md)); crosses mark the lights | Lines |
+| 2 | The Boy carries a warm lamp and the Dog a blue one: walk around to see light and shadows fall | Off |
+| 3 | Light: off, soft, dramatic | the Light option |
+| 4 | Rooms flat or 3D | the Depth option |
+
+The debug overlay uses the number keys too: while it is on, hold **Shift** for these. With the grid on, the huts show the general shape,
+not their hand-made one.
 
 Characters, HUD, dialogue and menus stay flat pictures. The camera never turns.
 
@@ -47,9 +59,10 @@ through the host's `present_frame` at up to 3x, with whatever the other mods dre
 a frame, `present_frame` returns 0 and the host takes its normal path.
 
 Writes no guest state. Switches: `SOE_MAPS3D=0|1` (off, or on without the launcher),
-`SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=subtle|normal|strong|flat`, `SOE_MAPS3D_SCALE=1..4` (dots per game pixel), `SOE_MAPS3D_LOG=1` (builds,
+`SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
+keys in a run without a keyboard), `SOE_MAPS3D_SCALE=1..4` (dots per game pixel), `SOE_MAPS3D_LOG=1` (builds,
 time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_SHOT=<dir>` with `SOE_MAPS3D_SHOT_FRAMES=<n,...>` (the game's picture, ours, the window's).
-`flat` is the game's own projection, unlit: the check that nothing is misplaced.
+`2d` (or `flat`) with `SOE_MAPS3D_LIGHT=off` is the game's own projection, unlit: the check that nothing is misplaced.
 
 ## Known limits
 
@@ -78,10 +91,14 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-22 | The owner's window (widescreen, 342 px, 3x: 1026 px wide) gave about 40 fps in the two rooms; then drawn in bands on four threads | `0x33` 11.5 → 4.3 ms, `0x34` 7.7 → 3.4 ms a frame (headless; the frame rate in a real window not measured again) |
 | 2026-12-22 | `flat` in a wide picture, before and after the bands | identical to each other; both differ from the game's picture in 6.5 % (`0x33`) and 22.9 % (`0x34`) of the dots, not looked into (the first row above was a 4:3 picture) |
 | 2026-12-22 | A black grid over the Boy and Dog: each dot's right edge was projected at the next row's depth | fixed; by eye in `0x33` |
-| 2026-12-23 | 1.1.0, `flat` with light off against the game's picture, headless, 4:3, seven rooms (`0x08` `0x24` `0x25` `0x2A` `0x33` `0x38` `0x3F`) | 0.00 to 0.86 % of the pixels differ |
+| 2026-12-23 | Every room, `flat` with light off against the game's picture, headless, 4:3, seven rooms (`0x08` `0x24` `0x25` `0x2A` `0x33` `0x38` `0x3F`) | 0.00 to 0.86 % of the pixels differ |
 | 2026-12-23 | On (dramatic) against off after the same walk in `0x25` `0x2A` `0x38` `0x3F`: WRAM, VRAM, CGRAM, OAM, SRAM at two points | identical |
-| 2026-12-23 | *Hand-made only* with light off against 1.0.0, three frames in `0x33` | every colour identical |
+| 2026-12-23 | *Hand-made only* with light off against the build before, three frames in `0x33` | every colour identical |
 | 2026-12-23 | Lights by eye and in the log: torches, campfire, lava, the Bazooka's shell (8 px a frame), two spells | found, followed, shadows fall away from them. Never seen: a light from a spell slot |
-| 2026-12-23 | Saved selections in isolated copies: one that names 1.0.0 (with and without its folder left), off, own options | loads 1.1.0, or 1.0.0's manifest with the defaults; off stays off; options are read |
+| 2026-12-23 | Saved selections in isolated copies: one that names 1.0.0 (with and without its folder left), off, own options | the package had been called 1.1.0: a selection naming 1.0.0 kept the old options in the launcher, because the build leaves old folders beside new ones. So it stays 1.0.0. Off stays off; options are read |
+| 2026-12-23 | With levels and classes: `2d` with light off against the game's picture, six rooms, four of them on or beside stairs (`0x0A` `0x0B` `0x2B` `0x37` `0x39` `0x78`) | 0.06 to 1.88 % of the pixels differ |
+| 2026-12-23 | By eye: the Shape view in eleven rooms, stairs in six, light in 2D in three, a blue spell's aura | as described in [world.md](../renderer/world.md) |
+| 2026-12-23 | 3D debugging from a saved selection naming 1.0.0: keys 1, 2, 1, 3, 4 pressed by `SOE_MAPS3D_KEYS` | each did what the table says, by eye. The physical keys were not pressed by us |
+| 2026-12-23 | `ctest` with this mod on in `replay_0x_widescreen` (every room in 3D now, at the game's resolution) | 12/12 |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, most of the 127 rooms, a weaker machine.

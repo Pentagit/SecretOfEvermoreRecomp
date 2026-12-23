@@ -9,7 +9,9 @@ One section per release, newest first; the release page shows it. `VERSION` name
   compared so far it plays exactly as the native build does.
 - The pack that builds the native game on your machine is now called `selfbuild`. It is the faster of the two.
 - **3D maps now cover the whole world, with ray-traced light.** Torches, lava, shots and spells shine and throw shadows. Shapes are
-  guessed from where one can walk, so some are wrong. New options: Light and Rooms. Off by default, only the picture changes.
+  guessed from where one can walk, so some are wrong. The light also works on the flat
+  2D picture (Depth: None). New options: Light and Rooms. New feature
+  *3D debugging*: keys 1 to 4 show the grid, give the Boy and the Dog lamps, and switch light and depth. Off by default, only the picture changes.
 - Not measured yet: the small pack's speed on slow machines, above all with widescreen and 3D maps.
 
 ## 0.1.0

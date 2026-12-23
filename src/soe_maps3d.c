@@ -14,8 +14,9 @@
  * sharper, through the host's present_frame, with whatever the other mods drew since on top.
  *
  * Anything else (menus with other modes, Mode 7, a room being loaded, a room that does not look as its profile says) is left
- * as the game draws it. Test overrides: SOE_MAPS3D=0|1, SOE_MAPS3D_DEPTH=subtle|normal|strong|flat (flat: the game's own
+ * as the game draws it. Test overrides: SOE_MAPS3D=0|1, SOE_MAPS3D_DEPTH=2d|subtle|normal|strong (2d, or flat: the game's own
  * projection: with SOE_MAPS3D_LIGHT=off it must equal the vanilla picture), SOE_MAPS3D_LIGHT=off|soft|dramatic,
+ * SOE_MAPS3D_DEBUG=1 (the keys), SOE_MAPS3D_VIEW=game|grid|shape, SOE_MAPS3D_LAMPS=on, SOE_MAPS3D_KEYS=<frame>:<key>,...,
  * SOE_MAPS3D_ROOMS=every|handmade, SOE_MAPS3D_SCALE=1..4 (dots per game pixel), SOE_MAPS3D_LOG=1|2,
  * SOE_MAPS3D_SHOT=<dir> with SOE_MAPS3D_SHOT_FRAMES=<n,n,...>: <n>-{game,field,window,present}-<width>.bgrx.
  */
@@ -30,6 +31,8 @@
 #include "desktop/sdl_compat.h"
 #include "mod_runtime.h"
 #include "snes/ppu.h"
+#include "snes_osd.h"
+#include "soe_debug_overlay.h"
 #include "soe_hud.h"
 #include "soe_maps3d_light.h"
 #include "soe_maps3d_model.h"
@@ -50,15 +53,23 @@ enum {
 
 /* ---- options ---------------------------------------------------------------------------------- */
 
-static struct { int on; } s_mod;
+static struct { int on, debug; } s_mod;
+/* What the keys of the debugging feature chose; -1: nothing yet, the options hold. */
+static struct { int view, lamps, light, flat; unsigned keys; } s_debug = { -1, -1, -1, -1, 0 };
 
 static void ModActivate(void) { s_mod.on = 1; }
-static void ModReset(void) { s_mod.on = 0; }
+static void DebugActivate(void) { s_mod.debug = 1; }
+static void ModReset(void)
+{
+    s_mod.on = s_mod.debug = 0;
+    s_debug.view = s_debug.lamps = s_debug.light = s_debug.flat = -1;
+}
 
 SNES_MOD_CONSTRUCTOR(soe_register_maps3d_plugin)
 {
     (void)snes_mod_register_reset_callback(ModReset);
     (void)snes_mod_register_presentation_plugin("soe.maps3d", ModActivate);
+    (void)snes_mod_register_presentation_plugin("soe.maps3d.debug", DebugActivate);
 }
 
 static int Enabled(void)
@@ -79,8 +90,9 @@ static const char *Option(const char *id, const char *env, char *buffer, size_t 
 static float Distance(void)
 {
     char b[16];
+    if (s_debug.flat == 1) return 0;
     const char *v = Option("depth", "SOE_MAPS3D_DEPTH", b, sizeof b);
-    return !strcmp(v, "flat") ? 0 : !strcmp(v, "subtle") ? 1000 : !strcmp(v, "strong") ? 400 : 600;
+    return !strcmp(v, "flat") || !strcmp(v, "2d") ? 0 : !strcmp(v, "subtle") ? 1000 : !strcmp(v, "strong") ? 400 : 600;
 }
 
 typedef enum { kLightOff, kLightSoft, kLightDramatic } LightStyle;
@@ -88,6 +100,7 @@ typedef enum { kLightOff, kLightSoft, kLightDramatic } LightStyle;
 static LightStyle Light(void)
 {
     char b[16];
+    if (s_debug.light >= 0) return (LightStyle)s_debug.light;
     const char *v = Option("light", "SOE_MAPS3D_LIGHT", b, sizeof b);
     return !strcmp(v, "off") || !strcmp(v, "0") ? kLightOff : !strcmp(v, "dramatic") ? kLightDramatic : kLightSoft;
 }
@@ -97,6 +110,80 @@ static int EveryRoom(void)
 {
     char b[16];
     return strcmp(Option("rooms", "SOE_MAPS3D_ROOMS", b, sizeof b), "handmade") != 0;
+}
+
+/* ---- debugging: keys while playing ------------------------------------------------------------ */
+
+static int Debugging(void)
+{
+    const char *v = getenv("SOE_MAPS3D_DEBUG");
+    if (v && *v) return atoi(v) != 0;
+    return s_mod.debug || snes_mod_runtime_feature_enabled_c(kModPackage, "debug");
+}
+
+static const char *DebugOption(const char *id, const char *env, char *buffer, size_t size)
+{
+    const char *v = getenv(env);
+    if (v && *v) return v;
+    return Debugging() && snes_mod_runtime_feature_option_value_c(kModPackage, "debug", id, buffer, size) ? buffer : "";
+}
+
+/* The room by what each surface is taken for: kM3dArt, lines over the art, or filled. Shows where the general rule is wrong. */
+static int View(void)
+{
+    char b[16];
+    if (s_debug.view >= 0) return s_debug.view;
+    const char *v = DebugOption("view", "SOE_MAPS3D_VIEW", b, sizeof b);
+    return !strcmp(v, "shape") ? kM3dShape : !strcmp(v, "grid") ? kM3dGrid : kM3dArt;
+}
+
+/* The Boy and the Dog carry lamps. */
+static int Lamps(void)
+{
+    char b[16];
+    if (s_debug.lamps >= 0) return s_debug.lamps;
+    const char *v = DebugOption("lamps", "SOE_MAPS3D_LAMPS", b, sizeof b);
+    return !strcmp(v, "on") || !strcmp(v, "1");
+}
+
+/* Keys 1 to 4. SOE_MAPS3D_KEYS=<frame>:<key>,... presses them in a run without a keyboard. */
+static unsigned KeysDown(unsigned number)
+{
+    static const int kKeys[4] = { SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4 };
+    const uint8_t *keyboard = snesrecomp_sdl_get_keyboard_state();
+    unsigned keys = 0;
+    if (keyboard && (!SoeDebugOn() || keyboard[SDL_SCANCODE_LSHIFT] || keyboard[SDL_SCANCODE_RSHIFT]))
+        for (int i = 0; i < 4; i++) keys |= keyboard[kKeys[i]] ? 1u << i : 0;
+    for (const char *p = getenv("SOE_MAPS3D_KEYS"); p && *p; p = strchr(p, ',') ? strchr(p, ',') + 1 : NULL) {
+        unsigned frame, key;
+        if (sscanf(p, "%u:%u", &frame, &key) == 2 && frame == number && key >= 1 && key <= 4) keys |= 1u << (key - 1);
+    }
+    return keys;
+}
+
+static void DebugKeys(unsigned number)
+{
+    if (!Enabled() || !Debugging()) return;
+    const unsigned keys = KeysDown(number), pressed = keys & ~s_debug.keys;
+    s_debug.keys = keys;
+    if (pressed & 1) {
+        static const char *const kSay[3] = { "3D grid: off", "3D grid: lines", "3D grid: surfaces" };
+        s_debug.view = (View() + 1) % 3;
+        snes_osd_push(kSay[s_debug.view], 0);
+    }
+    if (pressed & 2) {
+        s_debug.lamps = !Lamps();
+        snes_osd_push(s_debug.lamps ? "Boy and Dog glow: on" : "Boy and Dog glow: off", 0);
+    }
+    if (pressed & 4) {
+        static const char *const kSay[3] = { "Light: off", "Light: soft", "Light: dramatic" };
+        s_debug.light = (Light() + 1) % 3;
+        snes_osd_push(kSay[s_debug.light], 0);
+    }
+    if (pressed & 8) {
+        s_debug.flat = s_debug.flat != 1;
+        snes_osd_push(s_debug.flat ? "Rooms: flat" : "Rooms: 3D", 0);
+    }
 }
 
 /* ---- what this frame is drawn with ------------------------------------------------------------ */
@@ -285,14 +372,15 @@ static int UpdateHandmade(void)
 /* The model this frame shows; 0 leaves the frame to the game. */
 static int UpdateModel(void)
 {
-    const int every = EveryRoom(), light = Light() != kLightOff;
+    const int every = EveryRoom(), light = Light() != kLightOff || Lamps();
     /* The light needs the heights of a hand-made room too: they are what stops its rays. */
-    const int world = (every || light) &&
+    const int world = (every || light || View() != kM3dArt) &&
                       M3dWorldUpdate(&s_world, s_now.room, g_ram, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.shift_x, s_now.shift_y) &&
                       GridIsShown(s_world.bg1, s_world.bg2, s_world.cells_w, s_world.cells_h);
     s_lightable = world && light;
-    if (UpdateHandmade()) return 1;
-    if (!every || !world) {
+    s_world.view = View();
+    if (s_world.view == kM3dArt && UpdateHandmade()) return 1;
+    if (!world || (!every && s_world.view == kM3dArt)) {
         static int told = -1;
         if (Log() && told != s_now.room)
             fprintf(stderr, "[maps3d] room $%02X left flat: layers apart by %d,%d, %d x %d cells\n", told = s_now.room, s_now.shift_x, s_now.shift_y, g_ram[kCellsW], W(kCellsW + 2));
@@ -301,7 +389,7 @@ static int UpdateModel(void)
     /* The camera sees further than the game's screen where the ground tilts away. */
     const int extra = (s_frame_w - 256) / 2, side = 80 + extra / 4;
     if (!M3dWorldModel(&s_world, &s_world_model, s_now.vram, s_now.tiles1, s_now.tiles2, &s_now.colours,
-                       s_now.scroll_x - extra - side, s_now.scroll_y - 56, s_now.scroll_x + 256 + extra + side, s_now.scroll_y + kLines + 48)) return 0;
+                       s_now.scroll_x - extra - side, s_now.scroll_y - 112, s_now.scroll_x + 256 + extra + side, s_now.scroll_y + kLines + 72)) return 0;
     s_shown = &s_world_model;
     s_back = 0xFF000000u;
     return 1;
@@ -435,6 +523,26 @@ static void ReadSprites(int hud_line)
 
 /* ---- light ------------------------------------------------------------------------------------- */
 
+/* The height of the floor someone stands on. The hand-made rooms have one floor. */
+static float LevelOf(const Owner *o) { return s_shown == &s_world_model ? M3dWorldLevel(&s_world, o->x, o->y) : 0; }
+
+/* The lights of the frame as crosses in their colours, for the shape view. */
+static void MarkLights(const M3dCamera *camera, int w, int h)
+{
+    const M3dLight *l;
+    for (int i = 0, n = M3dLights(&l); i < n; i++) {
+        const float most = fmaxf(l[i].r, fmaxf(l[i].g, fmaxf(l[i].b, 0.01f)));
+        const uint32_t c = 0xFF000000u | (uint32_t)(255 * l[i].r / most) << 16 | (uint32_t)(255 * l[i].g / most) << 8 | (uint32_t)(255 * l[i].b / most);
+        float x, y, d;
+        M3dProject(camera, l[i].x, l[i].y, l[i].z, &x, &y, &d);
+        const int cx = Round(x), cy = Round(y), a = 5 * s_drawn_scale, b = s_drawn_scale;
+        Fill(cx - a - b, cy - 2 * b, cx + a + b, cy + 2 * b, 0xFF000000u, 1, kM3dUnlit, w, h);
+        Fill(cx - 2 * b, cy - a - b, cx + 2 * b, cy + a + b, 0xFF000000u, 1, kM3dUnlit, w, h);
+        Fill(cx - a, cy - b, cx + a, cy + b, c, 1, kM3dUnlit, w, h);
+        Fill(cx - b, cy - a, cx + b, cy + a, c, 1, kM3dUnlit, w, h);
+    }
+}
+
 /* The highest thing near a ground point, before it too: a light in a doorway would light nothing but the doorway. */
 static float TopAround(float x, float z)
 {
@@ -508,13 +616,54 @@ static void LooseLights(void)
     }
 }
 
+/* The Boy and the Dog glow when something works on them: the game pulses their palette. What is brighter than the palette they
+ * had while nothing happened is the glow, and a little of it falls on what is near. */
+static void Auras(void)
+{
+    static struct { uint16_t rest[16], last[16]; int row, still; } s_skin[2];
+    static int room = -1;
+    if (room != s_now.room) memset(s_skin, 0, sizeof s_skin), room = s_now.room;
+    for (int i = 0; i < 2 && i < s_now.owners.count; i++) {
+        int count[16] = { 0 }, row = 0;
+        if (s_sprites.box[i + 1].x1 < 0) continue;
+        for (int y = s_sprites.box[i + 1].y0; y <= s_sprites.box[i + 1].y1; y++)
+            for (int x = s_sprites.box[i + 1].x0; x <= s_sprites.box[i + 1].x1; x++) count[s_sprites.owner[y][x] == i + 1 ? s_sprites.dot[y][x] >> 4 : 0]++;
+        for (int k = 9; k < 16; k++) if (count[k] > count[row ? row : 8]) row = k;
+        if (!row && !(row = count[8] ? 8 : 0)) continue;
+        const uint16_t *now = s_now.cgram + row * 16;
+        s_skin[i].still = s_skin[i].row == row && !memcmp(s_skin[i].last, now, sizeof s_skin[i].last) ? s_skin[i].still + 1 : 0;
+        memcpy(s_skin[i].last, now, sizeof s_skin[i].last);
+        const int first = s_skin[i].row != row;
+        s_skin[i].row = row;
+        if (first || s_skin[i].still >= 90) memcpy(s_skin[i].rest, now, sizeof s_skin[i].rest);
+        float more[3] = { 0 };
+        for (int c = 1; c < 16; c++)
+            for (int k = 0; k < 3; k++) {
+                const int d = (now[c] >> 5 * k & 31) - (s_skin[i].rest[c] >> 5 * k & 31);
+                if (d > 0) more[k] += 1.8f * (float)d / 15 / 31;
+            }
+        if (more[0] + more[1] + more[2] < 0.04f) continue;
+        const Owner *o = &s_now.owners.o[i];
+        const float level = LevelOf(o);
+        M3dLightSeen(0x60000 + i, kLightAura, o->x, (float)o->z + level + 18, (float)o->y + level + 6, more[0], more[1], more[2], 64);
+    }
+}
+
 /* Projectiles and spells: the game's own slots say which light is which from frame to frame, the picture how bright. */
 static void MovingLights(void)
 {
+    static const float kLamp[2][3] = { { 1.15f, 0.8f, 0.42f }, { 0.35f, 0.7f, 1.2f } };
+    for (int i = 0; Lamps() && i < 2 && i < s_now.owners.count; i++) {
+        const Owner *o = &s_now.owners.o[i];
+        const float level = LevelOf(o);
+        if (s_sprites.box[i + 1].x1 >= 0)
+            M3dLightSeen(0x70000 + i, kLightAura, o->x, (float)o->z + level + 20, (float)o->y + level + 8, kLamp[i][0], kLamp[i][1], kLamp[i][2], 128);
+    }
+    Auras();
     if (W(kOpenRing)) return;                 /* the ring's icons are no lights */
     for (int i = 0; i < s_now.owners.count; i++) {
         const Owner *o = &s_now.owners.o[i];
-        if (o->shot) LightOfDots(0x30000 + o->shot, kLightShot, 0, 0, 255, kLines - 1, i + 1, o->y, 112);
+        if (o->shot) LightOfDots(0x30000 + o->shot, kLightShot, 0, 0, 255, kLines - 1, i + 1, (float)o->y + LevelOf(o), 112);
     }
     int playing = 0;
     for (int i = 0; i < kSpellSlots; i++) {
@@ -558,14 +707,16 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     mood.dark += ((float)mood.lit - mood.dark) * 0.1f;
     l = (M3dLighting){ .world = &s_world, .camera = camera, .scroll_x = s_now.scroll_x, .scroll_y = s_now.scroll_y, .owner = &s_sprites.owner[0][0] };
     /* Flat ground in the sun keeps the picture's own brightness; a room without a flame is not made dark for nothing. */
-    l.sun = sun ? (dramatic ? 0.55f : 0.35f) : 0;
+    l.sun = sun ? (dramatic ? 0.62f : 0.45f) : 0;
+    /* Where the pictures are drawn as lit from: over the left shoulder. */
+    l.sun_x = -0.45f, l.sun_y = 0.78f, l.sun_z = 0.435f;
     l.ambient = sun ? 1.02f - l.sun : dramatic ? 0.88f - 0.38f * mood.dark : 0.96f - 0.18f * mood.dark;
     l.power = dramatic ? 1.25f : 0.8f;
     l.sheen = 18.0f * (float)s_now.brightness[31] / 255;
     for (int i = 0; i < s_now.owners.count && l.casters < kM3dMaxCasters; i++) {
         const Owner *o = &s_now.owners.o[i];
         if (o->shot || s_sprites.box[i + 1].x1 < 0) continue;
-        l.caster[l.casters++] = (M3dCaster){ o->x, o->z, o->y, i + 1, s_sprites.box[i + 1].x0, s_sprites.box[i + 1].y0,
+        l.caster[l.casters++] = (M3dCaster){ o->x, (float)o->z + LevelOf(o), (float)o->y + LevelOf(o), i + 1, s_sprites.box[i + 1].x0, s_sprites.box[i + 1].y0,
                                              s_sprites.box[i + 1].x1, s_sprites.box[i + 1].y1 };
     }
     M3dTrace(&l, s_window, s_depth, s_id, w, h, s_drawn_scale);
@@ -605,7 +756,7 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
             }
             /* Above the feet the dot stands upright there; below them (a shadow) it lies on the ground. */
             const float x = (float)(sx + s_now.scroll_x), row = (float)(sy + s_now.scroll_y), feet = s_now.owners.o[owner].y;
-            const float z0 = fmaxf(row, feet), z1 = fmaxf(row + 1, feet);
+            const float level = LevelOf(&s_now.owners.o[owner]), z0 = fmaxf(row, feet) + level, z1 = fmaxf(row + 1, feet) + level;
             float x0, y0, x1, y1, unused, d;
             M3dProject(camera, x, z0 - row, z0, &x0, &y0, &d);
             /* The right edge at the top edge's depth, so it is the next dot's left edge: else holes, a black grid. */
@@ -681,8 +832,22 @@ static void Shrink(uint32_t *field, int n)
         }
 }
 
+/* The Boy's floor, eased: on stairs the picture's size would jump. */
+static float ViewLevel(void)
+{
+    static float level;
+    static int room = -1;
+    const Owners *o = &s_now.owners;
+    if (s_shown != &s_world_model || !o->count) return 0;
+    const float to = LevelOf(&o->o[0]);
+    level = room == s_now.room ? level + (to - level) * 0.15f : to;
+    room = s_now.room;
+    return level;
+}
+
 void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
 {
+    DebugKeys(number);
     if (!field || !s_now.ready) return;
     uint32_t *px = (uint32_t *)(void *)field;
     s_drawn_w = s_frame_w;
@@ -694,7 +859,7 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
 
     const float distance = Distance();
     const M3dCamera camera = { (float)(s_now.scroll_x + 128), (float)(s_now.scroll_y + kLines / 2), distance, (float)s_scale,
-                               (float)w / 2, (float)h / 2 };
+                               (float)w / 2, (float)h / 2, ViewLevel() };
     const int hud_line = SoeHudCapturedFrom();
     M3dDraw(s_shown, &camera, distance > 0 && s_shown == &s_model, s_back, s_window, s_depth, w, h);
     memset(s_id, kM3dRoom, (size_t)w * (size_t)h);
@@ -702,7 +867,9 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     ReadSprites(hud_line);
     if (s_lightable) FindLights();
     DrawSprites(&camera, w, h);
-    if (s_lightable) LightUp(&camera, w, h), LogLights(number);
+    if (s_lightable && s_world.view != kM3dShape) LightUp(&camera, w, h);
+    if (s_lightable && s_world.view != kM3dArt) MarkLights(&camera, w, h);
+    if (s_lightable) LogLights(number);
     KeepWindows(px, hud_line, w, h);
     Shrink(px, s_scale);
     memcpy(s_after, px, (size_t)s_drawn_w * kLines * 4);

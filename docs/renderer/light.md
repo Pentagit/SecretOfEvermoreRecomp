@@ -10,10 +10,11 @@ The game has no lights, only bright pixels. Each frame the tracker collects them
 
 | Kind | Found by | Id | State |
 |---|---|---|---|
-| Flame | small clusters of tiles that change by 8 or more dots at a time and have fire colours. Across all rooms real flames change 33 dots or more, guards shifting their weight 4 or fewer | the cluster | seen: torches, campfire, candles |
+| Flame | small clusters of tiles that change by 8 or more dots at a time and have fire colours (inside also other bright colours: displays, teleporters). Across all rooms real flames change 33 dots or more, guards shifting their weight 4 or fewer | the cluster | seen: torches, campfire, candles |
 | Liquid | large moving patches and still lava, one light per 3x3 cells | the block | seen: lava |
 | Shot | the projectile pool `$7E6387`, 8 slots of 44 bytes: position, height, sprite | the slot | seen: the Bazooka's shell, 8 px a frame |
 | Spell | the spell slots `$7E3564` (stride `$76`, active `+$14`, position `+$48`/`+$4A`) | the slot | **unproven**: no recording here ever made one |
+| Aura | the Boy's or the Dog's palette, against the one they had while nothing worked on them: what got brighter is the glow's colour | the character | seen: a blue spell. Faint on purpose |
 | Effect | while a spell plays: clusters of bright sprite dots that belong to nobody, matched to the nearest light of the frame before | given on first sight | seen: two spells |
 
 A light is `{ id, kind, x, y, z, vx, vy, vz, r, g, b, radius }` (`M3dLight`), in room pixels and pixels a frame. Colour and
@@ -28,14 +29,21 @@ of it. While a ring menu is open its icons do not count.
 One sample per game pixel, for the finished picture:
 
 1. The depth buffer gives the pixel's place in the room, its neighbours give the surface's direction.
-2. Outdoors one ray goes to the sun (upper left, as the art is drawn). One ray goes to each light in reach.
-3. A ray marches over the room's heights (`M3dWorld.top`, from collision and layers: [world.md](world.md)). How narrowly it clears
+2. Outdoors one ray goes to the sun (upper left, as the art is drawn; its direction is a value in `M3dLighting`, so it can move). One ray goes to each light in reach.
+3. A ray marches over the room's heights (`M3dWorld.top`: [world.md](world.md)); inside, walls have no top. How narrowly it clears
    an edge makes the shadow soft.
 4. Characters are cards facing the light with their sprites' silhouette, so the Boy throws a shadow shaped like the Boy.
 5. Colours are multiplied. Lit black ground also gets a little light added, or a spell at night would light nothing.
 
 It runs on the processor, in bands on up to four threads: it works with every video backend and without a window, so tests see
 the same picture as players.
+
+**Without 3D:** *Depth: None (2D)* draws the game's own flat picture. The heights still exist, so light and shadows are the same.
+
+## Next: what should shine
+
+Asked for by the owner (2026-12-23), open: god rays through the jungle's canopy and through windows, lamps that do not move, a glow
+per spell element where the particles are too small to see, a sun that moves slowly.
 
 ## Next: a shader
 

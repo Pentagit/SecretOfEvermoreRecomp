@@ -15,6 +15,12 @@ enum { kM3dNode = 4, kM3dMaxEmitters = 512 };
  * guard shifts his weight (4). */
 enum { kM3dStill, kM3dStirs, kM3dBurns };
 
+/* What a surface is. */
+enum { kM3dNothing, kM3dFloor, kM3dStairs, kM3dLiquid, kM3dFoliage, kM3dWall, kM3dThing, kM3dVoid, kM3dDecor, kM3dCanopy, kM3dCreature,
+       kM3dGlow, kM3dSurfaces };
+
+enum { kM3dArt, kM3dGrid, kM3dShape };
+
 /* A place in the room whose graphic keeps changing and has the colours of fire or magic. */
 typedef struct M3dEmitter { int id, x0, y0, x1, y1, liquid; } M3dEmitter;   /* room pixels, exclusive */
 
@@ -24,6 +30,9 @@ typedef struct M3dWorld {
     uint16_t *bg1, *bg2, *collision;
     uint8_t *walk;               /* per node: one can stand here, or it is a liquid */
     uint8_t *cover;              /* per node: BG1 draws here */
+    float *level;                /* per node: height of the floor here, or of the floor nearest to it */
+    uint8_t *ground, *over;      /* per node: what BG2 and BG1 are here (kM3dFloor ...) */
+    float tallest;               /* the highest top */
     float *low, *high;           /* per node: height of BG2 and of BG1 */
     float *top;                  /* per 4x4 of the ground (x, z): how high something stands there; what stops a ray */
     uint8_t *moving;             /* per cell: kM3dStirs or more when its graphic changed since the room was entered */
@@ -32,6 +41,7 @@ typedef struct M3dWorld {
     int outdoors;                /* the picture has next to no black in it */
     M3dEmitter emitter[kM3dMaxEmitters];
     int emitters;
+    int view;                    /* kM3dArt, or what each surface is taken for: as lines over the art, or filled */
     int x, y, view_w, view_h;    /* the piece of the room the model covers now */
 } M3dWorld;
 
@@ -41,8 +51,18 @@ int M3dWorldUpdate(M3dWorld *w, int room, const uint8_t *wram, const uint16_t *v
 /* The model of the piece around the screen, painted with this frame's tiles and colours. */
 int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c,
                   int x0, int y0, int x1, int y1);
+/* soe_maps3d_class.c: the floors' heights (after walk); what BG2 is; what BG1 is (after the heights); a class's colour. */
+void M3dLevels(M3dWorld *w);
+void M3dClassify(M3dWorld *w, const uint8_t *liquid, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
+void M3dClassifyCover(M3dWorld *w, const uint8_t *hangs);
+uint32_t M3dSurfaceColour(int surface);
 /* The CGRAM index each layer has at a room pixel. */
 int M3dWorldDot(const uint16_t *vram, uint32_t tiles, uint16_t word, int x, int y);
+/* The floor's height at a map pixel (the row the game says someone stands on). */
+static inline float M3dWorldLevel(const M3dWorld *w, int x, int row)
+{
+    return x < 0 || row < 0 || x >= w->w || row >= w->h || !w->level ? 0 : w->level[(row / kM3dNode) * w->nodes_w + x / kM3dNode];
+}
 /* The height of something standing at ground point (x, z); 0 on open ground and outside the room. */
 static inline float M3dWorldTop(const M3dWorld *w, float x, float z)
 {

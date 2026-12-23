@@ -9,7 +9,7 @@
 
 enum { kM3dMaxLights = 24, kM3dMaxCasters = 48 };
 
-typedef enum { kLightFlame, kLightLiquid, kLightShot, kLightSpell, kLightEffect } M3dLightKind;
+typedef enum { kLightFlame, kLightLiquid, kLightShot, kLightSpell, kLightEffect, kLightAura } M3dLightKind;
 
 /* One light, in world pixels; velocity in pixels a frame. The same light keeps its id for as long as it burns. */
 typedef struct M3dLight {
@@ -30,6 +30,7 @@ enum { kM3dRoom = 0, kM3dUnlit = 255 };      /* 1..254: caster id */
 typedef struct M3dLighting {
     float ambient;               /* without any light */
     float sun;                   /* added where the sun reaches; 0: none */
+    float sun_x, sun_y, sun_z;   /* the way to it, a unit vector */
     float power;                 /* of every light */
     float sheen;                 /* what even a black surface gives back; less in a fade */
     const M3dWorld *world;

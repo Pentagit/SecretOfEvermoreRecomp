@@ -82,6 +82,7 @@ add_executable(SecretOfEvermoreSNESRecomp
     src/soe_maps3d_outdoor.c
     src/soe_maps3d_profiles.c
     src/soe_maps3d_world.c
+    src/soe_maps3d_class.c
     src/soe_maps3d_light.c
     src/soe_debug_overlay.c
     src/soe_anim_walk.c
@@ -91,7 +92,7 @@ add_executable(SecretOfEvermoreSNESRecomp
 
 # 3D maps draws every dot itself: worth optimising in the quick build too, which is -O1.
 if(NOT MSVC)
-    set_source_files_properties(src/soe_maps3d.c src/soe_maps3d_scene.c src/soe_maps3d_raster.c src/soe_maps3d_world.c
+    set_source_files_properties(src/soe_maps3d.c src/soe_maps3d_scene.c src/soe_maps3d_raster.c src/soe_maps3d_world.c src/soe_maps3d_class.c
         src/soe_maps3d_light.c PROPERTIES COMPILE_OPTIONS -O2)
 endif()
 
@@ -201,7 +202,7 @@ if(SOE_TEST_ROM)
                      COMMAND bash ${CMAKE_SOURCE_DIR}/tests/replay_recorded.sh
                              $<TARGET_FILE:SecretOfEvermoreSNESRecomp> ${SOE_TEST_ROM} ${replay})
             set_tests_properties(replay_${n}_widescreen PROPERTIES TIMEOUT 1800
-                                 ENVIRONMENT "SOE_WIDESCREEN=1;SNESRECOMP_WS_EXTRA=96;SOE_HUD=1;SOE_HUD_POSITION=top;SOE_HUD_LAYOUT=edges;SOE_DEBUG_OVERLAY=1;SOE_MAPS3D=1")
+                                 ENVIRONMENT "SOE_WIDESCREEN=1;SNESRECOMP_WS_EXTRA=96;SOE_HUD=1;SOE_HUD_POSITION=top;SOE_HUD_LAYOUT=edges;SOE_DEBUG_OVERLAY=1;SOE_MAPS3D=1;SOE_MAPS3D_SCALE=1")
             # The interpreter runs what is not compiled, and everything in the small pack without our C: it has to play
             # the same. The small build itself (SOE_INTERPRETER_ONLY) runs it in every test above.
             if(NOT SOE_INTERPRETER_ONLY)

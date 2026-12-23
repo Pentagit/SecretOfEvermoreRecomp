@@ -89,7 +89,8 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
                 if (!w->moving[cell]) continue;
                 int dot = w->apart ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y);
                 if (!dot) dot = M3dWorldDot(vram, tiles2, w->bg2[cell], x, y);
-                const float s = dot ? M3dShine(cgram[dot], 1) : 0;
+                /* Outdoors only fire: a blue bird is no lamp. Inside a display or a teleporter shines in its own colour. */
+                const float s = dot ? M3dShine(cgram[dot], w->outdoors || e->liquid) : 0;
                 if (s <= 0) continue;
                 const uint16_t c = cgram[dot];
                 n += s, sx += s * (float)x, sy += s * (float)y;
@@ -101,7 +102,7 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
         const int node = ((int)y / kM3dNode) * w->nodes_w + (int)x / kM3dNode;
         const float h = w->cover[node] && !w->apart ? w->high[node] : w->low[node];
         /* A flame hangs in front of its wall; a liquid shines from its surface. */
-        if (e->liquid) M3dLightSeen(0x10000 + e->id, kLightLiquid, x, 5, y, k * r / n / 31, k * g / n / 31, k * b / n / 31, 72);
+        if (e->liquid) M3dLightSeen(0x10000 + e->id, kLightLiquid, x, h + 5, y + h, k * r / n / 31, k * g / n / 31, k * b / n / 31, 72);
         else M3dLightSeen(0x20000 + e->id, kLightFlame, x, h + 6, y + h + 9, k * r / n / 31, k * g / n / 31, k * b / n / 31, 104);
     }
 }
@@ -127,7 +128,7 @@ static Point Place(const M3dCamera *c, float sx, float sy, float depth)
 {
     const float full = c->distance > 0 ? c->distance : 4096.0f, toward = full - depth;
     const float s = c->distance > 0 ? c->scale * c->distance / depth : c->scale;
-    const float q = c->z + (sy - c->half_h) / s, sum = toward + c->z;     /* z - y, z + y */
+    const float q = c->z + (sy - c->half_h) / s, sum = toward + c->z + 2 * c->level;     /* z - y, z + y */
     return (Point){ c->x + (sx - c->half_w) / s, (sum - q) / 2, (sum + q) / 2 };
 }
 
@@ -140,7 +141,7 @@ static float Clear(const M3dWorld *w, Point p, float dx, float dy, float dz, flo
     const float step = kStep / flat;
     for (float t = step; t < far; t += step) {
         const float y = p.y + dy * t;
-        if (y > 80) break;                    /* nothing in a room is higher */
+        if (dy > 0 && y > w->tallest && w->outdoors) break;
         const float over = y - M3dWorldTop(w, p.x + dx * t, p.z + dz * t);
         if (over < -1) return 0;
         const float o = (over + 1) * kSofter / t;
@@ -198,8 +199,7 @@ static void Rays(int band, int bands, void *data)
 {
     Job *j = data;
     const M3dLighting *l = j->l;
-    /* Where the pictures are drawn as lit from: over the left shoulder. */
-    const float sx = -0.45f, sy = 0.78f, sz = 0.435f;
+    const float sx = l->sun_x, sy = l->sun_y, sz = l->sun_z;
     for (int y = j->gh * band / bands; y < j->gh * (band + 1) / bands; y++)
         for (int x = 0; x < j->gw; x++) {
             const int i = y * j->gw + x, n = j->scale;

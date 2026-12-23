@@ -7,7 +7,8 @@ in the colours and shapes of everscript-vscode's map editor (Rooms tab). Package
 
 ## Features and options
 
-One boolean per layer, all on by default; in game the number keys toggle them (key in brackets).
+One boolean per layer, all on by default; in game the number keys toggle them (key in brackets). With Shift held the keys
+belong to [3D debugging](maps3d.md).
 Map layers (collision, grass, specials, objects, triggers) lie on the tiles under the sprites; bodies,
 strikes and labels on top.
 
