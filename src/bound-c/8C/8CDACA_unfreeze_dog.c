@@ -6,7 +6,7 @@
 
 /*
  * Routine Rating & Verification:
- * - Target Routine:   sub_8CDADB ($8CDADB) [RTS]
+ * - Target Routine:   unfreeze_characters ($8CDADB) [RTS]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  22 instructions (54 bytes)
  * - Compiled C ASM:   189 instructions [Calypsi 65816 -O1 --speed]
@@ -24,9 +24,9 @@
 #define ENTITY_SELECT_CHILD_BIT 0x0008u
 
 SOE_BIND(unfreeze_dog, 0x8CDACA, RTS);
-SOE_BIND(sub_8CDADB, 0x8CDADB, RTS);
+SOE_BIND(unfreeze_characters, 0x8CDADB, RTS);
 
-void sub_8CDADB_bind(soe_regs r) {
+void unfreeze_characters_bind(soe_regs r) {
     SOE_AT(0xDADB);
     uint16_t mask = r->a;
     DP16(r, 0x02u) = mask;
@@ -74,5 +74,5 @@ void sub_8CDADB_bind(soe_regs r) {
 void unfreeze_dog_bind(soe_regs r) {
     SOE_AT(0xDACA);
     r->a = ENTITY_SELECT_DOG_BIT;
-    sub_8CDADB_bind(r);
+    unfreeze_characters_bind(r);
 }

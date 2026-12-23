@@ -345,7 +345,7 @@ void soe_call_rts(uint32_t target, soe_regs r);
 #define soe_call_rom(target, r) soe_call_rtl((target), (r))
 
 /* soe_tcs(at, r): the asm's TCS at `at` (24-bit), S = r->a, onto a stack the routine did not enter on: it returns
- * through the frame saved there (sub_8EAD67: a ring menu's exit unwinds to the menu's caller). The recomp's walk moves
+ * through the frame saved there (ring_close: a ring menu's exit unwinds to the menu's caller). The recomp's walk moves
  * S with it and the C goes on, its pulls, calls and RTL on that stack. A C function cannot move its own stack: in the
  * ROM build the ROM bytes from the TCS on finish the routine, with the record's registers (tools/c-to-rom/runtime.s),
  * so the C after it is the recomp's only. */

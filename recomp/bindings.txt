@@ -66,7 +66,7 @@ joypad_acknowledge_or_clear_buttons
 joypad_button_typematic_repeat
 oam_finalize_and_blank_unused bound=11920  # 2026-12-06: measure mode saw 2898 clocks; the exact replay 01 ran 7944 (PAST ITS BOUND at 4400): x1.5
 face_cardinal bound=480  # loops: twice the longest path measured on 01 and 02 (SOE_HLE_MEASURE, 2026-12-05)
-sub_8C82DC
+play_sound
 apu_send_sfx_command
 font_shift_left_5
 font_shift_left_6
@@ -183,9 +183,9 @@ script_op_6e_walk_to_tile_direct
 sub_8CDA69
 script_face_target_or_jitter
 unfreeze_dog
-sub_8CDADB
+unfreeze_characters
 freeze_boy_and_dog
-sub_8CDB31
+freeze_characters
 script_op_a2_spawn_at bound=720  # 2026-12-07: longest 454 clocks on 01+02 (SOE_HLE_MEASURE, the whole C stretch between calls, I/O included), x1.5; was parked
 script_op_c2_spawn_spawner
 script_op_ba_spawn
@@ -201,7 +201,7 @@ sub_8DB481 bound=1125  # 2026-12-08: the checksum loop entered at $B481, SOE_DB_
 init_equipment_screen_slots bound=8080  # 2026-12-08: longest 5334 clocks on 01+02 (SOE_HLE_MEASURE), x1.5; was parked (DB gate, never measured)
 sub_8E9AC3 bound=7360  # 2026-12-08: longest 4882 clocks on 01+02, alone (SOE_HLE_MEASURE), x1.5; was parked (DB gate, never measured)
 sub_8E9B16 bound=720  # measured 2026-12-06: longest 452 clocks over 4 C runs (SOE_HLE_MEASURE, replays 01+02), x1.5
-sub_8EAD67
+ring_close
 mode7_flight_sprite_render
 field_screen_ppu_layers_and_hud_vram_init
 boy_load_weapon
@@ -328,3 +328,19 @@ camera_viewport_overworld_scroll_and_clamp bound=4430  # 2026-12-08: the field c
 companion_waypoint_prune_and_steer bound=9900  # 2026-12-08: the follower's waypoint prune and octant steer (tails through the ROM); longest 6594 clocks on 01 (SOE_HLE_MEASURE), x1.5
 companion_dog_ingredient_dig_find_trigger bound=1910  # 2026-12-08: the Dog's roam target (RNG through the ROM hook); longest 1270 clocks on 01 (SOE_HLE_MEASURE), x1.5
 field_cutscene_dialogue_sound_cleanup bound=1360  # 2026-12-08: the field HUD's frame step (blanking and the gauges through the ROM); longest 906 clocks on 01 (SOE_HLE_MEASURE), x1.5
+particle_emitter_check_priority_and_enqueue bound=10000
+entity_child_reposition bound=20000
+field_ambient_animation_and_screen_effects_tick bound=45000
+# effect_sprite_draw bound=20000  # parked: differs at key 4380 on 01 (key 17940 on 02)
+room_tilemap_bg1_h_scroll_matrix_stream
+# dialogue_queue_tick bound=10000  # parked: aborts inside HleFieldTick_body_M0X0 on 02 (tail outside scheduler)
+script_thread_wake_timer bound=10000
+# raster_irq_timer_poll_countdown bound=10000  # parked: differs at key 1500 on 01 (key 420 on 02), tail to $90A429
+camera_frustum_cull_test
+hblank_scanline_window_bounds_type_a
+multiply_angle_components_8bit
+# combat_player_charge_attack_gauge_tick bound=20000  # parked: differs at key 360 on 01/02, tail to $8F9471
+spell_projectile_boundary_reflection_physics bound=20000
+hdma_vertical_scanline_table_interpolate bound=40000
+entity_set_flag_0800_target_lock bound=20000
+map_palette_change_and_cgram_reload_enqueue bound=50000

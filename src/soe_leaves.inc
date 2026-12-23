@@ -60,7 +60,7 @@
     X(LEAF_JOYPAD_BUTTON_TYPEMATIC_REPEAT, joypad_button_typematic_repeat, 0x8838, 0x883A, true, false, false, false, false, 0, 1360) \
     X(LEAF_OAM_FINALIZE_AND_BLANK_UNUSED, oam_finalize_and_blank_unused, 0x8FEE, 0x8FEF, true, false, false, false, false, 0, 11920) \
     X(LEAF_FACE_CARDINAL, face_cardinal, 0xAE78, 0xAE7A, true, false, false, false, false, 0, 480) \
-    X(LEAF_SUB_8C82DC, sub_8C82DC, 0x82DC, 0x82DE, true, false, false, false, false, 0, 560) \
+    X(LEAF_PLAY_SOUND, play_sound, 0x82DC, 0x82DE, true, false, false, false, false, 0, 560) \
     X(LEAF_APU_SEND_SFX_COMMAND, apu_send_sfx_command, 0x831D, 0x8320, true, false, false, false, false, 0, 320) \
     X(LEAF_FONT_SHIFT_LEFT_5, font_shift_left_5, 0x9D46, 0x9D47, false, false, false, false, false, 0, 480) \
     X(LEAF_FONT_SHIFT_LEFT_6, font_shift_left_6, 0x9D4C, 0x9D4D, false, false, false, false, false, 0, 560) \
@@ -173,9 +173,9 @@
     X(LEAF_SUB_8CDA69, sub_8CDA69, 0xDA69, 0xDA6D, false, false, false, true, false, 0, 2400) \
     X(LEAF_SCRIPT_FACE_TARGET_OR_JITTER, script_face_target_or_jitter, 0xDAA6, 0xDAA8, false, false, false, true, false, 0, 1120) \
     X(LEAF_UNFREEZE_DOG, unfreeze_dog, 0xDACA, 0xDACD, false, false, false, true, false, 0, 1920) \
-    X(LEAF_SUB_8CDADB, sub_8CDADB, 0xDADB, 0xDADD, false, false, false, true, false, 0, 1760) \
+    X(LEAF_UNFREEZE_CHARACTERS, unfreeze_characters, 0xDADB, 0xDADD, false, false, false, true, false, 0, 1760) \
     X(LEAF_FREEZE_BOY_AND_DOG, freeze_boy_and_dog, 0xDB25, 0xDB28, false, false, false, true, false, 0, 2160) \
-    X(LEAF_SUB_8CDB31, sub_8CDB31, 0xDB31, 0xDB34, false, false, false, true, false, 0, 2000) \
+    X(LEAF_FREEZE_CHARACTERS, freeze_characters, 0xDB31, 0xDB34, false, false, false, true, false, 0, 2000) \
     X(LEAF_SCRIPT_OP_A2_SPAWN_AT, script_op_a2_spawn_at, 0xDC9A, 0xDC9C, false, false, false, false, false, 0, 720) \
     X(LEAF_SCRIPT_OP_C2_SPAWN_SPAWNER, script_op_c2_spawn_spawner, 0xDCC3, 0xDCC5, false, false, false, false, false, 0, 2800) \
     X(LEAF_SCRIPT_OP_BA_SPAWN, script_op_ba_spawn, 0xDCD9, 0xDCDB, false, false, false, false, false, 0, 2720) \
@@ -191,7 +191,7 @@
     X(LEAF_INIT_EQUIPMENT_SCREEN_SLOTS, init_equipment_screen_slots, 0x9A86, 0x9A89, true, false, false, false, false, 0, 8080) \
     X(LEAF_SUB_8E9AC3, sub_8E9AC3, 0x9AC3, 0x9AC7, true, false, false, false, false, 0, 7360) \
     X(LEAF_SUB_8E9B16, sub_8E9B16, 0x9B16, 0x9B1A, true, false, false, false, false, 0, 720) \
-    X(LEAF_SUB_8EAD67, sub_8EAD67, 0xAD67, 0xAD6A, true, false, false, false, false, 0, 2480) \
+    X(LEAF_RING_CLOSE, ring_close, 0xAD67, 0xAD6A, true, false, false, false, false, 0, 2480) \
     X(LEAF_MODE7_FLIGHT_SPRITE_RENDER, mode7_flight_sprite_render, 0xB520, 0xB523, true, false, false, false, true, 0, 2160) \
     X(LEAF_FIELD_SCREEN_PPU_LAYERS_AND_HUD_VRAM_INIT, field_screen_ppu_layers_and_hud_vram_init, 0xE08B, 0xE08E, true, false, false, false, true, 0, 2800) \
     X(LEAF_BOY_LOAD_WEAPON, boy_load_weapon, 0x81C9, 0x81CC, true, false, false, true, false, 0, 4800) \
@@ -316,7 +316,19 @@
     X(LEAF_CAMERA_VIEWPORT_OVERWORLD_SCROLL_AND_CLAMP, camera_viewport_overworld_scroll_and_clamp, 0x9E93, 0x9E94, true, false, false, false, false, 0, 4430) \
     X(LEAF_COMPANION_WAYPOINT_PRUNE_AND_STEER, companion_waypoint_prune_and_steer, 0x9C24, 0x9C26, true, false, false, true, false, 0, 9900) \
     X(LEAF_COMPANION_DOG_INGREDIENT_DIG_FIND_TRIGGER, companion_dog_ingredient_dig_find_trigger, 0xDCD0, 0xDCD3, true, false, false, true, false, 0, 1910) \
-    X(LEAF_FIELD_CUTSCENE_DIALOGUE_SOUND_CLEANUP, field_cutscene_dialogue_sound_cleanup, 0x89A3, 0x89A4, true, false, false, true, false, 0, 1360)
+    X(LEAF_FIELD_CUTSCENE_DIALOGUE_SOUND_CLEANUP, field_cutscene_dialogue_sound_cleanup, 0x89A3, 0x89A4, true, false, false, true, false, 0, 1360) \
+    X(LEAF_PARTICLE_EMITTER_CHECK_PRIORITY_AND_ENQUEUE, particle_emitter_check_priority_and_enqueue, 0xA774, 0xA776, true, false, false, true, false, 0, 10000) \
+    X(LEAF_ENTITY_CHILD_REPOSITION, entity_child_reposition, 0xA7D3, 0xA7D5, true, false, false, true, false, 0, 20000) \
+    X(LEAF_FIELD_AMBIENT_ANIMATION_AND_SCREEN_EFFECTS_TICK, field_ambient_animation_and_screen_effects_tick, 0x9535, 0x9539, true, false, false, false, true, 0, 45000) \
+    X(LEAF_ROOM_TILEMAP_BG1_H_SCROLL_MATRIX_STREAM, room_tilemap_bg1_h_scroll_matrix_stream, 0x9BA7, 0x9BA9, false, false, false, false, true, 0, 3200) \
+    X(LEAF_SCRIPT_THREAD_WAKE_TIMER, script_thread_wake_timer, 0xD037, 0xD03A, false, false, false, true, false, 0, 10000) \
+    X(LEAF_CAMERA_FRUSTUM_CULL_TEST, camera_frustum_cull_test, 0x9545, 0x9547, true, false, false, false, false, 0, 1120) \
+    X(LEAF_HBLANK_SCANLINE_WINDOW_BOUNDS_TYPE_A, hblank_scanline_window_bounds_type_a, 0x9B75, 0x9B78, false, false, false, false, true, 0, 4080) \
+    X(LEAF_MULTIPLY_ANGLE_COMPONENTS_8BIT, multiply_angle_components_8bit, 0xACF5, 0xACF7, true, false, false, false, true, 0, 2000) \
+    X(LEAF_SPELL_PROJECTILE_BOUNDARY_REFLECTION_PHYSICS, spell_projectile_boundary_reflection_physics, 0xC0BA, 0xC0BB, false, false, false, false, false, 0, 20000) \
+    X(LEAF_HDMA_VERTICAL_SCANLINE_TABLE_INTERPOLATE, hdma_vertical_scanline_table_interpolate, 0xC3A4, 0xC3A7, false, false, false, true, false, 0, 40000) \
+    X(LEAF_ENTITY_SET_FLAG_0800_TARGET_LOCK, entity_set_flag_0800_target_lock, 0x9C15, 0x9C17, true, false, false, true, false, 0, 20000) \
+    X(LEAF_MAP_PALETTE_CHANGE_AND_CGRAM_RELOAD_ENQUEUE, map_palette_change_and_cgram_reload_enqueue, 0xD481, 0xD484, false, false, false, true, true, 0, 50000)
 /* Rows whose C declares SOE_DB_GATE(name): admitted under a DB outside $7E/$7F when name_db_gate says so. */
 #define SOE_DB_GATES(X) \
     X(LEAF_SRAM_COMPUTE_CHECKSUM, sram_compute_checksum) \

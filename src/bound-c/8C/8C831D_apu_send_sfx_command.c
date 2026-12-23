@@ -6,7 +6,7 @@
 
 /*
  * Routine Rating & Verification:
- * - Target Routine:   sub_8C82DC ($8C82DC) [RTL]
+ * - Target Routine:   play_sound ($8C82DC) [RTL]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  7 instructions (18 bytes)
  * - Compiled C ASM:   26 instructions [Calypsi 65816 -O1 --speed]
@@ -18,7 +18,7 @@
 #include "soe.h"
 
 SOE_BIND(apu_send_sfx_command, 0x8C831D, RTL);
-SOE_BIND(sub_8C82DC, 0x8C82DC, RTL);
+SOE_BIND(play_sound, 0x8C82DC, RTL);
 
 void apu_send_sfx_command_bind(soe_regs r) {
     r->y = ABS16(r, 0x0E4Fu);
@@ -27,7 +27,7 @@ void apu_send_sfx_command_bind(soe_regs r) {
     soe_call_rtl(0x8C81FDu, r);
 }
 
-void sub_8C82DC_bind(soe_regs r) {
+void play_sound_bind(soe_regs r) {
     r->p &= (uint8_t)~(SOE_M | SOE_X);
     ABS16(r, 0x0E4Fu) = r->a;
     apu_send_sfx_command_bind(r);

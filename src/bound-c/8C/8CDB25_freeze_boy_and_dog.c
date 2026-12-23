@@ -8,7 +8,7 @@
 
 /*
  * Routine Rating & Verification:
- * - Target Routine:   sub_8CDB31 ($8CDB31) [RTS]
+ * - Target Routine:   freeze_characters ($8CDB31) [RTS]
  * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
  * - Initial ROM ASM:  25 instructions (54 bytes)
  * - Compiled C ASM:   226 instructions [Calypsi 65816 -O1 --speed]
@@ -19,7 +19,7 @@
  */
 #include "soe.h"
 
-SOE_BIND(sub_8CDB31, 0x8CDB31, RTS)
+SOE_BIND(freeze_characters, 0x8CDB31, RTS)
 {
     SOE_AT(0xDB31);
     if ((r->a & 0x0008) == 0) r->p |= SOE_Z; else r->p &= ~SOE_Z;
@@ -64,5 +64,5 @@ SOE_BIND(freeze_boy_and_dog, 0x8CDB25, RTS)
 {
     SOE_AT(0xDB25);
     r->a = 0x0003;
-    sub_8CDB31_bind(r);
+    freeze_characters_bind(r);
 }

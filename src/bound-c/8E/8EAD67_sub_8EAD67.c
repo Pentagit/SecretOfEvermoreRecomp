@@ -1,5 +1,5 @@
 /*
- * $8E:AD67 sub_8EAD67 (knowledge/routines/sub_8EAD67.md), RTL.
+ * $8E:AD67 ring_close (knowledge/routines/ring_close.md), RTL.
  *
  * Ring menu exit restoration and window closure routine:
  * - Clears submenu state $034B.
@@ -19,7 +19,7 @@
 
 /*
  * Routine Rating & Verification:
- * - Target Routine:   sub_8EAD67 ($8EAD67) [RTL]
+ * - Target Routine:   ring_close ($8EAD67) [RTL]
  * - Test Method:      none: G1 cannot run it (no entry state (the no-input reference never closes a ring menu))
  * - Initial ROM ASM:  31 instructions (85 bytes)
  * - Compiled C ASM:   183 instructions [Calypsi 65816 -O1 --speed]
@@ -31,7 +31,7 @@
 #include "soe.h"
 #include "soe_ram.h"
 
-SOE_BIND(sub_8EAD67, 0x8EAD67, RTL)
+SOE_BIND(ring_close, 0x8EAD67, RTL)
 {
     SOE_AT(0xAD67);
     RAM16(0x034B) = 0;

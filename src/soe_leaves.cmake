@@ -296,7 +296,19 @@ set(SOE_GENERIC_C
     8F/8FA97D_elevation_manhattan_distance_eval.c
     8F/8FA963_elevation_vector_shear_step.c
     8F/8FDCD0_companion_dog_ingredient_dig_find_trigger.c
-    8F/8F89A3_field_cutscene_dialogue_sound_cleanup.c)
+    8F/8F89A3_field_cutscene_dialogue_sound_cleanup.c
+    8F/8FA774_particle_emitter_check_priority_and_enqueue.c
+    8F/8FA7D3_entity_child_reposition.c
+    8F/8F9535_field_ambient_animation_and_screen_effects_tick.c
+    90/909BA7_room_tilemap_bg1_h_scroll_matrix_stream.c
+    8C/8CD037_script_thread_wake_timer.c
+    90/909545_camera_frustum_cull_test.c
+    90/909B75_hblank_scanline_window_bounds_type_a.c
+    80/80ACF5_multiply_angle_components_8bit.c
+    91/91C0BA_spell_projectile_boundary_reflection_physics.c
+    91/91C3A4_hdma_vertical_scanline_table_interpolate.c
+    8F/8F9C15_entity_set_flag_0800_target_lock.c
+    90/90D481_map_palette_change_and_cgram_reload_enqueue.c)
 set(SOE_REFERENCE_C
     80/8080AE78_face_cardinal.c
     80/808507_enable_nmi_auto_joypad.c
@@ -318,6 +330,7 @@ set(SOE_REFERENCE_C
     80/80960A_oam_depth_sorted_sprite_insert_node.c
     80/809685_init_entity_pool.c
     80/8096BB_update_entity_physics.c
+    80/80ACF5_multiply_angle_components_8bit.c
     80/80AEAC_math_vector_2d_angle_and_distance_calc.c
     80/80B149_strcpy_24bit_pointers.c
     80/80B21F_format_32bit_integer_to_decimal_ascii.c
@@ -341,6 +354,7 @@ set(SOE_REFERENCE_C
     8C/8CAFEB_dialogue_window_arrow_cursor_draw.c
     8C/8CAFFC_mode7_tilemap_row_dma_stream.c
     8C/8CB5A4_dialogue_window_glyph_vram_buffer_alloc.c
+    8C/8CC436_dialogue_queue_tick.c
     8C/8CC543_cutscene_pause_activate.c
     8C/8CC6CB_field_transient_effects_and_particles_oam_render.c
     8C/8CCCF5_dialogue_window.c
@@ -350,6 +364,7 @@ set(SOE_REFERENCE_C
     8C/8CCEE9_script_stop_all_threads.c
     8C/8CCF18_script_allocate_slot.c
     8C/8CCFF4_wram_word_or_mask_at_x_plus_9.c
+    8C/8CD037_script_thread_wake_timer.c
     8C/8CD20F_script_op_a8_sleep.c
     8C/8CD217_script_op_a7_sleep.c
     8C/8CD224_sub_8CD224.c
@@ -423,6 +438,8 @@ set(SOE_REFERENCE_C
     8F/8F8710_field_hud_weapon_stamina_gauge_vram_dma_upload.c
     8F/8F89A3_field_cutscene_dialogue_sound_cleanup.c
     8F/8F9210_equipment_weapon_equip_and_buff_sync.c
+    8F/8F946B_combat_player_charge_attack_gauge_tick.c
+    8F/8F9535_field_ambient_animation_and_screen_effects_tick.c
     8F/8F9877_multipart_child_get_or_create_primary.c
     8F/8F98A4_multipart_child_create_with_flag_1000.c
     8F/8F98B5_multipart_child_get_or_create_secondary.c
@@ -431,6 +448,7 @@ set(SOE_REFERENCE_C
     8F/8F9937_companion_waypoint_anchor_init.c
     8F/8F9967_companion_breadcrumb_advance_step.c
     8F/8F9AC6_companion_follow_step_task.c
+    8F/8F9C15_entity_set_flag_0800_target_lock.c
     8F/8F9C24_companion_waypoint_prune_and_steer.c
     8F/8F9D1A_sub_8F9D1A.c
     8F/8F9D73_sub_8F9D73.c
@@ -445,8 +463,10 @@ set(SOE_REFERENCE_C
     8F/8F9F05_companion_metatile_raycast_line_stepper.c
     8F/8FA47F_map_tile_collision_probe.c
     8F/8FA723_companion_waypoint_history_poll.c
+    8F/8FA774_particle_emitter_check_priority_and_enqueue.c
     8F/8FA78A_particle_emitter_bind_entity_coordinates.c
     8F/8FA7AA_waypoint_set_target_coordinates.c
+    8F/8FA7D3_entity_child_reposition.c
     8F/8FA8E2_entity_release_waypoint_node_and_signal.c
     8F/8FA914_update_entity_plane.c
     8F/8FA933_spawn_eval_tile_plane_elevation.c
@@ -549,6 +569,7 @@ set(SOE_REFERENCE_C
     90/90934B_vram_stream_16x16_tile_column_batch.c
     90/909379_calc_visible_tilemap_bounds_from_scroll.c
     90/9093AA_room_tilemap_camera_scroll_seam_update.c
+    90/909545_camera_frustum_cull_test.c
     90/909561_entity_screen_tile_projection.c
     90/909815_tile_property_at_pixel_xy.c
     90/9098A5_screen_shake_jitter.c
@@ -558,12 +579,15 @@ set(SOE_REFERENCE_C
     90/909A81_screen_shake_init_light_profile.c
     90/909A98_screen_shake_sync_window_coordinates.c
     90/909B3B_screen_shake_init_medium_profile.c
+    90/909B75_hblank_scanline_window_bounds_type_a.c
+    90/909BA7_room_tilemap_bg1_h_scroll_matrix_stream.c
     90/909DE8_eval_tile_collision.c
     90/909E93_camera_viewport_overworld_scroll_and_clamp.c
     90/909FC9_camera_deadzone_window_filter.c
     90/90A0B2_room_canopy_terrain_tilemap_row_stride_index.c
     90/90A1B4_map_anim_tile_channel_tick_and_vram_stream.c
     90/90A320_tile_anim_init.c
+    90/90A41C_raster_irq_timer_poll_countdown.c
     90/90A4A6_hud_minimap_vram_blit.c
     90/90A5D0_minimap_cell_stride_and_palette_calc.c
     90/90A650_minimap_poi_blip_project.c
@@ -583,6 +607,7 @@ set(SOE_REFERENCE_C
     90/90D31E_sub_90D31E.c
     90/90D342_sub_90D342.c
     90/90D34C_memory_block_copy_indirect_words.c
+    90/90D481_map_palette_change_and_cgram_reload_enqueue.c
     90/90D50F_palette_cycle_setup.c
     90/90D55F_palette_family_reload_queue_process.c
     90/90D58C_cgram_animated_palette_timer_tick_and_step.c
@@ -592,6 +617,7 @@ set(SOE_REFERENCE_C
     90/90D6E3_projectile_cluster_set_rate_negative_16.c
     90/90D6EB_projectile_cluster_inc_decay_timer_if_even.c
     90/90D732_projectile_particle_frame_tick_or_expire.c
+    90/90D749_effect_sprite_draw.c
     90/90D7CB_alchemy_projectile_slot_array_clear.c
     90/90DB9E_entity_shadow_oam_sprite_render.c
     90/90DC21_projectile_entity_slot_link_init.c
@@ -603,6 +629,8 @@ set(SOE_REFERENCE_C
     91/919795_alchemy_all_slots_clear.c
     91/9198EE_alchemy_all_slots_frame_tick.c
     91/91BB95_entities_active_list_dirty_refresh.c
+    91/91C0BA_spell_projectile_boundary_reflection_physics.c
+    91/91C3A4_hdma_vertical_scanline_table_interpolate.c
     91/91CB9A_render_alchemy_particle_spray_to_oam.c
     91/91CBB1_spell_projectile_polar_to_cartesian_trajectory_calc.c
     91/91CC15_alchemy_inventory_slots_clear.c)

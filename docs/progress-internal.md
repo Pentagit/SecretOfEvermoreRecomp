@@ -398,6 +398,30 @@ The 12 that never do:
 | longer than a frame between calls | `window_tilemap_buffer_init` (407,660 clocks of DMA loop before its first call) |
 | never entered on any replay | `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3` (once on `04-complete-run`, which leaves the route) |
 
+### Field effects, particles, camera cull, tilemap scroll and HDMA (2026-12-23): 329 generic rows
+
+everscript-vscode 0.611.0. Twelve new generic rows bound (`recomp/bindings.txt`), with four parked for later
+(`effect_sprite_draw`, `dialogue_queue_tick`, `raster_irq_timer_poll_countdown`, `combat_player_charge_attack_gauge_tick`).
+Renamed four existing bindings to match the knowledge base (`play_sound`, `unfreeze_characters`, `freeze_characters`, `ring_close`).
+
+| Row | Entry | Bound | Mutation (01, else 02) |
+|---|---|---:|---|
+| `particle_emitter_check_priority_and_enqueue` | `$8F:A774` | 10,000 | caught at key 420 (6,181 runs in C on 01; 21,987 on 02) |
+| `entity_child_reposition` | `$8F:A7D3` | 20,000 | caught at key 420 (4,046 runs in C on 01; 5,239 on 02) |
+| `field_ambient_animation_and_screen_effects_tick` | `$8F:9535` | 45,000 | caught at key 2760 on 01 (6,846 runs; key 17580 on 02, 21,140 runs) |
+| `room_tilemap_bg1_h_scroll_matrix_stream` | `$90:9BA7` | 3,200 | not on 01; caught at key 900 on 02 (207 runs in C) |
+| `hblank_scanline_window_bounds_type_a` | `$90:9B75` | 4,080 | not on 01; caught at key 840 on 02 (5,604 runs in C) |
+| `multiply_angle_components_8bit` | `$80:ACF5` | 2,000 | not on 01; caught at key 19740 on 02 (1,957 runs in C) |
+| `script_thread_wake_timer` | `$8C:D037` | 10,000 | not caught (3,311 runs in C on 01; 9,186 on 02) |
+| `camera_frustum_cull_test` | `$90:9545` | 1,120 | not on 01; not caught on 02 (5,552 runs in C) |
+| `map_palette_change_and_cgram_reload_enqueue` | `$90:D481` | 50,000 | not caught (1,396 runs in C on 01; 17,952 on 02) |
+| `spell_projectile_boundary_reflection_physics` | `$91:C0BA` | 20,000 | C never ran on 01 or 02 |
+| `hdma_vertical_scanline_table_interpolate` | `$91:C3A4` | 40,000 | C never ran on 01 or 02 |
+| `entity_set_flag_0800_target_lock` | `$8F:9C15` | 20,000 | C never ran on 01 or 02 |
+
+All 15 ctest targets pass (replays 01 and 02 in sync, plain and widescreen, plus interpreted). Shares: C 65.09 % / native
+99.85 % on 01 (126.8 M instructions); C 62.80 % / native 99.83 % on 02 (351.0 M instructions).
+
 ### The follower, the camera, the projectiles, the HUD (2026-12-09): 317 rows
 
 everscript-vscode 0.548.0. Ten rows (longest stretch on 01 by `SOE_HLE_MEASURE`, bound x1.5):

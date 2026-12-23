@@ -21,6 +21,7 @@
     X(0x80960A, HleOamInsertNode) \
     X(0x809685, HleInitEntityPool) \
     X(0x8096BB, HleLeaf_update_entity_physics) \
+    X(0x80ACF5, HleLeaf_multiply_angle_components_8bit) \
     X(0x80AE78, HleLeaf_face_cardinal) \
     X(0x80AEAC, HleLeaf_math_vector_2d_angle_and_distance_calc) \
     X(0x80B149, HleLeaf_strcpy_24bit_pointers) \
@@ -33,7 +34,7 @@
     X(0x8C8195, HleLeaf_spc700_stream_advance_bank_pointer) \
     X(0x8C81D4, HleLeaf_apu_wait_ready_timeout) \
     X(0x8C81FD, HleLeaf_apu_command_handshake) \
-    X(0x8C82DC, HleLeaf_sub_8C82DC) \
+    X(0x8C82DC, HleLeaf_play_sound) \
     X(0x8C831D, HleLeaf_apu_send_sfx_command) \
     X(0x8C8619, HleLeaf_audio_music_fade_step) \
     X(0x8C9D41, HleLeaf_font_shift_left_4) \
@@ -57,6 +58,7 @@
     X(0x8CCEE9, HleLeaf_script_stop_all_threads) \
     X(0x8CCF18, HleLeaf_script_allocate_slot) \
     X(0x8CCFF4, HleLeaf_wram_word_or_mask_at_x_plus_9) \
+    X(0x8CD037, HleLeaf_script_thread_wake_timer) \
     X(0x8CD20F, HleLeaf_script_op_a8_sleep) \
     X(0x8CD217, HleLeaf_script_op_a7_sleep) \
     X(0x8CD224, HleLeaf_sub_8CD224) \
@@ -91,9 +93,9 @@
     X(0x8CDA69, HleLeaf_sub_8CDA69) \
     X(0x8CDAA6, HleLeaf_script_face_target_or_jitter) \
     X(0x8CDACA, HleLeaf_unfreeze_dog) \
-    X(0x8CDADB, HleLeaf_sub_8CDADB) \
+    X(0x8CDADB, HleLeaf_unfreeze_characters) \
     X(0x8CDB25, HleLeaf_freeze_boy_and_dog) \
-    X(0x8CDB31, HleLeaf_sub_8CDB31) \
+    X(0x8CDB31, HleLeaf_freeze_characters) \
     X(0x8CDB67, HleLeaf_script_op_freeze_entity) \
     X(0x8CDC10, HleLeaf_script_op_27_fade_out) \
     X(0x8CDC74, HleLeaf_script_op_59_music_fade_out) \
@@ -132,7 +134,7 @@
     X(0x8E9A86, HleLeaf_init_equipment_screen_slots) \
     X(0x8E9AC3, HleLeaf_sub_8E9AC3) \
     X(0x8E9B16, HleLeaf_sub_8E9B16) \
-    X(0x8EAD67, HleLeaf_sub_8EAD67) \
+    X(0x8EAD67, HleLeaf_ring_close) \
     X(0x8EB520, HleLeaf_mode7_flight_sprite_render) \
     X(0x8EE08B, HleLeaf_field_screen_ppu_layers_and_hud_vram_init) \
     X(0x8EE41E, HleFieldTick) \
@@ -145,6 +147,7 @@
     X(0x8F8710, HleLeaf_field_hud_weapon_stamina_gauge_vram_dma_upload) \
     X(0x8F89A3, HleLeaf_field_cutscene_dialogue_sound_cleanup) \
     X(0x8F9210, HleLeaf_equipment_weapon_equip_and_buff_sync) \
+    X(0x8F9535, HleLeaf_field_ambient_animation_and_screen_effects_tick) \
     X(0x8F9821, HleSpareTime) \
     X(0x8F9877, HleLeaf_multipart_child_get_or_create_primary) \
     X(0x8F98A4, HleLeaf_multipart_child_create_with_flag_1000) \
@@ -154,6 +157,7 @@
     X(0x8F9937, HleLeaf_companion_waypoint_anchor_init) \
     X(0x8F9967, HleLeaf_companion_breadcrumb_advance_step) \
     X(0x8F9AC6, HleLeaf_companion_follow_step_task) \
+    X(0x8F9C15, HleLeaf_entity_set_flag_0800_target_lock) \
     X(0x8F9C24, HleLeaf_companion_waypoint_prune_and_steer) \
     X(0x8F9D1A, HleLeaf_sub_8F9D1A) \
     X(0x8F9D73, HleLeaf_sub_8F9D73) \
@@ -173,8 +177,10 @@
     X(0x8FA476, HleLeaf_sub_8FA476) \
     X(0x8FA47F, HleLeaf_sub_8FA47F) \
     X(0x8FA723, HleCompanionWaypointHistoryPoll) \
+    X(0x8FA774, HleLeaf_particle_emitter_check_priority_and_enqueue) \
     X(0x8FA78A, HleLeaf_particle_emitter_bind_entity_coordinates) \
     X(0x8FA7AA, HleLeaf_waypoint_set_target_coordinates) \
+    X(0x8FA7D3, HleLeaf_entity_child_reposition) \
     X(0x8FA8C0, HleLeaf_sub_8FA8C0) \
     X(0x8FA8E2, HleLeaf_entity_release_waypoint_node_and_signal) \
     X(0x8FA914, HleUpdateEntityPlane) \
@@ -285,6 +291,7 @@
     X(0x90934B, HleLeaf_vram_stream_16x16_tile_column_batch) \
     X(0x909379, HleLeaf_calc_visible_tilemap_bounds_from_scroll) \
     X(0x9093AA, HleLeaf_room_tilemap_camera_scroll_seam_update) \
+    X(0x909545, HleLeaf_camera_frustum_cull_test) \
     X(0x909561, HleLeaf_entity_screen_tile_projection) \
     X(0x909815, HleLeaf_tile_property_at_pixel_xy) \
     X(0x9098A5, HleLeaf_screen_shake_jitter) \
@@ -297,6 +304,8 @@
     X(0x909A81, HleLeaf_screen_shake_init_light_profile) \
     X(0x909A98, HleLeaf_screen_shake_sync_window_coordinates) \
     X(0x909B3B, HleLeaf_screen_shake_init_medium_profile) \
+    X(0x909B75, HleLeaf_hblank_scanline_window_bounds_type_a) \
+    X(0x909BA7, HleLeaf_room_tilemap_bg1_h_scroll_matrix_stream) \
     X(0x909DE8, HleEvalTileCollision) \
     X(0x909E93, HleLeaf_camera_viewport_overworld_scroll_and_clamp) \
     X(0x909FC9, HleLeaf_camera_deadzone_window_filter) \
@@ -322,6 +331,7 @@
     X(0x90D31E, HleLeaf_sub_90D31E) \
     X(0x90D342, HleLeaf_sub_90D342) \
     X(0x90D34C, HleLeaf_memory_block_copy_indirect_words) \
+    X(0x90D481, HleLeaf_map_palette_change_and_cgram_reload_enqueue) \
     X(0x90D50F, HleLeaf_palette_cycle_setup) \
     X(0x90D55F, HleLeaf_palette_family_reload_queue_process) \
     X(0x90D58C, HleLeaf_cgram_animated_palette_timer_tick_and_step) \
@@ -343,6 +353,8 @@
     X(0x919795, HleLeaf_alchemy_all_slots_clear) \
     X(0x9198EE, HleLeaf_alchemy_all_slots_frame_tick) \
     X(0x91BB95, HleLeaf_entities_active_list_dirty_refresh) \
+    X(0x91C0BA, HleLeaf_spell_projectile_boundary_reflection_physics) \
+    X(0x91C3A4, HleLeaf_hdma_vertical_scanline_table_interpolate) \
     X(0x91CB9A, HleLeaf_render_alchemy_particle_spray_to_oam) \
     X(0x91CBB1, HleLeaf_spell_projectile_polar_to_cartesian_trajectory_calc) \
     X(0x91CC15, HleLeaf_alchemy_inventory_slots_clear)
