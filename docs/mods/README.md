@@ -10,7 +10,7 @@ mod (this folder); the skill `mods` (`.agents/skills/mods/SKILL.md`) is how to m
 | Debug overlay | `soe.debug.overlay` 1.0.0, plugin `soe.debug.overlay` | no | none: presentation only, no guest state to compare | — | [debug-overlay.md](debug-overlay.md) |
 | Combat RNG | `soe.debug.combat_rng` 1.0.0, plugin `soe.combat_rng` | no | none: presentation only, no guest state to compare | — | [combat-rng.md](combat-rng.md) |
 | Adaptive HUD | `soe.enhancement.hud` 1.0.0, plugin `soe.hud` | no | none: presentation only, no guest state to compare; MesenCE cannot take a layer out of its picture | — | [hud.md](hud.md) |
-| 3D maps | `soe.enhancement.maps3d` 1.0.0, plugin `soe.maps3d` | no | none: presentation only, no guest state to compare | — | [maps3d.md](maps3d.md) |
+| 3D maps | `soe.enhancement.maps3d` 1.1.0, plugin `soe.maps3d` | no | none: presentation only, no guest state to compare | — | [maps3d.md](maps3d.md) |
 | Convenience | `soe.enhancement.convenience` 1.0.0, plugins `soe.convenience.loads`, `soe.convenience.run`, `soe.convenience.text` | loads no, run and text yes | none: loads is host pacing only; run and text not written yet | — | [convenience.md](convenience.md) |
 | Widescreen | `soe.enhancement.widescreen` 1.0.0, plugins `soe.widescreen`, `soe.widescreen.alive` | vanilla modes no, experimental yes | none: MesenCE cannot draw past 256 px | — | [widescreen.md](widescreen.md) |
 | Fixes (planned) | `soe.enhancement.fixes`, not built | display items no, game items yes | per item | — | [fixes.md](fixes.md) |
@@ -21,6 +21,8 @@ CGRAM and OAM identical at every NMI (`tools/compare --mesen-lua`, below). *Same
 A ROM hack becomes a mod by being reimplemented against the stock ROM, never by recompiling the patched ROM:
 [rom-hacks.md](rom-hacks.md). An Everscript hack is mostly data the game's interpreter runs, so the compiler can write
 the mod: [evs-to-snesmod.md](evs-to-snesmod.md) (plan, with the practice ROM as the example).
+
+Ideas nobody has started, and what other recomps do about online co-op: [ideas.md](ideas.md).
 
 ## Where a mod's parts live
 

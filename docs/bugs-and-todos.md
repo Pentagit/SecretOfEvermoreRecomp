@@ -31,6 +31,14 @@ next steps for the Secret of Evermore static recompilation.
   slices end. That mode changes the game anyway; listed as a known limit of 0.1.0 (`CHANGELOG.md`).
 - Next: the same state with only *alive* on, then with it off, to confirm; then bisect the rows (`SOE_HLE_ONLY`).
 
+### 1.3 `04-complete-run` Is Not a Playthrough (found 2026-12-23)
+- MesenCE's own states of the movie, one every 10,000 NMIs: room `0x03` at 10,004, `0x46` at 20,000, then the South Jungle `0x38` in
+  every state from 30,003 to 310,002. The Boy and the Dog die there (HP 0 from 210,000), and from 240,001 on the Boy stands at the
+  same spot. What happens between two states was not looked at.
+- The sync result stands: 311,006 NMIs identical. What it proves is smaller: the intro and one jungle room, not the whole game.
+- **To decide (owner):** the public wording "a complete run" in `README.md` and in `CHANGELOG.md` 0.1.0, and the row
+  "The whole game proven" in `progress.md`. The recording reaches the early game only; `03` goes further (to Magmar).
+
 ---
 
 ## 2. Resolved Bugs & Lessons Learned

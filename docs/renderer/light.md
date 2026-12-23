@@ -1,0 +1,51 @@
+# Light in the 3D rooms
+
+How the mod [3D maps](../mods/maps3d.md) lights a room (`src/soe_maps3d_light.c`; finding the lights: `src/soe_maps3d.c`).
+Two parts: a **tracker** that knows where every light is and where it moves, and a **ray tracer** that uses it. The tracker
+does not know the tracer, so a shader could take its place.
+
+## Where the lights are
+
+The game has no lights, only bright pixels. Each frame the tracker collects them, with a stable id per light:
+
+| Kind | Found by | Id | State |
+|---|---|---|---|
+| Flame | small clusters of tiles that change by 8 or more dots at a time and have fire colours. Across all rooms real flames change 33 dots or more, guards shifting their weight 4 or fewer | the cluster | seen: torches, campfire, candles |
+| Liquid | large moving patches and still lava, one light per 3x3 cells | the block | seen: lava |
+| Shot | the projectile pool `$7E6387`, 8 slots of 44 bytes: position, height, sprite | the slot | seen: the Bazooka's shell, 8 px a frame |
+| Spell | the spell slots `$7E3564` (stride `$76`, active `+$14`, position `+$48`/`+$4A`) | the slot | **unproven**: no recording here ever made one |
+| Effect | while a spell plays: clusters of bright sprite dots that belong to nobody, matched to the nearest light of the frame before | given on first sight | seen: two spells |
+
+A light is `{ id, kind, x, y, z, vx, vy, vz, r, g, b, radius }` (`M3dLight`), in room pixels and pixels a frame. Colour and
+strength come from the bright dots themselves. Both are eased, so a flame flickers and does not blink; a light that goes out
+drifts on along its last velocity while it fades. An effect drawn over a wall is moved towards the viewer until it is in front
+of it. While a ring menu is open its icons do not count.
+
+`SOE_MAPS3D_LOG=1` prints all lights every 30 frames, `=2` every frame.
+
+## Rays
+
+One sample per game pixel, for the finished picture:
+
+1. The depth buffer gives the pixel's place in the room, its neighbours give the surface's direction.
+2. Outdoors one ray goes to the sun (upper left, as the art is drawn). One ray goes to each light in reach.
+3. A ray marches over the room's heights (`M3dWorld.top`, from collision and layers: [world.md](world.md)). How narrowly it clears
+   an edge makes the shadow soft.
+4. Characters are cards facing the light with their sprites' silhouette, so the Boy throws a shadow shaped like the Boy.
+5. Colours are multiplied. Lit black ground also gets a little light added, or a spell at night would light nothing.
+
+It runs on the processor, in bands on up to four threads: it works with every video backend and without a window, so tests see
+the same picture as players.
+
+## Next: a shader
+
+The host can take over drawing (`render_hd_surface`, `present_hd` in snesrecomp's desktop host), so this can move to the GPU
+without changing snesrecomp. The shader needs what already exists: the picture, its depth, the owner of each dot, the height map as a
+texture, and the light list. Worth it for light per window pixel, bounced light, and slow processors. Not started.
+
+## Known faults
+
+- Lamps that never change (stained glass, lit windows, machines) give no light: only change and lava colours count.
+- A lightning strike lights as an effect, not the whole sky.
+- Effects outside a spell (explosions of bosses, switches) are not lights yet.
+- Slot positions are read a frame early or late now and then: a light can jump by a few pixels.

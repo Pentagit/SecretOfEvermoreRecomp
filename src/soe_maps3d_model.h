@@ -91,6 +91,9 @@ void M3dRefreshTextures(M3dModel *m, const uint32_t *pictures);
  * size. distance in map pixels; 0 is the game's own projection. */
 typedef struct M3dCamera { float x, z, distance, scale, half_w, half_h; } M3dCamera;
 void M3dProject(const M3dCamera *c, float x, float y, float z, float *sx, float *sy, float *depth);
+/* Runs work(0..bands-1) on this thread and up to three helpers; back when all are done. */
+typedef void M3dBand(int band, int bands, void *data);
+void M3dParallel(M3dBand *work, void *data);
 /* Over `back` where the model has nothing. */
 void M3dDraw(const M3dModel *m, const M3dCamera *c, int lit, uint32_t back, uint32_t *out, float *depth, int w, int h);
 

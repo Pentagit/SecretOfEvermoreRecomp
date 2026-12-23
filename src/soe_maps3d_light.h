@@ -1,0 +1,57 @@
+/*
+ * 3D maps, light (docs/renderer/light.md): which lights a frame has, where they go, and the rays from every dot of the
+ * finished 3D picture to them. Works on any geometry: the picture's depth says where a dot lies.
+ */
+#ifndef SOE_MAPS3D_LIGHT_H
+#define SOE_MAPS3D_LIGHT_H
+
+#include "soe_maps3d_world.h"
+
+enum { kM3dMaxLights = 24, kM3dMaxCasters = 48 };
+
+typedef enum { kLightFlame, kLightLiquid, kLightShot, kLightSpell, kLightEffect } M3dLightKind;
+
+/* One light, in world pixels; velocity in pixels a frame. The same light keeps its id for as long as it burns. */
+typedef struct M3dLight {
+    int id, seen, age;
+    M3dLightKind kind;
+    float x, y, z, vx, vy, vz;
+    float r, g, b;               /* its strength per colour, eased */
+    float to_r, to_g, to_b;      /* what this frame's picture says */
+    float radius;
+} M3dLight;
+
+/* A character: a card that turns to face each light, with the silhouette of its sprites. */
+typedef struct M3dCaster { float x, y, z; int id, x0, y0, x1, y1; } M3dCaster;   /* feet; the screen box of its dots */
+
+/* What a dot of the picture belongs to. */
+enum { kM3dRoom = 0, kM3dUnlit = 255 };      /* 1..254: caster id */
+
+typedef struct M3dLighting {
+    float ambient;               /* without any light */
+    float sun;                   /* added where the sun reaches; 0: none */
+    float power;                 /* of every light */
+    float sheen;                 /* what even a black surface gives back; less in a fade */
+    const M3dWorld *world;
+    const M3dCamera *camera;
+    int scroll_x, scroll_y;
+    M3dCaster caster[kM3dMaxCasters];
+    int casters;
+    const uint8_t *owner;        /* 256 x 224: caster id of the sprite dot at a screen dot, 0 none */
+} M3dLighting;
+
+/* The frame's lights: begin, name each one seen, end (eases them in and out, and drops the dark ones). */
+void M3dLightsBegin(int room);
+void M3dLightSeen(int id, M3dLightKind kind, float x, float y, float z, float r, float g, float b, float radius);
+void M3dLightsEnd(void);
+int M3dLights(const M3dLight **out);
+/* The flames and liquids of the room on and near the screen. */
+void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram,
+                     int scroll_x, int scroll_y, int extra);
+/* How much a colour shines: 0 for all that is neither fire nor magic. */
+float M3dShine(uint16_t colour, int warm_only);
+
+/* Lights the picture: `scale` dots per game pixel, w x h dots; depth and id per dot. */
+void M3dTrace(const M3dLighting *l, uint32_t *px, const float *depth, const uint8_t *id, int w, int h, int scale);
+
+#endif

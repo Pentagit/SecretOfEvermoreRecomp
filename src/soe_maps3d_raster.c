@@ -120,44 +120,31 @@ static void Triangle(const M3dVertex *v, const Dot p[3], const M3dTexture *t, in
     }
 }
 
-/* ---- the picture, in bands ---- */
+/* ---- work in bands, on a few threads ---- */
 
 enum { kBands = 16, kMaxWorkers = 3 };
 
-/* What all threads draw, set before they are woken. */
+/* What all threads do, set before they are woken. */
 static struct {
-    const M3dModel *model;
-    const Dot *dot;              /* the projected vertices */
-    int lit, w, h;
-    uint32_t back, *out;
-    float *depth;
+    M3dBand *work;
+    void *data;
     SDL_atomic_t next;           /* the next band nobody has taken */
     SDL_sem *start, *done;
     int workers;                 /* -1: not started yet */
-} s_job = { .workers = -1 };
+} s_pool = { .workers = -1 };
 
-static void Bands(void)
+static void TakeBands(void)
 {
-    const M3dModel *m = s_job.model;
-    for (int band; (band = SDL_AtomicAdd(&s_job.next, 1)) < kBands;) {
-        const int w = s_job.w, top = s_job.h * band / kBands, bottom = s_job.h * (band + 1) / kBands;
-        for (size_t i = (size_t)top * (size_t)w; i < (size_t)bottom * (size_t)w; i++) s_job.out[i] = s_job.back, s_job.depth[i] = 1e9f;
-        for (int i = 0; i < m->meshes; i++) {
-            const M3dMesh *mesh = &m->mesh[i];
-            for (int k = mesh->first; k < mesh->first + mesh->count; k += 3)
-                Triangle(&m->vertex[k], &s_job.dot[k], &m->texture[mesh->texture], mesh->one_sided, s_job.lit, s_job.out,
-                         s_job.depth, w, top, bottom);
-        }
-    }
+    for (int band; (band = SDL_AtomicAdd(&s_pool.next, 1)) < kBands;) s_pool.work(band, kBands, s_pool.data);
 }
 
 static int SDLCALL Worker(void *unused)
 {
     (void)unused;
     for (;;) {
-        SDL_SemWait(s_job.start);
-        Bands();
-        SDL_SemPost(s_job.done);
+        SDL_SemWait(s_pool.start);
+        TakeBands();
+        SDL_SemPost(s_pool.done);
     }
     return 0;
 }
@@ -166,14 +153,47 @@ static int SDLCALL Worker(void *unused)
 static void StartWorkers(void)
 {
     const int spare = SDL_GetCPUCount() - 1;
-    s_job.workers = 0;
-    s_job.start = SDL_CreateSemaphore(0);
-    s_job.done = SDL_CreateSemaphore(0);
-    while (s_job.start && s_job.done && s_job.workers < kMaxWorkers && s_job.workers < spare) {
+    s_pool.workers = 0;
+    s_pool.start = SDL_CreateSemaphore(0);
+    s_pool.done = SDL_CreateSemaphore(0);
+    while (s_pool.start && s_pool.done && s_pool.workers < kMaxWorkers && s_pool.workers < spare) {
         SDL_Thread *t = SDL_CreateThread(Worker, "maps3d", NULL);
         if (!t) break;
         SDL_DetachThread(t);
-        s_job.workers++;
+        s_pool.workers++;
+    }
+}
+
+void M3dParallel(M3dBand *work, void *data)
+{
+    if (s_pool.workers < 0) StartWorkers();
+    s_pool.work = work, s_pool.data = data;
+    SDL_AtomicSet(&s_pool.next, 0);
+    for (int i = 0; i < s_pool.workers; i++) SDL_SemPost(s_pool.start);
+    TakeBands();
+    for (int i = 0; i < s_pool.workers; i++) SDL_SemWait(s_pool.done);
+}
+
+/* ---- the picture ---- */
+
+typedef struct Picture {
+    const M3dModel *model;
+    const Dot *dot;              /* the projected vertices */
+    int lit, w, h;
+    uint32_t back, *out;
+    float *depth;
+} Picture;
+
+static void DrawBand(int band, int bands, void *data)
+{
+    const Picture *p = data;
+    const M3dModel *m = p->model;
+    const int w = p->w, top = p->h * band / bands, bottom = p->h * (band + 1) / bands;
+    for (size_t i = (size_t)top * (size_t)w; i < (size_t)bottom * (size_t)w; i++) p->out[i] = p->back, p->depth[i] = 1e9f;
+    for (int i = 0; i < m->meshes; i++) {
+        const M3dMesh *mesh = &m->mesh[i];
+        for (int k = mesh->first; k < mesh->first + mesh->count; k += 3)
+            Triangle(&m->vertex[k], &p->dot[k], &m->texture[mesh->texture], mesh->one_sided, p->lit, p->out, p->depth, w, top, bottom);
     }
 }
 
@@ -191,11 +211,6 @@ void M3dDraw(const M3dModel *m, const M3dCamera *c, int lit, uint32_t back, uint
         const M3dVertex *v = &m->vertex[k];
         M3dProject(c, v->x, v->y, v->z, &dot[k].x, &dot[k].y, &dot[k].depth);
     }
-    if (s_job.workers < 0) StartWorkers();
-    s_job.model = m, s_job.dot = dot, s_job.lit = lit, s_job.w = w, s_job.h = h;
-    s_job.back = back, s_job.out = out, s_job.depth = depth;
-    SDL_AtomicSet(&s_job.next, 0);
-    for (int i = 0; i < s_job.workers; i++) SDL_SemPost(s_job.start);
-    Bands();
-    for (int i = 0; i < s_job.workers; i++) SDL_SemWait(s_job.done);
+    Picture p = { m, dot, lit, w, h, back, out, depth };
+    M3dParallel(DrawBand, &p);
 }

@@ -8,6 +8,8 @@ One section per release, newest first; the release page shows it. `VERSION` name
   the game's code from your ROM, about two thirds of it as our own C and the rest in an interpreter. In the recorded runs
   compared so far it plays exactly as the native build does.
 - The pack that builds the native game on your machine is now called `selfbuild`. It is the faster of the two.
+- **3D maps now cover the whole world, with ray-traced light.** Torches, lava, shots and spells shine and throw shadows. Shapes are
+  guessed from where one can walk, so some are wrong. New options: Light and Rooms. Off by default, only the picture changes.
 - Not measured yet: the small pack's speed on slow machines, above all with widescreen and 3D maps.
 
 ## 0.1.0

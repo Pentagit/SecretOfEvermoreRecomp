@@ -3,10 +3,11 @@
  *
  *   room       a room with a profile (soe_maps3d_profiles.c) becomes a model, built again whenever a cell of its grid
  *              changes (an opened gourd). Its textures are painted every frame from VRAM and CGRAM: animation and fades
- *              follow by themselves.
+ *              follow by themselves. Every other room gets a shape by a general rule (soe_maps3d_world.c).
  *   camera     the game's scroll, never turned; it only gets depth (option Depth)
  *   characters stay the game's flat sprites. Which of their dots show is the PPU's rule (OAM order, priorities), so
  *              whatever hid a character in the game still hides them; each dot stands above its owner's feet.
+ *   light      flames, lava, shots and spells are found and followed here, the rays are in soe_maps3d_light.c
  *   windows    BG3 (HUD, dialogue) and sprites without an owner stay where the game put them
  *
  * The field gets the picture at the game's resolution (dumps, screenshots, the other mods draw on it); the window gets it
@@ -14,7 +15,8 @@
  *
  * Anything else (menus with other modes, Mode 7, a room being loaded, a room that does not look as its profile says) is left
  * as the game draws it. Test overrides: SOE_MAPS3D=0|1, SOE_MAPS3D_DEPTH=subtle|normal|strong|flat (flat: the game's own
- * projection, unlit: must equal the vanilla picture), SOE_MAPS3D_SCALE=1..4 (dots per game pixel), SOE_MAPS3D_LOG=1,
+ * projection: with SOE_MAPS3D_LIGHT=off it must equal the vanilla picture), SOE_MAPS3D_LIGHT=off|soft|dramatic,
+ * SOE_MAPS3D_ROOMS=every|handmade, SOE_MAPS3D_SCALE=1..4 (dots per game pixel), SOE_MAPS3D_LOG=1|2,
  * SOE_MAPS3D_SHOT=<dir> with SOE_MAPS3D_SHOT_FRAMES=<n,n,...>: <n>-{game,field,window,present}-<width>.bgrx.
  */
 #include "soe_maps3d.h"
@@ -29,16 +31,19 @@
 #include "mod_runtime.h"
 #include "snes/ppu.h"
 #include "soe_hud.h"
+#include "soe_maps3d_light.h"
 #include "soe_maps3d_model.h"
+#include "soe_maps3d_world.h"
 
 #define kModPackage "soe.enhancement.maps3d"
 #define kModFeature "maps3d"
 
 enum {
     kLines = 224, kMaxScale = 4, kSharpScale = 3,
-    kRoomId = 0x0ADB, kCellsW = 0x08EE, kScrollBg2H = 0x0112, kScrollBg2V = 0x0114,
+    kRoomId = 0x0ADB, kCellsW = 0x08EE, kScrollBg1H = 0x010E, kScrollBg1V = 0x0110, kScrollBg2H = 0x0112, kScrollBg2V = 0x0114,
     kAwakeHead = 0x3DDF, kSlotFirst = 0x3DE5, kSlotEnd = 0x4FE5, kBoy = 0x4E89, kDog = 0x4F37,
     kProjectiles = 0x6387, kProjectileCount = 8, kProjectileStride = 44,
+    kShotSpells = 0x3564, kShotSpellStride = 0x76, kPlaySpells = 0x3364, kPlaySpellStride = 0x40, kSpellSlots = 8, kOpenRing = 0x95,
     kBoyPortrait = 0x080, kDogPortrait = 0x082,
     kMaxOwners = 48, kRetryFrames = 30,
 };
@@ -78,14 +83,31 @@ static float Distance(void)
     return !strcmp(v, "flat") ? 0 : !strcmp(v, "subtle") ? 1000 : !strcmp(v, "strong") ? 400 : 600;
 }
 
+typedef enum { kLightOff, kLightSoft, kLightDramatic } LightStyle;
+
+static LightStyle Light(void)
+{
+    char b[16];
+    const char *v = Option("light", "SOE_MAPS3D_LIGHT", b, sizeof b);
+    return !strcmp(v, "off") || !strcmp(v, "0") ? kLightOff : !strcmp(v, "dramatic") ? kLightDramatic : kLightSoft;
+}
+
+/* Rooms nobody made a profile for, by the general rule (soe_maps3d_world.c). */
+static int EveryRoom(void)
+{
+    char b[16];
+    return strcmp(Option("rooms", "SOE_MAPS3D_ROOMS", b, sizeof b), "handmade") != 0;
+}
+
 /* ---- what this frame is drawn with ------------------------------------------------------------ */
 
 /* Someone who has sprites: feet and height in room pixels, the sprite records of the body and the shadow. */
-typedef struct Owner { int16_t x, y, z; uint32_t body, shadow; } Owner;
+typedef struct Owner { int16_t x, y, z; uint32_t body, shadow; int shot; } Owner;   /* shot: projectile slot + 1 */
 typedef struct Owners { int count; Owner o[kMaxOwners]; } Owners;
 
 static struct {
     int ready, room, scroll_x, scroll_y;
+    int shift_x, shift_y;             /* BG1's scroll less BG2's */
     uint8_t obsel, main;
     uint16_t bg3_map, bg3_tiles, bg3_h, bg3_v;
     uint32_t tiles1, tiles2;
@@ -96,10 +118,16 @@ static struct {
 } s_now;
 
 static Owners s_next_owners;      /* read now, in the picture one frame later (soe_ws_sprites.c, Timing) */
+static int s_lightable;           /* the heights that stop rays are this room's */
 static int s_scale = 1, s_frame_w = 256, s_frame_ok;
 
 static M3dScene s_scene;
 static M3dModel s_model;
+static M3dWorld s_world = { .room = -1 };
+static M3dModel s_world_model;
+static const M3dModel *s_shown;   /* the model this frame draws */
+static uint32_t s_back;           /* what surrounds it */
+static uint8_t *s_id;             /* per dot what it belongs to (soe_maps3d_light.h) */
 static struct { int room, built, wait; uint32_t hash; } s_built = { -1, 0, 0, 0 };
 static uint32_t *s_pictures;      /* BG1, BG2, the room without furniture */
 static size_t s_picture_size;
@@ -124,7 +152,7 @@ static uint32_t Long(uint32_t a) { return W(a) | (uint32_t)g_ram[a + 2] << 16; }
 static void AddEntity(Owners *o, uint32_t e)
 {
     if (o->count >= kMaxOwners) return;
-    o->o[o->count++] = (Owner){ (int16_t)W(e + 0x1A), (int16_t)W(e + 0x1C), (int16_t)((int16_t)W(e + 0x1E) >> 4), Long(e + 0x06), Long(e + 0x09) };
+    o->o[o->count++] = (Owner){ (int16_t)W(e + 0x1A), (int16_t)W(e + 0x1C), (int16_t)((int16_t)W(e + 0x1E) >> 4), Long(e + 0x06), Long(e + 0x09), 0 };
 }
 
 static void ReadOwners(Owners *o)
@@ -135,10 +163,11 @@ static void ReadOwners(Owners *o)
     uint16_t e = W(kAwakeHead);
     for (int guard = 0; guard < 40 && e >= kSlotFirst && e < kSlotEnd; guard++, e = W(e + 0x5Eu))
         if (e != kBoy && e != kDog) AddEntity(o, e);
-    for (uint32_t p = kProjectiles; p < kProjectiles + kProjectileCount * kProjectileStride; p += kProjectileStride)
+    int shot = 1;
+    for (uint32_t p = kProjectiles; p < kProjectiles + kProjectileCount * kProjectileStride; p += kProjectileStride, shot++)
         if (W(p + 0x10) && o->count < kMaxOwners)
             o->o[o->count++] = (Owner){ (int16_t)((int16_t)W(p + 0x14) >> 4), (int16_t)((int16_t)W(p + 0x16) >> 4),
-                                        (int16_t)((int16_t)W(p + 0x18) >> 4), Long(p + 0x06), 0 };
+                                        (int16_t)((int16_t)W(p + 0x18) >> 4), Long(p + 0x06), 0, shot };
 }
 
 void SoeMaps3dPrepareFrame(int drawable_h, int frame_w, int frame_h)
@@ -163,10 +192,12 @@ void SoeMaps3dBeginFrame(void)
     ReadOwners(&s_next_owners);
     /* The field's own mode: BG1 and BG2 with 16x16 tiles, BG3 on top, the maps where the engine keeps them. */
     if (!s_frame_ok || (g_ppu->inidisp & 0x80) || g_ppu->bgmode != 0x39 || g_ppu->bgXsc[0] != 0x00 || g_ppu->bgXsc[1] != 0x04 ||
-        (g_ppu->screenEnabled[0] & 3) != 3 || !M3dProfileOf(W(kRoomId))) return;
+        (g_ppu->screenEnabled[0] & 3) != 3 || (!M3dProfileOf(W(kRoomId)) && !EveryRoom())) return;
     s_now.room = W(kRoomId);
     s_now.scroll_x = DrawnScroll(g_ppu->hScroll[1], W(kScrollBg2H));
     s_now.scroll_y = DrawnScroll(g_ppu->vScroll[1], W(kScrollBg2V)) + 1;      /* line 0 of the field is scanline 1 */
+    s_now.shift_x = DrawnScroll(g_ppu->hScroll[0], W(kScrollBg1H)) - s_now.scroll_x;
+    s_now.shift_y = DrawnScroll(g_ppu->vScroll[0], W(kScrollBg1V)) + 1 - s_now.scroll_y;
     s_now.main = g_ppu->screenEnabled[0];
     s_now.obsel = g_ppu->obsel;
     s_now.bg3_map = PPU_bgTilemapAdr(g_ppu, 2);
@@ -200,26 +231,29 @@ static uint32_t GridHash(void)
 }
 
 /* WRAM's grid is on screen: during a load it already holds the next room, or VRAM not yet. */
-static int GridIsShown(void)
+static int GridIsShown(const uint16_t *bg1, const uint16_t *bg2, int cells_w, int cells_h)
 {
     int cells = 0, same = 0;
     for (int y = 0; y < kLines; y += 16)
         for (int x = 0; x < 256; x += 16) {
             const int cx = (s_now.scroll_x + x) >> 4, cy = (s_now.scroll_y + y) >> 4;
-            if (cx < 0 || cy < 0 || cx >= s_scene.cells_w || cy >= s_scene.cells_h) continue;
-            const int at = (cy & 31) * 32 + (cx & 31), i = cy * s_scene.cells_w + cx;
+            if (cx < 0 || cy < 0 || cx >= cells_w || cy >= cells_h) continue;
+            const int at = (cy & 31) * 32 + (cx & 31), i = cy * cells_w + cx;
+            const int ax = (s_now.scroll_x + s_now.shift_x + x) >> 4, ay = (s_now.scroll_y + s_now.shift_y + y) >> 4;
+            const int one = ax < 0 || ay < 0 || ax >= cells_w || ay >= cells_h || s_now.vram[(ay & 31) * 32 + (ax & 31)] == bg1[ay * cells_w + ax];
             cells++;
-            same += s_now.vram[at] == s_scene.bg1[i] && s_now.vram[0x400 + at] == s_scene.bg2[i];
+            same += one && s_now.vram[0x400 + at] == bg2[i];
         }
     return cells >= 64 && same * 10 >= cells * 9;
 }
 
 static int Log(void) { const char *v = getenv("SOE_MAPS3D_LOG"); return v && atoi(v); }
 
-/* The model of the room as it is now; 0 leaves the frame to the game. */
-static int UpdateModel(void)
+/* The hand-made model of the room as it is now; 0: there is none, or the room does not look as its profile says. */
+static int UpdateHandmade(void)
 {
-    if (!M3dReadRoom(&s_scene, g_ram) || !GridIsShown()) return 0;
+    if (!M3dProfileOf(s_now.room)) return 0;
+    if (!M3dReadRoom(&s_scene, g_ram) || !GridIsShown(s_scene.bg1, s_scene.bg2, s_scene.cells_w, s_scene.cells_h)) return 0;
     M3dReadDots(&s_scene, s_now.vram, s_now.tiles1, s_now.tiles2);
     const uint32_t hash = GridHash();
     const int same = s_built.room == s_now.room && s_built.hash == hash;
@@ -243,6 +277,33 @@ static int UpdateModel(void)
     }
     M3dPaint(&s_scene, &s_now.colours, s_pictures);
     M3dRefreshTextures(&s_model, s_pictures);
+    s_shown = &s_model;
+    s_back = 0xFF000000u | s_pictures[0];
+    return 1;
+}
+
+/* The model this frame shows; 0 leaves the frame to the game. */
+static int UpdateModel(void)
+{
+    const int every = EveryRoom(), light = Light() != kLightOff;
+    /* The light needs the heights of a hand-made room too: they are what stops its rays. */
+    const int world = (every || light) &&
+                      M3dWorldUpdate(&s_world, s_now.room, g_ram, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.shift_x, s_now.shift_y) &&
+                      GridIsShown(s_world.bg1, s_world.bg2, s_world.cells_w, s_world.cells_h);
+    s_lightable = world && light;
+    if (UpdateHandmade()) return 1;
+    if (!every || !world) {
+        static int told = -1;
+        if (Log() && told != s_now.room)
+            fprintf(stderr, "[maps3d] room $%02X left flat: layers apart by %d,%d, %d x %d cells\n", told = s_now.room, s_now.shift_x, s_now.shift_y, g_ram[kCellsW], W(kCellsW + 2));
+        return 0;
+    }
+    /* The camera sees further than the game's screen where the ground tilts away. */
+    const int extra = (s_frame_w - 256) / 2, side = 80 + extra / 4;
+    if (!M3dWorldModel(&s_world, &s_world_model, s_now.vram, s_now.tiles1, s_now.tiles2, &s_now.colours,
+                       s_now.scroll_x - extra - side, s_now.scroll_y - 56, s_now.scroll_x + 256 + extra + side, s_now.scroll_y + kLines + 48)) return 0;
+    s_shown = &s_world_model;
+    s_back = 0xFF000000u;
     return 1;
 }
 
@@ -250,11 +311,12 @@ static int Buffers(int w, int h)
 {
     const size_t n = (size_t)w * (size_t)h;
     if (n <= s_window_size) return 1;
-    free(s_window); free(s_present); free(s_depth);
+    free(s_window); free(s_present); free(s_depth); free(s_id);
     s_window = malloc(n * 4);
     s_present = malloc(n * 4);
     s_depth = malloc(n * sizeof *s_depth);
-    s_window_size = s_window && s_present && s_depth ? n : 0;
+    s_id = malloc(n);
+    s_window_size = s_window && s_present && s_depth && s_id ? n : 0;
     return s_window_size != 0;
 }
 
@@ -267,11 +329,14 @@ static uint32_t Colour(uint16_t v)
 
 static int Round(float v) { return (int)floorf(v + 0.5f); }
 
-static void Fill(int x0, int y0, int x1, int y1, uint32_t c, int w, int h)
+static void Fill(int x0, int y0, int x1, int y1, uint32_t c, float depth, int id, int w, int h)
 {
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;
-    for (int y = y0; y < y1 && y < h; y++) for (int x = x0; x < x1 && x < w; x++) s_window[(size_t)y * (size_t)w + (size_t)x] = c;
+    for (int y = y0; y < y1 && y < h; y++) for (int x = x0; x < x1 && x < w; x++) {
+        const size_t o = (size_t)y * (size_t)w + (size_t)x;
+        s_window[o] = c, s_depth[o] = depth, s_id[o] = (uint8_t)id;
+    }
 }
 
 /* Does this sprite record ($80:9033: count, offset of the first chunk; chunks of 5 bytes: flags with bit 0 = 16x16,
@@ -288,8 +353,9 @@ static int RecordHas(uint32_t record, int ox, int oy, int x, int y, int size)
 
 /* Whose sprite this is: by the sprite records the game drew it from, the previous slot's owner first (an entity's sprites
  * lie side by side in OAM); else the one whose feet are nearest below its middle. -1: the HUD's, a menu's. */
-static int OwnerOf(int tile, int x, int y, int size, int before)
+static int OwnerOf(int tile, int x, int y, int size, int before, int *sure)
 {
+    *sure = 1;
     if (tile == kBoyPortrait || tile == kDogPortrait) return -1;
     for (int k = before >= 0 ? -1 : 0; k < s_now.owners.count; k++) {
         const int i = k < 0 ? before : k;
@@ -298,6 +364,7 @@ static int OwnerOf(int tile, int x, int y, int size, int before)
         for (int slack = 0; slack <= 1; slack++)      /* the drawn camera may be a line off the entity's */
             if (RecordHas(o->body, ox, oy - o->z + slack, x, y, size) || RecordHas(o->shadow, ox, oy + slack, x, y, size)) return i;
     }
+    *sure = 0;
     int best = -1, best_d = 48;
     for (int i = 0; i < s_now.owners.count; i++) {
         const int dx = abs(x + size / 2 - (s_now.owners.o[i].x - s_now.scroll_x));
@@ -309,8 +376,22 @@ static int OwnerOf(int tile, int x, int y, int size, int before)
     return best;
 }
 
+/* The grid of the room on screen, whichever model draws it. */
+static struct { const uint16_t *bg1, *bg2; int cells_w, w, h; } s_room;
+
+static void NameRoom(void)
+{
+    if (s_shown == &s_model) s_room.bg1 = s_scene.bg1, s_room.bg2 = s_scene.bg2, s_room.cells_w = s_scene.cells_w, s_room.w = s_scene.w, s_room.h = s_scene.h;
+    else s_room.bg1 = s_world.bg1, s_room.bg2 = s_world.bg2, s_room.cells_w = s_world.cells_w, s_room.w = s_world.w, s_room.h = s_world.h;
+}
+
 /* The PPU's sprite picture: per screen dot the CGRAM index, the priority and the owner + 1 of the first sprite there. */
-static struct { uint8_t dot[kLines][256], priority[kLines][256], owner[kLines][256]; } s_sprites;
+static struct {
+    uint8_t dot[kLines][256], priority[kLines][256], owner[kLines][256];
+    uint8_t loose[kLines][256];  /* no character's: an effect, a number */
+    uint8_t shines[kLines][256]; /* an effect's or a projectile's bright dot: a light, not lit */
+    struct { int x0, y0, x1, y1; } box[kMaxOwners + 1];
+} s_sprites;
 
 static void ReadSprites(int hud_line)
 {
@@ -318,7 +399,8 @@ static void ReadSprites(int hud_line)
     const uint32_t first = (uint32_t)(s_now.obsel & 7) << 13, second = first + ((uint32_t)((s_now.obsel & 0x18) + 8) << 9);
     memset(&s_sprites, 0, sizeof s_sprites);
     if (!(s_now.main & 0x10)) return;
-    int owner = -1;
+    for (int i = 0; i <= kMaxOwners; i++) s_sprites.box[i].x0 = s_sprites.box[i].y0 = 256, s_sprites.box[i].x1 = s_sprites.box[i].y1 = -1;
+    int owner = -1, sure = 0;
     for (int i = 0; i < 128; i++) {
         const uint16_t pos = s_now.oam[2 * i], attr = s_now.oam[2 * i + 1];
         const int hi = s_now.high[i >> 2] >> ((i & 3) * 2), size = kSizes[s_now.obsel >> 5][hi >> 1 & 1], tile = attr & 0x1FF;
@@ -326,7 +408,7 @@ static void ReadSprites(int hud_line)
         /* The HUD mod took the portraits: it draws them itself. */
         if ((tile == kBoyPortrait || tile == kDogPortrait) && y >= hud_line) continue;
         if (y >= kLines && y < 240) continue;
-        owner = OwnerOf(tile, x, y >= 240 ? y - 256 : y, size, owner);
+        owner = OwnerOf(tile, x, y >= 240 ? y - 256 : y, size, owner, &sure);
         for (int row = 0; row < size; row++) {
             const int sy = (y + row) & 255, r = attr & 0x8000 ? size - 1 - row : row;
             if (sy >= kLines) continue;
@@ -341,9 +423,152 @@ static void ReadSprites(int hud_line)
                 s_sprites.dot[sy][sx] = (uint8_t)(0x80 + 16 * (attr >> 9 & 7) + dot);
                 s_sprites.priority[sy][sx] = (uint8_t)(attr >> 12 & 3);
                 s_sprites.owner[sy][sx] = (uint8_t)(owner + 1);
+                s_sprites.loose[sy][sx] = (uint8_t)!sure;
+                if (sx < s_sprites.box[owner + 1].x0) s_sprites.box[owner + 1].x0 = sx;
+                if (sx > s_sprites.box[owner + 1].x1) s_sprites.box[owner + 1].x1 = sx;
+                if (sy < s_sprites.box[owner + 1].y0) s_sprites.box[owner + 1].y0 = sy;
+                if (sy > s_sprites.box[owner + 1].y1) s_sprites.box[owner + 1].y1 = sy;
             }
         }
     }
+}
+
+/* ---- light ------------------------------------------------------------------------------------- */
+
+/* The highest thing near a ground point, before it too: a light in a doorway would light nothing but the doorway. */
+static float TopAround(float x, float z)
+{
+    float top = 0;
+    for (int i = -2; i <= 2; i++) for (int j = 0; j <= 2; j++) top = fmaxf(top, M3dWorldTop(&s_world, x + (float)(i * 10), z + (float)(j * 6)));
+    return top;
+}
+
+/* The light of the bright dots `mine` names in a screen box, at world height y over ground z (ground < 0: where the dots are). */
+static void LightOfDots(int id, M3dLightKind kind, int x0, int y0, int x1, int y1, int owner, float ground, float radius)
+{
+    float n = 0, sx = 0, sy = 0, r = 0, g = 0, b = 0;
+    for (int y = y0 < 0 ? 0 : y0; y <= y1 && y < kLines; y++)
+        for (int x = x0 < 0 ? 0 : x0; x <= x1 && x < 256; x++) {
+            if (!s_sprites.dot[y][x] || (owner ? s_sprites.owner[y][x] != owner : !s_sprites.loose[y][x])) continue;
+            const uint16_t c = s_now.cgram[s_sprites.dot[y][x]];
+            const float s = M3dShine(c, 0);
+            if (s <= 0) continue;
+            s_sprites.shines[y][x] = 1;
+            n += s, sx += s * (float)x, sy += s * (float)y;
+            r += s * (float)(c & 31), g += s * (float)(c >> 5 & 31), b += s * (float)(c >> 10 & 31);
+        }
+    if (n < 8) return;
+    const float k = fminf(2.4f, 1.8f * sqrtf(n / 60)) / n / 31, x = sx / n + (float)s_now.scroll_x, row = sy / n + (float)s_now.scroll_y;
+    float z = ground >= 0 ? ground : row + 12;
+    /* Drawn over a wall means in front of it: nearer along the line of sight until it is out of what stands there. */
+    if (ground < 0) while (z - row < 72 && TopAround(x, z) + 4 > z - row) z += 4;
+    M3dLightSeen(id, kind, x, fmaxf(4, z - row), z + 4, k * r, k * g, k * b, radius);
+}
+
+enum { kBlockDots = 16, kBlocksW = 256 / kBlockDots, kBlocksH = kLines / kBlockDots, kMaxLoose = 8, kSameLight = 40 };
+
+/* Effects without a slot that says where they are (a burst over its target, drops of rain): touching blocks of bright dots
+ * are one light, and it is the light that was nearest a frame ago, so it keeps its name while it travels. */
+static void LooseLights(void)
+{
+    static int names;
+    uint8_t bright[kBlocksH][kBlocksW] = { { 0 } };
+    int taken[kMaxLoose], n = 0;
+    for (int y = 0; y < kLines; y += 2)
+        for (int x = 0; x < 256; x += 2)
+            if (s_sprites.loose[y][x] && !s_sprites.shines[y][x] && M3dShine(s_now.cgram[s_sprites.dot[y][x]], 0) > 0) bright[y / kBlockDots][x / kBlockDots] = 1;
+    for (int start = 0; start < kBlocksH * kBlocksW && n < kMaxLoose; start++) {
+        int todo[kBlocksH * kBlocksW], open = 0, x0 = kBlocksW, y0 = kBlocksH, x1 = -1, y1 = -1;
+        if (!bright[start / kBlocksW][start % kBlocksW]) continue;
+        bright[start / kBlocksW][start % kBlocksW] = 0;
+        todo[open++] = start;
+        while (open) {
+            const int at = todo[--open], x = at % kBlocksW, y = at / kBlocksW;
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+            for (int j = y - 1; j <= y + 1; j++) for (int i = x - 1; i <= x + 1; i++)
+                if (i >= 0 && j >= 0 && i < kBlocksW && j < kBlocksH && bright[j][i]) bright[j][i] = 0, todo[open++] = j * kBlocksW + i;
+        }
+        /* Its middle, to find last frame's light there. */
+        const float mx = (float)((x0 + x1 + 1) * kBlockDots / 2 + s_now.scroll_x), my = (float)((y0 + y1 + 1) * kBlockDots / 2 + s_now.scroll_y);
+        const M3dLight *l;
+        float best = kSameLight * kSameLight;
+        int id = 0;
+        for (int i = 0, all = M3dLights(&l); i < all; i++) {
+            const float dx = l[i].x - mx, dy = l[i].z - l[i].y - my, d = dx * dx + dy * dy;
+            int free_name = l[i].kind == kLightEffect && d < best;
+            for (int k = 0; k < n; k++) free_name &= taken[k] != l[i].id;
+            if (free_name) best = d, id = l[i].id;
+        }
+        if (!id) id = 0x50000 + (names++ & 0xFFFF);
+        taken[n++] = id;
+        LightOfDots(id, kLightEffect, x0 * kBlockDots, y0 * kBlockDots, (x1 + 1) * kBlockDots - 1, (y1 + 1) * kBlockDots - 1, 0, -1, 112);
+    }
+}
+
+/* Projectiles and spells: the game's own slots say which light is which from frame to frame, the picture how bright. */
+static void MovingLights(void)
+{
+    if (W(kOpenRing)) return;                 /* the ring's icons are no lights */
+    for (int i = 0; i < s_now.owners.count; i++) {
+        const Owner *o = &s_now.owners.o[i];
+        if (o->shot) LightOfDots(0x30000 + o->shot, kLightShot, 0, 0, 255, kLines - 1, i + 1, o->y, 112);
+    }
+    int playing = 0;
+    for (int i = 0; i < kSpellSlots; i++) {
+        const uint32_t shot = kShotSpells + (uint32_t)(i * kShotSpellStride);
+        playing |= W(kPlaySpells + (uint32_t)(i * kPlaySpellStride) + 0x14);
+        if (!W(shot + 0x14)) continue;
+        playing = 1;
+        const int x = (int16_t)W(shot + 0x48) - s_now.scroll_x, y = (int16_t)W(shot + 0x4A) - s_now.scroll_y;
+        LightOfDots(0x40000 + i, kLightSpell, x - 20, y - 28, x + 20, y + 20, 0, -1, 128);
+    }
+    if (playing) LooseLights();
+}
+
+static void LogLights(unsigned number)
+{
+    const M3dLight *l;
+    if (!Log() || number % (atoi(getenv("SOE_MAPS3D_LOG")) > 1 ? 1 : 30)) return;
+    for (int i = 0, n = M3dLights(&l); i < n; i++)
+        fprintf(stderr, "[maps3d] %u light %x kind %d at %.0f,%.0f,%.0f moves %.1f,%.1f,%.1f rgb %.2f,%.2f,%.2f\n", number, (unsigned)l[i].id,
+                l[i].kind, l[i].x, l[i].y, l[i].z, l[i].vx, l[i].vy, l[i].vz, l[i].r, l[i].g, l[i].b);
+}
+
+/* The lights as this frame's sprites and tiles show them. Before the sprites are drawn: it says which of them shine. */
+static void FindLights(void)
+{
+    M3dLightsBegin(s_now.room);
+    M3dLightsOfRoom(&s_world, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.scroll_x, s_now.scroll_y, (s_drawn_w - 256) / 2);
+    MovingLights();
+    M3dLightsEnd();
+}
+
+static void LightUp(const M3dCamera *camera, int w, int h)
+{
+    static M3dLighting l;
+    const int dramatic = Light() == kLightDramatic, sun = s_world.outdoors;
+    /* A room is darkened once a light of its own was seen in it, and slowly. */
+    static struct { int room, lit; float dark; } mood = { .room = -1 };
+    const M3dLight *light;
+    if (mood.room != s_now.room) mood.room = s_now.room, mood.lit = 0, mood.dark = 0;
+    for (int i = 0, n = M3dLights(&light); i < n; i++) mood.lit |= light[i].kind == kLightFlame || light[i].kind == kLightLiquid;
+    mood.dark += ((float)mood.lit - mood.dark) * 0.1f;
+    l = (M3dLighting){ .world = &s_world, .camera = camera, .scroll_x = s_now.scroll_x, .scroll_y = s_now.scroll_y, .owner = &s_sprites.owner[0][0] };
+    /* Flat ground in the sun keeps the picture's own brightness; a room without a flame is not made dark for nothing. */
+    l.sun = sun ? (dramatic ? 0.55f : 0.35f) : 0;
+    l.ambient = sun ? 1.02f - l.sun : dramatic ? 0.88f - 0.38f * mood.dark : 0.96f - 0.18f * mood.dark;
+    l.power = dramatic ? 1.25f : 0.8f;
+    l.sheen = 18.0f * (float)s_now.brightness[31] / 255;
+    for (int i = 0; i < s_now.owners.count && l.casters < kM3dMaxCasters; i++) {
+        const Owner *o = &s_now.owners.o[i];
+        if (o->shot || s_sprites.box[i + 1].x1 < 0) continue;
+        l.caster[l.casters++] = (M3dCaster){ o->x, o->z, o->y, i + 1, s_sprites.box[i + 1].x0, s_sprites.box[i + 1].y0,
+                                             s_sprites.box[i + 1].x1, s_sprites.box[i + 1].y1 };
+    }
+    M3dTrace(&l, s_window, s_depth, s_id, w, h, s_drawn_scale);
 }
 
 /* A sprite dot's colour, 0 where the room covers it. Mode 1: OBJ3, BG1 high, BG2 high, OBJ2, BG1 low, BG2 low, OBJ1,
@@ -353,15 +578,16 @@ static uint32_t SpriteColour(int sx, int sy)
     const int priority = s_sprites.priority[sy][sx];
     const uint16_t own = s_now.cgram[s_sprites.dot[sy][sx]];
     const int x = sx + s_now.scroll_x, y = sy + s_now.scroll_y;
-    if (priority == 3 || x < 0 || y < 0 || x >= s_scene.w || y >= s_scene.h) return Colour(own);
-    const int cell = (y >> 4) * s_scene.cells_w + (x >> 4);
-    const size_t o = (size_t)y * (size_t)s_scene.w + (size_t)x;
-    const int one = s_scene.dots1[o] != 0, two = s_scene.dots2[o] != 0;
-    if (one && (s_scene.bg1[cell] & 0x2000)) return 0;
+    if (priority == 3 || x < 0 || y < 0 || x >= s_room.w || y >= s_room.h) return Colour(own);
+    const int cell = (y >> 4) * s_room.cells_w + (x >> 4);
+    const int ox = x + s_now.shift_x, oy = y + s_now.shift_y, in = ox >= 0 && oy >= 0 && ox < s_room.w && oy < s_room.h;
+    const uint16_t word1 = in ? s_room.bg1[(oy >> 4) * s_room.cells_w + (ox >> 4)] : 0, word2 = s_room.bg2[cell];
+    const int one = in ? M3dWorldDot(s_now.vram, s_now.tiles1, word1, ox, oy) : 0, two = M3dWorldDot(s_now.vram, s_now.tiles2, word2, x, y);
+    if (one && (word1 & 0x2000)) return 0;
     const int over_bg1 = priority == 2 || !one;
-    if (two && (s_scene.bg2[cell] & 0x2000))
+    if (two && (word2 & 0x2000))
         return over_bg1 && M3dGlows(&s_now.colours, 0x10)
-            ? Colour(M3dAdd(s_now.cgram[s_scene.dots2[o]], own, s_now.colours.cgadsub & 0x40)) : 0;
+            ? Colour(M3dAdd(s_now.cgram[two], own, s_now.colours.cgadsub & 0x40)) : 0;
     return priority == 2 || (!one && !two) ? Colour(own) : 0;
 }
 
@@ -374,7 +600,7 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
             if (!colour) continue;
             const int owner = s_sprites.owner[sy][sx] - 1;
             if (owner < 0) {
-                Fill((sx + extra) * n, sy * n, (sx + extra + 1) * n, (sy + 1) * n, colour, w, h);
+                Fill((sx + extra) * n, sy * n, (sx + extra + 1) * n, (sy + 1) * n, colour, 1, kM3dUnlit, w, h);
                 continue;
             }
             /* Above the feet the dot stands upright there; below them (a shadow) it lies on the ground. */
@@ -385,7 +611,7 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
             /* The right edge at the top edge's depth, so it is the next dot's left edge: else holes, a black grid. */
             M3dProject(camera, x + 1, z0 - row, z0, &x1, &unused, &d);
             M3dProject(camera, x, z1 - row - 1, z1, &unused, &y1, &d);
-            Fill(Round(x0), Round(y0), Round(x1), Round(y1), colour, w, h);
+            Fill(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, s_sprites.shines[sy][sx] ? kM3dUnlit : owner + 1, w, h);
         }
 }
 
@@ -403,7 +629,7 @@ static void KeepWindows(const uint32_t *field, int hud_line, int w, int h)
             const int ty = word & 0x8000 ? 7 - (y & 7) : y & 7, bit = word & 0x4000 ? x & 7 : 7 - (x & 7);
             const uint16_t v = s_now.vram[(s_now.bg3_tiles + (word & 0x3FF) * 8 + ty) & 0x7FFF];
             if (!((v >> bit | v >> (bit + 8)) & 1)) continue;
-            Fill((sx + extra) * n, sy * n, (sx + extra + 1) * n, (sy + 1) * n, field[(size_t)sy * (size_t)s_drawn_w + (size_t)(sx + extra)], w, h);
+            Fill((sx + extra) * n, sy * n, (sx + extra + 1) * n, (sy + 1) * n, field[(size_t)sy * (size_t)s_drawn_w + (size_t)(sx + extra)], 1, kM3dUnlit, w, h);
         }
     }
 }
@@ -470,10 +696,13 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     const M3dCamera camera = { (float)(s_now.scroll_x + 128), (float)(s_now.scroll_y + kLines / 2), distance, (float)s_scale,
                                (float)w / 2, (float)h / 2 };
     const int hud_line = SoeHudCapturedFrom();
-    /* Around the model: what surrounds the room in the game, the picture's corner. */
-    M3dDraw(&s_model, &camera, distance > 0, 0xFF000000u | s_pictures[0], s_window, s_depth, w, h);
+    M3dDraw(s_shown, &camera, distance > 0 && s_shown == &s_model, s_back, s_window, s_depth, w, h);
+    memset(s_id, kM3dRoom, (size_t)w * (size_t)h);
+    NameRoom();
     ReadSprites(hud_line);
+    if (s_lightable) FindLights();
     DrawSprites(&camera, w, h);
+    if (s_lightable) LightUp(&camera, w, h), LogLights(number);
     KeepWindows(px, hud_line, w, h);
     Shrink(px, s_scale);
     memcpy(s_after, px, (size_t)s_drawn_w * kLines * 4);
