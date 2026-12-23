@@ -50,7 +50,7 @@ label = "Dramatic"
 feature = "maps3d"
 id = "water"
 label = "Living water"
-description = "Water gets waves: they bend what one sees through it and in it, and break the light into glints. So far in the pools before the temple in Nobilia. Off keeps the game's still water."
+description = "Water gets waves: they bend what one sees through it and in it, and break the light into glints. So far in the pools before the temple in Nobilia and the bay at Crustacia's fire pit. Off keeps the game's still water."
 type = "boolean"
 default = true
 

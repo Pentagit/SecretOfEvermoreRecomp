@@ -8,7 +8,7 @@
 #include "soe_maps3d_world.h"
 
 /* After the room was measured: finds its pools and their bed. */
-void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1);
+void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);
 void M3dWaterForget(void);
 /* Someone (`who`, below kM3dMaxWaders) stands at a map pixel: whoever moves in the water makes waves. */
 enum { kM3dMaxWaders = 64 };

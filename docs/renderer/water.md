@@ -1,8 +1,8 @@
 # Living water
 
 Pools somebody described get waves instead of the game's still tiles (`src/soe_maps3d_water.c`, option *Living water* of
-[3D maps](../mods/maps3d.md)). Only the picture changes. So far one room has described water: `0x4C`, the pools before the temple
-in Nobilia. God mode's Windwalker is the quick way there ([god-mode.md](../mods/god-mode.md)).
+[3D maps](../mods/maps3d.md)). Only the picture changes. So far two rooms have described water: `0x4C`, the pools before the temple
+in Nobilia, and `0x04`, the bay at Crustacia's fire pit. God mode's Windwalker is the quick way to both ([god-mode.md](../mods/god-mode.md)).
 
 ## 1. What is water
 
@@ -11,7 +11,7 @@ The tiles named `kWater` in `src/soe_maps3d_tiles.inc`, by the hash of their gra
 so a fade or a change of palette follows by itself.
 
 Another room gets living water when its water is described (`"form": "water"`) and the table is made again. Its water should be
-whole 16x16 tiles; a tile that is half shore moves all over.
+whole 16x16 tiles; a tile that is half shore moves all over. A shore drawn on BG1 over whole water tiles is fine: it lies level with the water.
 
 ## 2. The waves
 
@@ -29,7 +29,7 @@ in the pool. What makes them:
 
 | Part | How |
 |---|---|
-| Bed | the room's commonest 32x32 pixels of level floor, repeated; moved by the slope (refraction), bluer with the distance from the rim |
+| Bed | the room's commonest 32x32 pixels of level floor, repeated; moved by the slope (refraction), with the distance from the rim more in the colour the game gives this water |
 | Light on the bed | brighter under a crest, darker under a trough: the curve of the waves is a lens |
 | Mirror | the art north of the shore, upside down. The slope moves it, by more the further away the thing stands, and a slope away from us shows more of it: so ripples tear it apart |
 | Flanks | lit from the upper left, as the game's pictures are |

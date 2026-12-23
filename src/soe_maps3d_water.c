@@ -30,6 +30,7 @@ static struct {
     uint16_t *shore;             /* the first row of the water that reaches down to here */
     uint8_t *seen;               /* this frame one sees water here */
     int bed_x, bed_y;            /* the floor it copies */
+    int dots[128];               /* how often the drawn water uses each colour */
     int x0, y0, x1, y1;          /* what moves now: the view and a margin */
     struct { int x, y; } fall[kMaxFalls];   /* cells where something falls in */
     int falls;
@@ -77,7 +78,7 @@ static void FindBed(const M3dWorld *w)
         }
 }
 
-void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1)
+void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
 {
     const int cells = w->cells_w * w->cells_h;
     int any = 0;
@@ -92,6 +93,8 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1)
         if (!s.pool || !s.rim || !s.seen || !s.shore || !s.high || !s.speed || !s.z) { M3dWaterForget(); return; }
         s.any = 1;
     }
+    memset(s.dots, 0, sizeof s.dots);
+    for (int c = 0; c < cells; c++) for (int k = 0; IsWater(w->tile2[c]) && k < 64; k++) s.dots[M3dWorldDot(vram, tiles2, w->bg2[c], k % 8 * 2, k / 8 * 2)]++;
     for (int y = 0; y < s.h; y++)
         for (int x = 0; x < s.w; x++) {
             const int cell = (y >> 4) * w->cells_w + (x >> 4), i = y * s.w + x;
@@ -246,6 +249,7 @@ typedef struct Painting {
     const uint16_t *vram;
     uint32_t tiles1, tiles2;
     float bright;                /* a fade */
+    float mean[3];               /* the colour the game gives this water */
     uint32_t colour[128], bed[kBed * kBed];
 } Painting;
 
@@ -287,8 +291,8 @@ static uint32_t Dot(const Painting *p, int x, int y)
     uint32_t out = 0xFF000000u;
     for (int c = 0; c < 3; c++) {
         const int shift = 16 - 8 * c;
-        float v = (float)(bed >> shift & 255) * Mix(kShallow[c], kDeepest[c], deep) * (0.78f + caustic * 0.85f) * dark + kOwn[c] * deep * 0.8f * p->bright;
-        const float sky = kSky[c] * p->bright;
+        float v = (float)(bed >> shift & 255) * Mix(kShallow[c], kDeepest[c], deep) * (0.78f + caustic * 0.85f) * dark + fmaxf(p->mean[c] * 0.55f, kOwn[c] * 0.8f * p->bright) * deep;
+        const float sky = fmaxf(p->mean[c], kSky[c] * p->bright);
         v = Mix(v, Mix(sky, (float)(art >> shift & 255) * 0.92f, see), mirror);
         v = Mix(v, kWhite[c] * p->bright, flank);
         out |= (uint32_t)M3dClamp(v, 0, 255) << shift;
@@ -335,6 +339,13 @@ void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_
         const uint16_t v = c->cgram[i];
         p.colour[i] = 0xFF000000u | (uint32_t)c->brightness[v & 31] << 16 | (uint32_t)c->brightness[v >> 5 & 31] << 8 | c->brightness[v >> 10 & 31];
     }
+    float all = 0;
+    p.mean[0] = p.mean[1] = p.mean[2] = 0;
+    for (int i = 1; i < 128; i++) {
+        for (int k = 0; k < 3; k++) p.mean[k] += (float)s.dots[i] * (float)(p.colour[i] >> (16 - 8 * k) & 255);
+        all += (float)s.dots[i];
+    }
+    for (int k = 0; k < 3 && all > 0; k++) p.mean[k] /= all;
     for (int y = 0; y < kBed; y++)
         for (int x = 0; x < kBed; x++) p.bed[y * kBed + x] = s.bed_x < 0 ? 0xFF303830u : Art(&p, s.bed_x + x, s.bed_y + y);
     M3dParallel(Show, &p);

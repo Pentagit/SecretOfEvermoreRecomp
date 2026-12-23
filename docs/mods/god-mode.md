@@ -94,6 +94,6 @@ All 2026-12-22, headless, from isolated copies of the build with their own `stat
 | Invincibility alone, replay i06 | no hit lands; without it the same input takes five hits and the Boy dies at key 2,774 |
 | Attack, replay i06, first enemy (18 HP) | `strong` kills it at the first strike; `glitch` does 1, 1, then the rest below full charge |
 | `ctest` | 10/10 |
-| Windwalker, 2026-12-23: from rooms `0x25`, `0x34`, `0x4C`; leaving from three regions | takes off, flies, lands in `0x36`, `0x3A`, `0x39`; the Boy is free; `$22DC` bit 3 and `$2355` unchanged; Nobilia's pit to `0x4C` reached |
+| Windwalker, 2026-12-23: from rooms `0x25`, `0x34`, `0x4C`; leaving from three regions | takes off, flies, lands in `0x36`, `0x3A`, `0x39` and, with the flight's position set by a script, `0x04`; the Boy is free; `$22DC` bit 3 and `$2355` unchanged; Nobilia's pit to `0x4C` reached |
 
-Not checked: the Windwalker's Lua counterpart in MesenCE, landing at Crustacia, a real window, a whole playthrough, no clip in motion.
+Not checked: the Windwalker's Lua counterpart in MesenCE, a real window, a whole playthrough, no clip in motion.

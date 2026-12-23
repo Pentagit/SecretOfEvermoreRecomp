@@ -305,6 +305,8 @@ static void Known(M3dWorld *w, uint8_t *hangs)
             else if (k && hangs[i]) h[i] = w->low[i];
             if (k) hangs[i] = t->stands == kHangs;
         }
+        /* Ground drawn over water is its shore: it lies as low as the water. */
+        if (w->cover[i] && two && two->stands == kWater && (!one || one->stands == kStays)) w->high[i] = w->level[i], hangs[i] = 0;
         if (!w->cover[i]) w->high[i] = w->low[i];
         /* The ground under a thing never rises above it: it would hide a low one (a ring of stones round a fire). */
         else if (one && one->stands == kStands) w->low[i] = fminf(w->low[i], w->high[i]);
@@ -437,7 +439,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     Occupy(w, hangs, ledge);
     Around(w, w->top, w->near_top);
     M3dClassifyCover(w, hangs);
-    if (w->water) M3dWaterFind(w, vram, tiles1);
+    if (w->water) M3dWaterFind(w, vram, tiles1, tiles2);
     else M3dWaterForget();
     free(liquid);
     free(hangs);

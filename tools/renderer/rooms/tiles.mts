@@ -13,7 +13,7 @@ const { maps, rom, ...rest } = openDecoder();
 const hash = (tile: number): number => { let h = 0x811C9DC5; for (const b of maps.decompressTile16x16(rom, tile) as Uint8Array) h = Math.imul(h ^ b, 0x01000193) >>> 0; return h; };
 
 /** Per graphic: what it was taken for, by dots; and for things, foot and height per cell. */
-interface Vote { ground: number; as: Map<string, { dots: number; foot: number[]; cap: number[]; glow: number; cells: number }> }
+interface Vote { ground: number; as: Map<string, { dots: number; foot: number[]; cap: number[]; from: string[]; glow: number; cells: number }> }
 const votes = new Map<number, Vote>();
 let rooms = 0;
 for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'things.json'))).sort()) {
@@ -36,12 +36,19 @@ for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'things.js
         const p = m.placed[thing], t = p.thing, form = t.form === 'round' || t.form === 'box' ? 'card' : t.form!, name = `${t.class} ${form}`;
         let high = r.h;
         for (const i of p.mask) high = Math.min(high, i / r.w | 0);
-        const a = v.as.get(name) ?? { dots: 0, foot: [], cap: [], glow: 0, cells: 0 };
+        const a = v.as.get(name) ?? { dots: 0, foot: [], cap: [], from: [], glow: 0, cells: 0 };
         a.dots += seen; a.cells++; a.glow += t.glow ? 1 : 0;
-        a.foot.push(p.foot - top); a.cap.push(p.foot - high - (t.form === 'box' ? t.deep ?? 0 : 0));
+        a.foot.push(p.foot - top); a.from.push(`${id} ${t.id}`); a.cap.push(p.foot - high - (t.form === 'box' ? t.deep ?? 0 : 0));
         v.as.set(name, a);
     }
 }
+// One drawing, two heights in two rooms: one of the two descriptions is wrong. Before the medians below sort the lists.
+const quarrels = new Set<string>();
+for (const v of votes.values()) for (const a of v.as.values()) {
+    const low = a.cap.indexOf(Math.min(...a.cap)), top = a.cap.indexOf(Math.max(...a.cap));
+    if (a.cap[top] - a.cap[low] > 16 && a.from[low].slice(0, 2) !== a.from[top].slice(0, 2)) quarrels.add(`${a.from[low]} is ${a.cap[low]} high, ${a.from[top]} ${a.cap[top]}`);
+}
+for (const q of quarrels) console.log(`same drawing: ${q}`);
 const CLASS: Record<string, string> = { canopy: 'kM3dCanopy', fixture: 'kM3dFixture', decoration: 'kM3dDecor', sprite: 'kM3dCreature' };
 const FORM: Record<string, string> = { card: 'kStands', flat: 'kLies', hang: 'kHangs', water: 'kWater' };
 const middle = (a: number[]): number => a.sort((x, y) => x - y)[a.length >> 1], byte = (n: number): number => Math.max(0, Math.min(255, Math.round(n)));
