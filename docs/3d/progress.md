@@ -49,7 +49,7 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 | `0x0C` the inn | ✅ | ✅ | 5 4 4 | a dark square above the jug |
 | `0x20` the forest clearing | ✅ | ✅ | – | |
 | `0x23` the dark cellar | ✅ | ✅ | – | |
-| `0x25` the village | ✅ | – | 4 4 4 | second round; 73 cells where the ground still differs from the picture; hard edge of light at the pit |
+| `0x25` the village | ✅ | – | 4 4 4 | its huts are bodies; second round; 73 cells where the ground still differs from the picture; hard edge of light at the pit |
 | `0x2C` | ✅ | – | 4 4 4 | the rock at the east wall takes pieces of the hall's rim along |
 | `0x34` Strong Heart's hut, inside | ✅ | ✅ | – | |
 | `0x36` | ✅ | – | 4 4 4 | |
@@ -98,7 +98,8 @@ Faults of one room are in the table. These show in many:
 | | `e48b909` | All of Nobilia: solid podiums and houses, real depth, painted shadows replaced |
 | | `3bd7243` `51341df` `dda3e47` | Nine rooms more; murky swamp water; the volcano's drifting sky |
 | | `285f2de` | Whole seas, cloud shadows instead of stray lights, glowing act 4 weapons, the pyramid as a pyramid |
-| | this commit | Every room at least roughly: walls as high as drawn with steep sides, a line per room for pits, swamps, fronts and skies, the dark cave |
+| | `3b1c052` | Every room at least roughly: walls as high as drawn with steep sides, a line per room for pits, swamps, fronts and skies, the dark cave |
+| | this commit | The ten round huts share one body: cylinder and cone ([huts](../renderer/huts.md)) |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

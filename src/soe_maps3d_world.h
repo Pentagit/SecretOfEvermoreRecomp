@@ -72,6 +72,12 @@ typedef struct M3dWorld {
                                   * 8: only for that is there a cover here; 16: a shadow is painted here */
     int *beside;                 /* per node with 4 or 16: how many nodes away the same ground lies bare */
     int described;               /* somebody did in this room */
+    int huts;                    /* round huts, all of one drawing (docs/renderer/huts.md): */
+    struct { int x, y; float ground; } hut[kM3dMaxHuts];
+    uint16_t hut_word[kM3dHutCells * kM3dHutCells];     /* the drawing's cells as this room has them, */
+    uint8_t hut_layer[kM3dHutCells * kM3dHutCells];     /* on which layer; 0: nowhere */
+    uint8_t *hutted;             /* per cell, 1 BG1 and 2 BG2: that is paint of a hut, no ground */
+    int *hut_bare;               /* per cell: the cell whose ground is shown there instead */
     float *top;                  /* per 4x4 of the ground (x, z): how high something stands there; what stops a ray */
     float *top_down;             /* the same without the ledges: what stops light that falls southward from a higher place */
     float *near_top;             /* per cell: the highest top within 16 pixels of anywhere in it */

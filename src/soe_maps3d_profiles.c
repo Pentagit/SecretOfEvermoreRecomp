@@ -11,7 +11,7 @@ static const M3dProfile kProfiles[] = {
         .ground = { 3, 1 << 10 | 1 << 11 | 1 << 13 | 1 << 14 | 1 << 15 },
         .rise = { 26, 42, 12 },
         .canopy = { 44, 20 },
-        .building = { 0x5AA28CA6, 152, 164, 53, 0.4f, 3, 4, 55, 68, 12 },
+        .building = { 0x5AA28CA6, 152, 164, 53, 0.4f },
     },
     {   /* Strong Heart's hut, inside */
         .room = 0x34, .cells_w = 18, .cells_h = 18,

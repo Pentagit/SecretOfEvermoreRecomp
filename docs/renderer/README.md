@@ -90,7 +90,7 @@ camera cannot tell the difference, whatever the heights are.
   the bank's side only, which reads as a raised path). A bank never climbs faster than one pixel per pixel, or the picture would fold over itself.
 - **The canopy** is a sheet 44 px up, higher away from the clearing, so its edge hangs into view. It darkens the ground
   below it.
-- **The hut** is a drum with a straw bowl on top, straw hanging from the eaves. Its few measurements are in
+- **The hut** in the game is a cylinder with a cone: [huts.md](huts.md). In the prototype it is a drum with a straw bowl on top, straw hanging from the eaves. Its few measurements are in
   `profiles.mts`; the roof's curve comes from its outline. The doorway is a real hole: the artist left it transparent.
 - **Behind the hut** the ground was never drawn. The nearest mud fills it.
 

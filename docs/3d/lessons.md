@@ -43,6 +43,9 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
   saw it, `flat` did: run it over **every** room after a change of the general rule.
 - **A tile knows its place in one thing only.** See the zigzag pillars in [world.md §3](../renderer/world.md).
 
+- **Depth read off a drawing can be too flat.** Artists squash circles. Where a body must look round, give it its own depth and take only the paint
+  from the picture; `2d` then needs the sheets instead ([huts.md](../renderer/huts.md)).
+
 ## Working with agents
 
 - **The judge earns its place:** both failures of the pilot were real and had been called done by the separator.

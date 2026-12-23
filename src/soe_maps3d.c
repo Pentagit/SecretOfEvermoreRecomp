@@ -432,13 +432,15 @@ static int UpdateModel(void)
     for (int i = 0; s_world.water && i < s_now.owners.count && i < kM3dMaxWaders; i++)
         if (!s_now.owners.o[i].z) M3dWaterTouch(&s_world, i, s_now.owners.o[i].x, s_now.owners.o[i].y);
     /* The light needs the heights of a hand-made room too: they are what stops its rays. */
-    const int world = (every || light || View() != kM3dArt) &&
+    /* Without depth the picture's own sheets are exact and a body is not. */
+    const int level = Distance() <= 0 && M3dProfileOf(s_now.room);
+    const int world = (every || light || level || View() != kM3dArt) &&
                       M3dWorldUpdate(&s_world, s_now.room, g_ram, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.shift_x, s_now.shift_y) &&
                       GridIsShown(s_world.bg1, s_world.bg2, s_world.cells_w, s_world.cells_h);
     s_lightable = world && light;
     s_world.view = View();
-    if (s_world.view == kM3dArt && UpdateHandmade()) return 1;
-    if (!world || (!every && s_world.view == kM3dArt)) {
+    if (s_world.view == kM3dArt && !(level && world) && UpdateHandmade()) return 1;
+    if (!world || (!every && !level && s_world.view == kM3dArt)) {
         static int told = -1;
         if (Log() && told != s_now.room)
             fprintf(stderr, "[maps3d] room $%02X left flat: layers apart by %d,%d, %d x %d cells\n", told = s_now.room, s_now.shift_x, s_now.shift_y, g_ram[kCellsW], W(kCellsW + 2));

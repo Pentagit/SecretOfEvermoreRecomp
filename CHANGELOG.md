@@ -24,6 +24,7 @@ One section per release, newest first; the release page shows it. `VERSION` name
   the pyramid, the ramparts of Ivor Tower, the volcano's pipe caves and its top, the swamp hut, the ledge over the river, a dark
   cellar, a forest clearing and a dark machine hall.
   Other rooms still get guessed walls.
+- 3D maps, huts: the round huts of the village, the jungle and the swamp are real bodies now, a round wall with a pointed straw roof, and all alike.
 - 3D maps, every room: those guessed walls are as high as drawn now, with steep sides and straight pillars. Pits and shafts go down,
   swamps lie low, streets of houses and skies stand upright, and the dark cave has depth too. Shapes stay rough. Five places
   that are a single picture (a skyline, a waterfall) stay flat.

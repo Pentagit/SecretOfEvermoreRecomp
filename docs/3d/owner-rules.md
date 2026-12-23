@@ -31,6 +31,7 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | The floor ends **behind** the southern wall, not on top of it | `lift` |
 | Who stands behind a house is hidden by it, never drawn on its roof | `lift`, `deep`, `ridge` |
 | Statues stand on solid blocks | `deep`, `lid` |
+| A round hut is an uneven cylinder with an uneven cone on top, never a bent front; all huts of one drawing are identical | [huts.md](../renderer/huts.md) |
 | Pits and wells are perfect cylinders | one ellipse for both walls |
 | The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |
 

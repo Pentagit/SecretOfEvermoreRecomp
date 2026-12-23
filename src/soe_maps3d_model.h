@@ -124,7 +124,7 @@ typedef struct M3dProfile {
     int door0, door1;            /* indoors: pixel columns of the doorway, open to the front */
     struct { float bank, over, beyond; } rise;                /* outdoors: ground nobody walks on */
     struct { float height, rise; } canopy;
-    struct { uint32_t graphic; float x, base, radius, squash, ivy, roots, eaves, overhang, fringe; } building;
+    struct { uint32_t graphic; float x, base, radius, squash; } building;   /* the round hut: where it stands */
 } M3dProfile;
 
 static inline float M3dClamp(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -132,5 +132,17 @@ static inline float M3dSmoothstep(float t) { t = M3dClamp(t, 0, 1); return t * t
 
 /* Names a 16x16 graphic without its palette, flips or slot (soe_maps3d_scene.c). */
 uint32_t M3dGraphicHash(const uint16_t *vram, uint32_t tiles, uint16_t word);
+
+/* ---- the round hut (soe_maps3d_outdoor.c, docs/renderer/huts.md) ---- */
+
+/* One drawing, 9 x 9 cells, stands in several rooms: one body for all of them. */
+enum { kM3dHutCells = 9, kM3dHutSize = kM3dHutCells * 16, kM3dHutTexture = kM3dHutSize + 16 /* a dark column beside it */, kM3dMaxHuts = 16 };
+/* The cell of the drawing (row * 9 + column) a tile is, or -1; mirrored: also when it is flipped otherwise. */
+int M3dHutCell(uint32_t graphic, uint16_t word, int mirrored);
+/* Its body. The drawing's upper left corner is (x, y) in the room and (u, v) in the texture; ground: the height it stands on.
+ * dark_u: a dark column of the texture, or -1 where the light of the vertices counts. */
+void M3dHut(M3dModel *m, int texture, float x, float y, float ground, float u, float v, float dark_u);
+/* The hut's top over a point of the ground, 0 beside it. */
+float M3dHutTop(float x, float y, float ground, float at_x, float at_z);
 
 #endif

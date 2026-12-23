@@ -123,5 +123,7 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | The rough shape of every room nobody described, by eye, one place each, two dozen large ones at a second | they read as rooms; `0x02` `0x50` `0x53` `0x61` `0x6A` stay flat on purpose; faults in [progress.md](../3d/progress.md) |
 | 2026-12-23 | `2d`, light and water off, against a run without the mod, one place in **all 127 rooms** | 121 below 0.8 %. `0x68` 1.1 and `0x52` 2.6 % (moving water, mist), `0x4B` 4.1 % (rounding at the rim of the darkness), `0x34` 8.1 % (the hand-made hut), `0x22` 52 and `0x74` 83 % (the same picture, a fade one step on) |
 | 2026-12-23 | Cost of the higher walls (widescreen, 3x, dramatic; headless, one run each) | `0x65` 10.0, `0x1B` 9.3, `0x78` 6.9 ms a frame; the frame that builds the room up to 50 ms |
+| 2026-12-23 | The round huts in `0x25` `0x33` `0x01`, by eye, 17 places, soft and dramatic; `2d` against a run without the mod, six places in four rooms | round wall and cone everywhere, no holes; 0.12 to 0.21 % (`0x34` was 8.1) |
+| 2026-12-23 | Their cost in `0x25` (widescreen, 3x, dramatic; headless, three runs each, old and new in turn) | 11.1 → 12.4 ms a frame |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, the rooms from end to end, a weaker machine.

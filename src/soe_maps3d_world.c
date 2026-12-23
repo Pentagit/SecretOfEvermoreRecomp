@@ -53,7 +53,7 @@ static void Release(M3dWorld *w)
 {
     free(w->bg1); free(w->bg2); free(w->collision); free(w->moving);
     free(w->level); free(w->ground); free(w->over);
-    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside);
+    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->hutted); free(w->hut_bare);
     free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->near_top);
     memset(w, 0, sizeof *w);
     w->room = -1;
@@ -73,7 +73,8 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->tile1 = calloc(cells, sizeof *w->tile1), w->tile2 = calloc(cells, sizeof *w->tile2);
     w->said[0] = malloc(nodes * sizeof(float)), w->said[1] = malloc(nodes * sizeof(float));
     w->meant = malloc(nodes), w->beside = calloc(nodes, sizeof *w->beside);
-    if (w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
+    w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
+    if (w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
     Release(w);
     return 0;
 }
@@ -612,6 +613,18 @@ static void FindLedges(M3dWorld *w, uint8_t *ledge)
         }
 }
 
+/* The huts stop light as the bodies they are. */
+static void OccupyHuts(M3dWorld *w)
+{
+    for (int n = 0; n < w->huts; n++)
+        for (int i = 0; i < w->nodes_w * w->nodes_h; i++) {
+            const float top = M3dHutTop((float)w->hut[n].x, (float)w->hut[n].y, w->hut[n].ground, (float)(i % w->nodes_w * kM3dNode + 2), (float)(i / w->nodes_w * kM3dNode + 2));
+            if (top > w->top[i]) w->top[i] = top;
+            if (top > w->top_down[i]) w->top_down[i] = top;
+            if (top > w->tallest) w->tallest = top;
+        }
+}
+
 static void Occupy(M3dWorld *w, const uint8_t *hangs, const uint8_t *ledge)
 {
     const int gw = w->nodes_w, gh = w->nodes_h;
@@ -723,13 +736,81 @@ static void Trodden(M3dWorld *w, const uint8_t *liquid, const uint16_t *cgram, c
         }
 }
 
+/* Which cell of the hut's drawing lies here, or -1. Every graphic is hashed once per measuring. */
+static int s_hut_known;
+static int HutPart(const M3dWorld *w, const uint16_t *vram, int layer, uint32_t tiles, int cell, int mirrored)
+{
+    static uint32_t hash[2][0x400];
+    static uint8_t looked[2][0x400];
+    if (!s_hut_known) memset(looked, 0, sizeof looked), s_hut_known = 1;
+    const uint16_t word = layer ? w->bg2[cell] : w->bg1[cell], slot = word & 0x3FF;
+    if (!looked[layer][slot]) looked[layer][slot] = 1, hash[layer][slot] = M3dGraphicHash(vram, tiles, word);
+    return M3dHutCell(hash[layer][slot], word, mirrored);
+}
+
+/* The huts: every place where enough cells of the one drawing lie as they should. What stands before one hides a few. */
+static void FindHuts(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
+{
+    enum { kAll = kM3dHutCells * kM3dHutCells, kEnough = 28 };
+    const int cw = w->cells_w, ch = w->cells_h, wide = cw + kM3dHutCells, n = wide * (ch + kM3dHutCells);
+    uint8_t *votes = calloc((size_t)n, 1), exact[kAll] = { 0 };
+    w->huts = 0;
+    memset(w->hutted, 0, (size_t)(cw * ch));
+    memset(w->hut_layer, 0, sizeof w->hut_layer);
+    s_hut_known = 0;
+    if (!votes || w->apart) { free(votes); return; }
+    for (int i = 0; i < cw * ch; i++)
+        for (int k = 0; k < 2; k++) {
+            const int part = HutPart(w, vram, k, k ? tiles2 : tiles1, i, 0);
+            if (part >= 0) votes[(i / cw - part / kM3dHutCells + kM3dHutCells) * wide + i % cw - part % kM3dHutCells + kM3dHutCells]++;
+        }
+    for (int o = 0; o < n && w->huts < kM3dMaxHuts; o++) {
+        if (votes[o] < kEnough) continue;
+        const int cx = o % wide - kM3dHutCells, cy = o / wide - kM3dHutCells;
+        w->hut[w->huts].x = cx * 16, w->hut[w->huts++].y = cy * 16;
+        for (int part = 0; part < kAll; part++) {
+            const int x = cx + part % kM3dHutCells, y = cy + part / kM3dHutCells;
+            if (x < 0 || y < 0 || x >= cw || y >= ch) continue;
+            for (int k = 0; k < 2; k++)
+                /* Any cell of the drawing: some rooms put a mirrored neighbour here. */
+                if (HutPart(w, vram, k, k ? tiles2 : tiles1, y * cw + x, 1) >= 0) {
+                    const int same = HutPart(w, vram, k, k ? tiles2 : tiles1, y * cw + x, 0) == part;
+                    w->hutted[y * cw + x] |= (uint8_t)(1 << k);
+                    if (!w->hut_layer[part] || (same && !exact[part])) exact[part] = (uint8_t)same, w->hut_layer[part] = (uint8_t)(k + 1), w->hut_word[part] = k ? w->bg2[y * cw + x] : w->bg1[y * cw + x];
+                }
+        }
+    }
+    free(votes);
+}
+
+/* After the levels: the ground goes on level under a hut, painted like the ground before its door. */
+static void GroundHuts(M3dWorld *w, uint8_t *under)
+{
+    const int cw = w->cells_w, gw = w->nodes_w;
+    for (int n = 0; n < w->huts; n++) {
+        const int x = w->hut[n].x, y = w->hut[n].y, door = y + kM3dHutSize < w->h ? y + kM3dHutSize : w->h - 1, cx = M3dClamp((float)x + kM3dHutSize / 2, 0, (float)w->w - 1);
+        w->hut[n].ground = M3dWorldLevel(w, cx, door);
+        for (int cell = 0; cell < cw * w->cells_h; cell++) {
+            const int px = cell % cw * 16, py = cell / cw * 16;
+            if (!w->hutted[cell] || px < x || py < y || px >= x + kM3dHutSize || py >= y + kM3dHutSize) continue;
+            int from = door / 16 * cw + px / 16;
+            for (int k = 0, at; k < 6; k++) { at = (door / 16 + (k & 1)) * cw + cx / 16 + (px / 16 + k / 2) % 3 - 1; if (at < cw * w->cells_h && !w->hutted[at] && w->walk[((at / cw * 4) + 1) * gw + at % cw * 4 + 1]) { from = at; break; } }
+            w->hut_bare[cell] = from;
+            for (int k = 0; k < 16; k++) {
+                const int i = (cell / cw * 4 + k / 4) * gw + cell % cw * 4 + k % 4;
+                w->walk[i] = 1, w->level[i] = w->hut[n].ground, under[i] = 1;
+            }
+        }
+    }
+}
+
 static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
 {
     const int gw = w->nodes_w, gh = w->nodes_h, cw = w->cells_w;
     uint8_t *liquid = malloc((size_t)(cw * w->cells_h)), *hangs = malloc((size_t)(gw * gh)), *ledge = malloc((size_t)(gw * gh));
     Rough rough = { malloc((size_t)(gw * gh)), malloc((size_t)(gw * gh) * sizeof(float)), 0 };
-    uint8_t *sunk = calloc((size_t)(gw * gh), 1);
-    if (!liquid || !hangs || !ledge || !rough.kind || !rough.v || !sunk) { free(liquid); free(hangs); free(ledge); free(rough.kind); free(rough.v); free(sunk); return 0; }
+    uint8_t *sunk = calloc((size_t)(gw * gh), 1), *under = calloc((size_t)(gw * gh), 1);
+    if (!liquid || !hangs || !ledge || !rough.kind || !rough.v || !sunk || !under) { free(under); free(liquid); free(hangs); free(ledge); free(rough.kind); free(rough.v); free(sunk); return 0; }
     ReadRough(w, room, &rough);
     for (int i = 0; i < cw * w->cells_h; i++) {
         const int one = w->apart ? 0 : Moves(tiles1, w->bg1[i]), two = Moves(tiles2, w->bg2[i]);
@@ -766,11 +847,13 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     for (int i = 0; i < gw * gh; i++) stand += w->walk[i];
     if (stand * 50 < gw * gh) memset(w->walk, 1, (size_t)(gw * gh));
     M3dLevels(w);
+    FindHuts(w, vram, tiles1, tiles2);
     /* A tower drawn from the front: climbing it is no way up into the room, or the sky would be stretched over all its storeys. */
     if (rough.any && rough.kind[0] == kRoughSky + 1) memset(w->level, 0, (size_t)(gw * gh) * sizeof *w->level);
     w->described = !w->apart && M3dShapeRoom(w, room);
     /* A swamp blocks the way and is no wall. Its floors keep the levels they have without it. */
     for (int i = 0; i < gw * gh; i++) if (rough.kind[i] == kRoughLow + 1 && !w->walk[i]) w->walk[i] = sunk[i] = 1;
+    GroundHuts(w, under);
     M3dClassify(w, liquid, vram, tiles1, tiles2, cgram);
     if (w->described || !RiseUpright(w, &rough)) Rise(w, w->low);
     Carry(w, w->low);
@@ -789,8 +872,10 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     if (!w->apart) Known(w, hangs);
     /* What goes on under a roof or under leaves (a trunk, a wall, a plant) never comes through them. */
     for (int i = 0; !w->apart && i < gw * gh; i++) if (w->cover[i] && (!w->described || !isnan(w->said[1][i])) && w->low[i] > w->high[i]) w->low[i] = w->high[i];
+    for (int i = 0; i < gw * gh; i++) if (under[i]) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
     FindLedges(w, ledge);
     Occupy(w, hangs, ledge);
+    OccupyHuts(w);
     Around(w, w->top, w->near_top);
     M3dClassifyCover(w, hangs);
     if (w->water) M3dWaterFind(w, vram, tiles1, tiles2);
@@ -801,6 +886,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     free(rough.kind);
     free(rough.v);
     free(sunk);
+    free(under);
     if (w->described) M3dShapeStands(w, room);
     w->measured++;
     return 1;
@@ -1042,6 +1128,15 @@ static void Paint(int band, int bands, void *data)
             /* What the cover hides was often never painted: where the lifted cover slides off it, a dark copy of the cover
              * instead of a black hole. */
             if (over && !(ground & 0xF0F0F0)) ground = 0xFF000000u | (colour[one] >> 2 & 0x3F3F3F);
+            if (!w->flat && w->huts && w->hutted[(ry >> 4) * w->cells_w + (rx >> 4)]) {
+                /* Paint of a hut: the body has it. */
+                const int cell = (ry >> 4) * w->cells_w + (rx >> 4), mine = w->hutted[cell], from = w->hut_bare[cell];
+                if (mine & 2 || !two) ground = colour[M3dWorldDot(vram, tiles2, w->bg2[from], from % w->cells_w * 16 + (rx & 15), from / w->cells_w * 16 + (ry & 15))];
+                else ground = colour[two];
+                m->texture[0].argb[o] = w->view ? Tinted(w, w->ground, w->low, rx, ry, ground) : ground;
+                m->texture[1].argb[o] = mine & 1 || !over ? 0 : w->view ? Tinted(w, w->over, w->high, rx, ry, cover) : cover;
+                continue;
+            }
             const int lifted = Lifted(w, rx, ry);
             if (lifted && !over) cover = ground;
             if (lifted || Shaded(w, rx, ry)) ground = colour[Bare(w, vram, tiles2, rx, ry)];
@@ -1050,6 +1145,33 @@ static void Paint(int band, int bands, void *data)
         }
     }
 #undef ARGB
+}
+
+/* The one drawing all huts are painted with, put together from the room's tiles. They never move: only the colours are new each frame. */
+static void PaintHut(const M3dWorld *w, M3dTexture *t, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c)
+{
+    static uint8_t dots[kM3dHutSize * kM3dHutSize];
+    static unsigned read;
+    if (read != w->measured)
+        for (int i = 0; i < kM3dHutSize * kM3dHutSize; i++) {
+            const int x = i % kM3dHutSize, y = i / kM3dHutSize, part = (y >> 4) * kM3dHutCells + (x >> 4), layer = w->hut_layer[part];
+            dots[i] = (uint8_t)(layer ? M3dWorldDot(vram, layer == 2 ? tiles2 : tiles1, w->hut_word[part], x, y) : 0);
+        }
+    read = w->measured;
+    const uint8_t *b = c->brightness;
+    const uint32_t wall = 0xFF000000u | M3dSurfaceColour(kM3dWall);
+    uint32_t colour[128] = { 0 };
+    for (int i = 1; i < 128; i++) {
+        const uint16_t v = c->cgram[i];
+        const int bright = (v & 31) + (v >> 5 & 31) + (v >> 10 & 31) > 30;
+        colour[i] = w->view == kM3dShape ? (bright ? wall : 0xFF000000u | (wall >> 1 & 0x7F7F7F))
+            : 0xFF000000u | (uint32_t)b[v & 31] << 16 | (uint32_t)b[v >> 5 & 31] << 8 | b[v >> 10 & 31];
+    }
+    for (int y = 0; y < kM3dHutSize; y++) {
+        uint32_t *row = t->argb + y * t->w;
+        for (int x = 0; x < kM3dHutSize; x++) row[x] = colour[dots[y * kM3dHutSize + x]];
+        for (int x = kM3dHutSize; x < kM3dHutTexture; x++) row[x] = 0xFF060404u;
+    }
 }
 
 int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c,
@@ -1064,12 +1186,14 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     if (y1 > w->h) y1 = w->h;
     if (x1 <= x0 || y1 <= y0) return 0;
     w->x = x0, w->y = y0, w->view_w = x1 - x0, w->view_h = y1 - y0;
-    if (m->textures != 2 || m->texture[0].w != w->view_w || m->texture[0].h != w->view_h) {
+    if (m->textures != 3 || m->texture[0].w != w->view_w || m->texture[0].h != w->view_h) {
         M3dFreeModel(m);
         M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
         M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
+        M3dAddTexture(m, 0, 0, kM3dHutTexture, kM3dHutSize);
         if (m->failed) { M3dFreeModel(m); return 0; }
     }
+    if (w->huts) PaintHut(w, &m->texture[2], vram, tiles1, tiles2, c);
     m->texture[0].x = m->texture[1].x = x0, m->texture[0].y = m->texture[1].y = y0;
     Painting p = { w, m, vram, tiles1, tiles2, c };
     M3dParallel(Paint, &p);
@@ -1082,5 +1206,8 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     else if (!w->veil) Sheet(w, m, 1, w->high, w->cover);
     Sheet(w, m, 0, w->low, NULL);
     if (w->described) Blocks3d(w, m, 1), Apron(w, m, 0);
+    for (int n = 0; !w->flat && n < w->huts; n++)
+        if (w->hut[n].x < x1 && w->hut[n].x + kM3dHutSize > x0 && w->hut[n].y < y1 && w->hut[n].y + kM3dHutSize > y0)
+            M3dHut(m, 2, (float)w->hut[n].x, (float)w->hut[n].y, w->hut[n].ground, 0, 0, kM3dHutSize + 8);
     return !m->failed;
 }
