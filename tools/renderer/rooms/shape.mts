@@ -32,7 +32,8 @@ export interface Shape extends Area {
     deep?: number; ridge?: number; lid?: boolean;   /** a wall that is the front of a block: how deep, how high at its back, whether its top is unpainted */
     layers?: '1' | '2';          /** only what this layer draws lies so: a passage on BG2 behind a wall on BG1. The tool's model has one height per dot: BG1's */
 }
-export interface ThingsFile { room: string; things: Thing[]; fills?: Fill[]; notes?: string[] }
+/** rest 'form': what no thing covers belongs to a form of shape.json (a bush, a heap), so its tiles say nothing about ground elsewhere. */
+export interface ThingsFile { room: string; things: Thing[]; fills?: Fill[]; rest?: 'form'; notes?: string[] }
 export interface ShapeFile { room: string; shapes: Shape[]; things?: Thing[]; notes?: string[] }
 export interface Placed { thing: Thing; dx: number; dy: number; mask: number[]; hidden: number[]; foot: number; base: number }   // hidden: its BG2 dots behind another thing on BG1
 export interface Model {

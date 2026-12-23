@@ -1,0 +1,162 @@
+/*
+ * 3D maps, lava (docs/renderer/light.md).
+ *
+ * One lamp in the middle of a lake throws rays and shadows no lake throws. So the lava is no lamp: each of its dots is bright
+ * itself, and the ground around gets a light as wide as the lake, from a map of how much lava is near.
+ * The picture under it stays the game's: only its brightness moves, by slow swells and by bubbles that rise and burst.
+ */
+#include "soe_maps3d_lava.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { kPool = 28, kLeast = 12, kSpread = 3 };       /* pixels: the place of one bubble; cells: a smaller lake is a painted stone; how far its light reaches */
+#define kReach 64.0f             /* pixels above the lava where its light ends */
+
+typedef struct Bubble { float x, y, wide, ring, bright; } Bubble;       /* in its place; the bubble's radius, the radius of its burst ring, how bright that is */
+
+static struct {
+    int w, h, cells_w, cells_h, any;
+    uint8_t *dot, *cell;         /* per map pixel, per cell: lava */
+    float *heat, *next;          /* per cell: how much lava is near */
+    int places_w, places_h;
+    Bubble *bubble;
+    unsigned time;
+} s;
+
+static void Forget(void)
+{
+    free(s.dot); free(s.cell); free(s.heat); free(s.next); free(s.bubble);
+    memset(&s, 0, sizeof s);
+}
+
+/* The orange of molten rock, at any brightness: the game dims the palette of a cave. */
+static int Molten(uint16_t c)
+{
+    const int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+    return r >= 12 && g * 10 >= r * 3 && g * 10 <= r * 7 && b * 5 <= r;
+}
+
+static int DotOf(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int cell, int x, int y, int *over)
+{
+    *over = w->apart || w->veil ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y);
+    return *over ? *over : M3dWorldDot(vram, tiles2, w->bg2[cell], x, y);
+}
+
+/* Each cell gets the mean of its neighbourhood, along one line of the map. */
+static void Spread(const float *in, float *out, int lines, int len, int next, int along)
+{
+    for (int l = 0; l < lines; l++)
+        for (int k = 0; k < len; k++) {
+            float sum = 0;
+            for (int d = -kSpread; d <= kSpread; d++) if (k + d >= 0 && k + d < len) sum += in[l * next + (k + d) * along];
+            out[l * next + k * along] = sum / (2 * kSpread + 1);
+        }
+}
+
+int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
+{
+    const int cells = w->cells_w * w->cells_h;
+    int found = 0, over;
+    uint8_t fill[128] = { 0 };
+    const unsigned time = s.time;
+    Forget();
+    s.time = time, s.w = w->w, s.h = w->h, s.cells_w = w->cells_w, s.cells_h = w->cells_h;
+    s.places_w = s.w / kPool + 2, s.places_h = s.h / kPool + 1;
+    s.cell = calloc((size_t)cells, 1);
+    if (!s.cell) return 0;
+    /* Lava is a plain fill of one colour; glowing cracks and embers have many. */
+    for (int c = 0; c < cells; c++) {
+        int count[128] = { 0 }, most = 0;
+        for (int k = 0; k < 64; k++) {
+            const int d = DotOf(w, vram, tiles1, tiles2, c, k % 8 * 2, k / 8 * 2, &over);
+            if (!over && ++count[d & 127] > count[most]) most = d & 127;
+        }
+        const M3dTile *t = w->tile2[c];
+        const int said = t && t->stands == kWater && t->shines;
+        if (!Molten(cgram[most]) || (count[most] < 40 && !said)) continue;
+        s.cell[c] = 1, fill[most] = 1, found++;
+    }
+    if (found < kLeast) { Forget(); return 0; }
+    s.dot = calloc((size_t)s.w * (size_t)s.h, 1);
+    s.heat = calloc((size_t)cells, sizeof(float)), s.next = calloc((size_t)cells, sizeof(float));
+    s.bubble = calloc((size_t)(s.places_w * s.places_h), sizeof *s.bubble);
+    if (!s.dot || !s.heat || !s.next || !s.bubble) { Forget(); return 0; }
+    for (int c = 0; c < cells; c++) {
+        int near = 0, dots = 0;
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+            const int cx = c % s.cells_w + x, cy = c / s.cells_w + y;
+            near |= cx >= 0 && cy >= 0 && cx < s.cells_w && cy < s.cells_h && s.cell[cy * s.cells_w + cx];
+        }
+        if (!near) continue;
+        /* On its shore only the dots of the lake's own colour; in it the painted bubbles too. */
+        for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
+            const int d = DotOf(w, vram, tiles1, tiles2, c, x, y, &over), lava = !over && (fill[d & 127] || (s.cell[c] && Molten(cgram[d])));
+            s.dot[(size_t)(c / s.cells_w * 16 + y) * (size_t)s.w + (size_t)(c % s.cells_w * 16 + x)] = (uint8_t)lava, dots += lava;
+        }
+        s.heat[c] = (float)dots / 256;
+    }
+    for (int pass = 0; pass < 2; pass++) {
+        Spread(s.heat, s.next, s.cells_h, s.cells_w, s.cells_w, 1);
+        Spread(s.next, s.heat, s.cells_w, s.cells_h, 1, s.cells_w);
+    }
+    return s.any = 1;
+}
+
+int M3dLavaCell(int cell) { return s.any && s.cell[cell]; }
+int M3dLavaAny(void) { return s.any; }
+
+static float Chance(uint32_t h)
+{
+    h = (h ^ h >> 15) * 0x2C1B3C6Du, h = (h ^ h >> 12) * 0x297A2D39u;
+    return (float)((h ^ h >> 15) & 0xFFFF) / 65536;
+}
+
+void M3dLavaStep(void)
+{
+    if (!s.any) return;
+    s.time++;
+    for (int i = 0; i < s.places_w * s.places_h; i++) {
+        const uint32_t own = (uint32_t)i * 0x9E3779B1u;
+        const float life = 80 + 150 * Chance(own), at = (float)(s.time % 1000000) / life + 7 * Chance(own + 1), t = at - floorf(at);
+        const uint32_t turn = own + 31u * (uint32_t)at;         /* the next one rises elsewhere, or not at all */
+        const float size = 3 + 5 * Chance(turn + 2), room = kPool / 2 - size * 1.7f;
+        Bubble *b = &s.bubble[i];
+        *b = (Bubble){ kPool / 2 + room * (2 * Chance(turn + 3) - 1), kPool / 2 + room * (2 * Chance(turn + 4) - 1), 0, 0, 0 };
+        if (Chance(turn + 5) < 0.35f) continue;
+        if (t < 0.7f) b->wide = size * sqrtf(t / 0.7f);
+        else b->ring = size * (1 + 0.7f * (t - 0.7f) / 0.3f), b->bright = 1 - (t - 0.7f) / 0.3f;
+    }
+}
+
+float M3dLavaGlow(float x, float row)
+{
+    const int px = (int)x, py = (int)row;
+    if (!s.any || px < 0 || py < 0 || px >= s.w || py >= s.h || !s.dot[(size_t)py * (size_t)s.w + (size_t)px]) return 0;
+    const float t = (float)(s.time % 1000000) * 0.012f, a = (float)px, b = (float)py;
+    float glow = 1.2f + 0.10f * sinf(a * 0.031f + 2.1f * sinf(b * 0.023f + t) + t * 0.7f) + 0.08f * sinf(b * 0.047f - 1.7f * sinf(a * 0.029f - t * 0.8f));
+    /* Every second line of places is moved by half of one, or the bubbles stand in ranks. */
+    const int line = py / kPool, shifted = px + (line & 1) * (kPool / 2);
+    const Bubble *u = &s.bubble[line * s.places_w + shifted / kPool];
+    const float dx = (float)(shifted % kPool) + 0.5f - u->x, dy = ((float)(py % kPool) + 0.5f - u->y) * 1.35f, d = sqrtf(dx * dx + dy * dy);
+    /* A skin that swells: darker below, a bright edge, a spark where the light catches it. Then the ring of its burst. */
+    if (d < u->wide) glow += 0.45f * (d / u->wide) * (d / u->wide) - 0.10f * dy / u->wide - 0.12f + (fabsf(dx + u->wide * 0.35f) < 1 && fabsf(dy + u->wide * 0.45f) < 1.3f ? 0.5f : 0);
+    else if (u->ring > 0) {
+        const float off = fabsf(d - u->ring);
+        glow += u->bright * ((off < 1.8f ? 0.55f * (1 - off / 1.8f) : 0) + (d < u->ring ? 0.30f : 0));
+    }
+    return glow;
+}
+
+float M3dLavaHeat(float x, float y, float z)
+{
+    if (!s.any || y >= kReach) return 0;
+    /* Smooth between the middles of the cells. */
+    const float fx = M3dClamp(x / 16 - 0.5f, 0, (float)(s.cells_w - 1) - 0.01f), fy = M3dClamp(z / 16 - 0.5f, 0, (float)(s.cells_h - 1) - 0.01f);
+    const int ix = (int)fx, iy = (int)fy;
+    const float tx = fx - (float)ix, ty = fy - (float)iy, *h = &s.heat[iy * s.cells_w + ix];
+    const float heat = (h[0] * (1 - tx) + h[1] * tx) * (1 - ty) + (h[s.cells_w] * (1 - tx) + h[s.cells_w + 1] * tx) * ty;
+    const float breath = 1 + 0.07f * sinf((float)(s.time % 1000000) * 0.045f + x * 0.013f + z * 0.009f);
+    return fminf(1, heat * 1.7f) * (1 - (y > 0 ? y : 0) / kReach) * breath;
+}

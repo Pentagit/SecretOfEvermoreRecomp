@@ -240,6 +240,12 @@ float M3dHutTop(float x, float y, float ground, float at_x, float at_z)
     return ground + kHutTall * (kHutMiddle - kHutLine[i].row) + (dz > 0 ? kHutTall * (kHutDeep - kHutDrawn) : kHutDeep) * dz;
 }
 
+int M3dHutNear(float x, float y, float at_x, float at_z)
+{
+    enum { kSill = 14 };                     /* pixels: the stones before the door */
+    return hypotf(at_x - x - kHutX, (at_z - y - kHutMiddle) / kHutDeep) <= kHutWall + kSill;
+}
+
 static void Building(M3dModel *m, const M3dScene *s, const M3dProfile *p, int part)
 {
     const M3dPart *q = &s->part[part];

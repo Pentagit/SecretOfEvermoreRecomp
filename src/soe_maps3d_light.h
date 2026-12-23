@@ -20,6 +20,8 @@ typedef struct M3dLight {
     float to_r, to_g, to_b;      /* what this frame's picture says */
     float radius;
     int carrier;                 /* the caster that carries it and throws no shadow in it; 0: nobody */
+    float near;                  /* what stands closer than this is the fire's own bowl or ring and does not shade it */
+    float wide, tall;            /* a window: half its size. Its light is a beam into the room, not a ball */
     float floor;                 /* what is no higher than the floor it burns over does not stop it: it shines down over an edge */
 } M3dLight;
 
@@ -49,6 +51,7 @@ void M3dLightsBegin(int room);
 void M3dLightSeen(int id, M3dLightKind kind, float x, float y, float z, float r, float g, float b, float radius);
 /* Right after it was seen: the floor it burns over and who carries it. */
 void M3dLightOver(int id, float floor, int carrier);
+void M3dLightSize(int id, float near, float wide, float tall);
 void M3dLightsEnd(void);
 int M3dLights(const M3dLight **out);
 /* The flames and liquids of the room on and near the screen. */

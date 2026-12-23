@@ -50,15 +50,16 @@ int M3dShapeBlock(int room, int *next, M3dBlock *b);
 
 /* What a room nobody described is like, by rectangles (soe_maps3d_rough.inc): walls this high; what one cannot walk on lies this far
  * below the floor it touches, or level and only so much lower; a front that stands upright on y1; the game's flat picture;
- * sky or depth between platforms, a smooth sheet that hangs this far below them, and they all lie level. */
-enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky };
+ * sky or depth between platforms, a smooth sheet that hangs this far below them, and they all lie level;
+ * all level, and what is bright in it gives light. */
+enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks };
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
 
 enum { kM3dArt, kM3dGrid, kM3dShape };
 
 /* A place in the room whose graphic keeps changing and has the colours of fire or magic. */
-enum { kEmitFlame, kEmitLiquid, kEmitStill, kEmitWindow };   /* still: a fire that is painted once and never moves */
+enum { kEmitFlame, kEmitLiquid, kEmitStill, kEmitWindow, kEmitSpark };   /* still: a fire that is painted once and never moves */
 typedef struct M3dEmitter { int id, x0, y0, x1, y1, kind; } M3dEmitter;   /* room pixels, exclusive */
 
 typedef struct M3dWorld {
@@ -120,6 +121,8 @@ void M3dLevels(M3dWorld *w);
 void M3dClassify(M3dWorld *w, const uint8_t *liquid, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
 void M3dClassifyCover(M3dWorld *w, const uint8_t *hangs);
 void M3dRims(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *rim);
+/* Blocked ground that BG2 paints as floor: something of BG1 stands on it, and no wall. It gets the level of the floor it belongs to. */
+void M3dLaid(M3dWorld *w, const uint8_t *rim, uint8_t *laid);
 void M3dPieces(M3dWorld *w, uint8_t *hangs, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);      /* BG1's heights, drawing by drawing */
 uint32_t M3dSurfaceColour(int surface);
 /* The CGRAM index each layer has at a room pixel. */
@@ -137,6 +140,13 @@ static inline float M3dWorldAt(const M3dWorld *w, const float *top, float x, flo
     if (x < 0 || z < 0) return 0;
     const int gx = (int)x / kM3dNode, gz = (int)z / kM3dNode;
     return gx < w->nodes_w && gz < w->nodes_h ? top[gz * w->nodes_w + gx] : 0;
+}
+/* Someone described what is painted at this map pixel as shining by itself. */
+static inline int M3dWorldShines(const M3dWorld *w, float x, float row)
+{
+    if (x < 0 || row < 0 || (int)x >= w->w || (int)row >= w->h) return 0;
+    const int c = ((int)row >> 4) * w->cells_w + ((int)x >> 4);
+    return (w->tile1[c] && w->tile1[c]->shines) || (w->tile2[c] && w->tile2[c]->shines);
 }
 static inline float M3dWorldTop(const M3dWorld *w, float x, float z) { return M3dWorldAt(w, w->top, x, z); }
 

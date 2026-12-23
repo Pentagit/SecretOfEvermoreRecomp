@@ -1,12 +1,12 @@
 /* The character of rooms nobody described yet (docs/renderer/world.md §4), read off their maps by eye: what the general rule cannot
  * know. Written by hand. { room, kind, x0, y0, x1, y1, pixels }: a rectangle of room pixels, all zero for the whole room; a later line
  * beats an earlier one. */
-{ 0x02, kRoughPicture, 0, 0, 0, 0, 0 },   /* the mansion's front: one drawing of several storeys */
 { 0x0E, kRoughTall, 0, 0, 0, 0, 160 },   /* the hall and its windows */
 { 0x6F, kRoughTall, 0, 0, 0, 0, 160 },
 { 0x10, kRoughTall, 0, 0, 0, 0, 176 },   /* the wall of windows */
 { 0x11, kRoughTall, 0, 0, 0, 0, 160 },   /* hall with the great fire */
 { 0x78, kRoughTall, 0, 0, 0, 0, 160 },
+{ 0x15, kRoughSparks, 0, 0, 0, 0, 0 },   /* a test map of the game's makers: marks on a flat floor */
 { 0x16, kRoughDrop, 0, 0, 0, 0, 64 },   /* paths of bone over the dark */
 { 0x17, kRoughDrop, 0, 0, 0, 0, 64 },
 { 0x18, kRoughTall, 0, 0, 0, 0, 176 },   /* the wall that is an insect */
@@ -17,8 +17,6 @@
 { 0x21, kRoughFace, 160, 96, 176, 144, 0 },
 { 0x27, kRoughDrop, 110, 220, 660, 700, 56 },   /* pits full of bones */
 { 0x2E, kRoughTall, 0, 0, 0, 0, 128 },   /* cave under a cliff */
-{ 0x31, kRoughFace, 0, 0, 1568, 168, 0 },   /* a street of the first scene */
-{ 0x32, kRoughFace, 0, 0, 688, 132, 0 },   /* the same street later */
 { 0x37, kRoughSky, 0, 0, 0, 0, 32 },   /* the wooden towers */
 { 0x39, kRoughFace, 0, 0, 704, 372, 0 },   /* the sky behind the wall */
 { 0x39, kRoughFace, 495, 0, 600, 500, 0 },   /* the tower */

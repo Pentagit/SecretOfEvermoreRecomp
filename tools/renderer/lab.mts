@@ -75,6 +75,9 @@ function build(): void {
     execFileSync('/bin/sh', ['-c', `${cc}\nwait`], { cwd: BUILD, stdio: 'inherit' });
     if (existsSync(failed)) { for (const f of old) rmSync(join(BUILD, OBJECTS, 'src', `${f}.o`), { force: true }); throw new Error(`does not compile: ${readFileSync(failed, 'utf8').trim()}`); }
     if (old.length) {
+        // The copy's list of objects is as old as the copy: a source file added since then joins it here.
+        const list = join(BUILD, OBJECTS, 'link.txt'), was = readFileSync(list, 'utf8'), added = ours.filter(f => f.endsWith('.c') && !was.includes(`/src/${f}.o`));
+        if (added.length) writeFileSync(list, was.replace(/\S*\/src\/soe_maps3d\.c\.o/, m => [m, ...added.map(f => m.replace('soe_maps3d.c', f))].join(' ')));
         execFileSync('/bin/sh', [join(OBJECTS, 'link.txt')], { cwd: BUILD, stdio: 'inherit' });
         // The runs of the program before this one: each holds on to its 180 MB. The sheets lie beside them and stay.
         rmSync(join(LAB, 'runs'), { recursive: true, force: true });

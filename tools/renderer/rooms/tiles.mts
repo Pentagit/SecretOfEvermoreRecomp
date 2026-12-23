@@ -13,11 +13,11 @@ const { maps, rom, ...rest } = openDecoder();
 const hash = (tile: number): number => { let h = 0x811C9DC5; for (const b of maps.decompressTile16x16(rom, tile) as Uint8Array) h = Math.imul(h ^ b, 0x01000193) >>> 0; return h; };
 
 /** Per graphic: what it was taken for, by dots; and for things, foot and height per cell. */
-interface Vote { ground: number; as: Map<string, { dots: number; foot: number[]; cap: number[]; from: string[]; glow: number; cells: number }> }
+interface Vote { ground: number; formed: number; as: Map<string, { dots: number; foot: number[]; cap: number[]; from: string[]; glow: number; cells: number }> }
 const votes = new Map<number, Vote>();
 let rooms = 0;
 for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'things.json'))).sort()) {
-    const r = loadRoom({ maps, rom, ...rest }, parseInt(id, 16)), m = buildModel(r, JSON.parse(readFileSync(join(OUT, id, 'things.json'), 'utf8')) as ThingsFile, null);
+    const r = loadRoom({ maps, rom, ...rest }, parseInt(id, 16)), file = JSON.parse(readFileSync(join(OUT, id, 'things.json'), 'utf8')) as ThingsFile, m = buildModel(r, file, null);
     rooms++;
     for (let cell = 0; cell < r.cw * r.ch; cell++) for (const layer of [1, 2]) {
         const key = (layer === 1 ? r.key1 : r.key2)[cell] >> 2, top = (cell / r.cw | 0) * 16, left = cell % r.cw * 16, mine = new Map<number, number>();
@@ -28,11 +28,11 @@ for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'things.js
             if (layer === 1 ? r.front[i] : !r.front[i] && r.bg2.data[i * 4 + 3]) { seen++; mine.set(m.owner[i], (mine.get(m.owner[i]) ?? 0) + 1); }
         }
         if (seen < 12) continue;                      // hidden by the other layer: says nothing
-        const v = votes.get(key) ?? { ground: 0, as: new Map() }, [owner, dots] = [...mine].sort((a, b) => b[1] - a[1])[0];
+        const v = votes.get(key) ?? { ground: 0, formed: 0, as: new Map() }, [owner, dots] = [...mine].sort((a, b) => b[1] - a[1])[0];
         votes.set(key, v);
         // On BG2 a thing's tile shows floor too; a quarter of thing is enough.
         const thing = owner >= 0 ? owner : [...mine].filter(([o, n]) => o >= 0 && layer === 2 && n * 4 >= seen).sort((a, b) => b[1] - a[1])[0]?.[0] ?? -1;
-        if (thing < 0) { v.ground += dots; continue; }
+        if (thing < 0) { if (file.rest === 'form') v.formed += dots; else v.ground += dots; continue; }
         // Lava is described like water, but the game's water (waves, mirror) is not for what shines by itself: it lies and glows.
         const p = m.placed[thing], t = p.thing, form = t.form === 'round' || t.form === 'box' ? 'card' : t.form === 'water' && t.glow ? 'flat' : t.form!, name = `${t.class} ${form}`;
         let high = r.h;

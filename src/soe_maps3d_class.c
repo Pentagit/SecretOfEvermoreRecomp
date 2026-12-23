@@ -28,16 +28,20 @@ static float Climb(int kind, int dx, int dy)
     return kind == 1 ? -kClimb * (float)(dy * kM3dNode) : kind == 2 ? (float)(dx * kM3dNode) : kind == 3 ? -(float)(dx * kM3dNode) : 0;
 }
 
+enum { kPocket = 32, kLoose = 2 };       /* nodes: less floor than that, away from everything, says nothing about its height */
+
 /* From one node over all it can be walked to. A whole floor before the next stairs, so each floor is level. */
 static void Walk(M3dWorld *w, int start, uint8_t *seen, int *floor, int *stairs)
 {
     const int gw = w->nodes_w, gh = w->nodes_h;
-    int floors = 0, steps = 0, step = 0;
+    int floors = 0, steps = 0, step = 0, first[kPocket], count = 0;
     if (Stairs(w, start)) stairs[steps++] = start; else floor[floors++] = start;
     seen[start] = 1;
     w->level[start] = 0;
     while (floors || step < steps) {
         const int i = floors ? floor[--floors] : stairs[step++], x = i % gw, y = i / gw, here = Stairs(w, i);
+        if (count < kPocket) first[count] = i;
+        count++;
         static const int kWay[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
         for (int k = 0; k < 4; k++) {
             const int dx = kWay[k][0], dy = kWay[k][1], nx = x + dx, ny = y + dy, n = ny * gw + nx;
@@ -50,6 +54,7 @@ static void Walk(M3dWorld *w, int start, uint8_t *seen, int *floor, int *stairs)
             if (there) stairs[steps++] = n; else floor[floors++] = n;
         }
     }
+    for (int k = 0; count < kPocket && !steps && k < count; k++) seen[first[k]] = kLoose;
 }
 
 void M3dLevels(M3dWorld *w)
@@ -64,6 +69,10 @@ void M3dLevels(M3dWorld *w)
         float low = 0;
         for (int i = 0; i < n; i++) if (w->level[i] < low) low = w->level[i];
         for (int i = 0; i < n; i++) if (w->walk[i]) w->level[i] -= low;
+        /* A climb ends at kHighest, up or down. */
+        int count[321] = { 0 }, usual = 0;
+        for (int i = 0; i < n; i++) if (seen[i] == 1 && ++count[(int)w->level[i]] > count[usual]) usual = (int)w->level[i];
+        for (int i = 0; i < n; i++) if (seen[i] == kLoose) w->level[i] = (float)usual;
     }
     free(seen);
     free(floor);
@@ -166,6 +175,55 @@ void M3dRims(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t 
         }
         rim[c] = (uint8_t)((one >= 6 ? kM3dRimOne : 0) | (seen >= 16 ? kM3dRimSeen : 0));
     }
+}
+
+/* The floor goes on under a chest or a barrel, and BG2 shows it: the same tiles as where one walks. */
+void M3dLaid(M3dWorld *w, const uint8_t *rim, uint8_t *laid)
+{
+    enum { kKinds = 0x2000, kTallest = 24, kGap = 4 };   /* a tile and its palette; nodes: what is taller is a wall painted on BG1; between two things */
+    static uint16_t walked[kKinds], all[kKinds];
+    const int gw = w->nodes_w, gh = w->nodes_h, cw = w->cells_w, cells = cw * w->cells_h;
+    memset(walked, 0, sizeof walked);
+    memset(all, 0, sizeof all);
+    memset(laid, 0, (size_t)(gw * gh));
+    for (int c = 0; c < cells; c++) {
+        int open = 0;
+        for (int k = 0; k < 16; k++) { const int i = (c / cw * 4 + (k >> 2)) * gw + c % cw * 4 + (k & 3); open += w->walk[i] && !w->cover[i]; }
+        const int kind = w->bg2[c] % kKinds;
+        all[kind]++, walked[kind] = (uint16_t)(walked[kind] + (open == 16));
+    }
+    for (int i = 0; i < gw * gh; i++) {
+        const int cell = (i / gw >> 2) * cw + (i % gw >> 2), kind = w->bg2[cell] % kKinds;
+        laid[i] = !w->walk[i] && !rim[cell] && w->ground[i] != kM3dVoid && walked[kind] >= 2 && walked[kind] * 3 >= all[kind];
+    }
+    for (int x = 0; x < gw; x++)
+        for (int y = gh - 1; y >= 0; y--) {
+            const int i = y * gw + x;
+            if (!laid[i]) continue;
+            int top = y, some = 0;
+            while (top >= 0 && (laid[top * gw + x] || w->cover[top * gw + x])) some |= w->cover[top * gw + x], top--;
+            if (!some || y - top > kTallest) for (int k = y; k > top; k--) if (laid[k * gw + x]) laid[k * gw + x] = some ? 0 : 3;
+            y = top;
+        }
+    /* From the floor beside it inward; what no floor reaches is something else. */
+    for (int more = 1; more;) {
+        more = 0;
+        for (int i = 0; i < gw * gh; i++) {
+            if (laid[i] != 1) continue;
+            const int x = i % gw, near[4] = { x ? i - 1 : -1, x + 1 < gw ? i + 1 : -1, i - gw, i + gw < gw * gh ? i + gw : -1 };
+            for (int k = 3; k >= 0; k--) if (near[k] >= 0 && (w->walk[near[k]] || laid[near[k]] == 2)) { w->level[i] = w->level[near[k]], laid[i] = 2, more = 1; break; }
+        }
+    }
+    for (int y = 0; y < gh; y++)
+        for (int x = 1; x < gw; x++) {
+            uint8_t *row = laid + y * gw;
+            if (row[x] != 3 || row[x - 1] == 3) continue;
+            int end = x;
+            while (end < gw && row[end] == 3) end++;
+            const int from = row[x - 1] == 2 || w->walk[y * gw + x - 1], to = end < gw && (row[end] == 2 || w->walk[y * gw + end]);
+            if (end - x <= kGap && from && to) for (int k = x; k < end; k++) row[k] = 2, w->level[y * gw + k] = w->level[y * gw + x - 1];
+        }
+    for (int i = 0; i < gw * gh; i++) laid[i] = laid[i] == 2;
 }
 
 /* The colours the walked ground is painted with, by CGRAM index: at least one dot in a hundred each. */

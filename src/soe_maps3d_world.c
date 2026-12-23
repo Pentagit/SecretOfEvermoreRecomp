@@ -18,6 +18,7 @@
 #include <string.h>
 
 #include "soe_debug_overlay.h"
+#include "soe_maps3d_lava.h"
 #include "soe_maps3d_water.h"
 
 enum { kBank7F = 0x10000, kCellsW = 0x08EE, kCellsH = 0x08F0, kPriority = 0x2000, kMaxSide = 255, kLiquid = 6, kBlock = 3, kLedge = 14 /* nodes */, kWindow = 32, kWindows = 2 };
@@ -260,6 +261,24 @@ static int Daylight(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, ui
     return n >= 6;
 }
 
+/* A light that is only a piece of a lake. */
+static int OverLava(const M3dWorld *w, const M3dEmitter *e)
+{
+    int lava = 0, all = 0;
+    for (int y = e->y0 / 16; y < e->y1 / 16 && y < w->cells_h; y++)
+        for (int x = e->x0 / 16; x < e->x1 / 16 && x < w->cells_w; x++) lava += M3dLavaCell(y * w->cells_w + x), all++;
+    return lava * 3 > all;
+}
+
+/* A window each in the many huts of one room, not a pattern that BG1 adds all over the place. */
+static int Apart(const M3dWorld *w, int from)
+{
+    enum { kFar = 160 };
+    for (int i = from; i < w->emitters; i++)
+        for (int k = from; k < i; k++) if (abs(w->emitter[i].x0 - w->emitter[k].x0) < kFar && abs(w->emitter[i].y0 - w->emitter[k].y0) < kFar) return 0;
+    return 1;
+}
+
 /* Fires that never move, and windows: connected cells of `mark` are one light. */
 static void FindStill(M3dWorld *w, const uint8_t *mark, int kind)
 {
@@ -279,7 +298,11 @@ static void FindStill(M3dWorld *w, const uint8_t *mark, int kind)
             const int near[4] = { x + 1 < cw ? c + 1 : -1, x ? c - 1 : -1, y + 1 < w->cells_h ? c + cw : -1, y ? c - cw : -1 };
             for (int k = 0; k < 4; k++) if (near[k] >= 0 && mark[near[k]] == kind && !seen[near[k]]) seen[near[k]] = 1, todo[end++] = near[k];
         }
-        if (w->emitters < kM3dMaxEmitters) w->emitter[w->emitters++] = (M3dEmitter){ start, x0 * 16, y0 * 16, (x1 + 1) * 16, (y1 + 1) * 16, kind };
+        /* A candlestick shines at its top. Where its topmost tile is not one that shines, it is out. */
+        const M3dTile *t = w->tile1[start] ? w->tile1[start] : w->tile2[start];
+        if (kind == kEmitStill && x0 == x1 && t && t->shines && t->height >= 40 && t->foot + 16 <= t->height) continue;
+        const int y2 = kind == kEmitStill && x0 == x1 && y1 - y0 >= 2 ? (y0 + y1) / 2 : y1;
+        if (w->emitters < kM3dMaxEmitters) w->emitter[w->emitters++] = (M3dEmitter){ start, x0 * 16, y0 * 16, (x1 + 1) * 16, (y2 + 1) * 16, kind };
     }
     free(seen);
     free(todo);
@@ -566,9 +589,20 @@ static void CoverRough(M3dWorld *w, const Rough *r, const uint8_t *sunk, uint8_t
             const int i = y * gw + x, kind = r->kind[i] - 1;
             if (!w->cover[i]) { foot = y; if (kind >= 0) w->high[i] = w->low[i]; continue; }
             if (kind == kRoughFace || (Falls(r, i) && !w->walk[i])) w->high[i] = w->low[i], hangs[i] = 0;
+            else if (kind == kRoughSparks) w->high[i] = w->low[i], hangs[i] = 0;
             else if (kind == kRoughLow && sunk[i]) w->high[i] = w->low[i] + fminf((float)((foot - y) * kM3dNode), kCrown), hangs[i] = 0;
         }
     }
+}
+
+/* Something thin goes on well above the rim whose tile it ends in: a candlestick on the floor's edge. */
+static int Stem(const M3dWorld *w, int x, int foot)
+{
+    enum { kHigh = 7, kThinner = 3 };        /* nodes */
+    const int gw = w->nodes_w;
+    if (foot <= kHigh || x < kThinner || x + kThinner >= gw) return 0;
+    for (int k = 1; k <= kHigh; k++) if (!w->cover[(foot - k) * gw + x]) return 0;
+    return !w->cover[(foot - kHigh) * gw + x - kThinner] && !w->cover[(foot - kHigh) * gw + x + kThinner];
 }
 
 /* What BG1 draws, column by column from the south: the foot of the blocked ground it stands on. */
@@ -598,7 +632,7 @@ static void Cover(M3dWorld *w, const uint8_t *front, const uint8_t *rim, uint8_t
             if (w->ground[i] == kM3dStairs) { w->high[i] = w->level[i]; continue; }   /* steps, on whichever layer */
             if (!w->walk[i] && inside) w->high[i] = w->low[i];
             else if (!w->walk[i]) w->high[i] = fmaxf(w->low[i], base + fminf(up, w->described || w->ground[i] == kM3dFoliage ? kWall : kFront));   /* a pillar is upright, leaves are not */
-            else if (edge) w->high[i] = w->level[i] + (RimAt(w, rim, i) & kM3dRimOne ? 0 : fminf((float)((edge - y) * kM3dNode), crown));
+            else if (edge) w->high[i] = w->level[i] + (RimAt(w, rim, i) & kM3dRimOne && !Stem(w, x, edge) ? 0 : fminf((float)((edge - y) * kM3dNode), crown));
             else if (foot >= 0 && up <= 2 * kCrown) w->high[i] = base + fminf(up, crown);   /* a tall roof: its top at the crown's height */
             else if ((word & kPriority) && w->ground[i] != kM3dLiquid) w->high[i] = w->level[i] + kCanopy, hangs[i] = 1;
             else w->high[i] = w->level[i];
@@ -641,6 +675,7 @@ static void Known(M3dWorld *w, uint8_t *hangs)
                 if (!w->described && t->height >= kTallThing && h[i] >= w->level[i] + kM3dNode) continue;
                 const int up = t->foot - row, foot = y + (up > 0 ? up / kM3dNode : 0);
                 h[i] = w->level[(foot < gh ? foot : gh - 1) * gw + x] + M3dClamp((float)up, 0, t->height);
+                if (k && !w->described && w->ground[i] == kM3dWall) h[i] = fmaxf(h[i], w->low[i]);       /* it stands before the wall, not in it */
             } else if (t->stands == kLies || t->stands == kWater) h[i] = w->described && !(k && t->stands == kLies && w->walk[i]) && !isnan(w->said[k][i]) ? w->said[k][i] : w->level[i];
             else if (t->stands == kHangs) { if (k || w->described) h[i] = w->level[i] + kCanopy; }
             else if (k && hangs[i]) h[i] = w->low[i];
@@ -686,22 +721,74 @@ static void OccupyHuts(M3dWorld *w)
         }
 }
 
+/* Furniture that stands free (a gourd, a pot, a stump) is round in plan, not a board: it stops light as an oval as deep as it is drawn.
+ * `body` marks the cells done here. */
+static void OccupyBodies(M3dWorld *w, uint8_t *body)
+{
+    enum { kWidest = 7, kTallest = 5 };      /* cells */
+    const int cw = w->cells_w, cells = cw * w->cells_h, gw = w->nodes_w;
+#define BODY(C) (w->tile1[C] && w->tile1[C]->is == kM3dDecor && w->tile1[C]->stands == kStands)
+    int *todo = malloc((size_t)cells * sizeof *todo);
+    memset(body, 0, (size_t)cells);
+    for (int start = 0; todo && start < cells; start++) {
+        if (body[start] || !BODY(start)) continue;
+        int end = 1, x0 = cw, y0 = w->cells_h, x1 = 0, y1 = 0;
+        todo[0] = start, body[start] = 1;
+        for (int k = 0; k < end; k++) {
+            const int c = todo[k], x = c % cw, y = c / cw;
+            x0 = x < x0 ? x : x0, x1 = x > x1 ? x : x1, y0 = y < y0 ? y : y0, y1 = y > y1 ? y : y1;
+            const int near[4] = { x + 1 < cw ? c + 1 : -1, x ? c - 1 : -1, y + 1 < w->cells_h ? c + cw : -1, y ? c - cw : -1 };
+            for (int n = 0; n < 4; n++) if (near[n] >= 0 && !body[near[n]] && BODY(near[n])) body[near[n]] = 1, todo[end++] = near[n];
+        }
+        if (x1 - x0 >= kWidest || y1 - y0 >= kTallest) { for (int k = 0; k < end; k++) body[todo[k]] = 2; continue; }
+        /* Its outline: per column how high, over all the front edge. */
+        float high[kWidest * 4] = { 0 };
+        int left = 1 << 20, right = -1, top = 1 << 20, foot = -1;
+        for (int k = 0; k < end; k++)
+            for (int n = 0; n < 16; n++) {
+                const int x = todo[k] % cw * 4 + (n & 3), y = todo[k] / cw * 4 + (n >> 2), i = y * gw + x;
+                if (!w->cover[i]) continue;
+                high[x - x0 * 4] = fmaxf(high[x - x0 * 4], w->high[i]);
+                left = x < left ? x : left, right = x > right ? x : right, top = y < top ? y : top, foot = y > foot ? y : foot;
+            }
+        if (right < 0) continue;
+        float tall = 0;
+        for (int x = left; x <= right; x++) tall = fmaxf(tall, high[x - x0 * 4]);
+        const float level = w->level[(foot + 1 < w->nodes_h ? foot + 1 : foot) * gw + (left + right) / 2], rows = (float)((foot + 1 - top) * kM3dNode);
+        const float rx = (float)((right + 1 - left) * kM3dNode) / 2, rz = M3dClamp((rows - (tall - level)) / 2, rx * 0.4f, rx), mx = (float)(left * kM3dNode) + rx, mz = (float)((foot + 1) * kM3dNode) + level - rz;
+        for (int z = (int)(mz - rz) / kM3dNode; z <= (int)(mz + rz) / kM3dNode; z++)
+            for (int x = left; x <= right; x++) {
+                if (z < 0 || z >= w->nodes_h) continue;
+                const float dx = ((float)(x * kM3dNode + 2) - mx) / rx, dz = ((float)(z * kM3dNode + 2) - mz) / rz, h = high[x - x0 * 4];
+                float *a = &w->top[z * gw + x], *b = &w->top_down[z * gw + x];
+                if (dx * dx + dz * dz > 1) continue;
+                *a = fmaxf(*a, h), *b = fmaxf(*b, h);
+            }
+        w->tallest = fmaxf(w->tallest, tall);
+    }
+    for (int i = 0; i < cells; i++) body[i] = body[i] == 1;
+#undef BODY
+    free(todo);
+}
+
 static void Occupy(M3dWorld *w, const uint8_t *hangs, const uint8_t *ledge)
 {
+    static uint8_t body[kMaxSide * kMaxSide];
     const int gw = w->nodes_w, gh = w->nodes_h;
     memset(w->top, 0, (size_t)(gw * gh) * sizeof *w->top);
     memset(w->top_down, 0, (size_t)(gw * gh) * sizeof *w->top_down);
     w->tallest = 0;
+    OccupyBodies(w, body);
     for (int y = 0; y < gh; y++)
         for (int x = 0; x < gw; x++) {
             const int i = y * gw + x, cell = (y >> 2) * w->cells_w + (x >> 2);
             /* A jet that falls into water is no wall to the light. */
             const int jet = w->moving[cell] && w->tile2[cell] && w->tile2[cell]->stands == kWater;
             for (int k = 0; k < 2; k++) {
-                if (k && jet) continue;
+                if (k && (jet || body[cell])) continue;
                 const float h = k ? w->high[i] : w->low[i];
-                /* Inside, walls reach the ceiling: no light gets over them. */
-                const float top = !w->outdoors && (w->ground[i] == kM3dWall || w->ground[i] == kM3dVoid) && h > w->level[i] + 12 ? kCeiling : h;
+                /* Inside, walls reach the ceiling: no light gets over them. What stands before one does not. */
+                const float top = !w->outdoors && !(k && h > w->low[i] + kM3dNode) && (w->ground[i] == kM3dWall || w->ground[i] == kM3dVoid) && h > w->level[i] + 12 ? kCeiling : h;
                 if (h > w->tallest) w->tallest = h;
                 if (h < 2 || (k && (!w->cover[i] || hangs[i] == kM3dHangs || hangs[i] == kM3dSmall))) continue;   /* a canopy with nothing under it lets light through */
                 const int z = y + (int)(h / kM3dNode);
@@ -862,6 +949,10 @@ static void GroundHuts(M3dWorld *w, uint8_t *under)
                 w->walk[i] = 1, w->level[i] = w->hut[n].ground, under[i] = 1;
             }
         }
+        /* What blocks the way at its foot is the hut, not a slope. A palm in front keeps its shape. */
+        for (int i = 0; i < gw * w->nodes_h; i++)
+            if (!w->walk[i] && !w->cover[i] && M3dHutNear((float)x, (float)y, (float)(i % gw * kM3dNode + 2), (float)(i / gw * kM3dNode + 2)))
+                w->walk[i] = 1, w->level[i] = w->hut[n].ground, under[i] = 1;
     }
 }
 
@@ -895,13 +986,44 @@ static void FindBorder(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint3
     w->west = west < kEmpty ? west * 4 : 0, w->east = (east < kEmpty ? cw - east : cw) * 4, w->north = north < kEmpty ? north * 4 : 0;
 }
 
+/* Indoors: a drawing of BG1 that ends on the floor and reaches up over the wall behind it stands in front of that wall, upright from its
+ * lowest row. `laid` counts as walked here. */
+static void StandOnFloor(M3dWorld *w, const uint8_t *laid, const uint8_t *rim, uint8_t *hangs)
+{
+    enum { kTallest = 24, kArm = 3 };        /* nodes: what is taller is the wall itself */
+    const int gw = w->nodes_w;
+    for (int x = 0; x < gw; x++)
+        for (int y = w->nodes_h - 1; y >= 0; y--) {
+            if (!w->cover[y * gw + x]) continue;
+            int top = y, wall = 0, on = 0;
+            for (; top >= 0 && w->cover[top * gw + x]; top--) wall |= !w->walk[top * gw + x] && w->ground[top * gw + x] == kM3dWall, on |= laid[top * gw + x];
+            const int foot = y;
+            y = top;
+            if (!(wall || on) || !w->walk[foot * gw + x] || RimAt(w, rim, foot * gw + x) & kM3dRimOne || foot - top > kTallest) continue;
+            for (int k = foot; k > top; k--) {
+                const int i = k * gw + x;
+                w->high[i] = fmaxf(w->low[i], w->level[foot * gw + x] + (float)((foot + 1 - k) * kM3dNode)), hangs[i] = kM3dFree;
+            }
+        }
+    /* The arms of a candlestick reach over the wall beside its stem, and stand with it. */
+    for (int y = 0; y < w->nodes_h; y++)
+        for (int turn = 0; turn < 2; turn++)
+            for (int k = 1, far = kArm; k < gw; k++) {
+                const int x = turn ? gw - 1 - k : k, i = y * gw + x, stem = i + (turn ? 1 : -1);
+                if (!w->cover[i] || !w->cover[stem] || hangs[stem] != kM3dFree) { far = kArm; continue; }
+                if (hangs[i] == kM3dFree) { far = kArm; continue; }
+                if (far-- <= 0 || w->ground[i] != kM3dWall || w->high[stem] < w->high[i]) { far = 0; continue; }
+                w->high[i] = w->high[stem], hangs[i] = kM3dFree;
+            }
+}
+
 static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
 {
     const int gw = w->nodes_w, gh = w->nodes_h, cw = w->cells_w;
     uint8_t *liquid = malloc((size_t)(cw * w->cells_h)), *hangs = malloc((size_t)(gw * gh)), *ledge = malloc((size_t)(gw * gh));
     Rough rough = { malloc((size_t)(gw * gh)), malloc((size_t)(gw * gh) * sizeof(float)), 0 };
-    uint8_t *sunk = calloc((size_t)(gw * gh), 1), *under = calloc((size_t)(gw * gh), 1), *front = calloc((size_t)(gw * gh), 1), *rim = calloc((size_t)(cw * w->cells_h), 1);
-    if (!liquid || !hangs || !ledge || !rough.kind || !rough.v || !sunk || !under || !front || !rim) { free(rim); free(front); free(under); free(liquid); free(hangs); free(ledge); free(rough.kind); free(rough.v); free(sunk); return 0; }
+    uint8_t *sunk = calloc((size_t)(gw * gh), 1), *under = calloc((size_t)(gw * gh), 1), *front = calloc((size_t)(gw * gh), 1), *rim = calloc((size_t)(cw * w->cells_h), 1), *laid = calloc((size_t)(gw * gh), 1);
+    if (!liquid || !hangs || !ledge || !rough.kind || !rough.v || !sunk || !under || !front || !rim || !laid) { free(laid); free(rim); free(front); free(under); free(liquid); free(hangs); free(ledge); free(rough.kind); free(rough.v); free(sunk); return 0; }
     ReadRough(w, room, &rough);
     FindBorder(w, vram, tiles1, tiles2);
     for (int i = 0; i < cw * w->cells_h; i++) {
@@ -923,7 +1045,18 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
         /* A room has a window or two (0x0C, 0x34, 0x3E). Where the rule finds more, BG1 is added to BG2 for something else (0x0E, 0x30, 0x64). */
         const int before = w->emitters;
         FindStill(w, mark, kEmitWindow);
-        if (w->emitters - before > kWindows) w->emitters = before;
+        if (w->emitters - before > kWindows && !Apart(w, before)) w->emitters = before;
+        if (rough.any && rough.kind[0] == kRoughSparks + 1) {
+            w->emitters = 0;
+            for (int y = 0; y < w->cells_h; y += 2) for (int x = 0; x < cw && w->emitters < kM3dMaxEmitters; x += 2)
+                w->emitter[w->emitters++] = (M3dEmitter){ y * cw + x, x * 16, y * 16, x * 16 + 32, y * 16 + 32, kEmitSpark };
+        }
+        /* Lava shines all over by itself. */
+        if (M3dLavaFind(w, vram, tiles1, tiles2, cgram)) {
+            int kept = 0;
+            for (int k = 0; k < w->emitters; k++) if (!OverLava(w, &w->emitter[k])) w->emitter[kept++] = w->emitter[k];
+            w->emitters = kept;
+        }
         free(mark);
     }
     int black = 0;
@@ -950,10 +1083,13 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     if (rough.any && rough.kind[0] == kRoughSky + 1) memset(w->level, 0, (size_t)(gw * gh) * sizeof *w->level);
     w->described = !w->apart && M3dShapeRoom(w, room);
     /* A swamp blocks the way and is no wall. Its floors keep the levels they have without it. */
-    for (int i = 0; i < gw * gh; i++) if (rough.kind[i] == kRoughLow + 1 && !w->walk[i]) w->walk[i] = sunk[i] = 1;
+    for (int i = 0; i < gw * gh; i++) if ((rough.kind[i] == kRoughLow + 1 || rough.kind[i] == kRoughSparks + 1) && !w->walk[i]) w->walk[i] = sunk[i] = 1;
     GroundHuts(w, under);
     M3dClassify(w, liquid, vram, tiles1, tiles2, cgram);
     if (!w->described) M3dRims(w, vram, tiles1, tiles2, cgram, rim);
+    /* While the heights are found, the floor under a chest is floor. */
+    if (!w->described && !w->outdoors && !w->apart && !w->veil) M3dLaid(w, rim, laid);
+    for (int i = 0; i < gw * gh; i++) if (laid[i]) w->walk[i] = 1, w->ground[i] = kM3dThing;
     if (w->described || !RiseUpright(w, &rough, rim, front)) Rise(w, w->low);
     Carry(w, w->low);
     for (int i = 0; i < gw * gh; i++) if (sunk[i]) w->low[i] = w->level[i] - rough.v[i];
@@ -966,7 +1102,9 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     else {
         Cover(w, front, rim, hangs);
         if (!w->described) M3dPieces(w, hangs, vram, tiles1, tiles2);
+        if (!w->described && !w->outdoors && !w->apart && !w->veil) StandOnFloor(w, laid, rim, hangs);
     }
+    for (int i = 0; i < gw * gh; i++) if (laid[i]) w->walk[i] = 0;
     if (!w->apart && rough.any) CoverRough(w, &rough, sunk, hangs);
     /* What is drawn on BG1 belongs to the wall or the floor there, unless its tile says more. */
     for (int i = 0; w->described && i < gw * gh; i++)
@@ -974,7 +1112,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     if (!w->apart) Known(w, hangs);
     /* What goes on under a roof or under leaves (a trunk, a wall, a plant) never comes through them. */
     for (int i = 0; !w->apart && i < gw * gh; i++) if (w->cover[i] && (!w->described || !isnan(w->said[1][i])) && w->low[i] > w->high[i]) w->low[i] = w->high[i];
-    for (int i = 0; i < gw * gh; i++) if (under[i] || front[i]) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
+    for (int i = 0; i < gw * gh; i++) if (under[i] || front[i] || rough.kind[i] == kRoughSparks + 1) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
     FindLedges(w, ledge);
     Occupy(w, hangs, ledge);
     OccupyHuts(w);
@@ -991,6 +1129,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     free(under);
     free(front);
     free(rim);
+    free(laid);
     if (w->described) M3dShapeStands(w, room);
     w->measured++;
     return 1;
@@ -1238,6 +1377,19 @@ static void ShiftedLine(const M3dWorld *w, const uint16_t *map, const uint16_t *
 
 typedef struct Painting { const M3dWorld *w; M3dModel *m; const uint16_t *vram; uint32_t tiles1, tiles2; const M3dColours *c; } Painting;
 
+/* Behind a statue nobody painted the ground: what is painted beside it goes on there. 0: nothing near, or no known thing stands here. */
+static int Beside(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, int x, int row)
+{
+    const int cx = x >> 4, cy = row >> 4, cell = cy * w->cells_w + cx;
+    if (x < 0 || row < 0 || cx >= w->cells_w || cy >= w->cells_h || !w->tile1[cell] || w->tile1[cell]->stands != kStands) return 0;
+    for (int k = 2; k < 8; k++) {
+        const int at = cx + (k & 1 ? k / 2 : -k / 2);
+        const int dot = at < 0 || at >= w->cells_w ? 0 : M3dWorldDot(vram, tiles2, w->bg2[cy * w->cells_w + at], x & 15, row & 15) & 0x7F;
+        if (dot) return dot;
+    }
+    return 0;
+}
+
 static void Paint(int band, int bands, void *data)
 {
     const Painting *p = data;
@@ -1263,7 +1415,8 @@ static void Paint(int band, int bands, void *data)
         if (band >= 0 && w->band[band].shift[1]) ShiftedLine(w, w->bg2, vram, tiles2, w->band[band].shift[1], ry, line2);
         else Line(w, w->bg2, vram, tiles2, w->x, ry, w->view_w, line2);
         for (int x = 0; x < w->view_w; x++) {
-            const int rx = x + w->x, one = w->veil ? 0 : line1[x] & 0x7F, two = line2[x] & 0x7F;
+            const int rx = x + w->x, one = w->veil ? 0 : line1[x] & 0x7F;
+            int two = line2[x] & 0x7F;
             const int over = one && (!two || line1[x] >= 0x80 || line2[x] < 0x80);
             const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;
             uint32_t ground = colour[two];
@@ -1275,6 +1428,7 @@ static void Paint(int band, int bands, void *data)
             }
             /* What the cover hides was often never painted: where the lifted cover slides off it, a dark copy of the cover
              * instead of a black hole. */
+            if (over && !two && !w->flat) two = Beside(w, vram, tiles2, rx, ry), ground = colour[two];
             if (over && !(ground & 0xF0F0F0)) ground = 0xFF000000u | (colour[one] >> 2 & 0x3F3F3F);
             if (!w->flat && w->huts && w->hutted[(ry >> 4) * w->cells_w + (rx >> 4)]) {
                 /* Paint of a hut: the body has it. */

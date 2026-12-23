@@ -11,11 +11,12 @@ The game has no lights, only bright pixels. Each frame the tracker collects them
 | Kind | Found by | Id | State |
 |---|---|---|---|
 | Flame | small clusters of tiles that change by 8 or more dots at a time and have fire colours (inside also other bright colours: displays, teleporters). Across all rooms real flames change 33 dots or more, guards shifting their weight 4 or fewer | the cluster | seen: torches, campfire, candles |
-| Liquid | large moving patches and still lava, one light per 3x3 cells | the block | seen: lava |
+| Liquid | large moving patches in fire colours that are no lava, one light per 3x3 cells. Lava has a rule of its own: *Lava* below | the block | |
+| Spark | the yellow marks of the makers' test map `0x15` (`Sparks` in [world §4](world.md)), one per 2x2 cells | the block | seen |
 | Shot | the projectile pool `$7E6387`, 8 slots of 44 bytes: position, height, sprite | the slot | seen: the Bazooka's shell, 8 px a frame |
 | Spell | the spell slots `$7E3564` (stride `$76`, active `+$14`, position `+$48`/`+$4A`) | the slot | **unproven**: no recording here ever made one |
-| Still fire | tiles someone described as shining ([tiles.md](../3d/tiles.md)): embers and hearths are painted once and never change | the cluster | seen: the village's fire pit, the hut's hearth |
-| Window | BG1 cells behind BG2 that are there only to be added by colour math: daylight on a wall. Only indoors: outdoors the sun does that. More than two in a room are none: there BG1 is added for something else | the cluster | seen: the hut's window |
+| Still fire | tiles someone described as shining ([tiles.md](../3d/tiles.md)): embers and hearths are painted once and never change. A candlestick shines at its top; one whose topmost tile is none that shines is out. A sign or a globe on a wall (the cinema's board) shines out over the pavement | the cluster | seen: the village's fire pit, the hut's hearth |
+| Window | BG1 cells behind BG2 that are there only to be added by colour math: daylight on a wall. Only indoors: outdoors the sun does that. More than two in a room are none unless they lie 160 px or more apart (a room with nine huts): there BG1 is added for something else | the cluster | seen: the hut's window |
 | Weapon | the green dots of the Boy's sprite while one of the act 4 weapons is equipped (`$235F` = `$08` `$10` `$18`). They shine themselves too | one | seen: sword, axe, spear |
 | Aura | the Boy's or the Dog's palette, against the one they had while nothing worked on them: what got brighter is the glow's colour. Not the flash that says "rested" (`$0B4D` Boy, `$0B4F` Dog): a sign to the player, no light | the character | seen: a blue spell; Defend's orange outline |
 | Effect | while a spell plays: clusters of bright sprite dots that belong to nobody, matched to the nearest light of the frame before | given on first sight | seen: two spells |
@@ -43,6 +44,24 @@ One sample per game pixel, for the finished picture:
 7. **What glows shines itself.** Sparks and the outline of someone under a spell take no shade and get a halo of their own colour (`Halo`).
 8. Colours are multiplied. Lit black ground also gets a little light added, or a spell at night would light nothing.
 
+**Lava** (`src/soe_maps3d_lava.c`): a molten surface is no row of lamps, it glows all over. Its dots are found once per room: the plain orange fill, 12 cells
+or more of it, and water someone described as shining. They shine by themselves, a little brighter than painted. Slow swells run through the glow,
+and bubbles rise, grow bright and burst, each at its own time. What lies near is lit by a wide soft warmth without shadows (`M3dLavaHeat`):
+a lake shines from everywhere at once, so it has no hard shadow. Before, one lamp per block of lava threw stripes over the rock.
+
+**A window is a beam, no lamp** (`Beam`, `Dust`): daylight enters through the panes and falls down into the room, growing wider and softer, onto the
+floor and whoever stands in it. Between us and the floor the beam itself shows, in streaks: 14 looks along the line of sight. The panes are the
+brightest thing in the room; the wall around them gets little. As a lamp before the wall it burned the wall white and left the floor dark.
+
+**What shines is never darker than painted** (`M3dWorldShines`): embers, a sign. Only its bright dots, so letters stay readable.
+
+**A fire is not shaded by its own bowl** (`near`): tops within its own cells do not count. Before, the hearth's rim cut a black rectangle into the floor.
+
+**Furniture is round in plan** (`OccupyBodies`): a free thing of up to 7 by 5 cells stops light as an oval, as deep as it is drawn, not as a board.
+
+**A light burns where it is drawn.** Its height is that of the highest drawing beside it, so a candle's light sits at the flame and not at the candlestick's
+foot or in the wall behind. Only the wall itself reaches the ceiling, not the furniture before it; otherwise each candlestick threw a shadow up to the ceiling.
+
 **Clouds** (`Cloud`, option *Cloud shadows*): smooth noise in two sizes drifts over the room at 0.14 pixels a frame and takes up to 55 % of the
 sun. A place is dark where its way to the sun crosses a cloud, so a shadow climbs a cliff correctly. Asked for by the owner instead of the
 bright patches there were outdoors: water, pale sand and window tiles taken for lamps. Outdoors only warm colours are fire, and pale sand is none.
@@ -65,7 +84,7 @@ the same picture as players.
 
 ## Next: what should shine
 
-Asked for by the owner (2026-12-23), open: god rays through the jungle's canopy (outdoors weather comes first, see Clouds), light shafts from windows, a glow
+Asked for by the owner (2026-12-23), open: god rays through the jungle's canopy (outdoors weather comes first, see Clouds), a glow
 per spell element where the particles are too small to see, a sun that moves slowly.
 
 ## Next: a shader

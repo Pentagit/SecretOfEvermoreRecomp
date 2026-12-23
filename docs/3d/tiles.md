@@ -39,9 +39,10 @@ place and holds no picture: a graphic is only a hash of its dots (`M3dGraphicHas
 
 `node tools/renderer/rooms/tiles.mts --from <everscript>` reads every `out/renderer/rooms/<room>/things.json` on this machine and writes the
 table; then build. A graphic used for different things in different places (less than 65 % agreement by dots) is left out: there the
-general rule decides. **The table is made from the descriptions of one machine: run it where all of them are**, or entries get lost.
+general rule decides. Where a room's shapes say what stands there (`"rest": "form"` in its `things.json`: the bushes of the
+street `0x31`), a tile no thing covers says nothing about ground; else those bushes would unmake the forest's trees. **The table is made from the descriptions of one machine: run it where all of them are**, or entries get lost.
 
 A drawing of one colour is water in one room and the void in another. If any description calls it water, the table says `kWaterBeside`:
 the game takes it for water where it touches known water, and knows nothing about it elsewhere.
 
-2026-12-23: 2510 graphics from 33 rooms, 199 left out.
+2026-12-23: 2814 graphics from 36 rooms, 195 left out.

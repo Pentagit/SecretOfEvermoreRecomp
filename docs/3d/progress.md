@@ -9,9 +9,9 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 
 | Part | State | Page |
 |---|---|---|
-| Every room in 3D by a general rule and a line per room where it fails | 122 of 127 rooms; shapes are guesses. `0x02` `0x50` `0x53` `0x61` `0x6A` stay flat: single pictures without a floor to build on | [world](../renderer/world.md) |
-| Rooms described by agents and by hand | 33 of 127 tell their things, 25 of them their space too | below |
-| Light: flames, lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
+| Every room in 3D by a general rule and a line per room where it fails | 123 of 127 rooms; shapes are guesses. `0x50` `0x53` `0x61` `0x6A` stay flat: single pictures without a floor to build on | [world](../renderer/world.md) |
+| Rooms described by agents and by hand | 36 of 127 tell their things, 28 of them their space too | below |
+| Light: flames, glowing and bubbling lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
 | Shadows of clouds outdoors | works | [light](../renderer/light.md) |
 | Living water: waves, mirror images, shores | works where water is described | [water](../renderer/water.md) |
 | Painted shadows replaced by real ones | in `0x0A` `0x0C` `0x3E`; everywhere else both show | [tiles](tiles.md) |
@@ -29,7 +29,7 @@ pixel (from the 3D shape); a relief per tile would tilt it before the lights are
 the tile's own brightness (dark joints low, bright faces high) and is kept per graphic. Traps: painted light is no relief (a tile drawn with
 a shadow would be lit twice), dithering must be smoothed first, leaves need less than stone. Strength per class; an option.
 
-Ideas without a date: light shafts through the jungle canopy and windows, a slowly moving sun, a glow per spell element, light as a shader on the GPU
+Ideas without a date: light shafts through the jungle canopy, a slowly moving sun, a glow per spell element, light as a shader on the GPU
 ([light](../renderer/light.md)).
 
 ## Rooms
@@ -40,6 +40,7 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 | Room | Things | Space | Judged | Note |
 |---|---|---|---|---|
 | `0x01` swamp hut | ✅ | ✅ | – | most painted shadows lie on water and stay |
+| `0x02` the mansion's front, years before | ✅ | ✅ | – | the same house as `0x03`, 128 px further east; gate shut |
 | `0x03` the mansion's front | ✅ | ✅ | – | |
 | `0x04` Crustacia's fire pit | ✅ | – | 5 4 4 | its bay is living water; hard edges at the cliff foot behind the east crowns |
 | `0x06` outside the pyramid | ✅ | ✅ | – | stepped pyramid with plateaus; its cracks are paint |
@@ -50,6 +51,8 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 | `0x23` the dark cellar | ✅ | ✅ | – | |
 | `0x25` the village | ✅ | – | 4 4 4 | its huts are bodies; second round; 73 cells where the ground still differs from the picture; hard edge of light at the pit |
 | `0x2C` | ✅ | – | 4 4 4 | the rock at the east wall takes pieces of the hall's rim along |
+| `0x31` the street of the first scene | ✅ | ✅ | – | by hand after the owner's notes: awnings at 45°, leaning roofs, dormers, the cinema; the window beside an awning's corner bends a little |
+| `0x32` the same street later | ✅ | ✅ | – | by hand: fence, heap, meters, hydrant, dustbins; the cinema glows |
 | `0x34` Strong Heart's hut, inside | ✅ | ✅ | – | |
 | `0x36` | ✅ | – | 4 4 4 | |
 | `0x3A` the arena | – | ✅ | – | by hand after the owner's drawing |
@@ -77,7 +80,7 @@ Faults of one room are in the table. These show in many:
 
 - A room nobody described keeps its guess: a table is a block, curtains are wavy, a pit rises like a wall unless
   `src/soe_maps3d_rough.inc` names it ([world §4](../renderer/world.md)).
-- Seen while looking through all of them: very dark in `0x22` `0x47`, small black bars on the house fronts of `0x32`, spiky pillars at the
+- Seen while looking through all of them: very dark in `0x22` `0x47`, spiky pillars at the
   southern edge of `0x64`, black pillar tops in `0x0F`, dark square cells in `0x36` and beside the logs of `0x65`, a torn gorge in `0x67`,
   a dark wedge at the right of `0x72`, a strip where waterfall and pool of `0x21` meet, furniture at the lower edge of `0x14`.
 - Walls of several storeys bulge at the sides: `0x6E`, and the right wall of `0x54`.
@@ -102,7 +105,8 @@ Faults of one room are in the table. These show in many:
 | | `3b1c052` | Every room at least roughly: walls as high as drawn with steep sides, a line per room for pits, swamps, fronts and skies, the dark cave |
 | | `0b2b7ab` | The ten round huts share one body: cylinder and cone ([huts](../renderer/huts.md)) |
 | | `086eea6` | Huts in the drawing's form and size; what stands in front in 3D hides characters, not the game's layers ([world](../renderer/world.md)) |
-| | this commit | The general rule again: floors that end over black end cleanly, posts and small plants stand, the ground goes on past the room's border, room light no longer turns white, no windows where there are none ([world §3](../renderer/world.md), [light](../renderer/light.md)) |
+| | `bde812b` | The general rule again: floors that end over black end cleanly, posts and small plants stand, the ground goes on past the room's border, room light no longer turns white, no windows where there are none ([world §3](../renderer/world.md), [light](../renderer/light.md)) |
+| | this commit | Lava glows and bubbles; candle light burns at the flame; floor goes on under furniture and things stand before the wall; the street of the first scene; the flat test map; windows throw beams, the cinema glows, round shadows of furniture; the mansion of the first scene |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

@@ -150,5 +150,6 @@ int M3dHutCell(uint32_t graphic, uint16_t word, int mirrored);
 void M3dHut(M3dModel *m, int texture, float x, float y, float ground, float u, float v, float dark_u);
 /* The hut's top over a point of the ground, 0 beside it. */
 float M3dHutTop(float x, float y, float ground, float at_x, float at_z);
+int M3dHutNear(float x, float y, float at_x, float at_z);   /* this ground is under its wall or right beside it */
 
 #endif

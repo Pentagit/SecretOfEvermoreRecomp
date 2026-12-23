@@ -32,6 +32,7 @@ Never write a room number into the C code to repair one room. The only two rooms
 | `src/soe_maps3d_world.c` | heights, two sheets, water's extent, walls, painting | [world.md](../../../docs/renderer/world.md) |
 | `src/soe_maps3d_tiles.c` | looks up the descriptions: tiles by hash, shapes by room | [tiles.md](../../../docs/3d/tiles.md) |
 | `src/soe_maps3d_light.c` | sun, lights, ray-traced shadows, clouds | [light.md](../../../docs/renderer/light.md) |
+| `src/soe_maps3d_lava.c` | where lava lies, its glow and bubbles, its warmth | [light.md](../../../docs/renderer/light.md) |
 | `src/soe_maps3d_water.c` | waves, mirror, bed | [water.md](../../../docs/renderer/water.md) |
 | `src/soe_maps3d_raster.c`, `src/soe_maps3d_model.h` | triangles with a depth buffer, on up to four threads | [renderer/README.md](../../../docs/renderer/README.md) |
 | `src/soe_maps3d_interior.c`, `src/soe_maps3d_outdoor.c` | the two huts of the prototype | [renderer/README.md](../../../docs/renderer/README.md) |

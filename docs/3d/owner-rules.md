@@ -10,6 +10,7 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | The camera is the game's own: same place, same framing, never turned | `src/soe_maps3d.c` |
 | It must feel identical to the 2D game: form, size and look of a thing are the drawing's, only with depth. Collision alone is 1:1 | [huts.md](../renderer/huts.md) |
 | What stands in front **in 3D** hides a character; what covers them in the flat picture does not count | *Who hides whom* in [world.md](../renderer/world.md) |
+| Nobody is cut off at the side of a hut's inside: the black there is no mask | `FillBehind` |
 | Characters stay flat sprites | `src/soe_maps3d.c` |
 | Imperfections are fine; a guess is better than a flat room | [decisions](../renderer/progress.md) |
 | 2D stays possible, with light and water | option *Depth*, [maps3d.md](../mods/maps3d.md) |
@@ -35,6 +36,10 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Statues stand on solid blocks | `deep`, `lid` |
 | A round hut is an uneven cylinder with an uneven cone on top, never a bent front; all huts of one drawing are identical | [huts.md](../renderer/huts.md) |
 | Pits and wells are perfect cylinders | one ellipse for both walls |
+| The street of the first scene (`0x31`, no collision): one front after the other, each with its own form. Awnings lean at 45°, the cinema has its sign, booth and doors | `0x31` `0x32` |
+| The mansion's front `0x02` (the four notes of 2026-12-23): a wall with taller posts at its end and the gate between, mirrored; stairs that go round the corner; the entrance level with posts and statues; the balcony one can walk on, a wall before it | `0x02`, taken over from `0x03` |
+| Gourds look like the drawing | a card: [renderer](../renderer/README.md) |
+| The makers' test map `0x15` is flat; its yellow marks shine | `Sparks` in [world §4](../renderer/world.md) |
 | The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |
 
 ## Light
@@ -46,6 +51,11 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | A glowing Boy throws no shadow in his own light, and his outline shines | [light.md](../renderer/light.md) |
 | The green act 4 weapons shine; the flash at 100 % stamina does not | [light.md](../renderer/light.md) |
 | Painted shadows go, real ones take their place | `shade` in [tiles.md](tiles.md) |
+| A window is the brightest light in its room, with visible rays, and not white-hot itself | `Beam` in [light.md](../renderer/light.md) |
+| Around a stove it is bright, not dark; no blocky shadows from a stump or at a hut's door | [light.md](../renderer/light.md) |
+| The cinema glows | [light.md](../renderer/light.md) |
+| Lava glows and bubbles | *Lava* in [light.md](../renderer/light.md) |
+| Shadows fall right close to a light too: it burns where its flame is drawn | [light.md](../renderer/light.md) |
 | Outdoors: no light without a source, no rays on sand or water. Weather is clouds whose soft shadows drift over the ground | *Clouds* in [light.md](../renderer/light.md) |
 
 ## Water

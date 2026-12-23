@@ -31,13 +31,20 @@ One section per release, newest first; the release page shows it. `VERSION` name
   around a room stays dark.
 - 3D maps, hiding: whoever walks behind a hut, a pillar or a statue is hidden by what stands there in 3D, no longer by the flat picture's outline.
 - 3D maps, every room: those guessed walls are as high as drawn now, with steep sides and straight pillars. Pits and shafts go down,
-  swamps lie low, streets of houses and skies stand upright, and the dark cave has depth too. Shapes stay rough. Five places
+  swamps lie low, streets of houses and skies stand upright, and the dark cave has depth too. Shapes stay rough. Four places
   that are a single picture (a skyline, a waterfall) stay flat.
 - 3D maps, living water: a swamp stays murky and green, and its leaves float on the water. Along the shores of Antiqua the whole sea moves
   now, up to its edge, and the rock below the surface shows through. The foam no longer makes endless ripples.
 - 3D maps, light: the shadows of clouds drift slowly over the ground outdoors. Option *Cloud shadows*. Sand and water no longer glow by
   themselves in daylight.
 - 3D maps, light: the green weapons of the space station glow and light what is near. The flash that says "rested" is no light any more.
+- 3D maps, light: lava glows and bubbles by itself and warms the rock around it. Candles light the room from their flame, so shadows beside
+  them fall where they should.
+- 3D maps, light: daylight falls through a hut's window as a beam with visible rays. A stove lights what is around it, the cinema's sign glows, and
+  gourds, pots and stumps throw round shadows. Gourds look as drawn again, and nobody is cut off at the edge of a hut's inside.
+- 3D maps: the mansion of the first scene stands in depth, from the gate up to the balcony.
+- 3D maps: the street of the first scene has real house fronts now, with awnings, leaning roofs and the cinema. Chests and barrels stand on a
+  level floor.
 - 3D maps: the pyramid is a stepped pyramid now, with plateaus and stairs. Its inner walls are straight, with sloped sides, and no longer
   have black patches beside the torches. A forest crossing, a mansion's front and Strong Heart's hut have real shapes too.
 - 3D maps: the volcano's peaks no longer vanish; clouds and mist drift around them as in the game.

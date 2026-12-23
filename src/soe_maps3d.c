@@ -34,6 +34,7 @@
 #include "snes_osd.h"
 #include "soe_debug_overlay.h"
 #include "soe_hud.h"
+#include "soe_maps3d_lava.h"
 #include "soe_maps3d_light.h"
 #include "soe_maps3d_model.h"
 #include "soe_maps3d_water.h"
@@ -813,6 +814,8 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     const M3dLight *light;
     if (mood.room != s_now.room) mood.room = s_now.room, mood.lit = 0, mood.dark = 0;
     for (int i = 0, n = M3dLights(&light); i < n; i++) mood.lit |= light[i].kind == kLightFlame || light[i].kind == kLightLiquid;
+    mood.lit |= M3dLavaAny();
+    M3dLavaStep();
     mood.dark += ((float)mood.lit - mood.dark) * 0.1f;
     l = (M3dLighting){ .world = &s_world, .camera = camera, .scroll_x = s_now.scroll_x, .scroll_y = s_now.scroll_y, .owner = &s_sprites.owner[0][0] };
     /* Flat ground in the sun keeps the picture's own brightness; a room without a flame is not made dark for nothing. */
@@ -888,7 +891,8 @@ static void FillBehind(int x0, int y0, int x1, int y1, uint32_t c, float depth, 
     for (int y = y0; y < y1 && y < h; y++) for (int x = x0; x < x1 && x < w; x++) {
         const size_t o = (size_t)y * (size_t)w + (size_t)x;
         const uint32_t is = s_window[o] >> 24;
-        if (s_depth[o] >= 1e8f && !shown) continue;      /* nothing was built here: the game's picture decides */
+        /* Nothing was built here: the game's picture decides. In a hand-made hut the black round the floor is no mask: nobody hides in it. */
+        if (s_depth[o] >= 1e8f && !shown && s_shown != &s_model) continue;
         const float slack = s_id[o] ? 0 : is == kM3dIsThing ? kThingSlack : is == kM3dIsGround || above ? kGroundSlack : -kRoofReach;
         if (s_depth[o] < depth - slack) continue;
         s_window[o] = c, s_depth[o] = depth, s_id[o] = (uint8_t)id;
@@ -1011,8 +1015,11 @@ static float ViewLevel(void)
     static int room = -1;
     const Owners *o = &s_now.owners;
     if (s_shown != &s_world_model || !o->count) return 0;
-    const float to = LevelOf(&o->o[0]);
-    level = room == s_now.room ? level + (to - level) * 0.15f : to;
+    /* In a scene the camera goes its own way, and what it shows (a balcony, a roof) counts, not where the Boy waits. */
+    const float bx = o->o[0].x - (float)s_now.scroll_x, by = o->o[0].y - (float)s_now.scroll_y;
+    const int away = bx < -40 || bx > 296 || by < -40 || by > kLines + 60, cx = (s_now.scroll_x + 128) / kM3dNode, cy = (s_now.scroll_y + kLines / 2) / kM3dNode;
+    const float to = away && cx >= 0 && cy >= 0 && cx < s_world.nodes_w && cy < s_world.nodes_h ? s_world.low[cy * s_world.nodes_w + cx] : LevelOf(&o->o[0]);
+    level = room == s_now.room ? level + (to - level) * (away ? 0.06f : 0.15f) : to;
     room = s_now.room;
     return level;
 }

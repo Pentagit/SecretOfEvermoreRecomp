@@ -130,5 +130,7 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | The same build: `2d` in 12 rooms; `lab.mts sync`; village at 3x, three runs | at most 0.21 %; in sync with and without the mod; 8.2, 12.4 and 12.2 ms a frame |
 | 2026-12-23 | After the general rule's rework (rims, posts, border, room light): 122 rooms by eye before and after; `flat` in all 127 | by eye better or equal in each but the right wall of `0x54`, which spreads; under 1 % except `0x52` 2.6, `0x4B` 4.1, `0x68` 1.1 and the two in mid-fade (`0x22` `0x74`), all as before |
 | 2026-12-23 | The same build: `ctest`; old against new in turn at 3x, three runs each, two games running beside (so only the ratio counts) | 15/15 in sync; `0x3B` 14 to 27 → 8 to 15 ms a frame, `0x79` a quarter less, `0x25` and `0x65` about a fifth more (`0x65` least 15.4 ms: at the limit) |
+| 2026-12-23 | After lava, window beams, furniture's round shadows, `0x02` `0x31` `0x32`: one place in all rooms by eye, the owner's eleven places closer; `flat` in all 127; `ctest` | by eye better or equal; the same five over 1 %, unchanged; 15/15 in sync |
+| 2026-12-23 | The same build, at 3x on a quiet machine, old against new in turn, two runs each | `0x34` 6.2 → 6.4, `0x25` 7.6 → 8.4, `0x65` 13.5 → 14.0, `0x15` 5.6 → 7.6, `0x32` 6.0 → 6.9, `0x3B` 16.4 → 8.0 ms a frame; single frames up to 87 ms (`0x65`) |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, the rooms from end to end, a weaker machine.

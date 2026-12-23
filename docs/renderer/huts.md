@@ -14,6 +14,7 @@ slightly bent front. So here the *paint* follows the drawing and the *body* does
 | Form: the drawing's outline, read off as pairs of radius and row and turned around the middle: tip, bell of straw, dark brim, its hem, wall (`kHutLine`). Radii uneven by up to 3 %. In the doorway a second, dark cylinder | `M3dHut`, `src/soe_maps3d_outdoor.c` |
 | Depth: circles are 0.55 as deep as wide, where the drawing has 0.4. The unseen back falls away along the line of sight; round like the front, it showed as a broad second brim | `HutPoint` |
 | Size: what is high is near the camera and drawn larger. So the body is 0.87 as tall and 0.94 as wide as drawn, and in the picture as large as in 2D (`kHutTall`, `kHutWide`) | `HutPoint` |
+| Foot: what blocks the way right at the wall (the stones at the door) is level ground, no slope. It threw square shadows (`M3dHutNear`) | `GroundHuts` |
 | Light: the body itself stops the rays | `M3dHutTop`, `OccupyHuts` |
 
 A straight cone was tried first: the owner found it too simple and far too tall beside the 2D hut.

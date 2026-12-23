@@ -30,7 +30,8 @@ stairs 444 join plane 1 to plane 1. Planes say who can meet whom, not who is hig
 
 **Stairs do.** The mod walks through the room: a floor is level, straight stairs climb half a pixel per pixel up the screen (the
 other half is depth), side stairs climb one pixel per pixel towards the side their drift nibble names. Where two ways to a floor
-disagree, the first wins and a step shows. A room without stairs has one level. The picture is drawn at its own size on the level
+disagree, the first wins and a step shows. A room without stairs has one level. A patch of floor
+under 32 nodes that nothing leads to (the gap behind a chest) says nothing and takes the room's usual level. The picture is drawn at its own size on the level
 the Boy stands on.
 
 ## 3. Heights
@@ -46,6 +47,8 @@ the Boy stands on.
 | BG1 over blocked ground | outdoors it stands on the southern foot of that ground, up to 96 px, leaves 40, never below the ground it is painted on. Indoors it is as high as the wall behind it |
 | A small BG1 drawing alone on the floor (`M3dPieces`): plant, sign, post | upright on its lowest row, all of it; a few pixels high it lies flat. Tufts of grass throw no shadow |
 | BG1 in the ground's own colours beside a path (`Rim`) | level: the ragged edge of the path, no ledge |
+| Indoors, blocked ground that BG2 paints like walked floor (`M3dLaid`) | floor, under a chest or a barrel: the thing stands on it. Before, the floor rose to a wedge there |
+| Indoors, a BG1 drawing that ends on the floor and reaches over the wall behind (`StandOnFloor`) | upright before the wall, up to 96 px; a candlestick's arms stand with its stem |
 | Hanging | 44 px above the floor |
 | BG1 that scrolls at another speed than BG2 (the jungle `0x38`: 1.25 times) | one flat sheet at canopy height, moved by the difference |
 | Scroll that changes down the screen (`0x52`: clouds and mist drift, the peaks stand still) | each layer's row is read with its band's scroll, the shape stays. The bands are an interrupt's list (`$90:9C3B`, pointer `$1518`): first lines, at +`$0C` BG1's scroll, at +`$18` BG2's; the first line only starts the list. The scroll registers still hold the last band's values when the frame begins |
@@ -66,7 +69,10 @@ Rooms with a shape of their own (`shape.json`) keep it; walls there still follow
 Both layers are sheets of the picture, lifted. A lifted pixel moves along the line of sight, so through the game's own
 projection every room must give the game's picture back, whatever the heights are. That is the test: `SOE_MAPS3D_DEPTH=flat`.
 
-Ground under BG1 was often never painted. Where a lifted roof slides off such ground, a dark copy of the roof fills the hole.
+Ground under BG1 was often never painted. Behind a described thing the ground beside it goes on there (`Beside`). Where a lifted roof slides off such ground, a dark copy of the roof fills the hole.
+
+The picture is drawn at its own size on the Boy's level. In a scene whose camera leaves him, the level in the middle of the screen counts (`ViewLevel`):
+the pan up the mansion's front `0x02` keeps its size.
 
 A room stays the game's flat picture when BG1 or BG2 is off, in Mode 7, and where §4 says so. The one exception is a dark cave (`0x4B`):
 there BG1 is no picture but the darkness, subtracted from BG2 around the Boy. The mod builds the room from BG2 and lays that darkness
@@ -99,6 +105,7 @@ cheaper than a real description. Such a line never changes a room that has a sha
 | `Low` | it lies that far below the floor: a swamp |
 | `Face` | the whole rectangle is one upright front, its foot at the lower edge: a street of houses, a sky |
 | `Sky` | everything beyond the floors is far below, and floors have one level: towers drawn from the front |
+| `Sparks` | everything lies level, whatever blocks the way, and bright yellow marks shine: the makers' test map |
 | `Picture` | left as the game draws it: no floor to stand a room on (a skyline, a waterfall) |
 
 ## Known faults

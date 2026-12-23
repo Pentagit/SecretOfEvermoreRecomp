@@ -74,7 +74,7 @@ Known limits: two touching things of one palette merge into one, and furniture d
 - **Floor and wall:** per pixel column of BG2, the first and last wall colour give the wall's top and foot, the last
   floor colour the front edge. The wall measures 76 px, 4.8 tiles. It goes all the way round but is visible from inside
   only, so the near side is open.
-- **Round things** (gourd, pot, bowl, stump table): the outline gives the radius at every height. `profiles.mts` adds
+- **Round things** (pot, bowl, stump table; the gourd was one until its feet and painted shadow, turned round, made a sack of it: it is a card now): the outline gives the radius at every height. `profiles.mts` adds
   how flat the circles are drawn and whether the top is a surface, **per tile graphic**, so one entry serves every room.
   The four things of this hut occur in at least 13 of the 127 rooms.
 - **Everything else stays 2D:** a thing without an entry is a flat card standing on its lowest row, like the characters.

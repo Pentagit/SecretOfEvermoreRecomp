@@ -21,10 +21,9 @@ static const M3dProfile kProfiles[] = {
     },
 };
 
+/* No gourd: its feet and its painted shadow are part of the drawing, and turned round they made a sack of it. */
 static const M3dShape kShapes[] = {
     { 0x2A1F62EA, 0.4f, 1 },    /* stump table */
-    { 0xCCEB0F4F, 0.3f, 0 },    /* gourd */
-    { 0x86EB9E91, 0.35f, 1 },   /* opened gourd */
     { 0x3D9452EB, 0.3f, 0 },    /* pot */
     { 0x7C20053A, 0.35f, 1 },   /* opened pot */
     { 0xC07D0F94, 0.4f, 1 },    /* bowl */
