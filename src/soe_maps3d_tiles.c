@@ -124,7 +124,8 @@ int M3dShapeRoom(M3dWorld *w, int room)
                 continue;
             }
             if (d->layers & 8) {                      /* the ground goes on under it: what it was said to be before */
-                if (!w->cover[i]) w->meant[i] |= 4 | 8, w->cover[i] = 1;
+                if (!w->cover[i]) w->meant[i] |= 8, w->cover[i] = 1;
+                if (d->layers & 2) w->meant[i] |= 4;     /* BG2's half too where BG1 has some of it */
                 w->said[1][i] = h, w->meant[i] |= 1;
                 continue;
             }

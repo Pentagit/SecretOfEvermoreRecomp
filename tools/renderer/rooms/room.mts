@@ -13,6 +13,7 @@ export interface Room {
     open: Uint8Array;           /** per pixel: the Boy can stand here */
     stairs: Uint8Array;         /** per cell: 0 none, 1 rises to the right, 2 to the left, 3 up the screen */
     animated: Uint8Array;       /** per cell: bit 0 BG1, bit 1 BG2 has graphics that change */
+    tint2: Uint8Array;          /** per cell: BG2's palette */
     key1: Int32Array; key2: Int32Array;  /** per cell: graphic and flips, comparable between rooms; -1 empty */
     level: Float32Array;        /** per pixel: first guess of the floor's height, from the stairs */
     rise: Float32Array;         /** per pixel: the way to the nearest walkable pixel */
@@ -30,6 +31,7 @@ export function loadRoom({ maps, rom }: Decoder, id: number): Room {
     const front = new Uint8Array(w * h), open = new Uint8Array(w * h);
     const stairs = new Uint8Array(cw * ch), animated = new Uint8Array(cw * ch);
     const key1 = new Int32Array(cw * ch).fill(-1), key2 = new Int32Array(cw * ch).fill(-1);
+    const tint2 = new Uint8Array(cw * ch);
     const still = room.tilePalette.length;
     const moves = (word: number): boolean => { const c = word & 0x3ff; return (c >> 5) * 8 + ((c & 31) >> 1) >= still; };
     for (let cy = 0; cy < ch; cy++) for (let cx = 0; cx < cw; cx++) {
@@ -43,12 +45,13 @@ export function loadRoom({ maps, rom }: Decoder, id: number): Room {
             front[i] = a && !(b && terrainFirst) ? 1 : 0;
             open[i] = solid[y * 16 + x] ? 0 : 1;
         }
+        tint2[cell] = two >> 10 & 7;
         stairs[cell] = maps.stairsNibble(col);
         if (any1) key1[cell] = graphicOf(room, one) << 2 | one >> 14 & 3;
         if (any2) key2[cell] = graphicOf(room, two) << 2 | two >> 14 & 3;
         animated[cell] = +(any1 && moves(one)) | +(any2 && moves(two)) << 1;
     }
-    const base = { id, w, h, cw, ch, picture, under, bg1, bg2, front, open, stairs, animated, key1, key2 };
+    const base = { id, w, h, cw, ch, picture, under, bg1, bg2, front, open, stairs, animated, tint2, key1, key2 };
     const liquid = findLiquid(animated, cw, ch);
     return { ...base, liquid, ...firstHeights({ ...base, liquid }) };
 }

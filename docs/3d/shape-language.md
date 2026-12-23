@@ -31,7 +31,7 @@ tile, the Boy is about 32 tall. Rectangles are `[x, y, width, height]`. Why heig
 | `base` | height of the ground under its foot. Default: the plate's height there, so leave it out for what stands on a floor. Needed for what stands on something: a jar on a 16 high table has 16 |
 | `repeat` | `true`: everywhere the same tiles occur in this room. `[[dx,dy],...]`: at these offsets. A mirrored copy is another thing |
 | `glow` | gives light: flame, lamp, display |
-| `shade: true` | a painted shadow (class `ground`): where real light is on, the game draws the same floor without it, if the room has that floor tile clean somewhere |
+| `shade: true` | a painted shadow (class `ground`): where real light is on, the game draws the same floor without it, if the room has that floor tile clean somewhere, or the same graphic in the room's usual, brighter colours. BG2 only |
 | `sure` | 0 to 1, only when below 0.7 |
 
 | Form | Shape | For |

@@ -29,7 +29,8 @@ place and holds no picture: a graphic is only a hash of its dots (`M3dGraphicHas
   the game's rule.
 - **Two sheets, torn where they must be.** The upper sheet is not stretched over a jump of more than 24 px; it hung between a wall's top
   and the floor like cloth.
-- **Painted shadows** (`shade`) give way to the real ones while light is on. Of 526 such cells 11 have no clean twin in their room and stay.
+- What goes on under a described roof (a trunk, a wall) never comes through it, however high it is said to be.
+- **Painted shadows** (`shade`) give way to the real ones while light is on. Of 762 such cells 19 have no clean twin in their room and stay.
 - A see-through layer (palace floor, the arena's shade) is mixed as the game mixes it: added, halved or taken away.
 - What is described as an animal is no fire, however red it is and however it moves (the market's hens glowed).
 - A fire's light starts above its own rim and passes over it.
@@ -43,4 +44,4 @@ general rule decides. **The table is made from the descriptions of one machine: 
 A drawing of one colour is water in one room and the void in another. If any description calls it water, the table says `kWaterBeside`:
 the game takes it for water where it touches known water, and knows nothing about it elsewhere.
 
-2026-12-23: 1543 graphics from 19 rooms, 104 left out.
+2026-12-23: 1717 graphics from 22 rooms, 110 left out.

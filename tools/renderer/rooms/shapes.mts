@@ -6,9 +6,9 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { openDecoder } from '../decoder.mts';
 import { loadRoom } from './room.mts';
-import { buildModel } from './shape.mts';
+import { buildModel, offsets, spotsOf } from './shape.mts';
 import type { Room } from './room.mts';
-import type { Model, Point, Rect, Shape, ShapeFile, ThingsFile } from './shape.mts';
+import type { Model, Point, Rect, Shape, ShapeFile, Thing, ThingsFile } from './shape.mts';
 
 const ROOT = resolve(import.meta.dirname, '../../..'), OUT = join(ROOT, 'out/renderer/rooms'), TARGET = join(ROOT, 'src/soe_maps3d_shapes.inc');
 const KIND: Record<Shape['kind'], string> = { floor: 'kFloorAt', liquid: 'kPoolAt', wall: 'kWallOn', ramp: 'kRampAlong', bank: 'kBankUp', dome: 'kDomeOver', cone: 'kConeOver', void: 'kEmpty' };
@@ -24,7 +24,7 @@ function put(p: Point[]): [number, number] {
     return [first, p.length];
 }
 /** Cells of BG2 that hold only floor and a painted shadow, each with a cell of the room that shows the same floor without it. */
-function shades(r: Room, m: Model): void {
+function shades(r: Room, m: Model, said: Thing[]): void {
     const cell = (i: number): number => (i / r.w >> 4) * r.cw + (i % r.w >> 4), dark = new Set<number>(), other = new Set<number>(), of = new Map<string, number[]>();
     for (const p of m.placed) if (p.thing.layers !== '1') for (const i of [...p.mask, ...p.hidden]) if (p.thing.shade) dark.add(cell(i)); else if (!r.front[i] || p.hidden.length) other.add(cell(i));
     const look = (d: Uint8Array, c: number): string => {
@@ -36,6 +36,18 @@ function shades(r: Room, m: Model): void {
     for (const c of [...dark].filter(q => !other.has(q)).sort((a, b) => a - b)) {
         const twin = of.get(look(m.plate, c))?.find(q => q !== c);
         if (twin === undefined) unmatched++; else clean.push(`{ 0x${r.id.toString(16).toUpperCase()}, ${c}, ${twin} },`);
+    }
+    // Said to be ground: nothing was cut out, so the clean floor is the same graphic in brighter colours.
+    const told = new Set<number>(), light = (c: number): number => { let s = 0; const at = ((c / r.cw | 0) * r.w + c % r.cw) * 16; for (let y = 0; y < 16; y++) for (let x = 0; x < 64; x++) s += r.bg2.data[(at + y * r.w) * 4 + x]; return s; };
+    for (const t of said) if (t.shade && t.class === 'ground' && t.layers !== '1') for (const [dx, dy] of offsets(r, t)) for (const i of spotsOf(r, t, dx, dy)) told.add(cell(i));
+    const common = new Uint32Array(8);
+    for (let q = 0; q < r.cw * r.ch; q++) if (!told.has(q)) common[r.tint2[q]]++;
+    for (const c of [...told].filter(q => !dark.has(q) && r.key2[q] >= 0).sort((a, b) => a - b)) {
+        // The same graphic can also have other colours (moss, lava): the commonest colours of the room's floor count, not the brightest.
+        const ways = new Map<number, number[]>(), least = light(c) * 1.05;
+        for (let q = 0; q < r.cw * r.ch; q++) if (!told.has(q) && r.key2[q] === r.key2[c] && light(q) > least) { const k = r.tint2[q]; ways.set(k, [...(ways.get(k) ?? []), q]); }
+        const twin = [...ways].sort((a, b) => common[b[0]] - common[a[0]])[0]?.[1][0] ?? -1;
+        if (twin < 0) unmatched++; else clean.push(`{ 0x${r.id.toString(16).toUpperCase()}, ${c}, ${twin} },`);
     }
 }
 const number = (n: number): string => String(Math.round(n * 10) / 10);
@@ -54,13 +66,13 @@ for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'shape.jso
         lines.push(`{ 0x${id.toUpperCase()}, ${KIND[s.kind]}, ${(s.layers === '1' ? 1 : s.layers === '2' ? 2 : 3) + (s.lift ? 8 : 0) + (s.stand ? 32 : 0)}, ${a}, ${an}, ${l}, ${ln}, { ${v.map(number).join(', ')} } },`);
     }
     if (!existsSync(join(OUT, id, 'things.json'))) continue;
-    const r = loadRoom(decoder, parseInt(id, 16)), m = buildModel(r, JSON.parse(readFileSync(join(OUT, id, 'things.json'), 'utf8')) as ThingsFile, file);
-    shades(r, m);
+    const r = loadRoom(decoder, parseInt(id, 16)), things = JSON.parse(readFileSync(join(OUT, id, 'things.json'), 'utf8')) as ThingsFile, m = buildModel(r, things, file);
+    shades(r, m, things.things);
     for (const p of m.placed) {
         const t = p.thing;
-        if (!p.mask.length || !['card', 'box', 'round'].includes(t.form ?? '')) continue;
+        if (!p.mask.length || !['card', 'box', 'round', 'hang'].includes(t.form ?? '')) continue;
         const [a, an] = put((t.poly ?? corners(t.at!)).map(([x, y]) => [x + p.dx, y + p.dy])), top = p.mask.reduce((low, i) => Math.min(low, i / r.w | 0), r.h);
-        lines.push(`{ 0x${id.toUpperCase()}, kThingOn, ${(t.layers === '1' ? 1 : t.layers === '2' ? 2 : 3) + (t.class === 'canopy' ? 4 : t.class === 'sprite' ? 16 : 0)}, ${a}, ${an}, 0, 0, { ${[p.base, p.foot, Math.max(1, p.foot - top - (t.form === 'box' ? t.deep ?? 0 : 0))].map(number).join(', ')} } },`);
+        lines.push(`{ 0x${id.toUpperCase()}, kThingOn, ${(t.layers === '1' ? 1 : t.layers === '2' ? 2 : 3) + (t.class === 'canopy' ? 4 : t.class === 'sprite' ? 16 : 0)}, ${a}, ${an}, 0, 0, { ${(t.form === 'hang' ? [p.base + (t.up ?? 44), 0, 1] : [p.base, p.foot, Math.max(1, p.foot - top - (t.form === 'box' ? t.deep ?? 0 : 0))]).map(number).join(', ')} } },`);
     }
 }
 const rows: string[] = [];

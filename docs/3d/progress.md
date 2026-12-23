@@ -20,13 +20,14 @@ How to go on: `node tools/renderer/rooms/rooms.mts status`, then [pipeline.md](p
 The game uses this tile by tile: [tiles.md](tiles.md).
 
 | `0x1C` `0x1D` `0x1E` `0x4D` | not judged; looked at in the game | `0x4D`: the town below the terrace stays a painting on the wall |
+| `0x58` `0x70` `0x3E` | not judged; looked at in the game, three to five places each | the pyramid's hall, the ramparts of Ivor Tower, the pipe caves. `0x3E`: some shadows keep a jagged edge that is painted on BG1 |
 
 **Space (`shape.json`), used by the game room by room:** all of Nobilia: `0x3A` `0x4C` by hand after the owner's drawing; `0x08` `0x0A`
 `0x0B` `0x0C` `0x1C` `0x1D` `0x1E` `0x4D` by the modeller, corrected by hand (podiums, houses, openings). Every other room keeps the general
-rule, whose walls stop at 40 pixels. Next batch: `58 70 3e`.
+rule, whose walls stop at 40 pixels. Then `0x58` `0x70` `0x3E`. Next batch: `5a 01 23`.
 
-**Known gaps:** painted shadows are marked in `0x0A` and `0x0C` only (`0x04` too, active once its space is described). In flat `2d` a strip of
-crown lies over a roof in `0x08`, a dark frame around the throne in `0x4D`, one square of water beside the outlet in `0x4C`. A dark square above
+**Known gaps:** painted shadows are marked in `0x0A` `0x0C` `0x3E` only (`0x04` too, active once its space is described; in `0x70` they are on BG1, which
+the game cannot swap). In flat `2d` a dark frame around the throne in `0x4D` may remain. A dark square above
 the jug in `0x0C`; crown shadows are hard triangles.
 
 ## What the rooms taught
@@ -37,7 +38,7 @@ the jug in `0x0C`; crown shadows are hard triangles.
 - **Cost:** 12 agents and 1.5 million tokens for six rooms (16 parts of at most 40 x 30 cells). All 116 rooms have 480 parts, so not every
   room can be looked at this way for the same effort.
 - **Most of it is not needed.** Rooms share tiles. Chosen by how many new cells each room explains, 24 more rooms cover 83 % of all cells of
-  the game and 40 rooms 90 %. In that order (done up to `4a`): `04 77 2c 3f 4a 58 70 3e 5a 01 23 20 52 44 6c 03 34 6f 17 79 5d 07 64`.
+  the game and 40 rooms 90 %. In that order (done up to `3e`): `04 77 2c 3f 4a 58 70 3e 5a 01 23 20 52 44 6c 03 34 6f 17 79 5d 07 64`.
 - **A drawing of one colour means nothing alone:** the bay's plain water is the black void of `0x2C`. It is water beside water only
   ([tiles.md](tiles.md)). Compare the table before and after each batch: a line that vanishes or changes is a room that got worse.
 - **A thing on BG2 can go on behind BG1:** the market's baskets behind awnings, the painted monster in `0x77`. The tool keeps the covered
@@ -48,6 +49,8 @@ the jug in `0x0C`; crown shadows are hard triangles.
   one `cut: "all"`: the game puts both on one sheet and fills the ground below from the cells beside it.
 - **A comparison with oneself always passes.** The shot named `game` can hold our own picture when a frame is shown twice. Compare the frame
   dump of a run with the mod against one with `SOE_MAPS3D=0`.
+- **Where the ground is far below, a tree's foot is too.** In `0x70` (courtyard at -128) a foot read off the visible crown put the tree behind the
+  house it grows in front of: foot = the row where the ground at that depth would be drawn, hidden or not.
 - The judge earns its place: both failures were real and had been called done by the separator.
 - Generous rectangles are safe on BG1 only. On BG2 they take the floor with them and tear holes into the plate.
 - The agents missed a magnifier. It exists now: `zoom` ([pipeline.md](pipeline.md)).

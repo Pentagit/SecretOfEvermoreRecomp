@@ -113,5 +113,7 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | Described space in the ten rooms of Nobilia, by eye, two to eight places each | walls, podiums, houses, stairs, canals and crowns whole; people behind a house are hidden by it |
 | 2026-12-23 | `2d`, light and water off, against the same frame of a run without the mod (stricter than the rows above, whose reference could be the mod's own picture), 17 places in 13 rooms | 0.01 to 1.62 % of the pixels differ, `0x1C` 2.8 and 5.4 %, `0x4D` 4.2 %: water and flames one step on, people walking, and the gaps named in [progress.md](../3d/progress.md) |
 | 2026-12-23 | Cost of the blocks in `0x4C` against the build before (3x, the owner's settings, two runs each, a compiler running beside) | 12.1 and 12.8 → 16.2 and 14.7 ms a frame |
+| 2026-12-23 | The same with the machine idle, one run each | `0x4C` 9.5, `0x70` 4.8, `0x3E` 6.3, `0x58` 4.2 ms a frame |
+| 2026-12-23 | `0x58` `0x70` `0x3E`, by eye, three to five places each; `2d` against a run without the mod, twelve places in ten rooms | good; 0.01 to 0.8 %, and 2.5 to 4 % where half-transparent or moving water and flames are in view |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, most of the 127 rooms, a weaker machine.

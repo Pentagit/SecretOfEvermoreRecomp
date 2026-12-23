@@ -84,7 +84,7 @@ export function findTiles(r: Room, layer: 1 | 2, cells: [number, number, number]
     return out;
 }
 
-function offsets(r: Room, t: Thing): Point[] {
+export function offsets(r: Room, t: Thing): Point[] {
     if (Array.isArray(t.repeat)) return [[0, 0], ...t.repeat];
     if (!t.repeat) return [[0, 0]];
     const { x, y, layer, cells } = tilesOf(r, t);
@@ -194,7 +194,7 @@ function enclosed(r: Room, spots: number[], takes: Set<number>): number[] {
     return out;
 }
 
-function spotsOf(r: Room, t: Thing, dx: number, dy: number): number[] {
+export function spotsOf(r: Room, t: Thing, dx: number, dy: number): number[] {
     let spots = pixels(r, t, dx, dy);
     if (t.moving) spots = spots.filter(i => r.animated[cellAt(r, i)]);
     if (t.like) {

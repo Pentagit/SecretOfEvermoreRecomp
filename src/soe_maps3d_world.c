@@ -489,6 +489,8 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     for (int i = 0; w->described && i < gw * gh; i++)
         if (!isnan(w->said[1][i])) w->high[i] = w->cover[i] ? w->said[1][i] : w->low[i], hangs[i] = 0;
     if (!w->apart) Known(w, hangs);
+    /* What goes on under a described roof (a trunk, a wall) never comes through it. */
+    for (int i = 0; w->described && i < gw * gh; i++) if (w->cover[i] && !isnan(w->said[1][i]) && w->low[i] > w->high[i]) w->low[i] = w->high[i];
     FindLedges(w, ledge);
     Occupy(w, hangs, ledge);
     Around(w, w->top, w->near_top);
