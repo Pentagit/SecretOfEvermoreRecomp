@@ -8,7 +8,8 @@ built. How it works, its numbers and its tests: [small-pack.md](../small-pack.md
 - [ ] A person plays the small pack on Windows, Linux and Intel macOS. CI builds and checks it there, but has no ROM.
 - [ ] Speed on a slow machine, plain and with widescreen, whole room alive and 3D maps. Only an M4 was measured. If it is too slow: the
       routines the interpreter spends most on (`tools/compare/probes/run-stats.mts`) are the next to bind.
-- [ ] The longer replays 03 and 04 on the small build before the release (skill `release`, step 3, with the small program).
+- [ ] The complete run (replay 04) on the small build before the release (skill `release`, step 3, with the small program). Replay 03 is in
+      sync to its end, 75,966 NMIs, RAM, picture, ARAM, DSP and sound (2026-12-23).
 - [ ] The small pack is in no release yet; it goes out with 0.1.1.
 
 ## Decided against
