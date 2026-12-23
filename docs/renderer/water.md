@@ -1,0 +1,49 @@
+# Living water
+
+Pools somebody described get waves instead of the game's still tiles (`src/soe_maps3d_water.c`, option *Living water* of
+[3D maps](../mods/maps3d.md)). Only the picture changes. So far one room has described water: `0x4C`, the pools before the temple
+in Nobilia. God mode's Windwalker is the quick way there ([god-mode.md](../mods/god-mode.md)).
+
+## 1. What is water
+
+The tiles named `kWater` in `src/soe_maps3d_tiles.inc`, by the hash of their graphic; they come from the room descriptions
+([3d/tiles.md](../3d/tiles.md)). Nothing of the art is stored: bed, mirror and colours are read from VRAM and CGRAM while the game runs,
+so a fade or a change of palette follows by itself.
+
+Another room gets living water when its water is described (`"form": "water"`) and the table is made again. Its water should be
+whole 16x16 tiles; a tile that is half shore moves all over.
+
+## 2. The waves
+
+A height per map pixel, for the part of the room the view covers and 24 pixels round it, three steps a frame: every pixel is
+pulled to its eight neighbours, loses a little, and a rim gives nothing, so waves come back from it. They run on under what stands
+in the pool. What makes them:
+
+| Cause | How it is known |
+|---|---|
+| Something falls in (the jets of `0x4C`) | animated BG1 over water, the lowest cell of it |
+| The Boy, the Dog, anyone else moves in the water | the feet from the entity records; needs *No clip* in `0x4C` |
+| A light wind | six long sines on top, for the picture only |
+
+## 3. What one sees
+
+| Part | How |
+|---|---|
+| Bed | the room's commonest 32x32 pixels of level floor, repeated; moved by the slope (refraction), bluer with the distance from the rim |
+| Light on the bed | brighter under a crest, darker under a trough: the curve of the waves is a lens |
+| Mirror | the art north of the shore, upside down. The slope moves it, by more the further away the thing stands, and a slope away from us shows more of it: so ripples tear it apart |
+| Flanks | lit from the upper left, as the game's pictures are |
+
+## 4. Light on it
+
+In `src/soe_maps3d_light.c`, for every light of the frame (lamps, fires, shots, spells, auras, the sun):
+
+- **The surface tilts**: the flank of a wave that faces the light is brighter. Shadows fall on the water as on a floor.
+- **Glint**: the mirror image of the light itself, a narrow bright one in a wide faint one, broken by the slopes. It is added, so a
+  dark bed does not dim it, and it fades with a fade.
+
+## 5. Limits
+
+- Characters are not mirrored. The water lies level with the floor round it.
+- The bed is invented: the game has none.
+- A mirror image starts at the first thing north of the water, whatever its height.

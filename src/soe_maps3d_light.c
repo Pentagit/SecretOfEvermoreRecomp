@@ -6,6 +6,7 @@
  * through the characters' silhouettes. How narrowly a ray clears an edge makes the shadow's edge soft.
  */
 #include "soe_maps3d_light.h"
+#include "soe_maps3d_water.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -132,7 +133,7 @@ typedef struct Point { float x, y, z; } Point;
 
 /* What a light sees around it: per direction and distance the steepest top so far, and where it stands. A point is dark
  * where that top is steeper than the way to the point. Built once per light and frame, instead of a march per dot. */
-enum { kWays = 512, kRings = 48, kNearest = 8, kRing = 4 };
+enum { kWays = 512, kRings = 48, kNearest = 8, kRing = 4, kParts = 6 };
 typedef struct Horizon { float slope, at; } Horizon;
 static Horizon s_horizon[kM3dMaxLights][kWays][kRings];
 
@@ -143,7 +144,7 @@ typedef struct Job {
     uint32_t *px;
     int w, h, scale, gw, gh;
     Point *at;                   /* per game pixel: its place in the room */
-    float *sample_depth, *lit;   /* its depth; r, g, b */
+    float *sample_depth, *lit;   /* its depth; r, g, b, and what water throws back of each */
     const M3dLight *light;
     int lights;
 } Job;
@@ -273,6 +274,18 @@ static Point Towards(const Job *j, int i, int back, int on)
     return (Point){ (q.x - p.x) * s, (q.y - p.y) * s, (q.z - p.z) * s };
 }
 
+/* What a wave throws towards us of a light in direction (dx, dy, dz): the light's mirror image, a narrow bright one and a
+ * wide faint one round it, broken into pieces by the slopes. We look down at 45 degrees from the south. */
+static float Glint(float across, float down, float dx, float dy, float dz)
+{
+    const float steep = 4.5f, x = -across * steep, z = -down * steep, len = 1 / sqrtf(x * x + z * z + 1);
+    const float nx = x * len, ny = len, nz = z * len, see = 0.7071f, dot = 2 * (ny + nz) * see;
+    const float same = (dot * nx) * dx + (dot * ny - see) * dy + (dot * nz - see) * dz;
+    if (same <= 0) return 0;
+    const float s2 = same * same, s4 = s2 * s2, s8 = s4 * s4, s16 = s8 * s8;
+    return s16 * s8 * 1.1f + s4 * 0.12f;
+}
+
 static void Rays(int band, int bands, void *data)
 {
     Job *j = data;
@@ -281,9 +294,10 @@ static void Rays(int band, int bands, void *data)
     for (int y = j->gh * band / bands; y < j->gh * (band + 1) / bands; y++)
         for (int x = 0; x < j->gw; x++) {
             const int i = y * j->gw + x, n = j->scale;
-            float *lit = j->lit + 3 * i;
+            float *lit = j->lit + kParts * i;
             const int id = j->id[(size_t)(y * n + n / 2) * (size_t)j->w + (size_t)(x * n + n / 2)];
             lit[0] = lit[1] = lit[2] = 1;
+            lit[3] = lit[4] = lit[5] = 0;
             if (j->sample_depth[i] >= 1e8f || id >= kM3dGlowing) continue;
             Point p = j->at[i], nrm = { 0, 0.6f, 0.8f };        /* a character faces us */
             if (id == kM3dRoom) {
@@ -293,6 +307,14 @@ static void Rays(int band, int bands, void *data)
                 const float len = sqrtf(nrm.x * nrm.x + nrm.y * nrm.y + nrm.z * nrm.z);
                 if (len > 1e-3f) nrm.x /= len, nrm.y /= len, nrm.z /= len;
                 else nrm = (Point){ 0, 1, 0 };
+            }
+            float across = 0, down = 0;
+            const int water = id == kM3dRoom && M3dWaterSlope(p.x, p.z - p.y, &across, &down);
+            if (water) {
+                /* The surface tilts with its waves: a flank towards a light is brighter than the one behind the crest. */
+                nrm = (Point){ -across * 1.6f, 1, -down * 1.6f };
+                const float len = 1 / sqrtf(nrm.x * nrm.x + 1 + nrm.z * nrm.z);
+                nrm.x *= len, nrm.y *= len, nrm.z *= len;
             }
             /* Off the surface, or it shades itself. */
             const Point from = { p.x + nrm.x * 3, p.y + nrm.y * 2 + 1, p.z + nrm.z * 5 };
@@ -312,6 +334,10 @@ static void Rays(int band, int bands, void *data)
                     const float s = l->sun * fminf(1, facing * 1.25f) * Clear(l->world, from, sx, sy, sz, 130) *
                                     PastCasters(l, p, id, 0, sx, sy, sz, 130);
                     r += s, g += s * 0.97f, b += s * 0.88f;
+                    if (water) {
+                        const float back = s * Glint(across, down, sx, sy, sz) * 0.5f;
+                        lit[3] += back, lit[4] += back * 0.97f, lit[5] += back * 0.88f;
+                    }
                 }
             }
             for (int k = 0; k < j->lights; k++) {
@@ -329,6 +355,11 @@ static void Rays(int band, int bands, void *data)
                 if (clear <= 0) continue;
                 const float s = s0 * clear * PastCasters(l, p, id, a->carrier, dx, dy, dz, d);
                 r += s * a->r, g += s * a->g, b += s * a->b;
+                if (water) {
+                    /* A mirror does not fade with the distance as a matt floor does, only where the light's reach ends. */
+                    const float back = l->power * fminf(1, fade * 1.6f) * clear * Glint(across, down, dx, dy, dz);
+                    lit[3] += back * a->r, lit[4] += back * a->g, lit[5] += back * a->b;
+                }
             }
             /* A face has bright colours already: too much light would wash it out. */
             const float most = r > g ? (r > b ? r : b) : (g > b ? g : b), k = id != kM3dRoom && most > 1.45f ? 1.45f / most : 1;
@@ -336,13 +367,14 @@ static void Rays(int band, int bands, void *data)
         }
 }
 
+/* Also what water throws back, which no colour of the bed dims; a fade does. */
 typedef struct Shade { int times[3], plus[3]; } Shade;     /* in 1/1024 */
 
 static Shade ShadeOf(const float *l, float sheen)
 {
     Shade s;
     /* Night ground is drawn nearly black, and black times any light is black: it gives back a little of what is added. */
-    for (int k = 0; k < 3; k++) s.times[k] = (int)(l[k] * 1024), s.plus[k] = l[k] > 1 ? (int)((l[k] - 1) * sheen * 1024) : 0;
+    for (int k = 0; k < 3; k++) s.times[k] = (int)(l[k] * 1024), s.plus[k] = (int)(((l[k] > 1 ? (l[k] - 1) * sheen : 0) + l[3 + k] * sheen * (255 / 18.0f)) * 1024);
     return s;
 }
 
@@ -362,7 +394,7 @@ static void Apply(int band, int bands, void *data)
     const int n = j->scale;
     for (int y = j->gh * band / bands * n; y < j->gh * (band + 1) / bands * n; y++)
         for (int gx = 0, gy = y / n; gx < j->gw; gx++) {
-            const Shade own = ShadeOf(j->lit + 3 * (gy * j->gw + gx), j->l->sheen);
+            const Shade own = ShadeOf(j->lit + kParts * (gy * j->gw + gx), j->l->sheen);
             for (int x = gx * n; x < gx * n + n; x++) {
                 const size_t o = (size_t)y * (size_t)j->w + (size_t)x;
                 const float d = j->depth[o];
@@ -376,7 +408,7 @@ static void Apply(int band, int bands, void *data)
                     for (int k = 0; k < 2; k++) if (fabsf(j->sample_depth[near[k]] - d) < off) off = fabsf(j->sample_depth[near[k]] - d), best = near[k];
                 }
                 if (best == gy * j->gw + gx) { j->px[o] = Lit(j->px[o], &own); continue; }
-                const Shade other = ShadeOf(j->lit + 3 * best, j->l->sheen);
+                const Shade other = ShadeOf(j->lit + kParts * best, j->l->sheen);
                 j->px[o] = Lit(j->px[o], &other);
             }
         }
@@ -453,7 +485,7 @@ void M3dTrace(const M3dLighting *l, uint32_t *px, const float *depth, const uint
     const size_t n = (size_t)(w / scale) * (size_t)(h / scale);
     if (n > size) {
         free(j.at); free(j.sample_depth); free(j.lit);
-        j.at = malloc(n * sizeof *j.at), j.sample_depth = malloc(n * sizeof(float)), j.lit = malloc(n * 3 * sizeof(float));
+        j.at = malloc(n * sizeof *j.at), j.sample_depth = malloc(n * sizeof(float)), j.lit = malloc(n * kParts * sizeof(float));
         size = j.at && j.sample_depth && j.lit ? n : 0;
         if (!size) return;
     }

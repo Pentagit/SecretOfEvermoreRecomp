@@ -3,7 +3,7 @@
 Can the recomp draw Evermore's 2D rooms in 3D? **Yes, for rooms like these, and most of the work is already in the
 ROM.** A prototype turns two rooms into models: Strong Heart's hut from outside (`0x33`) and inside (`0x34`). It writes
 still pictures; the mod [3D maps](../mods/maps3d.md) draws the same two rooms in the running game (§9), and every other room by a general rule
-([world.md](world.md)), with ray-traced light ([light.md](light.md)). What does not come for free is shape: each kind of room needs a small
+([world.md](world.md)), with ray-traced light ([light.md](light.md)) and living water ([water.md](water.md)). What does not come for free is shape: each kind of room needs a small
 profile.
 
 Decisions, open work and known faults: [progress.md](progress.md). Code: `tools/renderer/`.

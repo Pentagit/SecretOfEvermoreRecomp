@@ -17,6 +17,7 @@
 #include <string.h>
 
 #include "soe_debug_overlay.h"
+#include "soe_maps3d_water.h"
 
 enum { kBank7F = 0x10000, kCellsW = 0x08EE, kCellsH = 0x08F0, kPriority = 0x2000, kMaxSide = 255, kLiquid = 6, kBlock = 3, kLedge = 14 /* nodes */, kWindow = 32 };
 #define kWall 40.0f
@@ -338,8 +339,11 @@ static void Occupy(M3dWorld *w, const uint8_t *hangs, const uint8_t *ledge)
     w->tallest = 0;
     for (int y = 0; y < gh; y++)
         for (int x = 0; x < gw; x++) {
-            const int i = y * gw + x;
+            const int i = y * gw + x, cell = (y >> 2) * w->cells_w + (x >> 2);
+            /* A jet that falls into water is no wall to the light. */
+            const int jet = w->moving[cell] && w->tile2[cell] && w->tile2[cell]->stands == kWater;
             for (int k = 0; k < 2; k++) {
+                if (k && jet) continue;
                 const float h = k ? w->high[i] : w->low[i];
                 /* Inside, walls reach the ceiling: no light gets over them. */
                 const float top = !w->outdoors && (w->ground[i] == kM3dWall || w->ground[i] == kM3dVoid) && h > w->level[i] + 12 ? kCeiling : h;
@@ -433,6 +437,8 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     Occupy(w, hangs, ledge);
     Around(w, w->top, w->near_top);
     M3dClassifyCover(w, hangs);
+    if (w->water) M3dWaterFind(w, vram, tiles1);
+    else M3dWaterForget();
     free(liquid);
     free(hangs);
     free(ledge);
@@ -460,9 +466,9 @@ int M3dWorldUpdate(M3dWorld *w, int room, const uint8_t *wram, const uint16_t *v
     const int parted = !w->apart && (shift_x || shift_y);
     w->apart |= parted;
     const int news = WatchTiles(room, vram) || parted;
-    if (w->room == room && w->hash == hash && !news) return 1;
+    if (w->room == room && w->hash == hash && w->had_water == w->water && !news) return 1;
     if (!Measure(w, room, vram, tiles1, tiles2, cgram)) return 0;
-    w->room = room, w->hash = hash;
+    w->room = room, w->hash = hash, w->had_water = w->water;
     return 1;
 }
 
@@ -604,6 +610,7 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     m->texture[0].x = m->texture[1].x = x0, m->texture[0].y = m->texture[1].y = y0;
     Painting p = { w, m, vram, tiles1, tiles2, c };
     M3dParallel(Paint, &p);
+    if (w->water && w->view != kM3dShape) M3dWaterPaint(w, m, vram, tiles1, tiles2, c);
     if (m->vertices && w->built == w->measured && w->built_x == x0 && w->built_y == y0) return 1;
     w->built = w->measured, w->built_x = x0, w->built_y = y0;
     m->vertices = m->meshes = 0;

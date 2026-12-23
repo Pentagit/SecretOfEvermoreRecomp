@@ -1,0 +1,341 @@
+/*
+ * 3D maps, living water (docs/renderer/water.md).
+ *
+ * A pool is a height field, one height per map pixel: its waves run, meet and come back from the rim. What the game draws as
+ * falling into it (animated BG1 over it) and whoever moves in it push it. Each dot then shows three things:
+ *   the bed      the room's commonest floor, bent by the slope, and brighter where the waves bundle the light;
+ *   the mirror   what stands north of the pool, upside down and broken by the same slope;
+ *   the glint    of the light itself, in soe_maps3d_light.c, which asks for the slope.
+ */
+#include "soe_maps3d_water.h"
+
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { kPriority = 0x2000, kSteps = 3, kBreezes = 6, kBed = 32, kMaxFalls = 32, kDrops = 40, kDropLife = 11, kMargin = 24 };
+#define kStiff 0.085f            /* how fast waves run */
+#define kLoss 0.982f             /* what a step leaves of their speed */
+#define kDeep 9.0f               /* pixels from the rim to full depth */
+#define kFar 88.0f               /* the mirror fades out this far from the shore */
+
+typedef struct Drop { int x, y, age; float hard; } Drop;
+
+static struct {
+    int w, h, any;
+    uint8_t *pool;               /* water lies here, also under what stands over it */
+    float *high, *speed;         /* the waves */
+    float *z;                    /* waves and breeze */
+    uint8_t *rim;                /* pixels to the nearest edge, up to 255 */
+    uint16_t *shore;             /* the first row of the water that reaches down to here */
+    uint8_t *seen;               /* this frame one sees water here */
+    int bed_x, bed_y;            /* the floor it copies */
+    int x0, y0, x1, y1;          /* what moves now: the view and a margin */
+    struct { int x, y; } fall[kMaxFalls];   /* cells where something falls in */
+    int falls;
+    Drop drop[kDrops];
+    struct { float x, y; int known; } wader[kM3dMaxWaders];
+    uint32_t seed;
+    unsigned time;
+} s;
+
+static float Chance(void) { s.seed = s.seed * 1664525u + 1013904223u; return (float)(s.seed >> 8) / 16777216.0f; }
+
+void M3dWaterForget(void)
+{
+    free(s.pool); free(s.high); free(s.speed); free(s.z); free(s.rim); free(s.shore); free(s.seen);
+    memset(&s, 0, sizeof s);
+}
+
+static int IsWater(const M3dTile *t) { return t && t->stands == kWater; }
+
+/* The commonest 2 x 2 cells of level floor: what a pool's floor looks like, if anything in the room says it. */
+static void FindBed(const M3dWorld *w)
+{
+    const int cw = w->cells_w, ch = w->cells_h;
+    int best = 0;
+    s.bed_x = -1;
+    for (int cy = 0; cy + 1 < ch; cy++)
+        for (int cx = 0; cx + 1 < cw; cx++) {
+            const uint16_t *a = &w->bg2[cy * cw + cx];
+            int floor = 1, n = 0;
+            for (int k = 0; k < 4 && floor; k++) {
+                const int cell = (cy + (k >> 1)) * cw + cx + (k & 1);
+                floor = !IsWater(w->tile2[cell]) && !w->moving[cell];
+                for (int q = 0; q < 16 && floor; q++) {
+                    const int node = ((cell / cw) * 4 + (q >> 2)) * w->nodes_w + (cell % cw) * 4 + (q & 3);
+                    floor = w->ground[node] == kM3dFloor && !w->cover[node];
+                }
+            }
+            if (!floor) continue;
+            for (int y = cy; y + 1 < ch; y += 2)
+                for (int x = cx & 1; x + 1 < cw; x += 2) {
+                    const uint16_t *b = &w->bg2[y * cw + x];
+                    n += a[0] == b[0] && a[1] == b[1] && a[cw] == b[cw] && a[cw + 1] == b[cw + 1];
+                }
+            if (n > best) best = n, s.bed_x = cx * 16, s.bed_y = cy * 16;
+        }
+}
+
+void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1)
+{
+    const int cells = w->cells_w * w->cells_h;
+    int any = 0;
+    for (int i = 0; i < cells; i++) any |= IsWater(w->tile1[i]) || IsWater(w->tile2[i]);
+    if (!any) { M3dWaterForget(); return; }
+    const size_t n = (size_t)w->w * (size_t)w->h;
+    if (!s.any || s.w != w->w || s.h != w->h) {
+        M3dWaterForget();
+        s.w = w->w, s.h = w->h, s.seed = 7;
+        s.pool = malloc(n), s.rim = malloc(n), s.seen = calloc(n, 1), s.shore = malloc(n * sizeof *s.shore);
+        s.high = calloc(n, sizeof(float)), s.speed = calloc(n, sizeof(float)), s.z = calloc(n, sizeof(float));
+        if (!s.pool || !s.rim || !s.seen || !s.shore || !s.high || !s.speed || !s.z) { M3dWaterForget(); return; }
+        s.any = 1;
+    }
+    for (int y = 0; y < s.h; y++)
+        for (int x = 0; x < s.w; x++) {
+            const int cell = (y >> 4) * w->cells_w + (x >> 4), i = y * s.w + x;
+            const int one = w->apart ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y), above = one && IsWater(w->tile1[cell]);
+            const int open = above || (IsWater(w->tile2[cell]) && (!one || w->moving[cell]));     /* nothing stands here */
+            s.pool[i] = (uint8_t)(above || IsWater(w->tile2[cell]));
+            s.shore[i] = (uint16_t)(!open ? y + 1 : y ? s.shore[i - s.w] : 0);
+            const int up = y ? s.rim[i - s.w] : 0, left = x ? s.rim[i - 1] : 0, least = (up < left ? up : left) + 1;
+            s.rim[i] = (uint8_t)(!s.pool[i] ? 0 : least > 255 ? 255 : least);
+            if (!s.pool[i]) s.high[i] = s.speed[i] = s.z[i] = 0;
+        }
+    for (int i = s.w * s.h - 1; i >= 0; i--) {
+        const int right = i % s.w + 1 < s.w ? s.rim[i + 1] : 0, down = i + s.w < s.w * s.h ? s.rim[i + s.w] : 0, least = (right < down ? right : down) + 1;
+        if (s.rim[i] > least) s.rim[i] = (uint8_t)least;
+    }
+    /* What falls into a pool lands in the lowest of its cells. */
+    s.falls = 0;
+    for (int c = 0; c < cells && s.falls < kMaxFalls; c++) {
+        const int below = c + w->cells_w;
+        const int falls = !w->apart && IsWater(w->tile2[c]) && w->bg1[c] && w->moving[c] && !IsWater(w->tile1[c]);
+        const int more = below < cells && IsWater(w->tile2[below]) && w->bg1[below] && w->moving[below] && !IsWater(w->tile1[below]);
+        if (falls && !more) s.fall[s.falls].x = c % w->cells_w * 16, s.fall[s.falls++].y = c / w->cells_w * 16;
+    }
+    FindBed(w);
+}
+
+/* ---- the waves -------------------------------------------------------------------------------- */
+
+static void Push(int x, int y, float hard)
+{
+    Drop *d = &s.drop[0];
+    for (int i = 1; i < kDrops; i++) if (s.drop[i].age > d->age) d = &s.drop[i];
+    *d = (Drop){ x, y, 0, hard };
+}
+
+void M3dWaterTouch(int who, float x, float row)
+{
+    if (!s.any || who < 0 || who >= kM3dMaxWaders) return;
+    const int px = (int)x, py = (int)row, in = px >= 0 && py >= 0 && px < s.w && py < s.h && s.pool[py * s.w + px];
+    const float dx = x - s.wader[who].x, dy = row - s.wader[who].y, far = dx * dx + dy * dy;
+    if (in && s.wader[who].known && far > 0 && far < 32 * 32 && Chance() < 0.5f)
+        Push(px + (int)(Chance() * 7) - 3, py + (int)(Chance() * 5) - 2, 2.6f);
+    s.wader[who].x = x, s.wader[who].y = row, s.wader[who].known = in;
+}
+
+/* The slope of a fall's dots says nothing about where they hit: anywhere in the cell's middle does. */
+static void Falls(void)
+{
+    for (int i = 0; i < s.falls; i++) {
+        const int x = s.fall[i].x, y = s.fall[i].y;
+        if (x + 16 < s.x0 || x >= s.x1 || y + 16 < s.y0 || y >= s.y1 || Chance() > 0.30f) continue;
+        Push(x + 3 + (int)(Chance() * 10), y + 2 + (int)(Chance() * 10), 1.1f + 1.7f * Chance());
+    }
+}
+
+static void Drops(void)
+{
+    for (int i = 0; i < kDrops; i++) {
+        Drop *d = &s.drop[i];
+        if (!(d->hard > 0) || d->age >= kDropLife) continue;
+        const float push = 0.085f * d->hard * cosf((float)d->age / kDropLife * 3.1416f);
+        for (int y = d->y - 3; y <= d->y + 3; y++)
+            for (int x = d->x - 3; x <= d->x + 3; x++)
+                if (x >= 0 && y >= 0 && x < s.w && y < s.h && s.pool[y * s.w + x])
+                    s.speed[y * s.w + x] -= push * expf(-(float)((x - d->x) * (x - d->x) + (y - d->y) * (y - d->y)) / 3.2f);
+        d->age++;
+    }
+}
+
+static void Rows(int band, int bands, int *from, int *to)
+{
+    *from = s.y0 + (s.y1 - s.y0) * band / bands, *to = s.y0 + (s.y1 - s.y0) * (band + 1) / bands;
+}
+
+/* Every pixel is pulled to its neighbours; a rim gives nothing, so waves come back from it. */
+static void Pull(int band, int bands, void *unused)
+{
+    static const float kPull[2] = { 1, 0.5f };
+    int from, to;
+    (void)unused;
+    Rows(band, bands, &from, &to);
+    for (int y = from; y < to; y++)
+        for (int x = s.x0; x < s.x1; x++) {
+            const int i = y * s.w + x;
+            if (!s.pool[i]) continue;
+            const float h = s.high[i], *a = s.high + i;
+            float pull;
+            if (s.rim[i] > 1 && s.rim[i - 1] > 1 && s.rim[i + 1] > 1)      /* all eight are water */
+                pull = a[-1] + a[1] + a[-s.w] + a[s.w] + 0.5f * (a[-s.w - 1] + a[-s.w + 1] + a[s.w - 1] + a[s.w + 1]) - 6 * h;
+            else {
+                pull = 0;
+                for (int k = 0; k < 9; k++) {
+                    const int nx = x + k % 3 - 1, ny = y + k / 3 - 1;
+                    if (k != 4 && nx >= 0 && ny >= 0 && nx < s.w && ny < s.h && s.pool[ny * s.w + nx]) pull += kPull[!(k & 1)] * (s.high[ny * s.w + nx] - h);
+                }
+            }
+            s.speed[i] = (s.speed[i] + kStiff * pull) * kLoss;
+        }
+}
+
+static void Move(int band, int bands, void *unused)
+{
+    int from, to;
+    (void)unused;
+    Rows(band, bands, &from, &to);
+    for (int i = from * s.w + s.x0; from < to; from++, i = from * s.w + s.x0)
+        for (int x = s.x0; x < s.x1; x++, i++) s.high[i] = (s.high[i] + s.speed[i]) * 0.9995f;
+}
+
+/* Long low waves of a light wind over the ones that were made. */
+static void Breeze(int band, int bands, void *unused)
+{
+    static const struct { float x, y, turn, high; } kWave[kBreezes] = {
+        { 0.21f, 0.13f, 0.043f, 0.080f }, { -0.11f, 0.29f, 0.052f, 0.070f }, { 0.36f, -0.17f, 0.061f, 0.048f },
+        { -0.31f, -0.24f, 0.037f, 0.048f }, { 0.05f, 0.47f, 0.071f, 0.036f }, { 0.52f, 0.19f, 0.066f, 0.028f },
+    };
+    int from, to;
+    (void)unused;
+    Rows(band, bands, &from, &to);
+    for (int y = from; y < to; y++) {
+        float *z = s.z + y * s.w;
+        for (int x = s.x0; x < s.x1; x++) z[x] = s.high[y * s.w + x];
+        for (int k = 0; k < kBreezes; k++) {
+            /* A sine without a call per pixel: each is the last one turned a little. */
+            const float a = kWave[k].x * (float)s.x0 + kWave[k].y * (float)y + fmodf(kWave[k].turn * (float)s.time, 6.2831853f);
+            const float turn_c = cosf(kWave[k].x), turn_s = sinf(kWave[k].x);
+            float now_s = kWave[k].high * sinf(a), now_c = kWave[k].high * cosf(a);
+            for (int x = s.x0; x < s.x1; x++) {
+                z[x] += now_s;
+                const float next = now_s * turn_c + now_c * turn_s;
+                now_c = now_c * turn_c - now_s * turn_s, now_s = next;
+            }
+        }
+    }
+}
+
+static float Z(int i, int beside) { return s.pool[beside] ? s.z[beside] : s.z[i]; }
+
+int M3dWaterSlope(float x, float row, float *across, float *down)
+{
+    const int px = (int)x, py = (int)row, i = py * s.w + px;
+    if (!s.any || px < s.x0 + 1 || py < s.y0 + 1 || px >= s.x1 - 1 || py >= s.y1 - 1 || !s.seen[i]) return 0;
+    *across = (Z(i, i + 1) - Z(i, i - 1)) / 2, *down = (Z(i, i + s.w) - Z(i, i - s.w)) / 2;
+    return 1;
+}
+
+/* ---- the picture of it ------------------------------------------------------------------------ */
+
+typedef struct Painting {
+    const M3dWorld *w;
+    M3dModel *m;
+    const uint16_t *vram;
+    uint32_t tiles1, tiles2;
+    float bright;                /* a fade */
+    uint32_t colour[128], bed[kBed * kBed];
+} Painting;
+
+/* What stands at a map pixel; 0 where that is water, or nothing. */
+static uint32_t Art(const Painting *p, int x, int y)
+{
+    const M3dWorld *w = p->w;
+    if (x < 0 || y < 0 || x >= w->w || y >= w->h) return 0;
+    const int cell = (y >> 4) * w->cells_w + (x >> 4);
+    const int one = w->apart ? 0 : M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], x, y);
+    if (one && !IsWater(w->tile1[cell])) return p->colour[one];
+    if (one || IsWater(w->tile2[cell])) return 0;
+    const int two = M3dWorldDot(p->vram, p->tiles2, w->bg2[cell], x, y);
+    return two ? p->colour[two] : 0;
+}
+
+static float Mix(float a, float b, float t) { return a + (b - a) * t; }
+
+static uint32_t Dot(const Painting *p, int x, int y)
+{
+    static const float kShallow[3] = { 0.62f, 0.82f, 0.95f }, kDeepest[3] = { 0.34f, 0.60f, 0.86f };   /* what the water lets through */
+    static const float kOwn[3] = { 2, 13, 30 }, kSky[3] = { 30, 44, 74 }, kWhite[3] = { 214, 236, 255 };
+    const int i = y * s.w + x, wide = s.w;
+    const float gx = (Z(i, i + 1) - Z(i, i - 1)) / 2, gy = (Z(i, i + wide) - Z(i, i - wide)) / 2;
+    /* A crest is a lens: it gathers light on the bed below it, a trough spreads it. */
+    float lens = 0;
+    if (s.rim[i] > 3) lens = (4 * s.z[i] - s.z[i - 3] - s.z[i + 3] - s.z[i - 3 * wide] - s.z[i + 3 * wide]) * 0.55f;
+    const float half = M3dClamp(0.5f + lens * 4.2f, 0, 1), caustic = half * half * half * 2.4f;
+    const float rim = (float)s.rim[i], deep = fminf(1, rim / kDeep), from_shore = (float)(y - s.shore[i]);
+    const float dark = Mix(0.42f, 1, M3dClamp((rim - 0.5f) / 7, 0, 1)) * Mix(0.6f, 1, fminf(1, from_shore / 11));
+    const int bx = x + (int)floorf(gx * 30 + 0.5f), by = y + (int)floorf(gy * 30 + 0.5f) - 2;
+    const uint32_t bed = p->bed[(by & (kBed - 1)) * kBed + (bx & (kBed - 1))];
+    /* The mirror: a slope of a few degrees moves what one sees in it by many pixels, more the further away it stands. */
+    const float reach = 46 + from_shore * 0.9f;
+    const float up = (float)s.shore[i] - 1 - from_shore * 0.85f - gy * reach;
+    const uint32_t art = s.shore[i] && up < (float)s.shore[i] ? Art(p, x + (int)floorf(gx * reach + 0.5f), (int)floorf(up)) : 0;
+    const float see = art ? M3dClamp(1 - from_shore / kFar, 0, 1) : 0, mirror = M3dClamp(0.36f - gy * 3.4f, 0.10f, 0.78f);
+    const float flank = M3dClamp((-gx * 0.75f - gy * 1.25f - 0.115f) * 9, 0, 1) * 0.42f;
+    uint32_t out = 0xFF000000u;
+    for (int c = 0; c < 3; c++) {
+        const int shift = 16 - 8 * c;
+        float v = (float)(bed >> shift & 255) * Mix(kShallow[c], kDeepest[c], deep) * (0.78f + caustic * 0.85f) * dark + kOwn[c] * deep * 0.8f * p->bright;
+        const float sky = kSky[c] * p->bright;
+        v = Mix(v, Mix(sky, (float)(art >> shift & 255) * 0.92f, see), mirror);
+        v = Mix(v, kWhite[c] * p->bright, flank);
+        out |= (uint32_t)M3dClamp(v, 0, 255) << shift;
+    }
+    return out;
+}
+
+static void Show(int band, int bands, void *data)
+{
+    const Painting *p = data;
+    const M3dWorld *w = p->w;
+    for (int y = w->view_h * band / bands; y < w->view_h * (band + 1) / bands; y++)
+        for (int x = 0; x < w->view_w; x++) {
+            const int rx = x + w->x, ry = y + w->y, i = ry * s.w + rx, cell = (ry >> 4) * w->cells_w + (rx >> 4);
+            const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;
+            s.seen[i] = 0;
+            if (!s.pool[i]) continue;
+            uint32_t *over = &p->m->texture[1].argb[o], *under = &p->m->texture[0].argb[o];
+            const int above = *over && IsWater(w->tile1[cell]);
+            s.seen[i] = (uint8_t)(above || !*over);
+            /* Near its edge the field has no neighbours: it stays as it is drawn. */
+            if (rx < 3 || ry < 3 || rx >= s.w - 3 || ry >= s.h - 3) continue;
+            if (w->view == kM3dGrid && (!(rx & 15) || !(ry & 15))) continue;      /* its lines stay */
+            const uint32_t c = Dot(p, rx, ry);
+            if (above) *over = c;
+            if (IsWater(w->tile2[cell])) *under = c;
+        }
+}
+
+void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c)
+{
+    if (!s.any || w->w != s.w || w->h != s.h) return;
+    s.x0 = w->x > kMargin ? w->x - kMargin : 0, s.y0 = w->y > kMargin ? w->y - kMargin : 0;
+    s.x1 = w->x + w->view_w + kMargin < s.w ? w->x + w->view_w + kMargin : s.w;
+    s.y1 = w->y + w->view_h + kMargin < s.h ? w->y + w->view_h + kMargin : s.h;
+    s.time++;
+    Falls();
+    for (int k = 0; k < kSteps; k++) { Drops(); M3dParallel(Pull, NULL); M3dParallel(Move, NULL); }
+    M3dParallel(Breeze, NULL);
+
+    static Painting p;
+    p.w = w, p.m = m, p.vram = vram, p.tiles1 = tiles1, p.tiles2 = tiles2, p.bright = (float)c->brightness[31] / 255;
+    for (int i = 0; i < 128; i++) {
+        const uint16_t v = c->cgram[i];
+        p.colour[i] = 0xFF000000u | (uint32_t)c->brightness[v & 31] << 16 | (uint32_t)c->brightness[v >> 5 & 31] << 8 | c->brightness[v >> 10 & 31];
+    }
+    for (int y = 0; y < kBed; y++)
+        for (int x = 0; x < kBed; x++) p.bed[y * kBed + x] = s.bed_x < 0 ? 0xFF303830u : Art(&p, s.bed_x + x, s.bed_y + y);
+    M3dParallel(Show, &p);
+}

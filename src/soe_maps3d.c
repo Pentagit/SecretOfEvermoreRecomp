@@ -36,6 +36,7 @@
 #include "soe_hud.h"
 #include "soe_maps3d_light.h"
 #include "soe_maps3d_model.h"
+#include "soe_maps3d_water.h"
 #include "soe_maps3d_world.h"
 
 #define kModPackage "soe.enhancement.maps3d"
@@ -110,6 +111,14 @@ static int EveryRoom(void)
 {
     char b[16];
     return strcmp(Option("rooms", "SOE_MAPS3D_ROOMS", b, sizeof b), "handmade") != 0;
+}
+
+/* Known water gets waves (soe_maps3d_water.c); off keeps the game's still tiles. */
+static int Water(void)
+{
+    char b[16];
+    const char *v = Option("water", "SOE_MAPS3D_WATER", b, sizeof b);
+    return strcmp(v, "false") != 0 && strcmp(v, "0") != 0;
 }
 
 /* ---- debugging: keys while playing ------------------------------------------------------------ */
@@ -373,6 +382,9 @@ static int UpdateHandmade(void)
 static int UpdateModel(void)
 {
     const int every = EveryRoom(), light = Light() != kLightOff || Lamps();
+    s_world.water = every && Water();
+    for (int i = 0; s_world.water && i < s_now.owners.count && i < kM3dMaxWaders; i++)
+        if (!s_now.owners.o[i].z) M3dWaterTouch(i, s_now.owners.o[i].x, s_now.owners.o[i].y);
     /* The light needs the heights of a hand-made room too: they are what stops its rays. */
     const int world = (every || light || View() != kM3dArt) &&
                       M3dWorldUpdate(&s_world, s_now.room, g_ram, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.shift_x, s_now.shift_y) &&
