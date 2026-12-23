@@ -263,6 +263,8 @@ typedef struct Painting {
     uint32_t tiles1, tiles2;
     float bright;                /* a fade */
     float mean[3];               /* the colour the game gives this water */
+    float shallow[3], deepest[3], own[3], sky[3];      /* what this water lets through, its own colour, the sky's in it */
+    uint8_t floats[128], leaves; /* colours that lie on the water and not in it: leaves; whether there are any */
     uint32_t colour[128], bed[kBed * kBed];
 } Painting;
 
@@ -304,10 +306,54 @@ static uint32_t Figure(int x, int y, float gx, float gy)
 
 static float Mix(float a, float b, float t) { return a + (b - a) * t; }
 
+/* A leaf that floats at a map pixel, rocked by the waves; 0 for none. */
+static uint32_t Leaf(const Painting *p, int x, int y)
+{
+    const M3dWorld *w = p->w;
+    const int i = y * s.w + x;
+    x += (int)floorf((Z(i, i + 1) - Z(i, i - 1)) * 5 + 0.5f), y += (int)floorf((Z(i, i + s.w) - Z(i, i - s.w)) * 5 + 0.5f);
+    if (x < 0 || y < 0 || x >= w->w || y >= w->h) return 0;
+    const int cell = (y >> 4) * w->cells_w + (x >> 4);
+    const int one = IsWater(w->tile1[cell]) ? M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], x, y) : 0;
+    const int dot = one ? one : IsWater(w->tile2[cell]) ? M3dWorldDot(p->vram, p->tiles2, w->bg2[cell], x, y) : 0;
+    return p->floats[dot] ? p->colour[dot] : 0;
+}
+
+/* The water's own colour as the game draws it, and which colours are leaves on it: those do not count. */
+static void Mean(Painting *p)
+{
+    memset(p->floats, 0, sizeof p->floats), p->leaves = 0;
+    for (int round = 0; round < 2; round++) {
+        float all = 0, sum[3] = { 0 };
+        for (int i = 1; i < 128; i++) {
+            if (p->floats[i]) continue;
+            for (int k = 0; k < 3; k++) sum[k] += (float)s.dots[i] * (float)(p->colour[i] >> (16 - 8 * k) & 255);
+            all += (float)s.dots[i];
+        }
+        for (int k = 0; k < 3; k++) p->mean[k] = all > 0 ? sum[k] / all : 0;
+        for (int i = 1; !round && i < 128; i++) {
+            const float r = (float)(p->colour[i] >> 16 & 255), g = (float)(p->colour[i] >> 8 & 255), b = (float)(p->colour[i] & 255);
+            p->floats[i] = s.dots[i] && g > 1.6f * r && g > 1.3f * b && g > 1.6f * p->mean[1] + 20 * p->bright;
+            p->leaves |= p->floats[i];
+        }
+    }
+}
+
+/* Clear water is blue, a swamp's is not: the further the game's own colour is from blue, the more everything follows it. */
+static void Tint(Painting *p)
+{
+    static const float kShallow[3] = { 0.62f, 0.82f, 0.95f }, kDeepest[3] = { 0.34f, 0.60f, 0.86f }, kOwn[3] = { 2, 13, 30 }, kSky[3] = { 30, 44, 74 };
+    const float *m = p->mean, most = fmaxf(1, fmaxf(m[0], fmaxf(m[1], m[2]))), swamp = M3dClamp((m[1] - m[2]) / most * 5, 0, 1);
+    for (int k = 0; k < 3; k++) {
+        const float part = m[k] / most;
+        p->shallow[k] = Mix(kShallow[k], 0.35f + 0.6f * part, swamp), p->deepest[k] = Mix(kDeepest[k], 0.15f + 0.65f * part, swamp);
+        p->own[k] = Mix(kOwn[k], 22 * part, swamp), p->sky[k] = Mix(kSky[k], 62 * part, swamp);
+    }
+}
+
 static uint32_t Dot(const Painting *p, int x, int y)
 {
-    static const float kShallow[3] = { 0.62f, 0.82f, 0.95f }, kDeepest[3] = { 0.34f, 0.60f, 0.86f };   /* what the water lets through */
-    static const float kOwn[3] = { 2, 13, 30 }, kSky[3] = { 30, 44, 74 }, kWhite[3] = { 214, 236, 255 };
+    static const float kWhite[3] = { 214, 236, 255 };
     const int i = y * s.w + x, wide = s.w;
     const float gx = (Z(i, i + 1) - Z(i, i - 1)) / 2, gy = (Z(i, i + wide) - Z(i, i - wide)) / 2;
     /* A crest is a lens: it gathers light on the bed below it, a trough spreads it. */
@@ -328,8 +374,8 @@ static uint32_t Dot(const Painting *p, int x, int y)
     uint32_t out = 0xFF000000u;
     for (int c = 0; c < 3; c++) {
         const int shift = 16 - 8 * c;
-        float v = (float)(bed >> shift & 255) * Mix(kShallow[c], kDeepest[c], deep) * (0.78f + caustic * 0.85f) * dark + fmaxf(p->mean[c] * 0.55f, kOwn[c] * 0.8f * p->bright) * deep;
-        const float sky = fmaxf(p->mean[c], kSky[c] * p->bright);
+        float v = (float)(bed >> shift & 255) * Mix(p->shallow[c], p->deepest[c], deep) * (0.78f + caustic * 0.85f) * dark + fmaxf(p->mean[c] * 0.55f, p->own[c] * 0.8f * p->bright) * deep;
+        const float sky = fmaxf(p->mean[c], p->sky[c] * p->bright);
         v = Mix(v, Mix(sky, (float)(art >> shift & 255) * 0.92f, see), mirror);
         v = Mix(v, kWhite[c] * p->bright, flank);
         out |= (uint32_t)M3dClamp(v, 0, 255) << shift;
@@ -353,7 +399,7 @@ static void Show(int band, int bands, void *data)
             /* Near its edge the field has no neighbours: it stays as it is drawn. */
             if (rx < 3 || ry < 3 || rx >= s.w - 3 || ry >= s.h - 3) continue;
             if (w->view == kM3dGrid && (!(rx & 15) || !(ry & 15))) continue;      /* its lines stay */
-            const uint32_t c = Dot(p, rx, ry);
+            const uint32_t leaf = p->leaves ? Leaf(p, rx, ry) : 0, c = leaf ? leaf : Dot(p, rx, ry);
             if (above) *over = c;
             if (IsWater(w->tile2[cell])) *under = c;
         }
@@ -376,13 +422,8 @@ void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_
         const uint16_t v = c->cgram[i];
         p.colour[i] = 0xFF000000u | (uint32_t)c->brightness[v & 31] << 16 | (uint32_t)c->brightness[v >> 5 & 31] << 8 | c->brightness[v >> 10 & 31];
     }
-    float all = 0;
-    p.mean[0] = p.mean[1] = p.mean[2] = 0;
-    for (int i = 1; i < 128; i++) {
-        for (int k = 0; k < 3; k++) p.mean[k] += (float)s.dots[i] * (float)(p.colour[i] >> (16 - 8 * k) & 255);
-        all += (float)s.dots[i];
-    }
-    for (int k = 0; k < 3 && all > 0; k++) p.mean[k] /= all;
+    Mean(&p);
+    Tint(&p);
     for (int y = 0; y < kBed; y++)
         for (int x = 0; x < kBed; x++) p.bed[y * kBed + x] = s.bed_x < 0 ? 0xFF303830u : Art(&p, s.bed_x + x, s.bed_y + y);
     M3dParallel(Show, &p);

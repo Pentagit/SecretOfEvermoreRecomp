@@ -115,5 +115,7 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | Cost of the blocks in `0x4C` against the build before (3x, the owner's settings, two runs each, a compiler running beside) | 12.1 and 12.8 → 16.2 and 14.7 ms a frame |
 | 2026-12-23 | The same with the machine idle, one run each | `0x4C` 9.5, `0x70` 4.8, `0x3E` 6.3, `0x58` 4.2 ms a frame |
 | 2026-12-23 | `0x58` `0x70` `0x3E`, by eye, three to five places each; `2d` against a run without the mod, twelve places in ten rooms | good; 0.01 to 0.8 %, and 2.5 to 4 % where half-transparent or moving water and flames are in view |
+| 2026-12-23 | `0x5A` `0x01` `0x23` and the swamp's water, by eye, three to five places each; `2d` against a run without the mod | good; 0.5 to 0.6 %, and 4.7 to 7.6 % where moving water is in view |
+| 2026-12-23 | The same, cost | `0x5A` 3.8 to 5.1, `0x01` 7.1, `0x23` 4 ms a frame |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, most of the 127 rooms, a weaker machine.

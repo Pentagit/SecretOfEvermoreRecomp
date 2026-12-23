@@ -30,6 +30,8 @@ in the pool. What makes them:
 | Part | How |
 |---|---|
 | Bed | the room's commonest 32x32 pixels of level floor, repeated; moved by the slope (refraction), with the distance from the rim more in the colour the game gives this water |
+| Tint | clear water filters blue. The greener than blue the game's own colour is, the more filter, depth and sky follow it: the swamp of `0x01` |
+| Leaves | strongly green dots, much brighter than the water, lie on it and rock with the waves; they do not count for its colour |
 | Light on the bed | brighter under a crest, darker under a trough: the curve of the waves is a lens |
 | Mirror | the art north of the shore, upside down. The slope moves it, by more the further away the thing stands, and a slope away from us shows more of it: so ripples tear it apart |
 | People | the frame's sprites, upside down from their feet; from a rim, twice its height further down. Only who stands north of the water or over it: we look north |
