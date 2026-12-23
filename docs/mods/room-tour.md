@@ -9,10 +9,11 @@ Cheats), off by default. Changes the game from the first press on: an ordinary p
 
 | Key | What it does |
 |---|---|
-| `^`, the key left of 1 (`` ` `` on a US keyboard) | The next room, party at (10, 10) in 8-pixel units. The picture says which one: *Room 5 of 127: 0x25*. After the last comes the first |
+| `^`, the key left of 1 (`` ` `` on a US keyboard) | The next room, party at (10, 10) in 8-pixel units. The picture says which one: *Room 11 of 127: 0x25*. After the last comes the first |
 | Shift, held | No clip for the Boy and the Dog. (10, 10) is often inside a wall or beside the room: hold Shift and walk back in |
 
-- **Order:** the rooms list of the everscript extension: Prehistoria, Antiqua, Gothica, Omnitopia, Podunk, each as one plays it.
+- **Order:** act 0 to act 4: Podunk, Prehistoria, Antiqua, Gothica, Omnitopia, each as in the rooms list of the everscript extension (which has
+  Podunk last).
 - **Empty rooms:** nobody is placed, no scene plays, chests are closed again, the music stays as it was. Doors work, and the room behind one is
   empty too. What the enter script would have set up is missing: a room shown in several places has its first look.
 - **B and step-on scripts** are the room's own. One that expects somebody who is not there can hang; `^` still goes on unless a text waits.
