@@ -24,7 +24,13 @@ One section per release, newest first; the release page shows it. `VERSION` name
   the pyramid, the ramparts of Ivor Tower, the volcano's pipe caves and its top, the swamp hut, the ledge over the river, a dark
   cellar, a forest clearing and a dark machine hall.
   Other rooms still get guessed walls.
-- 3D maps, living water: a swamp stays murky and green, and its leaves float on the water.
+- 3D maps, living water: a swamp stays murky and green, and its leaves float on the water. Along the shores of Antiqua the whole sea moves
+  now, up to its edge, and the rock below the surface shows through. The foam no longer makes endless ripples.
+- 3D maps, light: the shadows of clouds drift slowly over the ground outdoors. Option *Cloud shadows*. Sand and water no longer glow by
+  themselves in daylight.
+- 3D maps, light: the green weapons of the space station glow and light what is near. The flash that says "rested" is no light any more.
+- 3D maps: the pyramid is a stepped pyramid now, with plateaus and stairs. Its inner walls are straight, with sloped sides, and no longer
+  have black patches beside the torches. A forest crossing, a mansion's front and Strong Heart's hut have real shapes too.
 - 3D maps: the volcano's peaks no longer vanish; clouds and mist drift around them as in the game.
 - Widescreen, *Whole room alive*: the arena in Nobilia and the volcano's top no longer crash.
 - 3D maps: see-through floors and shades (the palace, the arena) look as in the game.

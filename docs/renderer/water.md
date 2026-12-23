@@ -1,8 +1,8 @@
 # Living water
 
 Pools somebody described get waves instead of the game's still tiles (`src/soe_maps3d_water.c`, option *Living water* of
-[3D maps](../mods/maps3d.md)). Only the picture changes. So far two rooms have described water: `0x4C`, the pools before the temple
-in Nobilia, and `0x04`, the bay at Crustacia's fire pit. God mode's Windwalker is the quick way to both ([god-mode.md](../mods/god-mode.md)).
+[3D maps](../mods/maps3d.md)). Only the picture changes. Good places to see it: `0x4C`, the pools before the temple
+in Nobilia, `0x04`, the bay at Crustacia's fire pit, and the shores `0x4F` `0x05` `0x06` `0x07`. God mode's Windwalker is the quick way to both ([god-mode.md](../mods/god-mode.md)).
 
 ## 1. What is water
 
@@ -10,8 +10,20 @@ The tiles named `kWater` in `src/soe_maps3d_tiles.inc`, by the hash of their gra
 ([3d/tiles.md](../3d/tiles.md)). Nothing of the art is stored: bed, mirror and colours are read from VRAM and CGRAM while the game runs,
 so a fade or a change of palette follows by itself.
 
+From there water spreads by itself (`SpreadWater` in `src/soe_maps3d_world.c`), because a room shares only some of its water tiles with a
+described one, and a sea that moved in some tiles only was cut into squares:
+
+- A tile beside water with at least 60 of 64 dots as blue as water is water.
+- A tile beside water with at least 3 blue dots is a **shore**: each of its dots is water or ground by its own colour (`kM3dShoreTile`).
+  The shore may draw the same blue from another palette, so its own blue dots count.
+- Moving foam on BG1 over it likewise.
+- A tile somebody described as something that stands or shines stays that.
+
+**Under the surface:** BG1 without priority behind BG2 water is mixed into it by the game: a slope one sees through the water, as at the foot of
+the pyramid (`0x06`). It is the bed there, bent like any bed, and no cover (`M3dSunken`).
+
 Another room gets living water when its water is described (`"form": "water"`) and the table is made again. Its water should be
-whole 16x16 tiles; a tile that is half shore moves all over. A shore drawn on BG1 over whole water tiles is fine: it lies level with the water.
+whole 16x16 tiles; a described tile that is half shore moves all over. A shore drawn on BG1 over whole water tiles is fine: it lies level with the water.
 
 ## 2. The waves
 
@@ -21,7 +33,7 @@ in the pool. What makes them:
 
 | Cause | How it is known |
 |---|---|
-| Something falls in (the jets of `0x4C`) | animated BG1 over water, the lowest cell of it |
+| Something falls in (the jets of `0x4C`) | animated BG1 over water that a description names, the lowest cell of it. Foam has no name and makes no waves |
 | The Boy, the Dog, anyone else moves in the water | the feet from the entity records, only where the game lets them stand in it: not on a bridge, not beside a pool that lies below its rim |
 | A light wind | six long sines on top, for the picture only |
 

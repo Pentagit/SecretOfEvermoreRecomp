@@ -16,17 +16,19 @@ How to go on: `node tools/renderer/rooms/rooms.mts status`, then [pipeline.md](p
 | `0x4A` | passed (5, 5, 4) | shadows of the removed nozzles start with a hard edge |
 | `0x08` `0x0B` | not judged; looked at in the game, five places each | the opening in the square's right wall has ragged edges |
 | `0x34` `0x51` | described by hand for the light, not judged | the huts |
-
-The game uses this tile by tile: [tiles.md](tiles.md).
-
 | `0x1C` `0x1D` `0x1E` `0x4D` | not judged; looked at in the game | `0x4D`: the town below the terrace stays a painting on the wall |
 | `0x58` `0x70` `0x3E` | not judged; looked at in the game, three to five places each | the pyramid's hall, the ramparts of Ivor Tower, the pipe caves. `0x3E`: some shadows keep a jagged edge that is painted on BG1 |
 | `0x5A` `0x01` `0x23` | not judged; looked at in the game, three to five places each | ledge over the river, the swamp hut, the dark cellar. `0x01`: most painted shadows lie on water and stay |
 | `0x20` `0x52` `0x44` | not judged; looked at in the game, two to six places each | the forest clearing, the volcano's top, the dark machine hall. `0x52`: the peaks throw square shadows on the sky and the mist |
+| `0x6C` `0x03` `0x34` | not judged; looked at in the game | the forest crossing with its well, the mansion's front, Strong Heart's hut |
+| `0x56` `0x06` `0x55` | not judged; looked at in the game after the owner's drawing | the pyramid: inner walls are trapezoids of one height with mitred corners, the outside is a stepped pyramid with plateaus; its cracks are paint |
+
+The game uses the separation tile by tile: [tiles.md](tiles.md).
 
 **Space (`shape.json`), used by the game room by room:** all of Nobilia: `0x3A` `0x4C` by hand after the owner's drawing; `0x08` `0x0A`
 `0x0B` `0x0C` `0x1C` `0x1D` `0x1E` `0x4D` by the modeller, corrected by hand (podiums, houses, openings). Every other room keeps the general
-rule, whose walls stop at 40 pixels. Then `0x58` `0x70` `0x3E`, `0x5A` `0x01` `0x23`, `0x20` `0x52` `0x44`. Next batch: `6c 03 34`.
+rule, whose walls stop at 40 pixels. Then `0x58` `0x70` `0x3E`, `0x5A` `0x01` `0x23`, `0x20` `0x52` `0x44`. Then `0x6C` `0x03` `0x34` and
+the pyramid: `0x56` `0x06` `0x55`. Next batch: `6f 17 79`.
 
 **Known gaps:** painted shadows are marked in `0x0A` `0x0C` `0x3E` only (`0x04` too, active once its space is described; in `0x70` they are on BG1, which
 the game cannot swap). In flat `2d` a dark frame around the throne in `0x4D` may remain. A dark square above
@@ -54,6 +56,10 @@ the jug in `0x0C`; crown shadows are hard triangles.
 - **Where the ground is far below, a tree's foot is too.** In `0x70` (courtyard at -128) a foot read off the visible crown put the tree behind the
   house it grows in front of: foot = the row where the ground at that depth would be drawn, hidden or not.
 - **A beach is level with its water.** A river told as 4 below its sand drew thin dark lines along every cell. Only a drawn rim makes water sunken.
+- **A shape is asked only inside its box** (`Reach` in `src/soe_maps3d_tiles.c`). `0x06` has 80 x 82 cells and 60 shapes: asked
+  everywhere, each build of the model stopped the game for a second.
+- **Where a plateau hides the ground north of it,** its rim goes on the upper sheet (`lift`) with that ground below, 8 pixels past the seam, or
+  a thin tear shows. In `0x06` a strip of still water shows behind the lowest rim, seen only by someone flying north of it.
 - The judge earns its place: both failures were real and had been called done by the separator.
 - Generous rectangles are safe on BG1 only. On BG2 they take the floor with them and tear holes into the plate.
 - The agents missed a magnifier. It exists now: `zoom` ([pipeline.md](pipeline.md)).

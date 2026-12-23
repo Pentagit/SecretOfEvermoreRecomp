@@ -50,6 +50,8 @@ void M3dWaterForget(void)
 }
 
 static int IsWater(const M3dTile *t) { return t && t->stands == kWater; }
+/* The same for one dot of the tile: a found shore is water only where it has the water's colours. */
+static int Wet(const M3dWorld *w, const M3dTile *t, int dot) { return IsWater(t) && (t != &kM3dShoreTile || w->wet[dot & 0x7F]); }
 
 /* The commonest 2 x 2 cells of level floor: what a pool's floor looks like, if anything in the room says it. */
 static void FindBed(const M3dWorld *w)
@@ -103,13 +105,14 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
         s.any = 1;
     }
     memset(s.dots, 0, sizeof s.dots);
-    for (int c = 0; c < cells; c++) for (int k = 0; IsWater(w->tile2[c]) && k < 64; k++) s.dots[M3dWorldDot(vram, tiles2, w->bg2[c], k % 8 * 2, k / 8 * 2)]++;
+    for (int c = 0; c < cells; c++) for (int k = 0; IsWater(w->tile2[c]) && w->tile2[c] != &kM3dShoreTile && k < 64; k++) s.dots[M3dWorldDot(vram, tiles2, w->bg2[c], k % 8 * 2, k / 8 * 2)]++;
     for (int y = 0; y < s.h; y++)
         for (int x = 0; x < s.w; x++) {
             const int cell = (y >> 4) * w->cells_w + (x >> 4), i = y * s.w + x;
-            const int one = w->apart ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y), above = one && IsWater(w->tile1[cell]);
-            const int open = above || (IsWater(w->tile2[cell]) && (!one || w->moving[cell]));     /* nothing stands here */
-            s.pool[i] = (uint8_t)(above || IsWater(w->tile2[cell]));
+            const int one = w->apart || M3dSunken(w, cell) ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y), above = one && Wet(w, w->tile1[cell], one);
+            const int under = IsWater(w->tile2[cell]) && (w->tile2[cell] != &kM3dShoreTile || Wet(w, w->tile2[cell], M3dWorldDot(vram, tiles2, w->bg2[cell], x, y)));
+            const int open = above || (under && (!one || w->moving[cell]));     /* nothing stands here */
+            s.pool[i] = (uint8_t)(above || under);
             const int node = (y / kM3dNode) * w->nodes_w + x / kM3dNode;
             const float drop = w->described && !isnan(w->said[0][node]) ? w->level[node] - w->said[0][node] : 0;
             s.sunk[i] = (uint8_t)(s.pool[i] ? M3dClamp(drop, 0, 255) : 0);
@@ -122,11 +125,11 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
         const int right = i % s.w + 1 < s.w ? s.rim[i + 1] : 0, down = i + s.w < s.w * s.h ? s.rim[i + s.w] : 0, least = (right < down ? right : down) + 1;
         if (s.rim[i] > least) s.rim[i] = (uint8_t)least;
     }
-    /* What falls into a pool lands in the lowest of its cells. */
+    /* What falls into a pool lands in the lowest of its cells. Only what somebody named falls: foam on a shore moves too. */
     s.falls = 0;
     for (int c = 0; c < cells && s.falls < kMaxFalls; c++) {
         const int below = c + w->cells_w;
-        const int falls = !w->apart && IsWater(w->tile2[c]) && w->moving[c] && Drawn(w, vram, tiles1, c) && !IsWater(w->tile1[c]);
+        const int falls = !w->apart && IsWater(w->tile2[c]) && w->moving[c] && Drawn(w, vram, tiles1, c) && w->tile1[c] && !IsWater(w->tile1[c]);
         const int more = below < cells && IsWater(w->tile2[below]) && w->moving[below] && Drawn(w, vram, tiles1, below) && !IsWater(w->tile1[below]);
         if (falls && !more) s.fall[s.falls].x = c % w->cells_w * 16, s.fall[s.falls++].y = c / w->cells_w * 16;
     }
@@ -274,11 +277,20 @@ static uint32_t Art(const Painting *p, int x, int y)
     const M3dWorld *w = p->w;
     if (x < 0 || y < 0 || x >= w->w || y >= w->h) return 0;
     const int cell = (y >> 4) * w->cells_w + (x >> 4);
-    const int one = w->apart ? 0 : M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], x, y);
-    if (one && !IsWater(w->tile1[cell])) return p->colour[one];
-    if (one || IsWater(w->tile2[cell])) return 0;
+    const int one = w->apart || M3dSunken(w, cell) ? 0 : M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], x, y);
+    if (one && !Wet(w, w->tile1[cell], one)) return p->colour[one];
     const int two = M3dWorldDot(p->vram, p->tiles2, w->bg2[cell], x, y);
+    if (one || Wet(w, w->tile2[cell], two)) return 0;
     return two ? p->colour[two] : 0;
+}
+
+/* What the game shows through the water at a map pixel; 0 for nothing. */
+static uint32_t Below(const Painting *p, int x, int y)
+{
+    const M3dWorld *w = p->w;
+    if (x < 0 || y < 0 || x >= w->w || y >= w->h) return 0;
+    const int cell = (y >> 4) * w->cells_w + (x >> 4), dot = M3dSunken(w, cell) ? M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], x, y) : 0;
+    return dot ? p->colour[dot] : 0;
 }
 
 static const M3dFigures *s_figures;
@@ -363,7 +375,7 @@ static uint32_t Dot(const Painting *p, int x, int y)
     const float rim = (float)s.rim[i], deep = fminf(1, rim / kDeep), from_shore = (float)(y - s.shore[i]);
     const float dark = Mix(0.42f, 1, M3dClamp((rim - 0.5f) / 7, 0, 1)) * Mix(0.6f, 1, fminf(1, from_shore / 11));
     const int bx = x + (int)floorf(gx * 30 + 0.5f), by = y + (int)floorf(gy * 30 + 0.5f) - 2;
-    const uint32_t bed = p->bed[(by & (kBed - 1)) * kBed + (bx & (kBed - 1))];
+    const uint32_t slope = Below(p, bx, by), bed = slope ? slope : p->bed[(by & (kBed - 1)) * kBed + (bx & (kBed - 1))];
     /* The mirror: a slope of a few degrees moves what one sees in it by many pixels, more the further away it stands. */
     const float reach = 46 + from_shore * 0.9f;
     const float up = (float)s.shore[i] - 1 - from_shore * 0.85f - gy * reach;
@@ -394,7 +406,8 @@ static void Show(int band, int bands, void *data)
             s.seen[i] = 0;
             if (!s.pool[i]) continue;
             uint32_t *over = &p->m->texture[1].argb[o], *under = &p->m->texture[0].argb[o];
-            const int above = *over && IsWater(w->tile1[cell]);
+            if (M3dSunken(w, cell)) *over = 0;
+            const int above = *over && Wet(w, w->tile1[cell], w->tile1[cell] == &kM3dShoreTile ? M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], rx, ry) : 0);
             s.seen[i] = (uint8_t)(above || !*over);
             /* Near its edge the field has no neighbours: it stays as it is drawn. */
             if (rx < 3 || ry < 3 || rx >= s.w - 3 || ry >= s.h - 3) continue;

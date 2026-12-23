@@ -98,6 +98,7 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
                 if (!dot) dot = M3dWorldDot(vram, tiles2, w->bg2[cell], x, y);
                 /* Outdoors only fire: a blue bird is no lamp. Inside a display or a teleporter shines in its own colour. */
                 float s = dot ? M3dShine(cgram[dot], w->outdoors || e->kind != kEmitFlame) : 0;
+                if (s > 0 && w->outdoors && e->kind != kEmitStill && (cgram[dot] >> 5 & 31) + 6 > (cgram[dot] & 31) && (cgram[dot] >> 10 & 31) > 6) s = 0;   /* pale sand is no fire */
                 /* Someone said that these tiles shine: embers are darker than flames. Daylight is what is bright of it. */
                 if (dot && e->kind == kEmitStill && s <= 0 && (cgram[dot] & 31) >= 12 && (cgram[dot] & 31) - (cgram[dot] >> 10 & 31) >= 8) s = 0.5f;
                 if (e->kind == kEmitWindow) s = dot && dot < 128 ? (float)((cgram[dot] & 31) + (cgram[dot] >> 5 & 31)) / 62 : 0, s *= s;
@@ -286,6 +287,27 @@ static float Glint(float across, float down, float dx, float dy, float dz)
     return s16 * s8 * 1.1f + s4 * 0.12f;
 }
 
+/* How much of a cloud is between the sun and a place on the ground, 0 to 1: smooth noise in two sizes, soft at its edges.
+ * It repeats every 2048 pixels. */
+static float Noise(float x, float z, uint32_t mask)
+{
+    const float fx = floorf(x), fz = floorf(z);
+    float u = x - fx, v = z - fz, c[4];
+    for (int k = 0; k < 4; k++) {
+        uint32_t h = (((uint32_t)(int)fx + (k & 1)) & mask) * 374761393u + (((uint32_t)(int)fz + (k >> 1)) & mask) * 668265263u + mask;
+        h = (h ^ h >> 13) * 1274126177u;
+        c[k] = (float)((h ^ h >> 16) & 0xFFFF) / 65535;
+    }
+    u = u * u * (3 - 2 * u), v = v * v * (3 - 2 * v);
+    return (c[0] + (c[1] - c[0]) * u) * (1 - v) + (c[2] + (c[3] - c[2]) * u) * v;
+}
+
+static float Cloud(float x, float z)
+{
+    const float n = 0.68f * Noise(x / 256, z / 256, 7) + 0.32f * Noise(x / 64, z / 64, 31), t = M3dClamp((n - 0.52f) / 0.24f, 0, 1);
+    return t * t * (3 - 2 * t);
+}
+
 static void Rays(int band, int bands, void *data)
 {
     Job *j = data;
@@ -327,13 +349,13 @@ static void Rays(int band, int bands, void *data)
                 shut += M3dClamp((M3dWorldTop(l->world, from.x + kAround[k][0], from.z + kAround[k][1]) - p.y) / 24, 0, 1);
             }
             /* The face of a wall lies a little inside what blocks the way: that much of the wall does not darken itself. */
-            const float skin = id == kM3dRoom && M3dWorldTop(l->world, from.x, from.z) > p.y + 2 ? 40 : kRing;
+            const float skin = id == kM3dRoom && ((nrm.y < 0.6f && shut > 0) || M3dWorldTop(l->world, from.x, from.z) > p.y + 2) ? 40 : kRing;
             const float ambient = l->ambient * (1 - 0.07f * shut);
             float r = ambient, g = ambient, b = ambient;
             if (l->sun > 0) {
                 const float facing = nrm.x * sx + nrm.y * sy + nrm.z * sz;
                 if (facing > 0) {
-                    const float s = l->sun * fminf(1, facing * 1.25f) * Clear(l->world, from, sx, sy, sz, 130) *
+                    const float s = l->sun * (1 - l->clouds * Cloud(p.x - p.y * sx / sy + l->wind_x, p.z - p.y * sz / sy + l->wind_z)) * fminf(1, facing * 1.25f) * Clear(l->world, from, sx, sy, sz, 130) *
                                     PastCasters(l, p, id, 0, sx, sy, sz, 130);
                     r += s, g += s * 0.97f, b += s * 0.88f;
                     if (water) {

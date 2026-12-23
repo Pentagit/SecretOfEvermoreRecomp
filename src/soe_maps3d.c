@@ -45,6 +45,7 @@
 enum {
     kLines = 224, kMaxScale = 4, kSharpScale = 3,
     kRoomId = 0x0ADB, kCellsW = 0x08EE, kScrollBg1H = 0x010E, kScrollBg1V = 0x0110, kScrollBg2H = 0x0112, kScrollBg2V = 0x0114,
+    kRestedFlash = 0x0B4D, kWeapon = 0x235F,
     kIrqHook = 0x012B, kBandIrq = 0x9C3B, kBands = 0x1518, kBandScrolls = 0x0C,
     kAwakeHead = 0x3DDF, kSlotFirst = 0x3DE5, kSlotEnd = 0x4FE5, kBoy = 0x4E89, kDog = 0x4F37,
     kProjectiles = 0x6387, kProjectileCount = 8, kProjectileStride = 44,
@@ -119,6 +120,14 @@ static int Water(void)
 {
     char b[16];
     const char *v = Option("water", "SOE_MAPS3D_WATER", b, sizeof b);
+    return strcmp(v, "false") != 0 && strcmp(v, "0") != 0;
+}
+
+/* Shadows of clouds drift over the ground wherever the sun shines. */
+static int Clouds(void)
+{
+    char b[16];
+    const char *v = Option("clouds", "SOE_MAPS3D_CLOUDS", b, sizeof b);
     return strcmp(v, "false") != 0 && strcmp(v, "0") != 0;
 }
 
@@ -676,7 +685,7 @@ static uint8_t s_glows[256];      /* CGRAM entries that shine now: the glow itse
 static void Auras(void)
 {
     memset(s_glows, 0, sizeof s_glows);
-    static struct { uint16_t rest[16], last[16]; int row, still; } s_skin[2];
+    static struct { uint16_t rest[16], last[16]; int row, still, flash; } s_skin[2];
     static int room = -1;
     if (room != s_now.room) memset(s_skin, 0, sizeof s_skin), room = s_now.room;
     for (int i = 0; i < 2 && i < s_now.owners.count; i++) {
@@ -687,6 +696,9 @@ static void Auras(void)
         for (int k = 9; k < 16; k++) if (count[k] > count[row ? row : 8]) row = k;
         if (!row && !(row = count[8] ? 8 : 0)) continue;
         const uint16_t *now = s_now.cgram + row * 16;
+        /* The flash that says "rested" is a sign to the player and no light. */
+        s_skin[i].flash = W(kRestedFlash + 2u * (uint32_t)i) ? 12 : s_skin[i].flash ? s_skin[i].flash - 1 : 0;
+        if (s_skin[i].flash && s_skin[i].row == row) continue;
         s_skin[i].still = s_skin[i].row == row && !memcmp(s_skin[i].last, now, sizeof s_skin[i].last) ? s_skin[i].still + 1 : 0;
         memcpy(s_skin[i].last, now, sizeof s_skin[i].last);
         const int first = s_skin[i].row != row;
@@ -709,6 +721,27 @@ static void Auras(void)
     }
 }
 
+/* The strongest weapon of each kind is made of light: its green dots shine and light what is near. */
+static void WeaponLight(void)
+{
+    const int weapon = g_ram[kWeapon];
+    if ((weapon != 0x08 && weapon != 0x10 && weapon != 0x18) || !s_now.owners.count || s_sprites.box[1].x1 < 0) return;
+    int n = 0, sx = 0, sy = 0;
+    for (int y = s_sprites.box[1].y0; y <= s_sprites.box[1].y1; y++)
+        for (int x = s_sprites.box[1].x0; x <= s_sprites.box[1].x1; x++) {
+            const uint16_t c = s_now.cgram[s_sprites.dot[y][x]];
+            const int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+            if (s_sprites.owner[y][x] != 1 || !s_sprites.dot[y][x] || g < 14 || g < r + 5 || g < b + 5) continue;
+            s_sprites.shines[y][x] = 1;
+            n++, sx += x, sy += y;
+        }
+    if (n < 4) return;
+    const Owner *o = &s_now.owners.o[0];
+    const float level = LevelOf(o), k = M3dClamp(sqrtf((float)n / 40), 0.5f, 1), feet = (float)o->y + level;
+    M3dLightSeen(0x68000, kLightAura, (float)(sx / n + s_now.scroll_x), fmaxf(level + 6, feet - (float)(sy / n + s_now.scroll_y)), feet + 5, 0.30f * k, 0.85f * k, 0.22f * k, 84);
+    M3dLightOver(0x68000, level, 1);
+}
+
 /* Projectiles and spells: the game's own slots say which light is which from frame to frame, the picture how bright. */
 static void MovingLights(void)
 {
@@ -723,6 +756,7 @@ static void MovingLights(void)
         }
     }
     Auras();
+    WeaponLight();
     if (W(kOpenRing)) return;                 /* the ring's icons are no lights */
     for (int i = 0; i < s_now.owners.count; i++) {
         const Owner *o = &s_now.owners.o[i];
@@ -773,6 +807,10 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     l.sun = sun ? (dramatic ? 0.62f : 0.45f) : 0;
     /* Where the pictures are drawn as lit from: over the left shoulder. */
     l.sun_x = -0.45f, l.sun_y = 0.78f, l.sun_z = 0.435f;
+    /* Clouds: the sun's light only, so what lies in their shadow keeps the light of the sky. */
+    static float wind;
+    wind = fmodf(wind + 0.14f, 2048 * 5);
+    l.clouds = Clouds() ? 0.55f : 0, l.wind_x = wind, l.wind_z = wind * 0.4f;
     l.ambient = sun ? 1.02f - l.sun : dramatic ? 0.88f - 0.38f * mood.dark : 0.96f - 0.18f * mood.dark;
     l.power = dramatic ? 1.25f : 0.8f;
     l.sheen = 18.0f * (float)s_now.brightness[31] / 255;

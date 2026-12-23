@@ -83,6 +83,20 @@ static float HeightAt(const Described *d, float x, float y)
     return NAN;
 }
 
+/* The nodes an entry can say something about: its outline's box, as x0 y0 x1 y1 with the ends left out. */
+static void Reach(const M3dWorld *w, const Described *d, int box[4])
+{
+    float x0 = 0, y0 = 0, x1 = (float)w->w, y1 = (float)w->h;
+    const int points = d->areas ? d->areas : d->kind == kWallOn ? d->feet : 0;
+    const int16_t *p = kPoints + (d->areas ? d->area : d->foot) * 2;
+    for (int i = 0; i < points; i++) {
+        const float x = p[i * 2], y = p[i * 2 + 1], up = d->areas ? 0 : d->v[1];
+        x0 = i ? fminf(x0, x) : x, x1 = i ? fmaxf(x1, x) : x, y0 = i ? fminf(y0, y - up) : y - up, y1 = i ? fmaxf(y1, y) : y;
+    }
+    box[0] = (int)M3dClamp(floorf(x0 / kM3dNode) - 1, 0, (float)w->nodes_w), box[1] = (int)M3dClamp(floorf(y0 / kM3dNode) - 1, 0, (float)w->nodes_h);
+    box[2] = (int)M3dClamp(floorf(x1 / kM3dNode) + 2, 0, (float)w->nodes_w), box[3] = (int)M3dClamp(floorf(y1 / kM3dNode) + 2, 0, (float)w->nodes_h);
+}
+
 /* The ground under what is painted on BG2 and is none: the nearest floor beside it a whole number of cells away. */
 static void Beneath(M3dWorld *w)
 {
@@ -108,7 +122,10 @@ int M3dShapeRoom(M3dWorld *w, int room)
         if (d->room != room || d->kind == kBankUp) continue;      /* a bank is what the general rule makes anyway */
         if (!any) for (int i = 0; i < n; i++) w->said[0][i] = w->said[1][i] = NAN, w->meant[i] = 0, w->beside[i] = 0;
         any = 1;
-        for (int i = 0; i < n; i++) {
+        int box[4];
+        Reach(w, d, box);
+        for (int at = 0; at < (box[2] - box[0]) * (box[3] - box[1]); at++) {
+            const int i = (box[1] + at / (box[2] - box[0])) * w->nodes_w + box[0] + at % (box[2] - box[0]);
             const float h = HeightAt(d, (float)(i % w->nodes_w * kM3dNode + kM3dNode / 2), (float)(i / w->nodes_w * kM3dNode + kM3dNode / 2));
             if (isnan(h)) continue;
             if (d->kind == kThingOn) {
@@ -150,11 +167,17 @@ int M3dShapeRoom(M3dWorld *w, int room)
 
 void M3dShapeStands(M3dWorld *w, int room)
 {
-    for (size_t k = 0; k < sizeof kDescribed / sizeof *kDescribed; k++)
-        for (int i = 0; kDescribed[k].room == room && kDescribed[k].layers & 32 && i < w->nodes_w * w->nodes_h; i++) {
-            const float h = HeightAt(&kDescribed[k], (float)(i % w->nodes_w * kM3dNode + kM3dNode / 2), (float)(i / w->nodes_w * kM3dNode + kM3dNode / 2));
-            if (!isnan(h)) w->level[i] = h;
-        }
+    for (size_t k = 0; k < sizeof kDescribed / sizeof *kDescribed; k++) {
+        const Described *d = &kDescribed[k];
+        int box[4];
+        if (d->room != room || !(d->layers & 32)) continue;
+        Reach(w, d, box);
+        for (int y = box[1]; y < box[3]; y++)
+            for (int x = box[0]; x < box[2]; x++) {
+                const float h = HeightAt(d, (float)(x * kM3dNode + kM3dNode / 2), (float)(y * kM3dNode + kM3dNode / 2));
+                if (!isnan(h)) w->level[y * w->nodes_w + x] = h;
+            }
+    }
 }
 
 int M3dShapeAlive(int room, float x, float y)

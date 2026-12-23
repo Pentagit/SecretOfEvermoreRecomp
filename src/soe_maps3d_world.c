@@ -174,6 +174,65 @@ static void NameTiles(M3dWorld *w, int room, const uint16_t *vram, uint32_t tile
     WaterBeside(w, w->tile2);
 }
 
+const M3dTile kM3dShoreTile = { 0, kM3dFixture, kWater, 0, 0, 0 };
+
+/* Nothing that stands or shines: the ground of some room, or nobody said. */
+static int Plain(const M3dTile *t) { return !t || (!t->shines && (t->stands == kStays || t->stands == kLies)); }
+
+/* Where someone described a piece of the water, the rest of it is water too: from the known tiles it spreads over what touches
+ * them and is as blue, whole tiles first. In a tile with a shore each dot counts for itself (kM3dShoreTile, wet). */
+static void SpreadWater(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
+{
+    static const M3dTile water = { 0, kM3dFixture, kWater, 0, 0, 0 };
+    const int cw = w->cells_w, n = cw * w->cells_h;
+    int used[128] = { 0 }, all = 0;
+    uint8_t blue[128];
+    memset(w->wet, 0, sizeof w->wet);
+    for (int i = 0; i < 128; i++) {
+        const int r = cgram[i] & 31, g = cgram[i] >> 5 & 31, b = cgram[i] >> 10 & 31;
+        blue[i] = (i & 15) && b >= r + 4 && b >= g;
+    }
+#define BLUE(count, map, tiles, at) int count = 0; for (int k = 0; k < 64; k++) count += blue[M3dWorldDot(vram, tiles, (map)[at], k % 8 * 2 + (k >> 3 & 1), k / 8 * 2)]
+    for (int i = 0; i < n; i++)
+        for (int k = 0; w->tile2[i] && w->tile2[i]->stands == kWater && k < 64; k++) used[M3dWorldDot(vram, tiles2, w->bg2[i], k % 8 * 2, k / 8 * 2)]++, all++;
+    for (int i = 0; i < 128; i++) w->wet[i] = blue[i] && used[i] * 250 > all;
+    if (w->apart || !all) return;
+    for (int more = 1; more;) {
+        more = 0;
+        for (int i = 0; i < n; i++) {
+            if (!Plain(w->tile2[i]) || !((i % cw && w->tile2[i - 1] && w->tile2[i - 1]->stands == kWater) ||
+                (i % cw < cw - 1 && w->tile2[i + 1] && w->tile2[i + 1]->stands == kWater) || (i >= cw && w->tile2[i - cw] && w->tile2[i - cw]->stands == kWater) ||
+                (i + cw < n && w->tile2[i + cw] && w->tile2[i + cw]->stands == kWater))) continue;
+            BLUE(dots, w->bg2, tiles2, i);
+            if (dots < 60) continue;
+            for (int k = 0; k < 64; k++) { const int dot = M3dWorldDot(vram, tiles2, w->bg2[i], k % 8 * 2, k / 8 * 2); if (blue[dot]) w->wet[dot] = 1; }
+            w->tile2[i] = &water, more = 1;
+        }
+    }
+    for (int i = 0; i < n; i++) {
+        int near = 0;
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+            const int c = i + y * cw + x;
+            near |= i % cw + x >= 0 && i % cw + x < cw && c >= 0 && c < n && w->tile2[c] && w->tile2[c]->stands == kWater && w->tile2[c] != &kM3dShoreTile;
+        }
+        if (!near) continue;
+        BLUE(under, w->bg2, tiles2, i);
+        BLUE(over, w->bg1, tiles1, i);
+        if (Plain(w->tile2[i]) && under >= 3) {
+            w->tile2[i] = &kM3dShoreTile;       /* the shore may have the same blue in a palette of its own */
+            for (int k = 0; k < 64; k++) { const int dot = M3dWorldDot(vram, tiles2, w->bg2[i], k % 8 * 2, k / 8 * 2); if (blue[dot]) w->wet[dot] = 1; }
+        }
+        if (Plain(w->tile1[i]) && w->moving[i] && over >= 3) w->tile1[i] = &kM3dShoreTile;
+    }
+#undef BLUE
+}
+
+/* BG1 behind the water, seen through it: a slope under the surface, the water's bed there. */
+int M3dSunken(const M3dWorld *w, int cell)
+{
+    return w->water && !w->apart && w->tile2[cell] && w->tile2[cell]->stands == kWater && (w->bg2[cell] & kPriority) && !(w->bg1[cell] & kPriority);
+}
+
 static int Shines(const M3dWorld *w, int cell)
 {
     return (w->tile1[cell] && w->tile1[cell]->shines) || (w->tile2[cell] && w->tile2[cell]->shines);
@@ -441,6 +500,52 @@ int M3dWorldStands(const M3dWorld *w, int x, int row)
     return !SoeCollisionSolid(Blocks(w->collision[(row >> 4) * w->cells_w + (x >> 4)]), x & 15, row & 15);
 }
 
+/* The dot one sees at a map pixel; of the water none. */
+static int Seen(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int cell, int x, int y)
+{
+    const int one = M3dSunken(w, cell) ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y), dot = one ? one : M3dWorldDot(vram, tiles2, w->bg2[cell], x, y);
+    const M3dTile *t = one ? w->tile1[cell] : w->tile2[cell];
+    return t && t->stands == kWater && (t != &kM3dShoreTile || w->wet[dot]) ? 0 : dot;
+}
+
+/* Ground one walks on elsewhere in the room is level where the way is blocked too: a beach that ends at the sea is no wall.
+ * Black says nothing, nor does what BG1 covers. Beside water the ground's colours are enough, whatever tile draws them. */
+static void Trodden(M3dWorld *w, const uint8_t *liquid, const uint16_t *cgram, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
+{
+    const int gw = w->nodes_w, cw = w->cells_w, n = cw * w->cells_h;
+    static uint8_t free_here[0x10000];
+    int ground[128] = { 0 }, all = 0;
+    if (!w->outdoors || w->apart) return;
+    memset(free_here, 0, sizeof free_here);
+    for (int pass = 0; pass < 2; pass++)
+        for (int c = 0; c < n; c++) {
+            int walk = 0, cover = 0, dark = 0, near = 0, bare = 0;
+            for (int k = 0; k < 16; k++) {
+                const int i = (c / cw * 4 + (k >> 2)) * gw + c % cw * 4 + (k & 3);
+                const uint16_t v = cgram[M3dWorldDot(vram, tiles2, w->bg2[c], (k & 3) * 4 + 2, (k >> 2) * 4 + 2)];
+                walk += w->walk[i], cover += w->cover[i], dark += (v & 31) + (v >> 5 & 31) + (v >> 10 & 31) < 9;
+            }
+            if (!pass && walk == 16)
+                for (int k = 0; k < 16; k++) ground[Seen(w, vram, tiles1, tiles2, c, (k & 3) * 4 + 1, (k >> 2) * 4 + 1)]++, all++;
+            if (pass && walk < 16) {
+                for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+                    const int b = c + y * cw + x;
+                    near |= c % cw + x >= 0 && c % cw + x < cw && b >= 0 && b < n && w->tile2[b] && w->tile2[b]->stands == kWater;
+                }
+                for (int k = 0; near && k < 64; k++) {
+                    const int dot = Seen(w, vram, tiles1, tiles2, c, k % 8 * 2, k / 8 * 2);
+                    bare += !dot || ground[dot] * 100 > all;
+                }
+            }
+            uint8_t *seen = &free_here[w->bg2[c] & 0xDFFF];
+            const int level = bare >= 60 || (!cover && dark <= 4 && *seen >= 3);
+            if (liquid[c]) continue;
+            if (!pass) { if (!cover && dark <= 4 && walk == 16 && *seen < 255) ++*seen; }
+            else if (walk < 16 && level)
+                for (int k = 0; k < 16; k++) w->walk[(c / cw * 4 + (k >> 2)) * gw + c % cw * 4 + (k & 3)] = 1;
+        }
+}
+
 static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
 {
     const int gw = w->nodes_w, gh = w->nodes_h, cw = w->cells_w;
@@ -452,10 +557,12 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
         if (!w->moving[i] && Hot(vram, tiles2, w->bg2[i], cgram)) w->moving[i] = kM3dStirs;
     }
     NameTiles(w, room, vram, tiles1, tiles2);
+    w->outdoors = kOpenSky[room >> 5 & 3] >> (room & 31) & 1;
+    SpreadWater(w, vram, tiles1, tiles2, cgram);
     FindEmitters(w, room, liquid);
     uint8_t *mark = calloc((size_t)(cw * w->cells_h), 1);
     if (mark) {
-        for (int i = 0; i < cw * w->cells_h; i++) mark[i] = (uint8_t)(Shines(w, i) ? kEmitStill : Daylight(w, vram, tiles1, tiles2, i) ? kEmitWindow : 0);
+        for (int i = 0; i < cw * w->cells_h; i++) mark[i] = (uint8_t)(Shines(w, i) ? kEmitStill : !w->outdoors && Daylight(w, vram, tiles1, tiles2, i) ? kEmitWindow : 0);
         FindStill(w, mark, kEmitStill);
         FindStill(w, mark, kEmitWindow);
         free(mark);
@@ -466,14 +573,14 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
             const int i = y * gw + x, cell = (y >> 2) * cw + (x >> 2), px = (x & 3) * 4 + 2, py = (y & 3) * 4 + 2;
             w->walk[i] = (uint8_t)(liquid[cell] || !SoeCollisionSolid(Blocks(w->collision[cell]), px, py));
             int drawn = 0;
-            for (int k = 0; k < 4 && !drawn; k++) drawn = M3dWorldDot(vram, tiles1, w->bg1[cell], px - 1 + (k & 1) * 2, py - 1 + (k >> 1) * 2);
+            for (int k = 0; k < 4 && !drawn && !M3dSunken(w, cell); k++) drawn = M3dWorldDot(vram, tiles1, w->bg1[cell], px - 1 + (k & 1) * 2, py - 1 + (k >> 1) * 2);
             w->cover[i] = (uint8_t)(drawn != 0);
             if (drawn ? OnFloor(w->tile1[cell], py) : OnFloor(w->tile2[cell], py)) w->walk[i] = 1;
             const uint16_t c = cgram[drawn ? drawn : M3dWorldDot(vram, tiles2, w->bg2[cell], px, py)];
             black += (c & 31) + (c >> 5 & 31) + (c >> 10 & 31) < 6;
         }
-    w->outdoors = kOpenSky[room >> 5 & 3] >> (room & 31) & 1;
     w->sunny = w->outdoors && black * 12 < gw * gh;
+    Trodden(w, liquid, cgram, vram, tiles1, tiles2);
     /* Nobody walks here (a scene to look at): nothing says what is low, so nothing rises. */
     int stand = 0;
     for (int i = 0; i < gw * gh; i++) stand += w->walk[i];

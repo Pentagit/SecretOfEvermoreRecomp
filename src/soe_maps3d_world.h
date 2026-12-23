@@ -30,6 +30,7 @@ typedef struct M3dTile {
     uint8_t foot, height;        /* rows from the tile's top to the thing's foot; how high the whole thing is */
     uint8_t shines;
 } M3dTile;
+extern const M3dTile kM3dShoreTile;      /* water and shore in one tile, found and not described */
 const M3dTile *M3dTileOf(uint32_t graphic);   /* NULL: nobody did */
 
 struct M3dWorld;
@@ -71,6 +72,7 @@ typedef struct M3dWorld {
     int shift_x, shift_y;        /* BG1 scrolls ahead of BG2 by this much now: a canopy nearer than the ground */
     int bands;                   /* the room changes its scroll down the screen (drifting clouds, fixed peaks, drifting mist): */
     struct { int y, shift[2]; } band[kM3dMaxBands];   /* from this row of the room on, BG1 and BG2 are this far ahead */
+    uint8_t wet[128];            /* the colours of this room's water: what tells it from the shore in one tile (M3dWet) */
     const M3dTile **tile1, **tile2;   /* per cell: what is known of BG1's and BG2's graphic, or NULL */
     int apart;                   /* BG1 has a scroll of its own in this room: its cells do not lie over BG2's */
     int outdoors, sunny;         /* no ceiling over it; and the picture is not one of the night */
@@ -84,6 +86,8 @@ typedef struct M3dWorld {
     unsigned measured, built;    /* counts the measurings; the one the model was built from, and for which place */
     int built_x, built_y, built_flat;
 } M3dWorld;
+
+int M3dSunken(const M3dWorld *w, int cell);      /* BG1 lies under this cell's water */
 
 /* Reads the room; 0 when WRAM holds none. Shapes are measured again when the grid or the set of moving graphics changed. */
 int M3dWorldUpdate(M3dWorld *w, int room, const uint8_t *wram, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2,

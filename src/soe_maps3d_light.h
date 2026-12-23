@@ -33,6 +33,7 @@ typedef struct M3dLighting {
     float ambient;               /* without any light */
     float sun;                   /* added where the sun reaches; 0: none */
     float sun_x, sun_y, sun_z;   /* the way to it, a unit vector */
+    float clouds, wind_x, wind_z;   /* what part of the sun a cloud takes; how far they drifted */
     float power;                 /* of every light */
     float sheen;                 /* what even a black surface gives back; less in a fade */
     const M3dWorld *world;

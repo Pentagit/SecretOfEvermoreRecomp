@@ -44,4 +44,4 @@ general rule decides. **The table is made from the descriptions of one machine: 
 A drawing of one colour is water in one room and the void in another. If any description calls it water, the table says `kWaterBeside`:
 the game takes it for water where it touches known water, and knows nothing about it elsewhere.
 
-2026-12-23: 1979 graphics from 25 rooms, 115 left out.
+2026-12-23: 2510 graphics from 33 rooms, 199 left out.

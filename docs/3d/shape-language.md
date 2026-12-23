@@ -109,4 +109,6 @@ More fields, for the game (the model pictures of the tools ignore them):
 - **An opening in a side wall** needs its two cheeks: a narrow `ramp` or `wall` on each side, and the passage's `floor` between them, or the wall bulges into it.
 - **A round pit or well** is a cylinder: a `wall` whose `foot` follows the lower half of the ellipse, a level ring as its top, and a second
   curved `wall` for the inside. Take both curves from one ellipse; points read off one by one give bulges.
+- **A shore gets no description.** Only tiles that are wholly water are a thing of form `water`. The game finds the shore dot by dot, and the slope
+  that BG1 shows under the surface, by itself ([water.md](../renderer/water.md)); a shore tile named `water` becomes a whole square of it.
 - **A bridge** on BG1 over it: a `floor` on layers `"1"` at the height one walks on, laid after the water.

@@ -15,8 +15,9 @@ The game has no lights, only bright pixels. Each frame the tracker collects them
 | Shot | the projectile pool `$7E6387`, 8 slots of 44 bytes: position, height, sprite | the slot | seen: the Bazooka's shell, 8 px a frame |
 | Spell | the spell slots `$7E3564` (stride `$76`, active `+$14`, position `+$48`/`+$4A`) | the slot | **unproven**: no recording here ever made one |
 | Still fire | tiles someone described as shining ([tiles.md](../3d/tiles.md)): embers and hearths are painted once and never change | the cluster | seen: the village's fire pit, the hut's hearth |
-| Window | BG1 cells behind BG2 that are there only to be added by colour math: daylight on a wall | the cluster | seen: the hut's window |
-| Aura | the Boy's or the Dog's palette, against the one they had while nothing worked on them: what got brighter is the glow's colour | the character | seen: a blue spell; Defend's orange outline |
+| Window | BG1 cells behind BG2 that are there only to be added by colour math: daylight on a wall. Only indoors: outdoors the sun does that | the cluster | seen: the hut's window |
+| Weapon | the green dots of the Boy's sprite while one of the act 4 weapons is equipped (`$235F` = `$08` `$10` `$18`). They shine themselves too | one | seen: sword, axe, spear |
+| Aura | the Boy's or the Dog's palette, against the one they had while nothing worked on them: what got brighter is the glow's colour. Not the flash that says "rested" (`$0B4D` Boy, `$0B4F` Dog): a sign to the player, no light | the character | seen: a blue spell; Defend's orange outline |
 | Effect | while a spell plays: clusters of bright sprite dots that belong to nobody, matched to the nearest light of the frame before | given on first sight | seen: two spells |
 
 A light is `{ id, kind, x, y, z, vx, vy, vz, r, g, b, radius }` (`M3dLight`), in room pixels and pixels a frame. Colour and
@@ -31,7 +32,7 @@ of it. While a ring menu is open its icons do not count.
 One sample per game pixel, for the finished picture:
 
 1. The depth buffer gives the pixel's place in the room, its neighbours give the surface's direction.
-2. Outdoors one ray goes to the sun (upper left, as the art is drawn; its direction is a value in `M3dLighting`, so it can move). One ray goes to each light in reach.
+2. Outdoors one ray goes to the sun (upper left, as the art is drawn; its direction is a value in `M3dLighting`, so it can move), dimmed by the clouds. One ray goes to each light in reach.
 3. The way to the light leads over the room's heights (`M3dWorld.top`: [world.md](world.md)); inside, walls have no top. How narrowly it clears
    an edge makes the shadow soft.
 4. Characters are cards facing the light with their sprites' silhouette, so the Boy throws a shadow shaped like the Boy.
@@ -41,6 +42,13 @@ One sample per game pixel, for the finished picture:
    south (`M3dWorld.top_down`).
 7. **What glows shines itself.** Sparks and the outline of someone under a spell take no shade and get a halo of their own colour (`Halo`).
 8. Colours are multiplied. Lit black ground also gets a little light added, or a spell at night would light nothing.
+
+**Clouds** (`Cloud`, option *Cloud shadows*): smooth noise in two sizes drifts over the room at 0.14 pixels a frame and takes up to 55 % of the
+sun. A place is dark where its way to the sun crosses a cloud, so a shadow climbs a cliff correctly. Asked for by the owner instead of the
+bright patches there were outdoors: water, pale sand and window tiles taken for lamps. Outdoors only warm colours are fire, and pale sand is none.
+
+**A wall does not darken itself** (`skin`): the last 40 pixels before a steep face count as the wall it belongs to. Asked of a single spot, it
+changed from column to column: streaks on round walls, black patches beside torches.
 
 **Each lamp looks round once, instead of a march per pixel** (`LookRound`): in 512 directions it notes, every 4 pixels outward, the
 steepest top so far. A pixel is dark where that top is steeper than the way to the pixel: one look into the table. Marching from every
@@ -54,7 +62,7 @@ the same picture as players.
 
 ## Next: what should shine
 
-Asked for by the owner (2026-12-23), open: god rays through the jungle's canopy, light shafts from windows, a glow
+Asked for by the owner (2026-12-23), open: god rays through the jungle's canopy (outdoors weather comes first, see Clouds), light shafts from windows, a glow
 per spell element where the particles are too small to see, a sun that moves slowly.
 
 ## Next: a shader

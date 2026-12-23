@@ -12,7 +12,8 @@ exactly as without it. How a picture becomes a shape: [renderer/world.md](../ren
 | Option | Values | What it does |
 |---|---|---|
 | Light | Off, **Soft**, Dramatic | Ray-traced light. Dramatic makes rooms with fires of their own much darker. Off keeps the game's own brightness |
-| Living water (`water`) | **on**, off | Described water gets waves that bend what one sees through it and in it and break light into glints: [renderer/water.md](../renderer/water.md). So far the pools of `0x4C` and the bay of `0x04` |
+| Living water (`water`) | **on**, off | Water gets waves that bend what one sees through it and in it and break light into glints: [renderer/water.md](../renderer/water.md) |
+| Cloud shadows (`clouds`) | **on**, off | Soft shadows of clouds drift over the ground outdoors, where the sun shines. Needs Light |
 | Rooms | **Every room**, Hand-made only | Hand-made only is the mod as it was in release 0.1.0: the two huts |
 | Depth | None (2D), Subtle, **Normal**, Strong | How near the camera is (1000, 600, 400 map pixels). Nearer means more depth and more distortion towards the edges. None: the game's flat picture, with the light on it |
 | Resolution | **Window**, Game | Window draws at up to three times the game's resolution. Game keeps the game's own pixels and costs least |
@@ -61,7 +62,7 @@ through the host's `present_frame` at up to 3x, with whatever the other mods dre
 a frame, `present_frame` returns 0 and the host takes its normal path.
 
 Writes no guest state. Switches: `SOE_MAPS3D=0|1` (off, or on without the launcher),
-`SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_WATER=0|1`, `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
+`SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_WATER=0|1`, `SOE_MAPS3D_CLOUDS=0|1`, `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
 keys in a run without a keyboard), `SOE_MAPS3D_SCALE=1..4` (dots per game pixel), `SOE_MAPS3D_LOG=1` (builds,
 time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_SHOT=<dir>` with `SOE_MAPS3D_SHOT_FRAMES=<n,...>` (the game's picture, ours, the window's).
 `2d` (or `flat`) with `SOE_MAPS3D_LIGHT=off` is the game's own projection, unlit: the check that nothing is misplaced.
@@ -118,5 +119,6 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | `0x5A` `0x01` `0x23` and the swamp's water, by eye, three to five places each; `2d` against a run without the mod | good; 0.5 to 0.6 %, and 4.7 to 7.6 % where moving water is in view |
 | 2026-12-23 | The same, cost | `0x5A` 3.8 to 5.1, `0x01` 7.1, `0x23` 4 ms a frame |
 | 2026-12-23 | `0x20` `0x52` `0x44`, by eye, two to six places each; `2d` against a run without the mod | good; `0x44` 0.7 to 7 % (light beams a step on, the Dog), `0x52` 2.4 % (drifting mist), `0x20` 0.05 %. Fast-forward shifts the drift and the white flash by a frame or two: compare those without it. Cost 3.8 to 7.7 ms a frame |
+| 2026-12-23 | The three act 4 weapons in `0x4F`, held and swung; an attack, then rest until full, with the lights logged every frame | each weapon lights its surroundings, none while the hand is empty; no light from the flash |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, most of the 127 rooms, a weaker machine.

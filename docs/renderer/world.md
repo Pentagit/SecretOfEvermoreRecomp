@@ -38,6 +38,7 @@ the Boy stands on.
 | Class | Shape |
 |---|---|
 | Floor, stairs, liquid, decoration | on its level |
+| Blocked, outdoors, but the same tile is walked on in three or more places | level: a beach that ends at the sea is no wall. Beside water the colours of walked ground are enough (`Trodden`) |
 | Blocked, on BG2 | rises 1 px per px away from the nearest floor, up to 40 px. Between a high floor and a low one south of it: the wall that carries the high one |
 | BG1 over blocked ground | stands on the southern foot of that ground, up to 72 px; a taller roof stays at 72 |
 | Hanging | 44 px above the floor |
