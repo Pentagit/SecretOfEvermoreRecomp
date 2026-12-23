@@ -111,7 +111,8 @@ Faults of one room are in the table. These show in many:
 | | `bde812b` | The general rule again: floors that end over black end cleanly, posts and small plants stand, the ground goes on past the room's border, room light no longer turns white, no windows where there are none ([world §3](../renderer/world.md), [light](../renderer/light.md)) |
 | | `f68cb73` | Lava glows and bubbles; candle light burns at the flame; floor goes on under furniture and things stand before the wall; the street of the first scene; the flat test map; windows throw beams, the cinema glows, round shadows of furniture; the mansion of the first scene |
 | | `141270c` | Round gourds, flowers as cutouts over low beds of leaves, whole village plants, soft shadows in window beams, smoke |
-| | this commit | Terraces in `0x25` `0x59` `0x5B`, flat cuttable grass, mushrooms and the face in the hole stand, nobody cut off in the huts of `0x51` |
+| | `249cf37` | Terraces in `0x25` `0x59` `0x5B`, flat cuttable grass, mushrooms and the face in the hole stand, nobody cut off in the huts of `0x51` |
+| | this commit | The volcano: upright rock and walls, level lava and crust, Magmar's cave, lava pits in `0x3C`, rushing water in the pipes; a persona that tests rooms, [bugs.md](bugs.md) |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

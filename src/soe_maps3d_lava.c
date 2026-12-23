@@ -11,13 +11,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { kPool = 28, kLeast = 12, kSpread = 3 };       /* pixels: the place of one bubble; cells: a smaller lake is a painted stone; how far its light reaches */
+enum { kPool = 28, kLeast = 12, kSpread = 3, kBehind = 2 };       /* pixels: the place of one bubble; cells: a smaller lake is a painted stone; how far its light reaches */
 #define kReach 64.0f             /* pixels above the lava where its light ends */
 
 typedef struct Bubble { float x, y, wide, ring, bright; } Bubble;       /* in its place; the bubble's radius, the radius of its burst ring, how bright that is */
 
 static struct {
-    int w, h, cells_w, cells_h, any;
+    int w, h, cells_w, cells_h, any, pits;      /* pits: small ones, painted with many colours already */
     uint8_t *dot, *cell;         /* per map pixel, per cell: lava */
     float *heat, *next;          /* per cell: how much lava is near */
     int places_w, places_h;
@@ -55,10 +55,18 @@ static void Spread(const float *in, float *out, int lines, int len, int next, in
         }
 }
 
+/* A line calls this a pit: however many colours are in it. */
+static int InPit(const M3dWorld *w, int cell)
+{
+    int n = 0;
+    for (int k = 0; w->pits && k < 16; k++) n += w->pit[(cell / w->cells_w * 4 + (k >> 2)) * w->nodes_w + cell % w->cells_w * 4 + (k & 3)] != 0;
+    return n >= 3;
+}
+
 int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
 {
     const int cells = w->cells_w * w->cells_h;
-    int found = 0, over;
+    int found = 0, pits = 0, over;
     uint8_t fill[128] = { 0 };
     const unsigned time = s.time;
     Forget();
@@ -75,10 +83,11 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         }
         const M3dTile *t = w->tile2[c];
         const int said = t && t->stands == kWater && t->shines;
+        if (InPit(w, c)) { s.cell[c] = 1, pits++; continue; }
         if (!Molten(cgram[most]) || (count[most] < 40 && !said)) continue;
         s.cell[c] = 1, fill[most] = 1, found++;
     }
-    if (found < kLeast) { Forget(); return 0; }
+    if (found < kLeast && !pits) { Forget(); return 0; }
     s.dot = calloc((size_t)s.w * (size_t)s.h, 1);
     s.heat = calloc((size_t)cells, sizeof(float)), s.next = calloc((size_t)cells, sizeof(float));
     s.bubble = calloc((size_t)(s.places_w * s.places_h), sizeof *s.bubble);
@@ -92,7 +101,8 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         if (!near) continue;
         /* On its shore only the dots of the lake's own colour; in it the painted bubbles too. */
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
-            const int d = DotOf(w, vram, tiles1, tiles2, c, x, y, &over), lava = !over && (fill[d & 127] || (s.cell[c] && Molten(cgram[d])));
+            const int d = DotOf(w, vram, tiles1, tiles2, c, x, y, &over), pit = w->pits && w->pit[(c / s.cells_w * 4 + (y >> 2)) * w->nodes_w + c % s.cells_w * 4 + (x >> 2)];
+            const int lava = pit ? Molten(cgram[d]) : !over && !w->pits && (fill[d & 127] || (s.cell[c] && Molten(cgram[d])));
             s.dot[(size_t)(c / s.cells_w * 16 + y) * (size_t)s.w + (size_t)(c % s.cells_w * 16 + x)] = (uint8_t)lava, dots += lava;
         }
         s.heat[c] = (float)dots / 256;
@@ -101,7 +111,20 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         Spread(s.heat, s.next, s.cells_h, s.cells_w, s.cells_w, 1);
         Spread(s.next, s.heat, s.cells_w, s.cells_h, 1, s.cells_w);
     }
+    s.pits = pits > 0;
     return s.any = 1;
+}
+
+void M3dLavaBehind(const M3dWorld *w)
+{
+    for (int i = 0; s.any && w->edges && i < w->nodes_w * (w->nodes_h - 1); i++) {
+        const int south = i + w->nodes_w, y = i / w->nodes_w * kM3dNode + kM3dNode, far = (int)(w->high[south] - w->low[i]);
+        if (w->edged[i] || !(w->edged[south] & 1) || far < kM3dNode) continue;
+        for (int x = i % w->nodes_w * kM3dNode, k = 0; k < kM3dNode; k++, x++) {
+            if (s.dot[(size_t)(y - 1) * (size_t)s.w + (size_t)x] != 1) continue;
+            for (int row = y; row < y + far && row < s.h; row++) if (!s.dot[(size_t)row * (size_t)s.w + (size_t)x]) s.dot[(size_t)row * (size_t)s.w + (size_t)x] = kBehind;
+        }
+    }
 }
 
 int M3dLavaCell(int cell) { return s.any && s.cell[cell]; }
@@ -130,10 +153,11 @@ void M3dLavaStep(void)
     }
 }
 
-float M3dLavaGlow(float x, float row)
+float M3dLavaGlow(float x, float row, float y)
 {
     const int px = (int)x, py = (int)row;
     if (!s.any || px < 0 || py < 0 || px >= s.w || py >= s.h || !s.dot[(size_t)py * (size_t)s.w + (size_t)px]) return 0;
+    if (s.dot[(size_t)py * (size_t)s.w + (size_t)px] == kBehind && y > 2) return 0;
     const float t = (float)(s.time % 1000000) * 0.012f, a = (float)px, b = (float)py;
     float glow = 1.2f + 0.10f * sinf(a * 0.031f + 2.1f * sinf(b * 0.023f + t) + t * 0.7f) + 0.08f * sinf(b * 0.047f - 1.7f * sinf(a * 0.029f - t * 0.8f));
     /* Every second line of places is moved by half of one, or the bubbles stand in ranks. */
@@ -146,7 +170,7 @@ float M3dLavaGlow(float x, float row)
         const float off = fabsf(d - u->ring);
         glow += u->bright * ((off < 1.8f ? 0.55f * (1 - off / 1.8f) : 0) + (d < u->ring ? 0.30f : 0));
     }
-    return glow;
+    return s.pits ? glow * 0.8f : glow;
 }
 
 float M3dLavaHeat(float x, float y, float z)

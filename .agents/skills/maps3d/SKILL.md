@@ -33,7 +33,7 @@ Never write a room number into the C code to repair one room. The only two rooms
 | `src/soe_maps3d_tiles.c` | looks up the descriptions: tiles by hash, shapes by room | [tiles.md](../../../docs/3d/tiles.md) |
 | `src/soe_maps3d_light.c` | sun, lights, ray-traced shadows, clouds | [light.md](../../../docs/renderer/light.md) |
 | `src/soe_maps3d_lava.c` | where lava lies, its glow and bubbles, its warmth | [light.md](../../../docs/renderer/light.md) |
-| `src/soe_maps3d_terrace.c` | floors, ramps and cliffs without stairs, grass one can cut | [terraces.md](../../../docs/renderer/terraces.md) |
+| `src/soe_maps3d_terrace.c` | floors, ramps and cliffs without stairs, heights by colour, grass one can cut | [terraces.md](../../../docs/renderer/terraces.md) |
 | `src/soe_maps3d_props.c` | gourds, flowers, mushrooms, fire pits: drawings taken off the sheets | [props.md](../../../docs/renderer/props.md) |
 | `src/soe_maps3d_smoke.c` | smoke over the fires | [smoke.md](../../../docs/renderer/smoke.md) |
 | `src/soe_maps3d_water.c` | waves, mirror, bed | [water.md](../../../docs/renderer/water.md) |
@@ -60,6 +60,9 @@ node tools/renderer/lab.mts look 06@400,960 --view shape        # the heights as
    ([world §4](../../../docs/renderer/world.md)), never a room number in C.
 3. Change, `build`, `look` with another `--out`, compare by eye. Look at two or three other rooms as well: a shared rule changes them all.
 4. Something that moves (waves, a flash) needs several frames: `--frame`, or `--script` with commands from [debugging.md](../../../docs/debugging.md) §5.
+
+`node tools/renderer/rooms/facts.mts <room> --from <everscript>` says what a room is made of: palettes, floors, rims, currents, doors, where to look from.
+To test rooms: persona `map-3d-tester`; open faults: [bugs.md](../../../docs/3d/bugs.md).
 
 All switches are environment variables, listed in [the mod's page](../../../docs/mods/maps3d.md); the lab passes them on, e.g. `SOE_MAPS3D_LIGHT=off`.
 A run leaves its log, dumps and shots in `out/renderer/lab/runs/`.

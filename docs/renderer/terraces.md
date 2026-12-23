@@ -2,7 +2,8 @@
 
 Some rooms show cliffs, ramps and plateaus, and the game has no stairs there that would say how high each floor lies ([world.md §2](world.md)). The general rule then
 puts every floor on one height and lets rocks swell into hills. For such rooms a person writes down the few facts the picture tells the eye, and
-`src/soe_maps3d_terrace.c` does the rest. So far: the village `0x25`, the jungle's edge `0x5B`, the canyon `0x59`.
+`src/soe_maps3d_terrace.c` does the rest. So far: the village `0x25`, the jungle's edge `0x5B`, the canyon `0x59`,
+and by colour (below) the volcano `0x3B` and Magmar's cave `0x3F`.
 
 ## The lines
 
@@ -25,6 +26,24 @@ In `src/soe_maps3d_rough.inc`, in room pixels:
 4. **Rocks on their own** are as tall as the cliffs. Their tops are often painted on both layers, so BG2's copy rises with BG1's.
 5. **Plants** (found by their greens) are no rock: they stand on the lower floor or slope gently between two.
 6. **Unpainted sides.** The game never drew a plateau's side or back. With depth one sees a little of it: the floor's paint there, darkened.
+
+## By colour: the volcano
+
+In a volcano nearly everything blocks the way: lava, its hardened crust, pipes, walls. Walking says little there, but each material has a palette of its
+own. A line whose last number `colours` is set (bit 0: palette 0) speaks only of cells painted with these palettes:
+
+| Line | Says |
+|---|---|
+| `kRoughLow` with 0 | this is level ground: lava, crust, pipes |
+| `kRoughRock` | this is the top of a rock, as high as the cliffs; ramps and `kRoughLevel` rectangles say where it is not |
+| `kRoughTall` | walls of these colours may go up so far: the wall at the back |
+| `kRoughThing` | this stands upright by itself, its foot in the row the number names: Magmar |
+| `kRoughRampNorthWest` | a path that climbs from the rectangle's south-eastern corner to the north-western one |
+| `kRoughLow` with more than 0, in a room without cliffs | a pit with upright edges, so deep: the lava pools of `0x3C`, full to 4 pixels below the rim |
+
+All other colours are wall: upright from the ground south of it, up to the rock above it. `M3dPaints` reads the colours, `M3dPaintSheets` makes the heights.
+Such a room has edges of 90°: its sheets are cut where neighbours differ by more than 10 pixels, the rock gets dark sides (`Sides`), and the ground goes
+on behind it (`Under`), or one would look past its edge into nothing. `node tools/renderer/rooms/facts.mts <room>` lists a room's palettes.
 
 ## Grass one can cut
 

@@ -77,3 +77,30 @@
 { 0x41, kRoughGrass, 0, 0, 0, 0, 29 },
 { 0x5B, kRoughGrass, 0, 0, 0, 0, 17 },
 { 0x69, kRoughGrass, 0, 0, 0, 0, 29 },
+/* The volcano: its colours tell lava, crust and pipes (ground) from walls and from the grey rock one walks on. Palettes as bits. */
+{ 0x3B, kRoughCliff, 0, 0, 0, 0, 48, 0 },
+{ 0x3B, kRoughLow, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 },   /* lava, its crust, the way out */
+{ 0x3B, kRoughRock, 0, 0, 0, 0, 0, 1 << 4 },
+{ 0x3B, kRoughLow, 0, 1088, 480, 1456, 0, 0 },   /* the black in front */
+{ 0x3B, kRoughLow, 480, 1184, 896, 1456, 0, 0 },
+{ 0x3B, kRoughLow, 1072, 1184, 1280, 1456, 0, 0 },
+{ 0x3B, kRoughLow, 896, 1296, 976, 1456, 0, 1 << 2 | 1 << 3 },
+{ 0x3B, kRoughLow, 1024, 1296, 1072, 1456, 0, 1 << 2 | 1 << 3 },
+{ 0x3B, kRoughTall, 0, 0, 1280, 208, 112, 1 << 2 },   /* the wall in the back */
+{ 0x3B, kRoughTall, 1200, 0, 1280, 340, 112, 1 << 2 },
+{ 0x3B, kRoughRamp, 344, 432, 448, 560, 48, 0 },
+{ 0x3B, kRoughLevel, 448, 540, 476, 568, 0, 0 },   /* its lower end */
+{ 0x3B, kRoughRampNorthWest, 408, 320, 544, 500, 48, 0 },
+{ 0x3B, kRoughLevel, 736, 504, 892, 560, 48, 0 },   /* the next plateau, in the same rectangle */
+{ 0x3B, kRoughRampNorthWest, 780, 312, 1024, 548, 48, 0 },
+{ 0x3B, kRoughRamp, 880, 328, 976, 368, 48, 0 },
+{ 0x3B, kRoughRampEast, 384, 584, 480, 672, 48, 0 },
+{ 0x3B, kRoughRamp, 872, 680, 1024, 800, 48, 0 },
+{ 0x3F, kRoughCliff, 0, 0, 0, 0, 72, 0 },
+{ 0x3F, kRoughLow, 0, 0, 0, 0, 0, 1 << 2 },   /* lava and crust */
+{ 0x3F, kRoughLow, 0, 240, 384, 592, 0, 1 << 1 },   /* the pipes, not the one who sits on them */
+{ 0x3F, kRoughLow, 0, 480, 384, 592, 0, 0 },   /* the black in front */
+{ 0x3F, kRoughThing, 80, 0, 304, 240, 184, 1 << 1 },   /* Magmar */
+{ 0x3F, kRoughLow, 176, 160, 208, 240, 0, 1 << 1 },
+/* Small pits of lava, full to four pixels below their edge. */
+{ 0x3C, kRoughLow, 0, 0, 0, 0, 4, 1 << 7 },

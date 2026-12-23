@@ -29,7 +29,7 @@ int M3dGrassKinds(int room)
     return 0;
 }
 
-static int IsRamp(const M3dRough *l) { return l->kind == kRoughRamp || l->kind == kRoughRampEast || l->kind == kRoughRampWest; }
+static int IsRamp(const M3dRough *l) { return l->kind == kRoughRamp || l->kind == kRoughRampEast || l->kind == kRoughRampWest || l->kind == kRoughRampNorthWest; }
 
 /* The ramp a node lies on, or NULL. */
 static const M3dRough *RampAt(int room, int x, int y)
@@ -44,6 +44,9 @@ static const M3dRough *RampAt(int room, int x, int y)
 static float Along(const M3dRough *l, int x, int y)
 {
     const float px = (float)(x * kM3dNode + 2), py = (float)(y * kM3dNode + 2);
+    /* A path from one corner of the rectangle to the other, level across. */
+    if (l->kind == kRoughRampNorthWest)
+        return M3dClamp(((((float)l->x1 - px) / (float)(l->x1 - l->x0) + ((float)l->y1 - py) / (float)(l->y1 - l->y0)) / 2 - 0.2f) / 0.6f, 0, 1) * (float)l->v;
     const float t = l->kind == kRoughRamp ? ((float)l->y1 - py) / (float)(l->y1 - l->y0) : l->kind == kRoughRampEast ? (px - (float)l->x0) / (float)(l->x1 - l->x0) : ((float)l->x1 - px) / (float)(l->x1 - l->x0);
     return M3dClamp(t, 0, 1) * (float)l->v;
 }
@@ -272,6 +275,105 @@ void M3dTerraceRims(M3dWorld *w, const uint8_t *leaves)
     }
     free(is);
     free(todo);
+}
+
+/* ---- by colour: a volcano (docs/renderer/terraces.md) ---- */
+
+static int Covers(const M3dWorld *w, const M3dRough *l, int x, int y)
+{
+    const int px = x * kM3dNode, py = y * kM3dNode;
+    return !l->x1 || (px >= l->x0 && px < l->x1 && py >= l->y0 && py < l->y1 && x < w->nodes_w);
+}
+
+int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, uint8_t *paint)
+{
+    const int gw = w->nodes_w, n = gw * w->nodes_h, cliffs = M3dCliffs(room) > 0;
+    int next = 0, any = 0;
+    memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), w->pits = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= l->colours;
+    for (int i = 0; any && i < n; i++) {
+        const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2), px = (x & 3) * 4, py = (y & 3) * 4;
+        int one = 0, two = 0;
+        for (int k = 0; k < 16; k++) one += M3dWorldDot(vram, tiles1, w->bg1[cell], px + (k & 3), py + (k >> 2)) != 0, two += M3dWorldDot(vram, tiles2, w->bg2[cell], px + (k & 3), py + (k >> 2)) != 0;
+        const int under = two ? 1 << (w->bg2[cell] >> 10 & 7) : 0, seen = one ? 1 << (w->bg1[cell] >> 10 & 7) : under;
+        next = 0;
+        for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
+            if ((l->kind != kRoughLow && l->kind != kRoughRock && l->kind != kRoughThing) || !Covers(w, l, x, y)) continue;
+            const int is = l->kind == kRoughRock ? kPaintRock : l->kind == kRoughThing ? kPaintThing : kPaintGround;
+            if (!l->colours || l->colours & under) paint[i] = (uint8_t)((paint[i] & 0xF0) | is);
+            if (!l->colours || l->colours & seen) {
+                paint[i] = (uint8_t)((paint[i] & 15) | is << 4);
+                if (!cliffs && l->v > 0) w->pit[i] = (uint8_t)l->v, w->pits = 1;
+            }
+        }
+    }
+    return any && cliffs;
+}
+
+static float FloorOf(int room, int is, int x, int y, float tall)
+{
+    if (is == kPaintGround || is == kPaintThing) return 0;
+    const M3dRough *ramp = RampAt(room, x, y);
+    int next = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughLevel && x * kM3dNode >= l->x0 && x * kM3dNode < l->x1 && y * kM3dNode >= l->y0 && y * kM3dNode < l->y1) return l->v;
+    return ramp ? Along(ramp, x, y) : tall;
+}
+
+void M3dPaintLevels(M3dWorld *w, int room, uint8_t *paint)
+{
+    const float tall = M3dCliffs(room);
+    for (int i = 0; i < w->nodes_w * w->nodes_h; i++) {
+        const int under = paint[i] & 15, seen = w->cover[i] ? paint[i] >> 4 : under;      /* a gourd is on BG1 and no part of it */
+        paint[i] = (uint8_t)(under | seen << 4);
+        const int is = seen == kPaintWall || (under == kPaintGround && w->walk[i] && M3dBehindRim(w, i)) ? under : seen;      /* below, behind a rim */
+        w->level[i] = is == kPaintWall ? 0 : FloorOf(room, is, i % w->nodes_w, i / w->nodes_w, tall);
+        if (seen != kPaintWall && seen != kPaintThing) w->walk[i] = 1;
+    }
+}
+
+/* The row in which a thing stands. */
+static int FootOf(const M3dWorld *w, int room, int x, int y)
+{
+    int next = 0, foot = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughThing && Covers(w, l, x, y)) foot = l->v;
+    return foot;
+}
+
+/* Every wall stands upright on what lies south of it: a pixel up per pixel of the picture, and no slope at its sides. It ends at the rock above it,
+ * or as high as a line lets it be. */
+static void Upright(const M3dWorld *w, int room, const uint8_t *paint, int half, const float *cap, float *out)
+{
+    const int gw = w->nodes_w, gh = w->nodes_h;
+    const float tall = M3dCliffs(room);
+    for (int x = 0; x < gw; x++) {
+        int foot = gh;           /* the first row south of this wall */
+        for (int y = gh - 1; y >= 0; y--) {
+            const int i = y * gw + x, is = paint[i] >> half & 15;
+            if (is == kPaintThing) { out[i] = fmaxf(0, (float)(FootOf(w, room, x, y) - y * kM3dNode)), foot = y; continue; }
+            if (is == kPaintWall) { out[i] = fminf((y + 1 < gh ? out[i + gw] : 0) + kM3dNode, cap[i]); continue; }
+            out[i] = FloorOf(room, is, x, y, tall);
+            if (is == kPaintRock) for (int k = y + 1; k < foot; k++) out[k * gw + x] = fminf(out[k * gw + x], out[i]);
+            foot = y;
+        }
+    }
+}
+
+void M3dPaintSheets(M3dWorld *w, int room, const uint8_t *paint)
+{
+    const int gw = w->nodes_w, n = gw * w->nodes_h;
+    float *cap = malloc((size_t)n * sizeof *cap);
+    if (!cap) return;
+    for (int half = 0; half <= 4; half += 4) {
+        for (int i = 0; i < n; i++) {
+            const int cell = (i / gw >> 2) * w->cells_w + (i % gw >> 2), set = 1 << ((half && w->cover[i] ? w->bg1 : w->bg2)[cell] >> 10 & 7);
+            int next = 0;
+            cap[i] = M3dCliffs(room);
+            for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughTall && Covers(w, l, i % gw, i / gw) && (!l->colours || l->colours & set)) cap[i] = l->v;
+        }
+        Upright(w, room, paint, half, cap, half ? w->high : w->low);
+    }
+    for (int i = 0; i < n; i++) w->low[i] = w->cover[i] ? fminf(w->low[i], w->high[i]) : w->high[i], w->high[i] = w->cover[i] ? w->high[i] : w->low[i], w->edged[i] = (uint8_t[]){ 1, 0, 3, 2 }[paint[i] >> 4];
+    free(cap);
 }
 
 /* Grass that can be cut lies on the ground: only its leaves rise a little. */

@@ -25,6 +25,7 @@ The game's own dots are the paint, read anew each frame; nothing of the art is s
 | [pipeline.md](pipeline.md) | The three agents, the tool, the files, when a room is done, how to go on after a break |
 | [tiles.md](tiles.md) | How the descriptions reach the running game: a table by tile graphic |
 | [owner-rules.md](owner-rules.md) | What the owner wants to see, and where each rule lives |
+| [bugs.md](bugs.md) | What a tester found wrong, room by room, and which rooms were tested |
 | [lessons.md](lessons.md) | What went wrong before, so that it does not again |
 
 What runs in the game: [the mod, its options and checks](../mods/maps3d.md), [the general rule](../renderer/world.md), [light](../renderer/light.md),

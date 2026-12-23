@@ -416,7 +416,7 @@ static void Rays(int band, int bands, void *data)
                 else nrm = (Point){ 0, 1, 0 };
             }
             /* Lava is lit by itself, whatever else shines on it; hotter is yellower. */
-            const float glow = id == kM3dRoom ? M3dLavaGlow(p.x, p.z - p.y) : 0;
+            const float glow = id == kM3dRoom ? M3dLavaGlow(p.x, p.z - p.y, p.y) : 0;
             if (glow > 0) { lit[0] = 0.30f + glow, lit[1] = 0.05f + glow * glow * 0.86f, lit[2] = glow; continue; }
             float across = 0, down = 0;
             const int water = id == kM3dRoom && M3dWaterSlope(p.x, p.z - p.y, &across, &down);

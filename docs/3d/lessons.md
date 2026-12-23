@@ -55,6 +55,10 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **What depth uncovers was never meant to be seen.** BG2 below a canopy holds odd pieces of leaves with hard edges; they were the "torn grass" of the
   village. Look at each layer alone before blaming the heights.
 - **Some drawings are no part of the ground.** No heights made the gourds and flowers right; taking them off the sheet did ([props.md](../renderer/props.md)).
+- **Where everything blocks the way, ask the palette.** In the volcano lava, crust, pipes and wall are all blocked, and the general rule made hills of them.
+  One material has one palette: four numbers told them apart.
+- **An upright edge needs a cut, a side and a ground behind it.** Averaged corners smear the lava up the rock; a cut alone shows black beside it.
+- **A pattern that turns with the current is torn to noise at a junction.** Use one pattern per axis and mix them.
 - **"Outdoors" is no property of plants.** `0x36` has a roof and the same flower beds. Tie a rule to the thing it is about.
 - **The planes tell rims after all.** They do not say how high a floor lies, but bits 6 and 12 of the collision word say where one walks behind an edge
   ([terraces.md](../renderer/terraces.md)).

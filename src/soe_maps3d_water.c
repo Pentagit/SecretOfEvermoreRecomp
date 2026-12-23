@@ -6,6 +6,7 @@
  *   the bed      the room's commonest floor, bent by the slope, and brighter where the waves bundle the light;
  *   the mirror   what stands north of the pool, upside down and broken by the same slope;
  *   the glint    of the light itself, in soe_maps3d_light.c, which asks for the slope.
+ * Where the game's current carries whoever stands in the water, it streams: long ripples and foam run along at the current's own speed.
  */
 #include "soe_maps3d_water.h"
 
@@ -13,10 +14,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { kPriority = 0x2000, kSteps = 3, kBreezes = 6, kBed = 32, kMaxFalls = 32, kDrops = 40, kDropLife = 11, kMargin = 24 };
+enum { kPriority = 0x2000, kSteps = 3, kBreezes = 6, kBed = 32, kMaxFalls = 32, kDrops = 40, kDropLife = 11, kMargin = 24, kNoise = 64, kStream = 32 /* frames one drift lasts */ };
 #define kStiff 0.085f            /* how fast waves run */
 #define kLoss 0.982f             /* what a step leaves of their speed */
 #define kDeep 9.0f               /* pixels from the rim to full depth */
+#define kCurrent 2.0f            /* pixels a frame, as fast as it carries the Boy */
 #define kFar 88.0f               /* the mirror fades out this far from the shore */
 
 typedef struct Drop { int x, y, age; float hard; } Drop;
@@ -29,6 +31,8 @@ static struct {
     uint8_t *rim;                /* pixels to the nearest edge, up to 255 */
     uint16_t *shore;             /* the first row of the water that reaches down to here */
     uint8_t *seen;               /* this frame one sees water here */
+    signed char *run;            /* two per pixel: which way the current goes there, 100 for all of its speed; NULL: none in this room */
+    float noise[kNoise * kNoise];
     uint8_t *sunk;               /* pixels its surface lies below the floor beside it */
     int bed_x, bed_y;            /* the floor it copies */
     int dots[128];               /* how often the drawn water uses each colour */
@@ -45,7 +49,7 @@ static float Chance(void) { s.seed = s.seed * 1664525u + 1013904223u; return (fl
 
 void M3dWaterForget(void)
 {
-    free(s.pool); free(s.high); free(s.speed); free(s.z); free(s.rim); free(s.shore); free(s.seen); free(s.sunk);
+    free(s.pool); free(s.high); free(s.speed); free(s.z); free(s.rim); free(s.shore); free(s.seen); free(s.sunk); free(s.run);
     memset(&s, 0, sizeof s);
 }
 
@@ -79,6 +83,47 @@ static void FindBed(const M3dWorld *w)
                 }
             if (n > best) best = n, s.bed_x = cx * 16, s.bed_y = cy * 16;
         }
+}
+
+/* The current in a cell: bit 13 of the collision word, and 8 to 15 below it say which way (everscript-vscode, docs/map-format/map_collision_mechanics.md). */
+static int CurrentOf(const M3dWorld *w, int cx, int cy, float *x, float *y)
+{
+    static const signed char kWay[8][2] = { { 0, -10 }, { 7, -7 }, { 10, 0 }, { 7, 7 }, { -7, -7 }, { -10, 0 }, { -7, 7 }, { 0, 10 } };
+    if (cx < 0 || cy < 0 || cx >= w->cells_w || cy >= w->cells_h) return 0;
+    const int word = w->collision[cy * w->cells_w + cx];
+    if (!(word & 0x2000) || (word & 15) < 8) return 0;
+    *x = kWay[(word & 15) - 8][0], *y = kWay[(word & 15) - 8][1];
+    return 1;
+}
+
+/* Smooth round the corners: between the middles of the cells that have a current. */
+static void FindCurrent(const M3dWorld *w)
+{
+    int any = 0;
+    float cx, cy;
+    free(s.run), s.run = NULL;
+    for (int c = 0; c < w->cells_w * w->cells_h; c++) any += (IsWater(w->tile2[c]) || IsWater(w->tile1[c])) && CurrentOf(w, c % w->cells_w, c / w->cells_w, &cx, &cy);
+    if (any < 4 || !(s.run = calloc((size_t)s.w * (size_t)s.h, 2))) return;
+    for (int y = 0; y < s.h; y++)
+        for (int x = 0; x < s.w; x++) {
+            if (!s.pool[y * s.w + x]) continue;
+            const int ix = (x + 8) / 16 - 1, iy = (y + 8) / 16 - 1;
+            const float tx = ((float)((x + 8) % 16) + 0.5f) / 16, ty = ((float)((y + 8) % 16) + 0.5f) / 16;
+            float sx = 0, sy = 0, all = 0;
+            for (int k = 0; k < 4; k++) {
+                const float part = (k & 1 ? tx : 1 - tx) * (k >> 1 ? ty : 1 - ty);
+                if (CurrentOf(w, ix + (k & 1), iy + (k >> 1), &cx, &cy)) sx += cx * part, sy += cy * part, all += part;
+            }
+            if (all > 0) s.run[2 * (y * s.w + x)] = (signed char)(sx * 10 / all), s.run[2 * (y * s.w + x) + 1] = (signed char)(sy * 10 / all);
+        }
+    /* Smooth noise that repeats: the ripples. */
+    static float raw[kNoise * kNoise];
+    for (int i = 0; i < kNoise * kNoise; i++) raw[i] = Chance() * 2 - 1;
+    for (int i = 0; i < kNoise * kNoise; i++) {
+        float sum = 0;
+        for (int k = 0; k < 9; k++) sum += raw[((i / kNoise + k / 3) & (kNoise - 1)) * kNoise + ((i + k % 3) & (kNoise - 1))] * (float)((k % 3 == 1 ? 2 : 1) * (k / 3 == 1 ? 2 : 1));
+        s.noise[i] = sum / 6;
+    }
 }
 
 /* BG1 draws something in this cell. Its graphic moves, or the water's under it does. */
@@ -134,6 +179,7 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
         if (falls && !more) s.fall[s.falls].x = c % w->cells_w * 16, s.fall[s.falls++].y = c / w->cells_w * 16;
     }
     FindBed(w);
+    FindCurrent(w);
 }
 
 /* ---- the waves -------------------------------------------------------------------------------- */
@@ -245,6 +291,48 @@ static void Breeze(int band, int bands, void *unused)
             }
         }
     }
+}
+
+static float Noise(float along, float across)
+{
+    const int a = (int)floorf(along), b = (int)floorf(across);
+    const float ta = along - (float)a, tb = across - (float)b;
+#define AT(i, k) s.noise[((k) & (kNoise - 1)) * kNoise + ((i) & (kNoise - 1))]
+    return (AT(a, b) * (1 - ta) + AT(a + 1, b) * ta) * (1 - tb) + (AT(a, b + 1) * (1 - ta) + AT(a + 1, b + 1) * ta) * tb;
+#undef AT
+}
+
+/* The ripples of a current, stretched along it. Each pattern drifts for a while and fades while the next one comes: so they can go round corners
+ * and never wind up. */
+static float Ripple(int x, int y)
+{
+    const signed char *run = &s.run[2 * (y * s.w + x)];
+    const float vx = (float)run[0] / 100, vy = (float)run[1] / 100, fast = sqrtf(vx * vx + vy * vy);
+    if (fast < 0.1f) return 0;
+    /* Two patterns, one stretched along each axis, never turned: a turned one is torn to noise where currents meet. */
+    const float level = vx * vx / (fast * fast);
+    float sum = 0;
+    for (int k = 0; k < 2; k++) {
+        const unsigned at = s.time + (unsigned)k * kStream / 2;
+        const float t = (float)(at % kStream) * kCurrent, turn = (float)((at / kStream * 2 + (unsigned)k) * 23 % kNoise), px = (float)x - t * vx, py = (float)y - t * vy;
+        float now = 0;
+        if (level > 0.02f) now += level * (Noise(px * 0.16f + turn, py * 0.55f + turn) + 0.5f * Noise(px * 0.33f + turn, py * 0.9f - turn));
+        if (level < 0.98f) now += (1 - level) * (Noise(py * 0.16f + turn, px * 0.55f + turn) + 0.5f * Noise(py * 0.33f + turn, px * 0.9f - turn));
+        sum += (1 - fabsf(2 * (float)(at % kStream) / kStream - 1)) * now;
+    }
+    return sum;
+}
+
+static void Stream(int band, int bands, void *unused)
+{
+    int from, to;
+    (void)unused;
+    Rows(band, bands, &from, &to);
+    for (int y = from; y < to; y++)
+        for (int x = s.x0; x < s.x1; x++) {
+            const int i = y * s.w + x;
+            if (s.pool[i] && (s.run[2 * i] || s.run[2 * i + 1])) s.z[i] = s.high[i] + 0.34f * Ripple(x, y);
+        }
 }
 
 static float Z(int i, int beside) { return s.pool[beside] ? s.z[beside] : s.z[i]; }
@@ -383,6 +471,7 @@ static uint32_t Dot(const Painting *p, int x, int y)
     const uint32_t art = figure ? figure : s.shore[i] && up < (float)s.shore[i] ? Art(p, x + (int)floorf(gx * reach + 0.5f), (int)floorf(up)) : 0;
     const float see = figure ? 1 : art ? M3dClamp(1 - from_shore / kFar, 0, 1) : 0, mirror = M3dClamp((figure ? 0.55f : 0.36f) - gy * 3.4f, figure ? 0.30f : 0.10f, 0.78f);
     const float flank = M3dClamp((-gx * 0.75f - gy * 1.25f - 0.115f) * 9, 0, 1) * 0.42f;
+    const float foam = s.run && (s.run[2 * i] || s.run[2 * i + 1]) ? M3dClamp((s.z[i] - 0.13f) * 3.2f, 0, 0.6f) : 0;      /* torn off the crests */
     uint32_t out = 0xFF000000u;
     for (int c = 0; c < 3; c++) {
         const int shift = 16 - 8 * c;
@@ -390,6 +479,7 @@ static uint32_t Dot(const Painting *p, int x, int y)
         const float sky = fmaxf(p->mean[c], p->sky[c] * p->bright);
         v = Mix(v, Mix(sky, (float)(art >> shift & 255) * 0.92f, see), mirror);
         v = Mix(v, kWhite[c] * p->bright, flank);
+        v = Mix(v, kWhite[c] * p->bright, foam);
         out |= (uint32_t)M3dClamp(v, 0, 255) << shift;
     }
     return out;
@@ -428,6 +518,7 @@ void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_
     Falls();
     for (int k = 0; k < kSteps; k++) { Drops(); M3dParallel(Pull, NULL); M3dParallel(Move, NULL); }
     M3dParallel(Breeze, NULL);
+    if (s.run) M3dParallel(Stream, NULL);
 
     static Painting p;
     p.w = w, p.m = m, p.vram = vram, p.tiles1 = tiles1, p.tiles2 = tiles2, p.bright = (float)c->brightness[31] / 255;

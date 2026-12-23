@@ -38,6 +38,8 @@ One section per release, newest first; the release page shows it. `VERSION` name
 - 3D maps, light: the shadows of clouds drift slowly over the ground outdoors. Option *Cloud shadows*. Sand and water no longer glow by
   themselves in daylight.
 - 3D maps, light: the green weapons of the space station glow and light what is near. The flash that says "rested" is no light any more.
+- 3D maps, the volcano: its grey rock is a real plateau with upright walls, lava and its crust lie level, small lava pools are full pits, Magmar sits before
+  an upright wall over flat pipes, and the water in the green pipes rushes as fast as it carries you.
 - 3D maps, light: lava glows and bubbles by itself and warms the rock around it. Candles light the room from their flame, so shadows beside
   them fall where they should.
 - 3D maps, light: daylight falls through a hut's window as a beam with visible rays. A stove lights what is around it, the cinema's sign glows, and

@@ -4,12 +4,14 @@
 //   node tools/renderer/lab.mts build                        # clone of build/ once, then only src/soe_maps3d*.c, ~5 s
 //   node tools/renderer/lab.mts go <room ...> --from <everscript>       # a save state in each room, through the script of a door
 //        [--wait 700]: frames after the door. A room whose enter script sends the Boy on needs fewer
+//        [--door 1]: that one of its doors, with what its script sets first. A map of several huts or caves shows the one the door names
 //   node tools/renderer/lab.mts empty <room[@x,y] ...>        # the same without the room's own script: teleport, fade in, nobody there.
 //        For rooms no door leads into, or whose script leads on. What the script would set (palette, objects) is missing
 //   node tools/renderer/lab.mts look <room[@x,y] ...> [--out name] [--frame 280] [--cols 3] [--view grid|shape] [--script file]
 //   node tools/renderer/lab.mts flat <room[@x,y] ...>        # the flat picture against a run without the mod
 //   node tools/renderer/lab.mts sync                         # the recorded replays, each plain and with widescreen + 3D
 //   node tools/renderer/lab.mts play                         # checked: copies the lab's program to build/, as ...-3d
+//   SOE_LAB=<name> node tools/renderer/lab.mts freeze        # a lab of one's own: keeps today's program; look, flat and go with the same SOE_LAB use it
 //   x,y: where the Boy is put, in room pixels (God mode is on: he may stand anywhere). SOE_MAPS3D_* pass through.
 import { execFileSync, spawn } from 'node:child_process';
 import { constants, copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -18,8 +20,10 @@ import { basename, join, resolve } from 'node:path';
 import { REPO, defaultRom } from '../compare/paths.mts';
 import { png } from './shots.mts';
 
-const LAB = join(REPO, 'out/renderer/lab'), BUILD = join(LAB, 'build'), GAME = 'SecretOfEvermoreSNESRecomp', EXE = join(BUILD, GAME), STATES = join(LAB, 'states');
-const JOBS = Math.min(4, cpus().length), OBJECTS = 'CMakeFiles/SecretOfEvermoreSNESRecomp.dir';
+// SOE_LAB=<name>: a lab of one's own beside this one, with a program that stays the same while others build (`freeze`), its own runs and sheets.
+const OWN = (process.env.SOE_LAB ?? '').replace(/[^\w-]/g, '');
+const LAB = join(REPO, 'out/renderer/lab'), WORK = OWN ? join(LAB, `lab-${OWN}`) : LAB, BUILD = join(LAB, 'build'), GAME = 'SecretOfEvermoreSNESRecomp', EXE = OWN ? join(WORK, GAME) : join(BUILD, GAME), STATES = join(LAB, 'states');
+const JOBS = Math.min(4, cpus().length, +(process.env.SOE_LAB_JOBS || 4)), OBJECTS = 'CMakeFiles/SecretOfEvermoreSNESRecomp.dir';
 type Run = { name: string; state?: string; script: string; env?: Record<string, string>; frame?: number; rom?: string };
 
 /* ---- scripts and WRAM, pure: tests/rooms-3d.test.mts ---- */
@@ -86,10 +90,18 @@ function build(): void {
     console.log(old.length ? `built: ${old.join(' ')}` : 'nothing to do');
 }
 
+/** The common lab's program as it is now, for this lab alone. */
+function freeze(): void {
+    mkdirSync(WORK, { recursive: true });
+    copyFileSync(join(BUILD, GAME), `${EXE}.new`, constants.COPYFILE_FICLONE);
+    renameSync(`${EXE}.new`, EXE);
+    console.log(EXE);
+}
+
 /** One copy per build, hard-linked into every run: macOS checks a program once per file, with a window on the screen. */
 function program(): string {
     if (!existsSync(EXE)) throw new Error('no program: run `lab.mts build` first');
-    const s = statSync(EXE), dir = join(LAB, 'bin'), file = join(dir, `${s.ino}-${Math.round(s.mtimeMs)}`);
+    const s = statSync(EXE), dir = join(WORK, 'bin'), file = join(dir, `${s.ino}-${Math.round(s.mtimeMs)}`);
     if (existsSync(file)) return file;
     mkdirSync(dir, { recursive: true });
     for (const f of readdirSync(dir)) rmSync(join(dir, f), { force: true, recursive: true });
@@ -101,7 +113,7 @@ function program(): string {
 /* ---- runs ---- */
 
 async function run(job: Run): Promise<string> {
-    const dir = join(LAB, 'runs', job.name), rom = job.rom ?? defaultRom();
+    const dir = join(WORK, 'runs', job.name), rom = job.rom ?? defaultRom();
     rmSync(dir, { recursive: true, force: true });
     if (!rom) throw new Error('no ROM: rom.cfg or SNESRECOMP_ROM');
     if (job.state && !existsSync(job.state)) throw new Error(`no state ${basename(job.state)}: run \`lab.mts go ${basename(job.state, '.sav')}\` first`);
@@ -142,11 +154,11 @@ function sheet(file: string, pics: { width: number; data: Buffer }[], cols: numb
     writeFileSync(file, png(out, wide));
 }
 
-async function go(rooms: string[], from: string | undefined, frames: number): Promise<void> {
+async function go(rooms: string[], from: string | undefined, frames: number, only?: number): Promise<void> {
     if (!from) throw new Error('--from <everscript>: its door graph says which script leads into a room');
     const graph = join(resolve(from), 'out/door-graph.json');
     if (!existsSync(graph)) throw new Error(`${graph} is missing: npm run door:graph there`);
-    const edges = (JSON.parse(readFileSync(graph, 'utf8')) as { edges: { targetMap: number; sourceMap: number; changeMapAt: number }[] }).edges;
+    const edges = (JSON.parse(readFileSync(graph, 'utf8')) as { edges: { targetMap: number; sourceMap: number; changeMapAt: number; scriptEntry: number }[] }).edges;
     mkdirSync(STATES, { recursive: true });
     // Any room where the Boy can walk does as a start; 08 has been the one.
     const start = ['08', ...readdirSync(STATES).map(f => basename(f, '.sav'))].map(r => join(STATES, `${r}.sav`)).find(existsSync);
@@ -154,8 +166,8 @@ async function go(rooms: string[], from: string | undefined, frames: number): Pr
     const wram = readFileSync(join(await run({ name: 'go-start', state: start, script: 'loadstate 0\nturbo on\nwait 60\ndump z\nquit\n' }), 'dump/z.wram.bin'));
     await each(rooms.map(r => place(r).room), async room => {
         const id = parseInt(room, 16), doors = edges.filter(e => e.targetMap === id && e.changeMapAt);
-        for (const door of doors.slice(0, 4)) {
-            const dir = await run({ name: `go-${room}`, state: start, script: doorScript(wram, door.changeMapAt, frames) }), now = readFileSync(join(dir, 'dump/z.wram.bin'));
+        for (const door of only === undefined ? doors.slice(0, 4) : doors.slice(only, only + 1)) {
+            const dir = await run({ name: `go-${room}`, state: start, script: doorScript(wram, only === undefined ? door.changeMapAt : door.scriptEntry, frames) }), now = readFileSync(join(dir, 'dump/z.wram.bin'));
             const there = now[0xADB];
             if (there !== id) { console.log(`${room}: the door at ${door.changeMapAt.toString(16)} led to ${there.toString(16)}`); continue; }
             copyFileSync(join(dir, 'saves/save1.sav'), join(STATES, `${room}.sav`));
@@ -200,7 +212,7 @@ async function look(places: string[], opt: Record<string, string>): Promise<void
         pics[n] = { width: +shot.match(/-(\d+)\.bgrx/)![1], data: readFileSync(join(dir, 'shot', shot)) };
         console.log(`${p.name}: ${readFileSync(join(dir, 'run.log'), 'utf8').match(/[\d.]+ ms a frame, worst [\d.]+/g)?.at(-1) ?? 'no time'}`);
     });
-    const file = join(LAB, `${opt.out ?? 'look'}.png`), seen = at.filter((_, n) => pics[n]);
+    const file = join(WORK, `${opt.out ?? 'look'}.png`), seen = at.filter((_, n) => pics[n]);
     if (!seen.length) return;
     sheet(file, pics.filter(Boolean), +(opt.cols ?? 3));
     console.log(`${file}: ${seen.map(p => p.name).join('  ')}`);
@@ -208,12 +220,12 @@ async function look(places: string[], opt: Record<string, string>): Promise<void
 
 async function flat(places: string[]): Promise<void> {
     const off = { SOE_MAPS3D_DEPTH: '2d', SOE_MAPS3D_LIGHT: 'off', SOE_MAPS3D_WATER: '0', SOE_MAPS3D_SMOKE: '0', SOE_MAPS3D_SCALE: '1' };
-    const at = places.map(place), pic = (n: string): Buffer => readFileSync(join(LAB, 'runs', n, 'dump/z.fb.bgrx'));
+    const at = places.map(place), pic = (n: string): Buffer => readFileSync(join(WORK, 'runs', n, 'dump/z.fb.bgrx'));
     await each(at.flatMap(p => [0, 1].map(m => ({ p, m }))), async ({ p, m }) => {
         await run({ name: `flat${m}-${p.name}`, state: join(STATES, `${p.room}.sav`), script: standScript(p, 280, false), env: { ...off, SOE_MAPS3D: String(m) } });
     });
     for (const p of at) {
-        if (![0, 1].every(m => existsSync(join(LAB, 'runs', `flat${m}-${p.name}`, 'dump/z.fb.bgrx')))) continue;
+        if (![0, 1].every(m => existsSync(join(WORK, 'runs', `flat${m}-${p.name}`, 'dump/z.fb.bgrx')))) continue;
         const a = pic(`flat0-${p.name}`), b = pic(`flat1-${p.name}`);
         let n = 0, x0 = 256, y0 = 256, x1 = 0, y1 = 0;
         for (let i = 0; i < a.length; i += 4) if ([0, 1, 2].some(k => Math.abs(a[i + k] - b[i + k]) > 2)) { const x = i / 4 % 256, y = Math.floor(i / 1024); n++, x0 = Math.min(x0, x), x1 = Math.max(x1, x), y0 = Math.min(y0, y), y1 = Math.max(y1, y); }
@@ -246,8 +258,10 @@ function play(): void {
 async function main(argv: string[]): Promise<void> {
     const names: string[] = [], opt: Record<string, string> = {};
     for (let i = 1; i < argv.length; i++) if (argv[i].startsWith('--')) opt[argv[i].slice(2)] = argv[++i]; else names.push(argv[i]);
+    if (OWN && (argv[0] === 'build' || argv[0] === 'play')) throw new Error(`${argv[0]}: not in the lab ${OWN}, only in the common one (unset SOE_LAB)`);
     if (argv[0] === 'build') build();
-    else if (argv[0] === 'go' && names.length) await go(names, opt.from ?? process.env.EVERSCRIPT, +(opt.wait ?? 700));
+    else if (argv[0] === 'freeze' && OWN) freeze();
+    else if (argv[0] === 'go' && names.length) await go(names, opt.from ?? process.env.EVERSCRIPT, +(opt.wait ?? 700), opt.door === undefined ? undefined : +opt.door);
     else if (argv[0] === 'empty' && names.length) await empty(names, +(opt.wait ?? 700));
     else if (argv[0] === 'look' && names.length) await look(names, opt);
     else if (argv[0] === 'flat' && names.length) await flat(names);

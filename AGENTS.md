@@ -42,6 +42,7 @@ Skills are `.agents/skills/<name>/SKILL.md`, personas `.agents/agents/<name>.md`
 | a mod or its MesenCE twin | `mods` |
 | the 3D maps mod: geometry, light, water, speed | `maps3d` |
 | describe a room for it | `rooms-3d`, with the personas `map-separator`, `map-3d-judge`, `map-modeller`; background in [docs/3d/](docs/3d/README.md) |
+| find what looks wrong in 3D rooms | persona `map-3d-tester`; its list: [docs/3d/bugs.md](docs/3d/bugs.md) |
 | a version | `release`; the persona `release-manager` judges it |
 
 ## Where things are

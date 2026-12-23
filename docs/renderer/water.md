@@ -37,6 +37,10 @@ in the pool. What makes them:
 | The Boy, the Dog, anyone else moves in the water | the feet from the entity records, only where the game lets them stand in it: not on a bridge, not beside a pool that lies below its rim |
 | A light wind | six long sines on top, for the picture only |
 
+**A current streams** (`FindCurrent`, `Ripple`). In the pipes of `0x3D` and `0x3E` the collision word carries people along: bit 13, and the low four bits say which of
+eight ways. The Boy drifts 2 pixels a frame there (measured by his position). The water takes both from the same word: long ripples and torn foam
+run along at that speed and go round corners. Two patterns take turns, each for 32 frames, so nothing winds up. No wind there. Any room with living water and such cells has it.
+
 ## 3. What one sees
 
 | Part | How |

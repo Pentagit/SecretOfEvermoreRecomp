@@ -106,7 +106,7 @@ cheaper than a real description. Such a line never changes a room that has a sha
 |---|---|
 | `Tall` | walls go up to that many pixels instead of 96 |
 | `Drop` | what blocks the way is a hole: it falls that deep below the floor's edge |
-| `Low` | it lies that far below the floor: a swamp |
+| `Low` | it lies that far below the floor: a swamp. With `colours`: only what has these palettes, a pit with upright edges ([terraces.md](terraces.md)) |
 | `Face` | the whole rectangle is one upright front, its foot at the lower edge: a street of houses, a sky |
 | `Sky` | everything beyond the floors is far below, and floors have one level: towers drawn from the front |
 | `Sparks` | everything lies level, whatever blocks the way, and bright yellow marks shine: the makers' test map |
