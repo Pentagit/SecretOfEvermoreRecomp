@@ -44,6 +44,8 @@ The ROM never says which case holds. A look at the picture does, in a second. Th
 **Where a hole is filled from:** the same floor nearby, whole tiles away, so its pattern continues. An opened gourd is the one place the
 ROM knows both states: with and without.
 
+More such cases, and the classes that came of them: [classes.md](classes.md).
+
 ## 3. Sprites that are none
 
 People and animals who never leave their place are often painted as background: the innkeepers of `0x0C`, the guards of `0x4C`, goats

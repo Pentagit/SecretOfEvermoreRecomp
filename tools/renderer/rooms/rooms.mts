@@ -12,8 +12,8 @@ import { colourAt, drawModel, frame, heightColour, panel, playerView, sections, 
 import type { Rgb } from './draw.mts';
 import { hex, loadRoom } from './room.mts';
 import type { Pic, Room } from './room.mts';
-import { buildModel, candidates, findTiles, lint, tilesOf } from './shape.mts';
-import type { ShapeFile, Thing, ThingsFile } from './shape.mts';
+import { CLASSES, buildModel, candidates, findTiles, lint, tilesOf } from './shape.mts';
+import type { Class, ShapeFile, Thing, ThingsFile } from './shape.mts';
 
 const OUT = resolve(import.meta.dirname, '../../../out/renderer');
 const [command, ...rest] = process.argv.slice(2);
@@ -32,6 +32,8 @@ async function several(): Promise<void> {
         });
     }));
 }
+
+const COLOUR: Partial<Record<Class, Rgb>> = { canopy: [90, 230, 90], fixture: [90, 150, 255], decoration: [255, 160, 50], sprite: [255, 90, 210] };
 
 interface Known { room: string; thing: Thing; layer: 1 | 2; x: number; y: number; cells: [number, number, number][] }
 
@@ -77,8 +79,8 @@ function look(r: Room, id: string, save: (f: string, p: Pic) => string): void {
     if (byThing.size) console.log('\nKnown from other rooms (ready to paste; check it):');
     for (const [k, at] of byThing) {
         const [[dx, dy], ...more] = at, t = k.thing, move = (q: [number, number][]): [number, number][] => q.map(([x, y]) => [x + dx, y + dy]);
-        const { base, repeat, ...rest } = t;
-        console.log(JSON.stringify({ ...rest, ...(t.at ? { at: [t.at[0] + dx, t.at[1] + dy, t.at[2], t.at[3]] } : {}), ...(t.poly ? { poly: move(t.poly) } : {}),
+        const { base, repeat, behind, ...rest } = t;
+        console.log(JSON.stringify({ ...rest, ...(t.at ? { at: [t.at[0] + dx, t.at[1] + dy, t.at[2], t.at[3]] } : {}), ...(t.poly ? { poly: move(t.poly) } : {}), ...(t.like ? { like: [t.like[0] + dx, t.like[1] + dy, t.like[2], t.like[3]] } : {}),
             ...(t.not ? { not: t.not.map(q => [q[0] + dx, q[1] + dy, q[2], q[3]]) } : {}), ...(t.foot === undefined ? {} : { foot: t.foot + dy }), ...(more.length ? { repeat: true } : {}) }));
     }
 }
@@ -97,33 +99,51 @@ function build(r: Room, id: string, save: (f: string, p: Pic) => string): void {
     const things = json<ThingsFile>(join(folder(id), 'things.json')), shape = json<ShapeFile>(join(folder(id), 'shape.json'));
     if (!things && !shape) { console.error(`${id}: neither things.json nor shape.json in ${folder(id)}`); process.exitCode = 1; return; }
     const m = buildModel(r, things, shape), { faults, facts } = lint(r, m, shape);
-    const lib: Known[] = [...(things?.things ?? []), ...(shape?.things ?? [])].map(t => ({ room: id, thing: t, ...tilesOf(r, t) })).filter(k => k.cells.length > 1);
+    const lib: Known[] = [...(things?.things ?? []), ...(shape?.things ?? [])].map(t => ({ room: id, thing: t, ...tilesOf(r, t) })).filter(k => k.cells.length > 1 && k.cells.length < 200 && k.thing.class !== 'ground');
     writeFileSync(join(folder(id), 'library.json'), JSON.stringify(lib));
     writeFileSync(join(folder(id), 'check.json'), JSON.stringify({ faults, facts, things: things?.things.length ?? 0, shapes: shape?.shapes.length ?? 0 }, null, 1));
-    const gain = 1.35;
+    const gain = 1.35, classOf = (i: number): Class => m.owner[i] < 0 ? 'ground' : m.placed[m.owner[i]].thing.class, art = (i: number): Rgb | null => colourAt(r.picture.data, i);
+    // The separation itself: one picture per class, as large as the room, transparent where the class is not. Ground is the plate.
+    for (const c of CLASSES) {
+        const data = c === 'ground' ? m.plate : Uint8Array.from(r.picture.data);
+        if (c !== 'ground') for (let i = 0; i < r.w * r.h; i++) if (classOf(i) !== c) data[i * 4 + 3] = 0;
+        save(`layer-${c}.png`, { width: r.w, height: r.h, data });
+    }
+    const grey: Rgb = [70, 70, 86], only = (...c: Class[]) => (i: number): Rgb | null => c.includes(classOf(i)) ? art(i) : grey;
+    for (const s of sections(r)) {
+        const zoom = s.w <= 384 ? 2 : 1, whole = panel(r, s, zoom, 'BY CLASS: CANOPY GREEN  GROUND PLAIN  FIXTURE BLUE  DECORATION ORANGE  SPRITE PINK', i => {
+            const c = art(i) ?? [0, 0, 0], k = COLOUR[classOf(i)], g = (c[0] + c[1] + c[2]) / 3 * gain;
+            return k ? k.map(v => v * (0.3 + g / 300)) as Rgb : c.map(v => v * gain) as Rgb;
+        });
+        console.log(save(`classes-${s.name}.png`, tile([
+            [panel(r, s, zoom, `ROOM ${id} THE PICTURE`, art, true, gain), whole],
+            [panel(r, s, zoom, 'GROUND: EVERYTHING ELSE CARRIED AWAY', i => colourAt(m.plate, i), false, gain), panel(r, s, zoom, 'CANOPY AND FIXTURES', only('canopy', 'fixture'), false, gain)],
+            [panel(r, s, zoom, 'DECORATION', only('decoration'), false, gain), panel(r, s, zoom, 'SPRITES', only('sprite'), false, gain)],
+        ])));
+    }
     for (const s of sections(r)) {
         const heights = panel(r, s, 1, 'HEIGHT OF THE PLATE: BLUE 0 .. GREEN 64 .. RED 144', i => {
             const c = colourAt(m.plate, i) ?? [0, 0, 0], g = (c[0] + c[1] + c[2]) / 765, k = i + 1 < r.w * r.h && Math.abs(m.ground[i] - m.ground[i + 1]) > 3 ? 0.3 : 0.55 + g;
             return heightColour(m.ground[i]).map(v => v * k) as Rgb;
         }, false);
         for (let y = Math.ceil(s.y / 48) * 48 + 24; y < s.y + s.h; y += 48) for (let x = Math.ceil(s.x / 48) * 48 + 24; x < s.x + s.w - 12; x += 48) text(heights, 26 + x - s.x, 26 + y - s.y, m.ground[y * r.w + x].toFixed(0), [255, 255, 255], 1);
-        const cut = panel(r, s, 1, 'THINGS ALONE  (YELLOW = LOOKS LIKE A SPRITE)', i => m.owner[i] < 0 ? [70, 70, 86] : colourAt(r.picture.data, i), false, gain);
+        const cut = panel(r, s, 1, 'THINGS ALONE  (FRAME = CLASS)', i => m.owner[i] < 0 ? [70, 70, 86] : colourAt(r.picture.data, i), false, gain);
         for (const p of m.placed) if (p.mask.length) {
             let x0 = r.w, y0 = r.h, x1 = 0;
             for (const i of p.mask) { x0 = Math.min(x0, i % r.w); x1 = Math.max(x1, i % r.w); y0 = Math.min(y0, i / r.w | 0); }
             if (x0 < s.x || y0 < s.y || x0 >= s.x + s.w || y0 >= s.y + s.h) continue;
-            const c: Rgb = p.thing.pseudo ? [255, 220, 0] : [160, 160, 180];
+            const c: Rgb = COLOUR[p.thing.class] ?? [160, 160, 180];
             frame(cut, 26 + x0 - s.x, 26 + y0 - s.y, x1 - x0 + 1, p.foot - y0, c);
         }
         const W = s.w + 26, H = s.h + 26, side = (yaw: number, title: string): Pic => { const p = drawModel(r, m, s, sideView(s, yaw, 38, 0.82, W, H), W, H, -Infinity, gain); text(p, 4, 4, title, [120, 220, 255], 1); return p; };
-        console.log(save(`model-${s.name}.png`, tile([
+        if (shape) console.log(save(`model-${s.name}.png`, tile([
             [panel(r, s, 1, `ROOM ${id} THE PICTURE`, i => colourAt(r.picture.data, i), false, gain), panel(r, s, 1, 'THE PLATE: THINGS CARRIED AWAY', i => colourAt(m.plate, i), false, gain), cut],
             [heights, side(28, 'THE MODEL FROM THE SIDE (A)'), side(-28, 'THE MODEL FROM THE SIDE (B)')],
         ])));
     }
     // What a player would see: a screen's worth, large, looked at from the west and from the east of it.
     const mid = busiest(r, m.owner), screen = (dx: number): Pic => { const p = drawModel(r, m, { name: '', ...clip(r, mid) }, playerView(mid[0] + dx, mid[1], 600, 3, 768, 672), 768, 672, 220, gain); text(p, 4, 4, `PLAYER ${dx < 0 ? 'FROM THE WEST' : 'FROM THE EAST'}, SCREEN AROUND ${mid[0]},${mid[1]}`, [120, 220, 255], 2); return p; };
-    console.log(save('player.png', tile([[screen(-48), screen(48)]])));
+    if (shape) console.log(save('player.png', tile([[screen(-48), screen(48)]])));
     console.log(faults.length ? `\nFAULTS\n- ${faults.join('\n- ')}` : '\nno faults a machine can see', `\n\nfacts\n- ${facts.join('\n- ')}`);
 }
 
@@ -162,6 +182,6 @@ function archive(topic: string | undefined, which: string[]): void {
     const day = new Date().toLocaleDateString('sv'), to = join(OUT, 'archive', `${day}-${topic}`, 'steps');
     mkdirSync(to, { recursive: true });
     let n = Math.max(0, ...readdirSync(to).map(f => parseInt(f, 10) || 0));
-    for (const id of which.length ? which : rooms()) for (const f of readdirSync(folder(id)).filter(f => /^(model-|player).*\.png$/.test(f))) copyFileSync(join(folder(id), f), join(to, `${String(++n).padStart(3, '0')}-${id}-${f}`));
+    for (const id of which.length ? which : rooms()) for (const f of readdirSync(folder(id)).filter(f => /^(classes-|model-|player).*\.png$/.test(f))) copyFileSync(join(folder(id), f), join(to, `${String(++n).padStart(3, '0')}-${id}-${f}`));
     console.log(`${to}: ${n} pictures`);
 }

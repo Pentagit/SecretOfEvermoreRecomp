@@ -6,16 +6,22 @@ import type { Pic, Room } from './room.mts';
 export type Point = [number, number];
 export type Rect = [number, number, number, number];     // x, y, width, height
 export interface Area { at?: Rect; poly?: Point[] }
-export interface Fill { to: Rect; from: Point }
+/** `by`: the size of the clean patch at `from`, repeated over `to`. */
+export interface Fill { to: Rect; from: Point; by?: Point }
+/** What a dot is (docs/3d/classes.md). What nobody names is ground. */
+export type Class = 'canopy' | 'ground' | 'fixture' | 'decoration' | 'sprite';
+export const CLASSES: Class[] = ['canopy', 'ground', 'fixture', 'decoration', 'sprite'];
 export interface Thing extends Area {
-    id: string; what: string;
+    id: string; what: string; class: Class;
     layers: '1' | '2' | '12';
-    form: 'card' | 'box' | 'round' | 'flat' | 'hang';
+    form?: 'card' | 'box' | 'round' | 'flat' | 'hang' | 'water';   /** none for ground: it stays */
+    like?: Rect; moving?: true;  /** only cells with a graphic that occurs in this sample; only cells whose graphics change */
     cut?: 'differ' | 'all';      /** how BG2 dots are chosen: those that differ from the plate, or all inside */
     not?: Rect[];                /** parts of the area that are something else */
+    behind?: Point;              /** upper left corner of clean ground to put behind it, and behind every copy */
     foot?: number; base?: number; deep?: number; up?: number;
     repeat?: true | Point[];     /** the same thing elsewhere: found by its tiles, or by offsets */
-    pseudo?: boolean; glow?: boolean; sure?: number;
+    glow?: boolean; sure?: number;
 }
 export interface Shape extends Area {
     id: string; what?: string; kind: 'floor' | 'liquid' | 'wall' | 'ramp' | 'bank' | 'dome' | 'cone' | 'void';
@@ -29,6 +35,7 @@ export interface Model {
     owner: Int32Array; over: Float32Array;        /** per pixel: which placed thing shows here (-1 none), and its height */
     claimed: Int32Array;                          /** per pixel: which shape gave the height, -1 the first guess */
     placed: Placed[]; filled: Uint8Array;         /** 1 filled as told, 2 filled by the tool's own guess */
+    kept: Uint8Array;                             /** 1 where an entry of class ground speaks for the dot */
     errors: string[];
 }
 
@@ -58,7 +65,7 @@ export function bounds(p: Point[]): Rect {
 /** The tiles a thing is drawn with, to find it again: [cell x, cell y, graphic and flips], from its first cell. */
 export function tilesOf(r: Room, t: Thing): { x: number; y: number; layer: 1 | 2; cells: [number, number, number][] } {
     const layer = t.layers === '2' ? 2 : 1, key = layer === 1 ? r.key1 : r.key2, hit = new Set<number>();
-    for (const i of pixels(r, t)) if (layer === 2 || r.front[i]) hit.add((i / r.w >> 4) * r.cw + (i % r.w >> 4));
+    for (const i of spotsOf(r, t, 0, 0)) if (layer === 2 || r.front[i]) hit.add((i / r.w >> 4) * r.cw + (i % r.w >> 4));
     const all = [...hit].filter(c => key[c] >= 0).sort((a, b) => a - b), x = Math.min(...all.map(c => c % r.cw)), y = all.length ? all[0] / r.cw | 0 : 0;
     return { x, y, layer, cells: all.map(c => [c % r.cw - x, (c / r.cw | 0) - y, key[c]]) };
 }
@@ -84,10 +91,19 @@ const same = (p: Uint8Array, a: number, q: Uint8Array, b: number): boolean =>
 
 function copyDot(to: Uint8Array, i: number, from: Uint8Array, k: number): void { for (let c = 0; c < 4; c++) to[i * 4 + c] = from[k * 4 + c]; }
 
+const FORMS = ['card', 'box', 'round', 'flat', 'hang', 'water'];
+
 export function buildModel(r: Room, things: ThingsFile | null, shape: ShapeFile | null): Model {
     const n = r.w * r.h, errors: string[] = [];
     const own = new Set((shape?.things ?? []).map(t => t.id));    // the modeller's word replaces the separator's
-    const list = [...(things?.things ?? []).filter(t => !own.has(t.id)), ...(shape?.things ?? [])];
+    const said = [...(things?.things ?? []).filter(t => !own.has(t.id)), ...(shape?.things ?? [])], kept = new Uint8Array(n);
+    for (const t of said) {
+        if (!CLASSES.includes(t.class)) errors.push(`thing ${t.id}: class "${t.class}" is none of ${CLASSES.join(', ')}`);
+        if (!['1', '2', '12'].includes(t.layers)) errors.push(`thing ${t.id}: layers "${t.layers}" is not "1", "2" or "12"`);
+        if (t.class !== 'ground' && !FORMS.includes(t.form ?? '')) errors.push(`thing ${t.id}: form "${t.form}" is none of ${FORMS.join(', ')}`);
+    }
+    for (const t of said) if (t.class === 'ground') for (const [dx, dy] of offsets(r, t)) for (const i of spotsOf(r, t, dx, dy)) kept[i] = 1;
+    const list = said.filter(t => t.class !== 'ground');
     const plate = Uint8Array.from(r.picture.data), filled = new Uint8Array(n), owner = new Int32Array(n).fill(-1);
     const area = new Uint8Array(n);                               // what any thing may take: never a source for filling
     const all = list.flatMap(t => offsets(r, t).map(([dx, dy]) => ({ thing: t, dx, dy, mask: [] as number[], foot: 0, base: 0, spots: spotsOf(r, t, dx, dy) })));
@@ -97,16 +113,26 @@ export function buildModel(r: Room, things: ThingsFile | null, shape: ShapeFile 
     for (const p of all) if (p.thing.layers !== '2') for (const i of p.spots) if (r.front[i]) copyDot(plate, i, r.under.data, i);
     // ... then the fills one was told, in order; a source is read from the plate as it is by then.
     for (const f of [...(things?.fills ?? [])]) for (let y = 0; y < f.to[3]; y++) for (let x = 0; x < f.to[2]; x++) {
-        const tx = f.to[0] + x, ty = f.to[1] + y, sx = f.from[0] + x, sy = f.from[1] + y;
+        const tx = f.to[0] + x, ty = f.to[1] + y, sx = f.from[0] + (f.by ? x % f.by[0] : x), sy = f.from[1] + (f.by ? y % f.by[1] : y);
         if (tx < 0 || ty < 0 || sx < 0 || sy < 0 || tx >= r.w || sx >= r.w || ty >= r.h || sy >= r.h) { errors.push(`fill to ${f.to}: leaves the room`); y = 1e9; break; }
         copyDot(plate, ty * r.w + tx, plate, sy * r.w + sx);
         filled[ty * r.w + tx] = 1;
+    }
+    // ... and the clean ground named with a thing.
+    for (const p of all) if (p.thing.behind) {
+        const [bx, by] = p.thing.at ?? bounds(p.thing.poly ?? []);
+        for (const i of p.spots) {
+            if (filled[i] || (p.thing.layers === '1' && !r.front[i])) continue;
+            const sx = i % r.w - p.dx - bx + p.thing.behind[0], sy = (i / r.w | 0) - p.dy - by + p.thing.behind[1];
+            if (sx < 0 || sy < 0 || sx >= r.w || sy >= r.h) continue;
+            copyDot(plate, i, plate, sy * r.w + sx); filled[i] = 1;
+        }
     }
     // ... then a guess for what is still a hole.
     for (const p of all) for (const i of p.spots) {
         const taken = p.thing.layers === '2' ? 1 : p.thing.layers === '12' ? 1 : r.front[i];
         const hole = r.bg2.data[i * 4 + 3] === 0 || (p.thing.layers !== '1' && !r.front[i]);
-        if (!taken || filled[i] || !hole) continue;
+        if (p.thing.form === 'water' || !taken || filled[i] || !hole) continue;
         const from = guess(r, area, i);
         if (from >= 0) { copyDot(plate, i, r.picture.data, from); filled[i] = 2; }
     }
@@ -114,7 +140,7 @@ export function buildModel(r: Room, things: ThingsFile | null, shape: ShapeFile 
     all.forEach((p, k) => {
         for (const i of p.spots) {
             const one = p.thing.layers !== '2' && r.front[i];
-            const two = p.thing.layers !== '1' && !r.front[i] && (p.thing.cut === 'all' || !same(r.picture.data, i, plate, i));
+            const two = p.thing.layers !== '1' && !r.front[i] && (p.thing.cut === 'all' || p.thing.form === 'water' || !same(r.picture.data, i, plate, i));
             if (one || two) { if (owner[i] >= 0) all[owner[i]].mask = all[owner[i]].mask.filter(q => q !== i); owner[i] = k; p.mask.push(i); }
         }
     });
@@ -124,11 +150,24 @@ export function buildModel(r: Room, things: ThingsFile | null, shape: ShapeFile 
     (shape?.shapes ?? []).forEach((s, k) => { try { lay(r, s, k, ground, claimed); } catch (e) { errors.push(`shape ${s.id}: ${(e as Error).message}`); } });
     const over = new Float32Array(n);
     for (const p of all) if (p.mask.length) raise(r, p, ground, over);
-    return { plate, ground, owner, over, claimed, placed: all.map(({ thing, dx, dy, mask, foot, base }) => ({ thing, dx, dy, mask, foot, base })), filled, errors };
+    // Water lies on its bed, which nobody painted: the same picture, dark, a little lower. After the heights of things are known.
+    for (const p of all) if (p.thing.form === 'water') for (const i of p.mask) {
+        ground[i] -= p.thing.deep ?? 16;
+        if (filled[i] !== 1) for (let c = 0; c < 3; c++) plate[i * 4 + c] = r.picture.data[i * 4 + c] * 0.35;
+    }
+    return { plate, ground, owner, over, claimed, kept, placed: all.map(({ thing, dx, dy, mask, foot, base }) => ({ thing, dx, dy, mask, foot, base })), filled, errors };
 }
 
+const cellAt = (r: Room, i: number): number => (i / r.w >> 4) * r.cw + (i % r.w >> 4);
+
 function spotsOf(r: Room, t: Thing, dx: number, dy: number): number[] {
-    const spots = pixels(r, t, dx, dy);
+    let spots = pixels(r, t, dx, dy);
+    if (t.moving) spots = spots.filter(i => r.animated[cellAt(r, i)]);
+    if (t.like) {
+        const of = (i: number): number => (t.layers === '1' || (t.layers === '12' && r.front[i]) ? r.key1 : r.key2)[cellAt(r, i)] >> 2;   // flips do not matter
+        const sample = new Set(pixels(r, { at: t.like }).filter(i => t.layers !== '1' || r.front[i]).map(of));
+        spots = spots.filter(i => sample.has(of(i)));
+    }
     return t.not ? spots.filter(i => { const x = i % r.w - dx, y = (i / r.w | 0) - dy; return !t.not!.some(q => x >= q[0] && y >= q[1] && x < q[0] + q[2] && y < q[1] + q[3]); }) : spots;
 }
 
@@ -207,6 +246,7 @@ function raise(r: Room, p: Placed, ground: Float32Array, over: Float32Array): vo
     for (const i of p.mask) {
         const x = i % r.w + 0.5, y = i / r.w | 0, stands = p.base + Math.max(0, p.foot - y - 0.5);
         if (t.form === 'flat') over[i] = ground[i] + 0.5;
+        else if (t.form === 'water') over[i] = t.base ?? ground[i];
         else if (t.form === 'hang') over[i] = (t.base ?? ground[i]) + (t.up ?? 44);
         else if (t.form === 'box') over[i] = Math.min(stands, p.base + Math.max(1, p.foot - y0 - (t.deep ?? 0)));
         else if (t.form === 'round') { const e = Math.min(1, Math.abs(x - mid) / half); over[i] = stands + Math.min(half, 24) * 0.7 * (Math.sqrt(1 - e * e) - 1); }
@@ -229,7 +269,7 @@ export function lint(r: Room, m: Model, shape: ShapeFile | null): { faults: stri
         if (m.claimed[i] < 0) unclaimed++;
         if (kind(i) === 'void' && r.open[i] && !(r.picture.data[i * 4] + r.picture.data[i * 4 + 1] + r.picture.data[i * 4 + 2] < 60)) note('void where one can stand and something is drawn', i);
         if (r.open[i] && (kind(i) === 'wall')) note('wall where one can stand', i);
-        for (const k of [i + 1, i + r.w]) {
+        if (shape) for (const k of [i + 1, i + r.w]) {   // the first guess is not judged
             if (k >= r.w * r.h || (k === i + 1 && x + 1 === r.w) || kind(i) === 'void' || kind(k) === 'void') continue;
             const d = m.ground[i] - m.ground[k], gate = stairs || r.stairs[(k / r.w >> 4) * r.cw + (k % r.w >> 4)];
             if (r.open[i] && r.open[k] && Math.abs(d) > 3 && !(gate && k === i + 1)) note('a jump in height where one can walk', i);
@@ -242,9 +282,16 @@ export function lint(r: Room, m: Model, shape: ShapeFile | null): { faults: stri
         const worst = [...cells].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c]) => `${c % r.cw * 16},${(c / r.cw | 0) * 16}`).join('  ');
         faults.push(`${what}: ${total} dots, ${cells.size} cells, worst at ${worst}`);
     }
+    // Every BG1 dot over a painted BG2 was put there on purpose. If it is ground, someone has to say so.
+    const silent = new Map<number, number>();
+    for (let i = 0; i < r.w * r.h; i++) if (r.front[i] && r.bg2.data[i * 4 + 3] && m.owner[i] < 0 && !m.kept[i]) silent.set(cellAt(r, i), (silent.get(cellAt(r, i)) ?? 0) + 1);
+    const some = [...silent].filter(([, n]) => n >= 24).sort((a, b) => b[1] - a[1]);
+    if (some.length) faults.push(`BG1 dots no entry speaks for (name them, as class ground if they are): ${some.length} cells, first at ${some.slice(0, 12).map(([c]) => `${c % r.cw * 16},${(c / r.cw | 0) * 16}`).join('  ')}`);
+    const share = CLASSES.map(c => `${c} ${(100 * (c === 'ground' ? m.owner.reduce((s, o) => s + (o < 0 ? 1 : 0), 0) : m.placed.filter(p => p.thing.class === c).reduce((s, p) => s + p.mask.length, 0)) / r.w / r.h).toFixed(1)} %`);
+    facts.push(`the picture by class: ${share.join(', ')}`);
     const guessed = m.filled.reduce((s, f) => s + (f === 2 ? 1 : 0), 0);
     facts.push(`heights from the first guess, not from a shape: ${(100 * unclaimed / r.w / r.h).toFixed(1)} %`, `plate dots the tool filled by its own guess: ${guessed}`);
-    facts.push(...m.placed.filter(p => p.mask.length).slice(0, 80).map(p => `${p.thing.id}${p.dx || p.dy ? ` +${p.dx},${p.dy}` : ''}: ${p.thing.form}, ${p.mask.length} dots, foot ${p.foot}, base ${p.base.toFixed(0)}`));
+    facts.push(...m.placed.filter(p => p.mask.length).slice(0, 80).map(p => `${p.thing.id}${p.dx || p.dy ? ` +${p.dx},${p.dy}` : ''}: ${p.thing.class}, ${p.thing.form}, ${p.mask.length} dots, foot ${p.foot}, base ${p.base.toFixed(0)}`));
     return { faults, facts };
 }
 

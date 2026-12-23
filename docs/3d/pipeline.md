@@ -1,16 +1,15 @@
 # The pipeline: three agents and a tool
 
 ```text
- look ──▶ map-separator ──▶ things.json ──▶ map-modeller ──▶ shape.json ──▶ build ──▶ map-3d-judge ──▶ verdict.json
-          what is loose,      (plate)        structure,        checks,       from the picture alone      pass, or a list
-          what is painted                    walls, levels     pictures                                  for one more round
+ look ──▶ map-separator ──▶ things.json ──▶ build ──▶ map-3d-judge ──▶ verdict.json ──▶ map-modeller ──▶ shape.json ──▶ build, judge
+          the five classes   one picture per class      pass, or one more round          heights of what is ground
 ```
 
 ## Why these three
 
 | Agent (`.agents/agents/`) | Job | Why on its own |
 |---|---|---|
-| `map-separator` | things, characters painted as background, the plate behind them | works on layers and tiles; can be checked without any 3D |
+| `map-separator` | [the five classes](classes.md), and the ground behind each thing | works on layers and tiles; can be judged without any 3D, and is worth having alone |
 | `map-modeller` | structure and heights | needs the clean plate: a crate in front of a wall hides where the wall ends |
 | `map-3d-judge` | scores a room, names each fault with its place | whoever built a model sees what they meant, not what is there. It gets no reasons, only pictures |
 
@@ -34,21 +33,23 @@ Everything lands in `out/renderer/rooms/<room>/`, which git ignores: pictures ho
 | `look-<part>.png` | look | picture, collision with levels and piece names, BG2 alone, BG1 alone. Parts are at most 40 x 30 cells |
 | `things.json`, `shape.json` | agents | the description ([shape-language.md](shape-language.md)) |
 | `check.json`, `library.json` | build | machine faults; the things with their tiles, offered to later rooms |
-| `model-<part>.png` | build | picture, plate, things alone; heights with numbers, the model from both sides |
+| `layer-<class>.png` | build | the separation: the room's five classes as pictures, transparent elsewhere |
+| `classes-<part>.png` | build | the same to look at: the picture, coloured by class, ground alone, the rest |
+| `model-<part>.png` | build | (with a shape) picture, plate, things alone; heights with numbers, the model from both sides |
 | `player.png` | build | the fullest screen through the player's camera, from the west and the east |
 | `verdict.json` | judge | scores, faults, pass |
 
 ## When a room is done
 
-The judge gives 0 to 5 for each; a room passes with **no score below 3 and an average of 4 or more**.
+The judge gives 0 to 5 for each. After the separation only the first three count, with a shape all five; it passes with **no score below 3 and an average of 4 or more**.
 
 | Score | Question |
 |---|---|
+| `classes` | Is everything in the right class, every painted character found, nothing taken for canopy or ground because of its layer? |
+| `things` | Is each thing cut out whole, both its halves, without ground or neighbours, on its feet? |
+| `plate` | Is the ground alone free of holes, stains, shadows and leftovers? |
 | `structure` | Do floors, walls and openings stand where the picture shows them? |
 | `heights` | Do levels fit the drawn faces and stairs, without steps where one walks? |
-| `things` | Is everything loose cut out, whole, on its feet, in a fitting form? |
-| `plate` | Is the room without its things free of holes, stains and leftovers? |
-| `sprites` | Do painted characters stand as cards? 5 when there are none |
 
 A room that fails goes back once with the judge's list, twice at most. After that its faults stay in the verdict and the room is listed as open.
 

@@ -11,7 +11,7 @@ You see a flat picture of a room of Secret of Evermore and write down the space 
 Per room:
 
 1. **Look.** Read `look-<part>.png` (missing: `node tools/renderer/rooms/rooms.mts look <room> --from <everscript>`) and `things.json`. For
-   the bare room run `build` once and Read `model-<part>.png`: *the plate* is what you model.
+   the bare room Read `classes-<part>.png`: *ground* is what you model.
 2. **Understand the place before writing,** in a few sentences to yourself: which floors are there, which is highest, what joins them,
    where are the walls, what does each upright face stand on? A face's rows are its height. Start at the lowest floor and follow the
    stairs; write each level's height down once and use it everywhere.

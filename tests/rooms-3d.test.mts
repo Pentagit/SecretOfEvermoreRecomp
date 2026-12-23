@@ -25,7 +25,7 @@ function room(): Room {
         liquid: new Uint8Array(cw * ch), level: new Float32Array(n), rise: new Float32Array(n) };
 }
 const r = room(), at = (x: number, y: number): number => y * r.w + x;
-const things = (...t: Partial<Thing>[]): ThingsFile => ({ room: '00', things: t.map((q, n) => ({ id: `t${n}`, what: '', layers: '1', form: 'card', ...q }) as Thing), fills: [] });
+const things = (...t: Partial<Thing>[]): ThingsFile => ({ room: '00', things: t.map((q, n) => ({ id: `t${n}`, what: '', layers: '1', class: 'decoration', form: 'card', ...q }) as Thing), fills: [] });
 const shape = (...s: Partial<Shape>[]): ShapeFile => ({ room: '00', shapes: s.map((q, n) => ({ id: `s${n}`, ...q }) as Shape) });
 const FLOOR: Partial<Shape> = { kind: 'floor', at: [0, 0, 128, 96], h: 0 }, WALL: Partial<Shape> = { kind: 'wall', foot: [[0, 48], [128, 48]], height: 48 };
 
@@ -42,6 +42,19 @@ test('a thing on BG2 gives up only the dots that are not floor', () => {
     assert.equal(m.placed[0].mask.length, 64);
     assert.equal(m.plate[at(102, 70) * 4], 60);
 });
+test('ground on BG1 has to be named; then it stays', () => {
+    const post = { at: [16, 48, 16, 32] as [number, number, number, number] };
+    assert.match(lint(r, buildModel(r, things(post), null), null).faults.join(), /no entry speaks for/);
+    const m = buildModel(r, things(post, { class: 'ground', at: [64, 48, 16, 32] }), null);
+    assert.ok(!lint(r, m, null).faults.join().includes('no entry'));
+    assert.equal(m.owner[at(70, 60)], -1); assert.equal(m.plate[at(70, 60) * 4], 250);
+});
+test('water lies on a bed; a sample picks cells by their graphic', () => {
+    const m = buildModel(r, things({ class: 'fixture', form: 'water', layers: '2', at: [0, 80, 32, 16] }), shape(FLOOR));
+    assert.deepEqual([m.over[at(5, 90)], m.ground[at(5, 90)]], [0, -16]);
+    const picked = buildModel(r, things({ at: [0, 48, 128, 32], like: [16, 48, 16, 16] }), null);
+    assert.equal(picked.placed[0].mask.length, 2 * 8 * 12);
+});
 test('heights: a wall climbs a dot per row, a ramp is straight, a box has a level top', () => {
     const m = buildModel(r, things({ at: [16, 48, 16, 32], form: 'box', deep: 8 }), shape(FLOOR, WALL, { kind: 'ramp', at: [0, 80, 16, 16], a: [0, 0, 0], b: [16, 0, 16] }));
     assert.equal(m.ground[at(60, 47)], 1); assert.equal(m.ground[at(60, 0)], 48); assert.equal(m.ground[at(60, 48)], 0);
@@ -49,7 +62,7 @@ test('heights: a wall climbs a dot per row, a ramp is straight, a box has a leve
     assert.equal(m.over[at(22, 53)], m.over[at(22, 59)]);
 });
 test('the checks: a good room has no fault; a ledge without a wall and a step in the floor are found', () => {
-    assert.deepEqual(lint(r, buildModel(r, null, shape(FLOOR, WALL)), shape(FLOOR, WALL)).faults, []);
+    assert.deepEqual(lint(r, buildModel(r, things({ at: [16, 48, 16, 32], repeat: true }), shape(FLOOR, WALL)), shape(FLOOR, WALL)).faults, []);
     const ledge = shape(FLOOR, { kind: 'floor', at: [0, 0, 128, 48], h: 40 }), step = shape(FLOOR, WALL, { kind: 'floor', at: [64, 48, 64, 48], h: 20 });
     assert.match(lint(r, buildModel(r, null, ledge), ledge).faults.join(), /no wall drawn/);
     assert.match(lint(r, buildModel(r, null, step), step).faults.join(), /a jump in height/);

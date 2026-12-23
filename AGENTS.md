@@ -40,7 +40,7 @@ Skills are `.agents/skills/<name>/SKILL.md`, personas `.agents/agents/<name>.md`
 | the game misbehaves, or a comparison parted | `recomp-debugging` |
 | run a routine as reconstructed C | `c-bindings` (also a persona, for a batch) |
 | a mod or its MesenCE twin | `mods` |
-| a room as a 3D model | [docs/3d/](docs/3d/README.md); the personas `map-separator`, `map-modeller`, `map-3d-judge`, in this order |
+| what is what in a 2D room; a room as a 3D model | [docs/3d/](docs/3d/README.md); the personas `map-separator`, `map-modeller`, `map-3d-judge`, in this order |
 | a version | `release`; the persona `release-manager` judges it |
 
 ## Where things are
