@@ -50,7 +50,7 @@ jobs:
         run: |
           set -uo pipefail
           status=0
-          for t in tests/compare-units.test.mts tests/import.test.mts tests/renderer.test.mts tests/release.test.mts tests/ai-context.test.mts "tools/bindings.mts --check"; do
+          for t in tests/compare-units.test.mts tests/import.test.mts tests/renderer.test.mts tests/rooms-3d.test.mts tests/release.test.mts tests/ai-context.test.mts "tools/bindings.mts --check"; do
             echo "== $t"
             # shellcheck disable=SC2086
             node $t || { echo "::error::$t failed"; status=1; }
