@@ -1,24 +1,7 @@
-# Rooms in 3D: progress
+# The prototype: decisions and faults
 
-What it is and how it works: [README.md](README.md).
-
-## Status
-
-| Step | State |
-|---|---|
-| R1 Hut inside `0x34`, object states change the model | ✅ 2026-12-22, still pictures |
-| R2 Hut outside `0x33`: rising ground, canopy, hut | ✅ 2026-12-22, still pictures |
-| R3 Fixed camera with the game's framing | ✅ 2026-12-22 |
-| R4 In the game, as the mod [3D maps](../mods/maps3d.md): live grid, characters, HUD | ✅ 2026-12-22 |
-| R7 Every room by a general rule, in the game: [world.md](world.md) | ✅ 2026-12-23, seen on still pictures of 18 rooms |
-| R8 Lights that are followed, ray-traced light and shadows: [light.md](light.md) | ✅ 2026-12-23 |
-| R10 Classes, levels from stairs, the grid and lamps of *3D debugging*, light without 3D, auras: [world.md](world.md) | ✅ 2026-12-23. Open: **things as tagged objects** (stool, candle, carpet ...) by tile graphic, so each gets its own shape and light once for all rooms |
-| R11 God rays: jungle canopy, windows; a slowly moving sun | open |
-| R9 The light as a shader on the GPU | open |
-| R5 The nine huts `0x51`, a jungle room | open |
-| R6 A box room: the inn `0x0C` | open: flat walls, box shapes |
-
-R1 began in everscript-vscode v0.607.0 and moved here the same day.
+The state of all 3D work is in [3d/progress.md](../3d/progress.md). This page keeps what belongs to the prototype: the two huts
+`0x33` and `0x34` ([README.md](README.md)) and the decisions taken with it.
 
 ## Decisions (owner, 2026-12-22)
 
@@ -30,7 +13,7 @@ R1 began in everscript-vscode v0.607.0 and moved here the same day.
 - **Unwalkable green lies visibly higher than the path**, so the incline explains itself.
 - **Everything about the renderer lives in this repository.**
 
-## Known faults
+## Known faults of the two huts
 
 - Seen from the side, things are flatter than they should be: they are as deep as the artist drew them. The fixed camera
   never shows it.

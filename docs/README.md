@@ -34,7 +34,7 @@ end are background, dated and not kept current.
 | [roadmap.md](roadmap.md) | The open work, in working order |
 | [widescreen/README.md](widescreen/README.md) | Widescreen research: what the game does past 256 px, the settings, enemy modes, the order of work |
 | [renderer/README.md](renderer/README.md) | Rooms in 3D: how a 2D room becomes a model, the prototype, what is open; in the game it is the mod [3D maps](mods/maps3d.md). [Any room](renderer/world.md), [light](renderer/light.md) |
-| [3d/README.md](3d/README.md) | Every room described once, by agents: things, structure and heights, judged from the side. Analysis, format, pipeline, progress |
+| [3d/README.md](3d/README.md) | Every room described once, by agents: things, structure and heights, judged from the side. **[Progress of all 3D work](3d/progress.md)**, the owner's rules, lessons, analysis, format, pipeline |
 | [mods/README.md](mods/README.md) | Every mod (practice hotkeys, widescreen): what it does, its MesenCE counterpart, whether both do the same |
 | [releasing.md](releasing.md) | Branches, version, the steps of a release, what a pack holds and what checks it |
 | [cdl-and-seeds.md](cdl-and-seeds.md) | How good the recording behind the seeds is, and why only the seeds are committed |

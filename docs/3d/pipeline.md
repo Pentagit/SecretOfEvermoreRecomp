@@ -61,4 +61,5 @@ A room that fails goes back once with the judge's list, twice at most. After tha
 - One agent per step and batch: 3 to 5 small rooms, or one large one (more than 8 parts). A fresh agent for judging, always.
 - Rooms that share drawings in order, so later ones start with known things: `look` prints them ready to paste.
 - To go on after a break: `status`, then the first missing file of each room. Nothing else holds state.
-- After each batch: `archive`, a contact sheet for the owner, the numbers into [progress.md](progress.md).
+- After each batch: `archive`, a contact sheet for the owner, the rows into [progress.md](progress.md).
+- Step by step, with the tables and the look in the game: the skill `rooms-3d`.

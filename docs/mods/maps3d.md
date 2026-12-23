@@ -74,7 +74,7 @@ time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_SHOT=<dir>` with `
   smaller, and the save-state menu's backdrop is the last frame the host drew itself.
 - In a wide picture, characters the widescreen mod adds in the margins are not drawn in 3D rooms.
 - Where perspective moves the edge of a thing, a character behind it is cut along the game's edge, a pixel or two off.
-- The faults of the shapes themselves: [renderer/progress.md](../renderer/progress.md).
+- The faults of the rooms: [3d/progress.md](../3d/progress.md), of the shapes nobody described: [renderer/world.md](../renderer/world.md).
 
 ## MesenCE counterpart
 

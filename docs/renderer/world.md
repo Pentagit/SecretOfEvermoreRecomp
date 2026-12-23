@@ -62,11 +62,10 @@ A room stays the game's flat picture when less than 2 % of it is walkable, when 
 
 - Heights are a guess: a pit rises like a wall, a table is a block, stairs are a ramp.
 - Classes are a guess too: dark hedges can count as wall, a statue as half thing, half hanging. Floors reached only by a door or a
-  jump lie at level 0. Things are not yet objects with a name (stool, candle, carpet): [progress.md](progress.md) R10.
+  jump lie at level 0. Things are not yet objects with a name (stool, candle, carpet): that is what [descriptions](../3d/README.md) are for.
 - Past the room's edge there is nothing: near the border a black wedge shows at the side.
 - Slopes are made of 4 px squares and look faceted where light grazes them.
-- `0x52` (the volcano's top) stayed 2D in the one try; not looked into.
-- Seen in 18 of the 127 rooms, by eye, on still pictures. Nobody has played through with it.
+- Most rooms nobody described were never looked at. Which ones were: [3d/progress.md](../3d/progress.md).
 
-To look at rooms: `node tools/renderer/shots.mts --rom <rom>` starts the game from checkpoints of a movie and writes the
+To look at one room: `node tools/renderer/lab.mts look <room>` (skill `maps3d`). To look at many: `node tools/renderer/shots.mts --rom <rom>` starts the game from checkpoints of a movie and writes the
 game's picture beside the mod's to `out/renderer/shots/`.

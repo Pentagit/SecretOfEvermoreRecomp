@@ -6,7 +6,7 @@ still pictures; the mod [3D maps](../mods/maps3d.md) draws the same two rooms in
 ([world.md](world.md)), with ray-traced light ([light.md](light.md)) and living water ([water.md](water.md)). What does not come for free is shape: each kind of room needs a small
 profile.
 
-Decisions, open work and known faults: [progress.md](progress.md). Code: `tools/renderer/`.
+Where all 3D work stands: [3d/progress.md](../3d/progress.md). Decisions and faults of the two huts: [progress.md](progress.md). Code: `tools/renderer/`.
 
 ```
 node tools/renderer/render.mts --from <everscript-vscode checkout> --room 33    # out/renderer/33-*.png

@@ -1,0 +1,82 @@
+---
+name: maps3d
+description: Change or debug the 3D maps mod (src/soe_maps3d*) and see it in the game. Use for its geometry, light, shadows, water, clouds or speed, or when a 3D room looks wrong.
+---
+
+# Skill: the 3D maps mod
+
+The mod redraws the game's 2D rooms in 3D and writes no guest state. Before changing anything read what is wanted, [owner-rules](../../../docs/3d/owner-rules.md),
+and what already went wrong, [lessons](../../../docs/3d/lessons.md). State of the work: [progress](../../../docs/3d/progress.md).
+How to describe a room instead of changing code: skill `rooms-3d`.
+
+## 1. Code or description?
+
+Look at the place first (§3). Then:
+
+| The fault | Belongs in |
+|---|---|
+| one room or one drawing: wrong height, a hole, a statue lying flat | that room's description, skill `rooms-3d` |
+| the same fault in rooms nobody described | the general rule, `src/soe_maps3d_world.c` or `src/soe_maps3d_class.c` |
+| a described thing is ignored or drawn wrongly | `src/soe_maps3d_tiles.c`, `src/soe_maps3d_world.c` |
+| light, shadow, water | their files below |
+
+Never write a room number into the C code to repair one room. The only two rooms with their own numbers are the huts in `src/soe_maps3d_profiles.c`.
+
+## 2. The files
+
+| File | Does | Explained in |
+|---|---|---|
+| `src/soe_maps3d.c` | the mod: gate, options, switches, camera, characters, finding lights, putting the picture together | [the mod's page](../../../docs/mods/maps3d.md) |
+| `src/soe_maps3d_scene.c` | the room's cells from WRAM and VRAM | [renderer/README.md](../../../docs/renderer/README.md) |
+| `src/soe_maps3d_class.c` | levels from stairs, class of each surface | [world.md](../../../docs/renderer/world.md) |
+| `src/soe_maps3d_world.c` | heights, two sheets, water's extent, walls, painting | [world.md](../../../docs/renderer/world.md) |
+| `src/soe_maps3d_tiles.c` | looks up the descriptions: tiles by hash, shapes by room | [tiles.md](../../../docs/3d/tiles.md) |
+| `src/soe_maps3d_light.c` | sun, lights, ray-traced shadows, clouds | [light.md](../../../docs/renderer/light.md) |
+| `src/soe_maps3d_water.c` | waves, mirror, bed | [water.md](../../../docs/renderer/water.md) |
+| `src/soe_maps3d_raster.c`, `src/soe_maps3d_model.h` | triangles with a depth buffer, on up to four threads | [renderer/README.md](../../../docs/renderer/README.md) |
+| `src/soe_maps3d_interior.c`, `src/soe_maps3d_outdoor.c` | the two huts of the prototype | [renderer/README.md](../../../docs/renderer/README.md) |
+| `src/soe_maps3d_tiles.inc`, `src/soe_maps3d_shapes.inc` | **generated** from the descriptions: never edit, never regenerate without all descriptions (skill `rooms-3d`) | [tiles.md](../../../docs/3d/tiles.md) |
+
+One formula holds it together: a dot at (x, y north-south, z up) is drawn at picture row `y - z`. Raising a dot by h therefore moves it h rows back,
+and flat `2d` must give the game's own picture.
+
+## 3. Look, change, look
+
+```sh
+export SNESRECOMP_ROM=<rom>                                     # when rom.cfg does not name one
+node tools/renderer/lab.mts build                               # only the mod's files: seconds
+node tools/renderer/lab.mts go 57 --from <everscript>           # once per room: a save state in it
+node tools/renderer/lab.mts look 06 06@400,960 57 --out before  # one sheet of several places: open the PNG
+node tools/renderer/lab.mts look 06@400,960 --view shape        # the heights as bodies; --view grid: the cells
+```
+
+1. Take the picture **before** the change, from the place where the fault was seen.
+2. Change, `build`, `look` with another `--out`, compare by eye. Look at two or three other rooms as well: a shared rule changes them all.
+3. Something that moves (waves, a flash) needs several frames: `--frame`, or `--script` with commands from [debugging.md](../../../docs/debugging.md) §5.
+
+All switches are environment variables, listed in [the mod's page](../../../docs/mods/maps3d.md); the lab passes them on, e.g. `SOE_MAPS3D_LIGHT=off`.
+A run leaves its log, dumps and shots in `out/renderer/lab/runs/`.
+
+## 4. Before a commit
+
+| Check | Good |
+|---|---|
+| `node tools/renderer/lab.mts flat <changed and two other rooms>` | under 1 %; more only where something moves (torches, mist). Values per room: [the mod's page](../../../docs/mods/maps3d.md), *Checks* |
+| the time `look` prints | below 16.6 ms a frame, on a quiet machine |
+| `node tools/renderer/lab.mts sync` | four times exit 0, about two minutes: the game does not notice the mod |
+| `node tests/rooms-3d.test.mts`, `node tests/ai-context.test.mts` | exit 0 |
+
+Then: the page of the changed part, a line in `CHANGELOG.md` when players see it, a dated row under *Checks*, the
+[progress page](../../../docs/3d/progress.md). Keep the pictures, failed ones too, in `out/renderer/archive/<date>-<topic>/steps/` (the owner's
+wish; never in git). Commit by path, push, then `node tools/renderer/lab.mts play` puts the program where the owner starts it:
+`build/SecretOfEvermoreSNESRecomp-3d`. Leave `build/mods/preloaded/state.toml` alone: it is the owner's choice of mods.
+
+## 5. Traps
+
+- **A failed build leaves the old program,** and its pictures look as if the change did nothing. Read the last line of `build`.
+- **`CMakeLists.txt` touched = everything compiled again,** many minutes. A new file of the mod is worth it, a rename is not.
+- **Compare with a run without the mod** (`flat` does), never with the shot named `game`: it can hold our own picture.
+- **Fast-forward moves animations by a frame or two.** `flat` runs without it.
+- **A shape asked for every dot** froze the game for a second at a room change: ask only inside its box (`Reach`).
+- **What the game draws changes with its script.** A room entered by `go` can look other than in play (night, a missing gate).
+- **Everything read from the game is one frame old or being rewritten** during a room change: the gate in `src/soe_maps3d.c` decides, do not weaken it.

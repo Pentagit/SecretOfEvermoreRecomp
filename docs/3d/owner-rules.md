@@ -1,0 +1,63 @@
+# What the owner wants to see
+
+Rules from the owner's play tests and drawings (2026-12-22 and 23), in our words, with the place where each one lives. They beat every guess of
+ours. A new wish gets a line here in the same commit that carries it out.
+
+## The picture as a whole
+
+| Rule | Where |
+|---|---|
+| The camera is the game's own: same place, same framing, never turned | `src/soe_maps3d.c` |
+| Characters stay flat sprites | `src/soe_maps3d.c` |
+| Imperfections are fine; a guess is better than a flat room | [decisions](../renderer/progress.md) |
+| 2D stays possible, with light and water | option *Depth*, [maps3d.md](../mods/maps3d.md) |
+| Fluent on the owner's Mac: widescreen, 3x, everything on | *Checks* in [maps3d.md](../mods/maps3d.md) |
+
+## What a room is made of
+
+| Rule | Where |
+|---|---|
+| Five classes: canopy above the player, solid ground, solid fixtures (water, statues, gates), decoration, painted characters | [classes.md](classes.md) |
+| Foreground and background layer are a hint, never proof: the game uses them for technical reasons too | [classes.md](classes.md) |
+| Taking a thing out leaves no hole: what is behind it is filled in | [shape-language.md](shape-language.md) |
+| Every tile has a height and, where we know it, a form. A bush does not block light like a tree | [tiles.md](tiles.md) |
+| A tree is one thing, trunk and crown together | `map-separator` |
+
+## Walls and buildings
+
+| Rule | Where |
+|---|---|
+| A walled place is two outlines: the inner one is the floor, the outer one the walls' top. Side walls are trapezoids between them, straight and whole up to their top | [shape-language.md](shape-language.md), *Rules of thumb* |
+| The floor ends **behind** the southern wall, not on top of it | `lift` |
+| Who stands behind a house is hidden by it, never drawn on its roof | `lift`, `deep`, `ridge` |
+| Statues stand on solid blocks | `deep`, `lid` |
+| Pits and wells are perfect cylinders | one ellipse for both walls |
+| The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |
+
+## Light
+
+| Rule | Where |
+|---|---|
+| Fire pits, hearths and hut windows shine | `shines` in [tiles.md](tiles.md) |
+| Light falls down stairs and ledges, not up them | [light.md](../renderer/light.md) |
+| A glowing Boy throws no shadow in his own light, and his outline shines | [light.md](../renderer/light.md) |
+| The green act 4 weapons shine; the flash at 100 % stamina does not | [light.md](../renderer/light.md) |
+| Painted shadows go, real ones take their place | `shade` in [tiles.md](tiles.md) |
+| Outdoors: no light without a source, no rays on sand or water. Weather is clouds whose soft shadows drift over the ground | *Clouds* in [light.md](../renderer/light.md) |
+
+## Water
+
+| Rule | Where |
+|---|---|
+| Calm, idyllic, never twitching; a sea is one surface, not cut by tiles | [water.md](../renderer/water.md) |
+| Ripples only where something touches it; water below a rim stays still | [water.md](../renderer/water.md) |
+| It mirrors characters and buildings, and ripples break the mirror image | [water.md](../renderer/water.md) |
+| Light plays on it | [water.md](../renderer/water.md) |
+
+## How we work
+
+| Rule | Where |
+|---|---|
+| Keep a picture of every step, faults too | `out/renderer/archive/`, never in git |
+| After each pushed batch the owner's program is renewed: `build/SecretOfEvermoreSNESRecomp-3d` | `lab.mts play` |
+| The owner's own test runs with this mod and widescreen only | `build/mods/preloaded/state.toml`, theirs |

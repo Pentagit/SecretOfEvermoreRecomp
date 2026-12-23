@@ -1,0 +1,47 @@
+# What the 3D work taught
+
+Each line cost a wrong picture or a wasted hour. Read it before changing the renderer or describing a room, and add to it when something
+surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
+
+## Describing rooms
+
+- **A drawing two rooms share must be described alike.** The fire pits' basin was 14 pixels high in one room and 48 in another, a wall
+  to the light. `tiles.mts` names such pairs (`same drawing:`); treetops may differ, their height is not used.
+- **A drawing of one colour means nothing alone:** the bay's plain water is the black void of `0x2C`. It is water beside water only
+  ([tiles.md](tiles.md)). Compare the table before and after each batch: a line that vanishes or changes is a room that got worse.
+- **A shore tile is not water.** Two rooms named whole shore tiles `water`; the sea then ended in squares. Only tiles that are all water count.
+- **A beach is level with its water.** A river told as 4 below its sand drew thin dark lines along every cell. Only a drawn rim makes water sunken.
+- **A thing on BG2 can go on behind BG1:** the market's baskets behind awnings, the painted monster in `0x77`. The tool keeps the covered
+  dots of such a thing when it is told the clean ground there (`behind` or a fill).
+- **The ground behind a wall is often drawn.** Where a front wall is on BG1, BG2 goes on behind it. A wall described for both layers drags that
+  ground up with it as long streaks; with `"layers": "1"` the ground stays below and is seen over the wall.
+- **A crown can lie on both layers.** Nobilia's trees have their rim on BG1 and their middle on BG2. Two things with the same foot, the BG2
+  one `cut: "all"`: the game puts both on one sheet and fills the ground below from the cells beside it.
+- **Where the ground is far below, a tree's foot is too.** In `0x70` (courtyard at -128) a foot read off the visible crown put the tree behind the
+  house it grows in front of: foot = the row where the ground at that depth would be drawn, hidden or not.
+- **Where a plateau hides the ground north of it,** its rim goes on the upper sheet (`lift`) with that ground below, 8 pixels past the seam, or
+  a thin tear shows.
+- **Generous rectangles are safe on BG1 only.** On BG2 they take the floor with them and tear holes into the plate.
+- **Regular buildings are better computed than traced.** The pyramid read off point by point looked warped; from its few measurements (inner
+  outline, wall height, mitred corners) every wall came out straight.
+
+## Changing the renderer
+
+- **A comparison with oneself always passes.** The shot named `game` can hold our own picture when a frame is shown twice. Compare the frame
+  dump of a run with the mod against one without. For the same reason a tool deletes old dumps first: a run that never started once "passed".
+- **A shape is asked only inside its box** (`Reach` in `src/soe_maps3d_tiles.c`). `0x06` has 80 x 82 cells and 60 shapes: asked
+  everywhere, each build of the model stopped the game for a second; now 0.14 s.
+- **What moves is not always light.** Glints on sand and sea were taken for flames, and so was the "rested" flash of a character. A light needs
+  its colours **and** a reason; when in doubt there is none.
+- **BG1 can lie under BG2.** The slope seen through the pyramid's water is on BG1 without priority: it is the bed, not a cover.
+- **One scroll per frame is not enough.** `0x52` changes it down the screen by an interrupt; the registers hold the last band's value.
+- **The same blue can come from two palettes** in one shore tile. Count colours by palette.
+
+## Working with agents
+
+- **The judge earns its place:** both failures of the pilot were real and had been called done by the separator.
+- **Agents see little in a large picture.** They missed a magnifier; `zoom` is one ([pipeline.md](pipeline.md)).
+- **Cost:** 12 agents and 1.5 million tokens for six rooms (16 parts of at most 40 x 30 cells). All 116 rooms have 480 parts, so not every
+  room can be looked at this way for the same effort.
+- **Most of it is not needed.** Rooms share tiles. Chosen by how many new cells each room explains, 24 more rooms after the pilot cover 83 % of
+  all cells of the game, 40 rooms 90 %. In that order: `04 77 2c 3f 4a 58 70 3e 5a 01 23 20 52 44 6c 03 34 6f 17 79 5d 07 64`.

@@ -2,6 +2,7 @@
 // rules, and the checks find what is wrong. No ROM. Run: node tests/rooms-3d.test.mts
 import assert from 'node:assert';
 import type { Room } from '../tools/renderer/rooms/room.mts';
+import { doorScript, place, standScript } from '../tools/renderer/lab.mts';
 import { buildModel, lint } from '../tools/renderer/rooms/shape.mts';
 import type { Shape, ShapeFile, Thing, ThingsFile } from '../tools/renderer/rooms/shape.mts';
 
@@ -82,5 +83,15 @@ test('the checks: a good room has no fault; a ledge without a wall and a step in
 test('a mistake in a file is named, not swallowed', () => {
     const m = buildModel(r, things({ id: 'ghost', at: [48, 80, 16, 16] }), shape({ id: 'bad', kind: 'wall' }));
     assert.match(m.errors.join('\n'), /ghost.*no dots[\s\S]*bad.*needs "foot"/);
+});
+test('the lab: a place is read, the Boy is put there, a door script takes the last free slot', () => {
+    assert.deepEqual(place('0x6@430,960'), { room: '06', x: 430, y: 960, name: '06-430-960' });
+    assert.throws(() => place('hut'), /a room in hex/);
+    assert.match(standScript({ x: 430, y: 960 }, 280), /pokefor 4ea3 ae01 3\npokefor 4ea5 c003 3/);
+    const wram = new Uint8Array(0x20000), last = 0x28FC + 79 * 19;
+    wram[last + 3] = 1, wram[0x86] = 4;                                  /* the last slot is taken, two scripts run */
+    const text = doorScript(wram, 0x96BF64);
+    assert.match(text, new RegExp(`poke ${(last - 79).toString(16)} 64bf960200`));
+    assert.match(text, /poke 2f2c 8a2e0000\npoke 86 0600/);
 });
 process.exitCode = failed ? 1 : 0;

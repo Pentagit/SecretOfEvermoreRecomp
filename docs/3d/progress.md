@@ -1,70 +1,99 @@
-# Progress
+# 3D maps: progress
 
-How to go on: `node tools/renderer/rooms/rooms.mts status`, then [pipeline.md](pipeline.md).
+The one page that says where the 3D work stands. What and why: [README.md](README.md). Updated with every batch; last on 2026-12-23.
+
+**Goal:** Secret of Evermore looks as it always did, but its rooms have depth, light and water. The camera stays the game's own, characters
+stay flat sprites, and the game notices nothing of it. Imperfections are fine; a room that looks worse than in 2D is not.
+
+## Where it stands
+
+| Part | State | Page |
+|---|---|---|
+| Every room in 3D by a general rule | works; shapes are guesses | [world](../renderer/world.md) |
+| Rooms described by agents and by hand | 33 of 127 tell their things, 25 of them their space too | below |
+| Light: flames, lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
+| Shadows of clouds outdoors | works | [light](../renderer/light.md) |
+| Living water: waves, mirror images, shores | works where water is described | [water](../renderer/water.md) |
+| Painted shadows replaced by real ones | in `0x0A` `0x0C` `0x3E`; everywhere else both show | [tiles](tiles.md) |
+| Speed at 3x, the owner's settings | 4 to 16 ms a frame of the 16.6 there are | [checks](../mods/maps3d.md) |
+| Seen by us | still pictures from headless runs only; the owner plays it in a window | |
+
+## Next, in this order
+
+1. The coast the owner plays in: `0x07` (cliffs are guesses, dark notches) and `0x4F` (dark square beside the bones), then `0x05` `0x68`.
+2. The next batches by how many tiles they explain: `6f 17 79`, then `5d 07 64`. With them 40 rooms cover 90 % of all cells of the game.
+3. Space for the rooms that have only their things: `0x04` `0x25` `0x2C` `0x36` `0x3F` `0x4A` `0x51` `0x5C` `0x77`.
+4. The faults below.
+
+Ideas without a date: light shafts through the jungle canopy and windows, a slowly moving sun, a glow per spell element, light as a shader on the GPU
+([light](../renderer/light.md)).
 
 ## Rooms
 
-| Room | Separation | Note |
+*Things* = the five classes are separated. *Space* = floors, walls and roofs are described. *Judged* = the judge's three scores for
+the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them were looked at in the game except where it says so.
+
+| Room | Things | Space | Judged | Note |
+|---|---|---|---|---|
+| `0x01` swamp hut | ✅ | ✅ | – | most painted shadows lie on water and stay |
+| `0x03` the mansion's front | ✅ | ✅ | – | |
+| `0x04` Crustacia's fire pit | ✅ | – | 5 4 4 | its bay is living water; hard edges at the cliff foot behind the east crowns |
+| `0x06` outside the pyramid | ✅ | ✅ | – | stepped pyramid with plateaus; its cracks are paint |
+| `0x08` `0x0B` `0x1C` `0x1D` `0x1E` Nobilia | ✅ | ✅ | – | `0x08`: the opening in the square's right wall has ragged edges |
+| `0x0A` the market | ✅ | ✅ | 4 4 4 | passed in the second round; small stains at 48,1084 and 96,944 |
+| `0x0C` the inn | ✅ | ✅ | 5 4 4 | a dark square above the jug |
+| `0x20` the forest clearing | ✅ | ✅ | – | |
+| `0x23` the dark cellar | ✅ | ✅ | – | |
+| `0x25` the village | ✅ | – | 4 4 4 | second round; 73 cells where the ground still differs from the picture; hard edge of light at the pit |
+| `0x2C` | ✅ | – | 4 4 4 | the rock at the east wall takes pieces of the hall's rim along |
+| `0x34` Strong Heart's hut, inside | ✅ | ✅ | – | |
+| `0x36` | ✅ | – | 4 4 4 | |
+| `0x3A` the arena | – | ✅ | – | by hand after the owner's drawing |
+| `0x3E` the pipe caves | ✅ | ✅ | – | some shadows keep a jagged edge that is painted on BG1 |
+| `0x3F` | ✅ | – | 5 4 3 | lava behind the machine stays bright beside the dark bed |
+| `0x44` the dark machine hall | ✅ | ✅ | – | |
+| `0x4A` | ✅ | – | 5 5 4 | shadows of the removed nozzles start with a hard edge |
+| `0x4C` before the temple | ✅ | ✅ | 5 4 4 | by hand after the owner's drawing |
+| `0x4D` the palace | ✅ | ✅ | – | the town below the terrace is a painting on the wall; dark frame around the throne in `2d` |
+| `0x51` a hut | ✅ | – | – | described for the light only |
+| `0x52` the volcano's top | ✅ | ✅ | – | the peaks throw square shadows on the sky and the mist |
+| `0x55` `0x56` inside the pyramid | ✅ | ✅ | – | inner walls are trapezoids of one height; small dark nibs at their foot |
+| `0x58` the pyramid's hall | ✅ | ✅ | – | |
+| `0x5A` ledge over the river | ✅ | ✅ | – | |
+| `0x5C` | ✅ | – | 5 4 4 | |
+| `0x6C` the forest crossing | ✅ | ✅ | – | |
+| `0x70` ramparts of Ivor Tower | ✅ | ✅ | – | its painted shadows are on BG1, which the game cannot swap |
+| `0x77` | ✅ | – | 5 3 4 | on the limit; judged before covered dots were kept, the painted monster is whole since |
+
+`node tools/renderer/rooms/rooms.mts status` prints the same from the files.
+
+## Known faults
+
+Faults of one room are in the table. These show in many:
+
+- A room nobody described keeps its guess: walls stop at 40 pixels, a table is a block, a pit can rise like a wall.
+- Shadows of tree crowns are hard triangles.
+- The dark blob the game draws under people shows beside their real shadow.
+- Behind the pyramid's lowest rim (`0x06`) lies a strip of still water; only someone flying north of it sees it.
+
+## How it went
+
+| Date | Commit | Step |
 |---|---|---|
-| `0x5C` `0x4C` `0x0C` `0x36` | passed | pilot |
-| `0x25` | passed in the second round | pilot; 73 cells where the ground still differs from the picture |
-| `0x0A` | passed in the second round, narrowly (4, 4, 4) | the caged parrots are decoration with their cages; small stains on the plate at 48,1084 and 96,944 |
-| `0x04` | passed | its bay is living water; the invented cliff foot behind the east crowns has hard edges |
-| `0x77` | passed in the second round, on the limit (5, 3, 4) | judged before covered dots were kept; the painted monster is whole since |
-| `0x2C` | passed (4, 4, 4) | the rock at the east wall takes some square pieces of the hall's rim along |
-| `0x3F` | passed, on the limit (5, 4, 3) | lava told as a fill behind the machine stays bright beside the dark bed |
-| `0x4A` | passed (5, 5, 4) | shadows of the removed nozzles start with a hard edge |
-| `0x08` `0x0B` | not judged; looked at in the game, five places each | the opening in the square's right wall has ragged edges |
-| `0x34` `0x51` | described by hand for the light, not judged | the huts |
-| `0x1C` `0x1D` `0x1E` `0x4D` | not judged; looked at in the game | `0x4D`: the town below the terrace stays a painting on the wall |
-| `0x58` `0x70` `0x3E` | not judged; looked at in the game, three to five places each | the pyramid's hall, the ramparts of Ivor Tower, the pipe caves. `0x3E`: some shadows keep a jagged edge that is painted on BG1 |
-| `0x5A` `0x01` `0x23` | not judged; looked at in the game, three to five places each | ledge over the river, the swamp hut, the dark cellar. `0x01`: most painted shadows lie on water and stay |
-| `0x20` `0x52` `0x44` | not judged; looked at in the game, two to six places each | the forest clearing, the volcano's top, the dark machine hall. `0x52`: the peaks throw square shadows on the sky and the mist |
-| `0x6C` `0x03` `0x34` | not judged; looked at in the game | the forest crossing with its well, the mansion's front, Strong Heart's hut |
-| `0x56` `0x06` `0x55` | not judged; looked at in the game after the owner's drawing | the pyramid: inner walls are trapezoids of one height with mitred corners, the outside is a stepped pyramid with plateaus; its cracks are paint |
+| 2026-12-22 | – | Prototype of two huts, first as still pictures, the same day in the running game ([renderer](../renderer/README.md)) |
+| 2026-12-23 | `a9ff397` | Every room in 3D by a general rule, ray-traced light |
+| | `b809bd6` | Levels from stairs, surface classes, light without 3D, 3D debugging |
+| | `30a0d7c` `1a5e27a` | Rooms described by agents; the owner's five classes come first |
+| | `6e7d739` | The tile table: fires and windows shine, a bush is no tree, light falls down ledges; drawn on four threads |
+| | `5b2b6cf` `4199610` | Living water before the temple and in Crustacia's bay |
+| | `77e7e7a` `b1e46ec` | Things covered by the upper layer kept whole; walls, gates and sunken water; people mirrored |
+| | `e48b909` | All of Nobilia: solid podiums and houses, real depth, painted shadows replaced |
+| | `3bd7243` `51341df` `dda3e47` | Nine rooms more; murky swamp water; the volcano's drifting sky |
+| | `285f2de` | Whole seas, cloud shadows instead of stray lights, glowing act 4 weapons, the pyramid as a pyramid |
 
-The game uses the separation tile by tile: [tiles.md](tiles.md).
+Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 
-**Space (`shape.json`), used by the game room by room:** all of Nobilia: `0x3A` `0x4C` by hand after the owner's drawing; `0x08` `0x0A`
-`0x0B` `0x0C` `0x1C` `0x1D` `0x1E` `0x4D` by the modeller, corrected by hand (podiums, houses, openings). Every other room keeps the general
-rule, whose walls stop at 40 pixels. Then `0x58` `0x70` `0x3E`, `0x5A` `0x01` `0x23`, `0x20` `0x52` `0x44`. Then `0x6C` `0x03` `0x34` and
-the pyramid: `0x56` `0x06` `0x55`. Next batch: `6f 17 79`.
+## Open decision (the owner's)
 
-**Known gaps:** painted shadows are marked in `0x0A` `0x0C` `0x3E` only (`0x04` too, active once its space is described; in `0x70` they are on BG1, which
-the game cannot swap). In flat `2d` a dark frame around the throne in `0x4D` may remain. A dark square above
-the jug in `0x0C`; crown shadows are hard triangles.
-
-## What the rooms taught
-
-- **A drawing two rooms share must be described alike.** The fire pits' basin was 14 pixels high in one room and 48 in another, a wall
-  to the light. `tiles.mts` names such pairs now (`same drawing:`); treetops may differ, their height is not used.
-
-- **Cost:** 12 agents and 1.5 million tokens for six rooms (16 parts of at most 40 x 30 cells). All 116 rooms have 480 parts, so not every
-  room can be looked at this way for the same effort.
-- **Most of it is not needed.** Rooms share tiles. Chosen by how many new cells each room explains, 24 more rooms cover 83 % of all cells of
-  the game and 40 rooms 90 %. In that order (done up to `44`): `04 77 2c 3f 4a 58 70 3e 5a 01 23 20 52 44 6c 03 34 6f 17 79 5d 07 64`.
-- **A drawing of one colour means nothing alone:** the bay's plain water is the black void of `0x2C`. It is water beside water only
-  ([tiles.md](tiles.md)). Compare the table before and after each batch: a line that vanishes or changes is a room that got worse.
-- **A thing on BG2 can go on behind BG1:** the market's baskets behind awnings, the painted monster in `0x77`. The tool keeps the covered
-  dots of such a thing when it is told the clean ground there (`behind` or a fill).
-- **The ground behind a wall is often drawn.** Where a front wall is on BG1, BG2 goes on behind it. A wall described for both layers drags that
-  ground up with it as long streaks; with `"layers": "1"` the ground stays below and is seen over the wall.
-- **A crown can lie on both layers.** Nobilia's trees have their rim on BG1 and their middle on BG2. Two things with the same foot, the BG2
-  one `cut: "all"`: the game puts both on one sheet and fills the ground below from the cells beside it.
-- **A comparison with oneself always passes.** The shot named `game` can hold our own picture when a frame is shown twice. Compare the frame
-  dump of a run with the mod against one with `SOE_MAPS3D=0`.
-- **Where the ground is far below, a tree's foot is too.** In `0x70` (courtyard at -128) a foot read off the visible crown put the tree behind the
-  house it grows in front of: foot = the row where the ground at that depth would be drawn, hidden or not.
-- **A beach is level with its water.** A river told as 4 below its sand drew thin dark lines along every cell. Only a drawn rim makes water sunken.
-- **A shape is asked only inside its box** (`Reach` in `src/soe_maps3d_tiles.c`). `0x06` has 80 x 82 cells and 60 shapes: asked
-  everywhere, each build of the model stopped the game for a second.
-- **Where a plateau hides the ground north of it,** its rim goes on the upper sheet (`lift`) with that ground below, 8 pixels past the seam, or
-  a thin tear shows. In `0x06` a strip of still water shows behind the lowest rim, seen only by someone flying north of it.
-- The judge earns its place: both failures were real and had been called done by the separator.
-- Generous rectangles are safe on BG1 only. On BG2 they take the floor with them and tear holes into the plate.
-- The agents missed a magnifier. It exists now: `zoom` ([pipeline.md](pipeline.md)).
-
-## Open decisions (the owner's)
-
-- May the descriptions (`things.json`) be published? They are traced from the game's maps, so they stay in `out/`. The table of tiles
-  holds hashes and measurements only and is in git.
+May the descriptions (`things.json`, `shape.json`) be published? They are traced from the game's maps, so they stay in `out/` on one machine; if
+that is lost, they are lost. Their tiles are in git as hashes and measurements, their shapes as outlines and heights.
