@@ -152,6 +152,8 @@ static int free_port_read(uint16 reg, uint8 *value) { (void)reg; (void)value; s_
  * Free time stays two lines clear of the field's vblank: it does not start later than that (the frame runs as usual),
  * and ends when kept APU time reaches it. So the NMI never comes inside it: the handler waits for the joypad read,
  * which a held beam never finishes.
+ * It never starts while a line interrupt is armed (rooms 0x1D and 0x52 change their scroll that way): on a held beam the
+ * handler's next line never comes or comes at once, and the game crashed there. Those rooms run in real time.
  * The hardware multiplier and divider run on the clock too: a slice can end between the start and the read, and on a
  * clock set back the framework would hand out an unfinished result (0 right after the start), so a rewind finishes
  * what is running. Without it the tilemap streamer's row x width came out 0 and the canopy kept stale columns.
@@ -177,7 +179,7 @@ static void free_rewind(void) {
     g_snes->aluEpoch = 0; /* any later access counts all its steps as run */
 }
 static void print_free_stats(void) {
-    fprintf(stderr, "[free] %llu slices rewound, %llu kept (APU), %llu starts refused (near vblank)\n",
+    fprintf(stderr, "[free] %llu slices rewound, %llu kept (APU), %llu starts refused (near vblank, line interrupt armed)\n",
             s_free_stats.rewound, s_free_stats.kept, s_free_stats.refused);
 }
 void soe_frame_driver_free_time(bool on) {
@@ -185,7 +187,7 @@ void soe_frame_driver_free_time(bool on) {
     if (s_debug < 0) { const char *e = getenv("SOE_FREE_STATS"); s_debug = e && e[0] == '1'; if (s_debug) atexit(print_free_stats); }
     if (on == s_free) return;
     if (on) {
-        if (g_cpu.master_cycles >= s_free_limit) { s_free_stats.refused++; return; }
+        if (g_cpu.master_cycles >= s_free_limit || g_snes->hIrqEnabled || g_snes->vIrqEnabled) { s_free_stats.refused++; return; }
         static bool s_observing; /* only once free time is used: the reference build never registers them */
         if (!s_observing) s_observing = RtlAddApuPortObserver(free_port_write) & RtlAddApuPortReadObserver(free_port_read);
         free_mark(); s_free = true; s_free_slices = 0; snes_beam_hold(1);

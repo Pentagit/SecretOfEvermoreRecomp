@@ -26,6 +26,7 @@ One section per release, newest first; the release page shows it. `VERSION` name
   Other rooms still get guessed walls.
 - 3D maps, living water: a swamp stays murky and green, and its leaves float on the water.
 - 3D maps: the volcano's peaks no longer vanish; clouds and mist drift around them as in the game.
+- Widescreen, *Whole room alive*: the arena in Nobilia and the volcano's top no longer crash.
 - 3D maps: see-through floors and shades (the palace, the arena) look as in the game.
 - God mode: press Start in the field to take off in the Windwalker from anywhere. Hold B over a fire pit to land.
 - Not measured yet: the small pack's speed on slow machines, above all with widescreen and 3D maps.
