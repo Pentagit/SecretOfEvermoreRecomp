@@ -18,6 +18,7 @@ Per room:
    stairs; write each level's height down once and use it everywhere.
 3. **Write** `shape.json`, large to small: the ground, higher floors, walls and cliffs, stairs, openings, roofs, `void` last. Rough is
    right: 5 to 30 shapes for most rooms, outlines within 4 pixels, no detail under 8. Edges that meet share their coordinates.
+   Ask of every upright thing: can someone stand behind it? Then `lift`. Has it a depth (podium, house, gatehouse)? Then `deep` with `lid` or `ridge`.
 4. **Build and Read** the model pictures: the numbers on the height map, the two side views, `player.png`. In the side views walls stand
    upright, floors are level, stairs lead from floor to floor, nothing floats, folds or sinks. The picture from above always looks
    right and proves nothing.

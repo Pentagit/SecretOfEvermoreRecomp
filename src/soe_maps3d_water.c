@@ -79,6 +79,14 @@ static void FindBed(const M3dWorld *w)
         }
 }
 
+/* BG1 draws something in this cell. Its graphic moves, or the water's under it does. */
+static int Drawn(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, int cell)
+{
+    int n = 0;
+    for (int k = 0; k < 64; k++) n += M3dWorldDot(vram, tiles1, w->bg1[cell], k % 8 * 2, k / 8 * 2) != 0;
+    return n >= 4;
+}
+
 void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
 {
     const int cells = w->cells_w * w->cells_h;
@@ -118,8 +126,8 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     s.falls = 0;
     for (int c = 0; c < cells && s.falls < kMaxFalls; c++) {
         const int below = c + w->cells_w;
-        const int falls = !w->apart && IsWater(w->tile2[c]) && w->bg1[c] && w->moving[c] && !IsWater(w->tile1[c]);
-        const int more = below < cells && IsWater(w->tile2[below]) && w->bg1[below] && w->moving[below] && !IsWater(w->tile1[below]);
+        const int falls = !w->apart && IsWater(w->tile2[c]) && w->moving[c] && Drawn(w, vram, tiles1, c) && !IsWater(w->tile1[c]);
+        const int more = below < cells && IsWater(w->tile2[below]) && w->moving[below] && Drawn(w, vram, tiles1, below) && !IsWater(w->tile1[below]);
         if (falls && !more) s.fall[s.falls].x = c % w->cells_w * 16, s.fall[s.falls++].y = c / w->cells_w * 16;
     }
     FindBed(w);
@@ -228,7 +236,7 @@ static void Breeze(int band, int bands, void *unused)
             const float turn_c = cosf(kWave[k].x), turn_s = sinf(kWave[k].x);
             float now_s = kWave[k].high * sinf(a), now_c = kWave[k].high * cosf(a);
             for (int x = s.x0; x < s.x1; x++) {
-                z[x] += now_s;
+                z[x] += s.sunk[y * s.w + x] ? 0.3f * now_s : now_s;      /* below its rim it lies out of the wind */
                 const float next = now_s * turn_c + now_c * turn_s;
                 now_c = now_c * turn_c - now_s * turn_s, now_s = next;
             }

@@ -1,19 +1,42 @@
 // The described space of every room (shape.json: floors, walls, ramps) for the running game: src/soe_maps3d_shapes.inc.
-//   node tools/renderer/rooms/shapes.mts
+//   node tools/renderer/rooms/shapes.mts --from <everscript>
+// With it every upright thing of these rooms (things.json) with its own foot: the table of tiles knows only the usual one.
 // Outlines and heights only, as the game's table of tiles: no name, no text, no picture.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { Point, Shape, ShapeFile } from './shape.mts';
+import { openDecoder } from '../decoder.mts';
+import { loadRoom } from './room.mts';
+import { buildModel } from './shape.mts';
+import type { Room } from './room.mts';
+import type { Model, Point, Rect, Shape, ShapeFile, ThingsFile } from './shape.mts';
 
 const ROOT = resolve(import.meta.dirname, '../../..'), OUT = join(ROOT, 'out/renderer/rooms'), TARGET = join(ROOT, 'src/soe_maps3d_shapes.inc');
 const KIND: Record<Shape['kind'], string> = { floor: 'kFloorAt', liquid: 'kPoolAt', wall: 'kWallOn', ramp: 'kRampAlong', bank: 'kBankUp', dome: 'kDomeOver', cone: 'kConeOver', void: 'kEmpty' };
 const points: number[] = [], lines: string[] = [];
-let rooms = 0;
+const decoder = openDecoder();
+let rooms = 0, unmatched = 0;
+const clean: string[] = [];
+const corners = ([x, y, w, h]: Rect): Point[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 
 function put(p: Point[]): [number, number] {
     const first = points.length / 2;
     for (const [x, y] of p) points.push(Math.round(x), Math.round(y));
     return [first, p.length];
+}
+/** Cells of BG2 that hold only floor and a painted shadow, each with a cell of the room that shows the same floor without it. */
+function shades(r: Room, m: Model): void {
+    const cell = (i: number): number => (i / r.w >> 4) * r.cw + (i % r.w >> 4), dark = new Set<number>(), other = new Set<number>(), of = new Map<string, number[]>();
+    for (const p of m.placed) if (p.thing.layers !== '1') for (const i of [...p.mask, ...p.hidden]) if (p.thing.shade) dark.add(cell(i)); else if (!r.front[i] || p.hidden.length) other.add(cell(i));
+    const look = (d: Uint8Array, c: number): string => {
+        const rows: string[] = [], at = ((c / r.cw | 0) * r.w + c % r.cw) * 16;
+        for (let y = 0; y < 16; y++) rows.push(Buffer.from(d.subarray((at + y * r.w) * 4, (at + y * r.w + 16) * 4)).toString('latin1'));
+        return rows.join('');
+    };
+    if (dark.size) for (let c = 0; c < r.cw * r.ch; c++) { const k = look(r.bg2.data, c); of.set(k, [...(of.get(k) ?? []), c]); }
+    for (const c of [...dark].filter(q => !other.has(q)).sort((a, b) => a - b)) {
+        const twin = of.get(look(m.plate, c))?.find(q => q !== c);
+        if (twin === undefined) unmatched++; else clean.push(`{ 0x${r.id.toString(16).toUpperCase()}, ${c}, ${twin} },`);
+    }
 }
 const number = (n: number): string => String(Math.round(n * 10) / 10);
 
@@ -21,14 +44,23 @@ for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'shape.jso
     const file = JSON.parse(readFileSync(join(OUT, id, 'shape.json'), 'utf8')) as ShapeFile;
     rooms++;
     for (const s of file.shapes) {
-        const area: Point[] = s.poly ?? (s.at ? [[s.at[0], s.at[1]], [s.at[0] + s.at[2], s.at[1]], [s.at[0] + s.at[2], s.at[1] + s.at[3]], [s.at[0], s.at[1] + s.at[3]]] : []);
+        const area: Point[] = s.poly ?? (s.at ? corners(s.at) : []);
         const line = [...(s.foot ?? [])].sort((a, b) => a[0] - b[0]);
         const v = s.kind === 'floor' || s.kind === 'liquid' || s.kind === 'void' ? [s.h ?? 0]
-            : s.kind === 'wall' ? [s.base ?? 0, s.height ?? 0]
+            : s.kind === 'wall' ? [s.base ?? 0, s.height ?? 0, s.deep ?? 0, s.ridge ?? (s.base ?? 0) + (s.height ?? 0), s.lid ? 1 : 0]
             : s.kind === 'ramp' ? [...s.a!, ...s.b!]
             : s.kind === 'bank' ? [s.height ?? 0] : [...s.peak!, s.base ?? 0, s.top!];
         const [a, an] = put(area), [l, ln] = put(line);
-        lines.push(`{ 0x${id.toUpperCase()}, ${KIND[s.kind]}, ${s.layers === '1' ? 1 : s.layers === '2' ? 2 : 3}, ${a}, ${an}, ${l}, ${ln}, { ${v.map(number).join(', ')} } },`);
+        lines.push(`{ 0x${id.toUpperCase()}, ${KIND[s.kind]}, ${(s.layers === '1' ? 1 : s.layers === '2' ? 2 : 3) + (s.lift ? 8 : 0) + (s.stand ? 32 : 0)}, ${a}, ${an}, ${l}, ${ln}, { ${v.map(number).join(', ')} } },`);
+    }
+    if (!existsSync(join(OUT, id, 'things.json'))) continue;
+    const r = loadRoom(decoder, parseInt(id, 16)), m = buildModel(r, JSON.parse(readFileSync(join(OUT, id, 'things.json'), 'utf8')) as ThingsFile, file);
+    shades(r, m);
+    for (const p of m.placed) {
+        const t = p.thing;
+        if (!p.mask.length || !['card', 'box', 'round'].includes(t.form ?? '')) continue;
+        const [a, an] = put((t.poly ?? corners(t.at!)).map(([x, y]) => [x + p.dx, y + p.dy])), top = p.mask.reduce((low, i) => Math.min(low, i / r.w | 0), r.h);
+        lines.push(`{ 0x${id.toUpperCase()}, kThingOn, ${(t.layers === '1' ? 1 : t.layers === '2' ? 2 : 3) + (t.class === 'canopy' ? 4 : t.class === 'sprite' ? 16 : 0)}, ${a}, ${an}, 0, 0, { ${[p.base, p.foot, Math.max(1, p.foot - top - (t.form === 'box' ? t.deep ?? 0 : 0))].map(number).join(', ')} } },`);
     }
 }
 const rows: string[] = [];
@@ -41,5 +73,9 @@ ${rows.join('\n') || '0,'}
 static const Described kDescribed[] = {
 ${lines.join('\n') || '{ 0 },'}
 };
+/* room, a cell of BG2 with a painted shadow, a cell with the same floor and none */
+static const struct { uint8_t room; uint16_t cell, clean; } kClean[] = {
+${clean.join('\n') || '{ 0 },'}
+};
 `);
-console.log(`${TARGET}: ${lines.length} shapes, ${points.length / 2} points, ${rooms} rooms`);
+console.log(`${TARGET}: ${lines.length} shapes, ${points.length / 2} points, ${rooms} rooms; ${clean.length} cells of painted shadow, ${unmatched} without a clean twin`);

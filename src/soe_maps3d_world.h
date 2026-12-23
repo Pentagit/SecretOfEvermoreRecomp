@@ -36,6 +36,12 @@ struct M3dWorld;
 /* The space somebody described for this room (docs/3d/shape-language.md): per node the height of BG2 and of BG1, NAN where nobody
  * said; and the level of the floors one stands on. 0: the room is not described. */
 int M3dShapeRoom(struct M3dWorld *w, int room);
+/* A wall that is the front of a block (a podium, a house): its ends, the picture row and the height of its foot, how high and how
+ * deep it is, how high at the back, and whether its top is unpainted. The next one after *next (start at 0), or 0. */
+typedef struct M3dBlock { int x0, x1, foot; float base, height, deep, ridge; int lid; } M3dBlock;
+void M3dShapeStands(struct M3dWorld *w, int room);        /* the roofs a scene puts someone on, where nobody can walk */
+int M3dShapeAlive(int room, float x, float y);      /* an animal or a person is painted at this map pixel */
+int M3dShapeBlock(int room, int *next, M3dBlock *b);
 
 enum { kM3dArt, kM3dGrid, kM3dShape };
 
@@ -54,7 +60,9 @@ typedef struct M3dWorld {
     float tallest;               /* the highest top */
     float *low, *high;           /* per node: height of BG2 and of BG1 */
     float *said[2];              /* per node: what somebody said these are; NAN: nobody did */
-    uint8_t *meant;              /* per node: that entry speaks of BG1 alone, so it knows better than the tile */
+    uint8_t *meant;              /* per node, 1 for BG1 and 2 for BG2: that entry knows better than the tile; 4: BG2 is drawn with BG1;
+                                  * 8: only for that is there a cover here; 16: a shadow is painted here */
+    int *beside;                 /* per node with 4 or 16: how many nodes away the same ground lies bare */
     int described;               /* somebody did in this room */
     float *top;                  /* per 4x4 of the ground (x, z): how high something stands there; what stops a ray */
     float *top_down;             /* the same without the ledges: what stops light that falls southward from a higher place */
@@ -67,10 +75,12 @@ typedef struct M3dWorld {
     M3dEmitter emitter[kM3dMaxEmitters];
     int emitters;
     int view;                    /* kM3dArt, or what each surface is taken for: as lines over the art, or filled */
+    int flat;                    /* seen from straight above, as the game draws it: nothing unpainted may show */
+    int shadows;                 /* the light throws its own: painted ones are left out */
     int water, had_water;        /* known water moves and mirrors (soe_maps3d_water.c); as it was when measured */
     int x, y, view_w, view_h;    /* the piece of the room the model covers now */
     unsigned measured, built;    /* counts the measurings; the one the model was built from, and for which place */
-    int built_x, built_y;
+    int built_x, built_y, built_flat;
 } M3dWorld;
 
 /* Reads the room; 0 when WRAM holds none. Shapes are measured again when the grid or the set of moving graphics changed. */

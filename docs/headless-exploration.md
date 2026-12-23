@@ -72,6 +72,12 @@ wait 250                # fade, load, fade in
 Standing on the box after a teleport does nothing. `room-nav.js` picks the side facing into the
 room: vertical entry for wide boxes, horizontal for tall ones.
 
+**Any room, without walking there.** Start the script of a door that leads to it, as god mode starts the flight. Two dumps of work: in a
+`dump` of the save state find a free script slot (79 bytes each from `$28FC`, 20 of them, the word at `+3` is 0) and the end of the run
+list (word at `$0086`). Then `poke` the slot with the script's address, low byte first, `02 00` and zeros, the slot's address into the list
+at `$2F28` + end (and `00 00` after it), and end + 2 into `$0086`. Wait 700 frames, `savestate 1`. The address is that of the door's
+step-on script (`soe://rom/assets/maps/<room>/scripts/`), so its fade and its music come along. Closed gates and the story do not matter.
+
 **Camera.** The camera follows only after a few walked frames: after a long teleport, walk
 (`press down 12`, `wait 60`) before looking at the picture, or the Boy is off screen.
 

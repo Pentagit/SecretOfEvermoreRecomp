@@ -31,6 +31,7 @@ tile, the Boy is about 32 tall. Rectangles are `[x, y, width, height]`. Why heig
 | `base` | height of the ground under its foot. Default: the plate's height there, so leave it out for what stands on a floor. Needed for what stands on something: a jar on a 16 high table has 16 |
 | `repeat` | `true`: everywhere the same tiles occur in this room. `[[dx,dy],...]`: at these offsets. A mirrored copy is another thing |
 | `glow` | gives light: flame, lamp, display |
+| `shade: true` | a painted shadow (class `ground`): where real light is on, the game draws the same floor without it, if the room has that floor tile clean somewhere |
 | `sure` | 0 to 1, only when below 0.7 |
 
 | Form | Shape | For |
@@ -68,6 +69,16 @@ a clean patch of that size is repeated over `to`. Holes without a fill get the n
 | `dome`, `cone` | `peak` `[x, y]`, `top`, `base` | highest at the peak, `base` at the outline: straw roofs, tents, hills |
 | `void` | – | nothing there: the black around a room |
 
+More fields, for the game (the model pictures of the tools ignore them):
+
+| Field | On | Meaning |
+|---|---|---|
+| `lift: true` | wall, floor or ramp painted on BG2 | it goes onto the upper sheet, and the floor goes on behind and under it. For every roof, house front, rim and southern wall someone can walk behind |
+| `deep` | wall | the wall is the front of a block this deep: the game adds its sides from the front's own dots |
+| `ridge` | wall with `deep` | the block's height in the middle of its depth, for a house under a roof |
+| `lid: true` | wall with `deep` | the block has a level top |
+| `stand: true` | floor | a scene puts someone up here where nobody can walk (the arena's gatehouses) |
+
 `layers` `"1"` or `"2"` limits a shape to what that layer draws. `"1"` also beats what a tile's own entry says (a gate's repeated bars).
 
 `things` in this file replace things of the same `id`, or add some: for a height the modeller knows better.
@@ -90,4 +101,12 @@ a clean patch of that size is repeated over `to`. Holes without a fill get the n
 - **An opening** (door, gate, arch) shows what lies behind: `floor` at the floor's height inside the wall, laid after the wall.
 - **Water** usually lies below its rim: a `liquid` at minus the rows of the rim's face, and a `wall` for the face (`base` the water, `height` its rows).
   In the game such water has no ripples from people on the rim and mirrors them deeper down.
+- **A podium, a pillar's base, a gatehouse** is a block: a `wall` over its front rows with `deep` = the rows of its top and `lid`, and a `floor` on
+  layers `"1"` over the top at that height. The statue is a thing with `foot` where it meets the top and `base` = the podium's height.
+- **A house one can walk behind:** its front a `wall` with `lift`, `deep` and `ridge`, its roof a `ramp` with `lift`. Without it whoever stands behind the
+  house was drawn on its roof.
+- **The southern wall of a room** has `lift` too: the floor then ends behind it and not on top of it.
+- **An opening in a side wall** needs its two cheeks: a narrow `ramp` or `wall` on each side, and the passage's `floor` between them, or the wall bulges into it.
+- **A round pit or well** is a cylinder: a `wall` whose `foot` follows the lower half of the ellipse, a level ring as its top, and a second
+  curved `wall` for the inside. Take both curves from one ellipse; points read off one by one give bulges.
 - **A bridge** on BG1 over it: a `floor` on layers `"1"` at the height one walks on, laid after the water.

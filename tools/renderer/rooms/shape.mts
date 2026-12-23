@@ -22,10 +22,14 @@ export interface Thing extends Area {
     foot?: number; base?: number; deep?: number; up?: number;
     repeat?: true | Point[];     /** the same thing elsewhere: found by its tiles, or by offsets */
     glow?: boolean; sure?: number;
+    shade?: boolean;             /** a painted shadow: left out in the game where the light throws its own */
 }
 export interface Shape extends Area {
     id: string; what?: string; kind: 'floor' | 'liquid' | 'wall' | 'ramp' | 'bank' | 'dome' | 'cone' | 'void';
     h?: number; foot?: Point[]; base?: number; height?: number; top?: number; peak?: Point; a?: [number, number, number]; b?: [number, number, number];
+    stand?: boolean;             /** a top someone stands on in a scene, where nobody can walk */
+    lift?: boolean;              /** a wall, roof or rim painted on BG2: the game lets the ground go on behind and under it */
+    deep?: number; ridge?: number; lid?: boolean;   /** a wall that is the front of a block: how deep, how high at its back, whether its top is unpainted */
     layers?: '1' | '2';          /** only what this layer draws lies so: a passage on BG2 behind a wall on BG1. The tool's model has one height per dot: BG1's */
 }
 export interface ThingsFile { room: string; things: Thing[]; fills?: Fill[]; notes?: string[] }

@@ -24,10 +24,12 @@ const M3dTile *M3dTileOf(uint32_t graphic)
 
 /* ---- the space of a room ---------------------------------------------------------------------- */
 
-enum { kFloorAt, kPoolAt, kWallOn, kRampAlong, kBankUp, kDomeOver, kConeOver, kEmpty };
+enum { kFloorAt, kPoolAt, kWallOn, kRampAlong, kBankUp, kDomeOver, kConeOver, kEmpty, kThingOn };
 
 /* One entry of a shape.json. `v`: floor, pool: height; wall: base, height; ramp: x, y, height of both ends; bank: height;
- * dome and cone: x and y of the peak, base, top. */
+ * dome and cone: x and y of the peak, base, top; an upright thing: base, the row of its foot, how high it is.
+ * `layers`: 1 BG1, 2 BG2, 4 a tree's crown, 8 painted on BG2 but no ground, 16 an animal or a person, 32 a roof someone stands on. A wall's further numbers: how deep the block behind it
+ * is, how high at its back, 1 for a top nobody painted. */
 typedef struct Described { uint8_t room, kind, layers; uint16_t area, areas, foot, feet; float v[6]; } Described;
 #include "soe_maps3d_shapes.inc"
 
@@ -63,6 +65,7 @@ static float HeightAt(const Described *d, float x, float y)
     if (d->areas && !Inside(d, x, y)) return NAN;
     const float *v = d->v;
     if (d->kind == kFloorAt || d->kind == kPoolAt || d->kind == kEmpty) return v[0];
+    if (d->kind == kThingOn) return v[0] + M3dClamp(v[1] - y, 0, v[2]);
     if (d->kind == kRampAlong) {
         const float dx = v[3] - v[0], dy = v[4] - v[1], t = ((x - v[0]) * dx + (y - v[1]) * dy) / (dx * dx + dy * dy);
         return v[2] + (v[5] - v[2]) * M3dClamp(t, 0, 1);
@@ -80,6 +83,22 @@ static float HeightAt(const Described *d, float x, float y)
     return NAN;
 }
 
+/* The ground under what is painted on BG2 and is none: the nearest floor beside it a whole number of cells away. */
+static void Beneath(M3dWorld *w)
+{
+    const int gw = w->nodes_w, gh = w->nodes_h;
+    for (int i = 0; i < gw * gh; i++) {
+        if (!(w->meant[i] & 4)) continue;
+        for (int loose = 0; loose < 2 && !w->beside[i]; loose++)
+            for (int d = 4; d <= 48 && !w->beside[i]; d += 4)
+                for (int k = 0; k < 4 && !w->beside[i]; k++) {
+                    static const int kX[4] = { 1, -1, 0, 0 }, kY[4] = { 0, 0, -1, 1 };
+                    const int x = i % gw + kX[k] * d, y = i / gw + kY[k] * d, j = y * gw + x;
+                    if (x >= 0 && y >= 0 && x < gw && y < gh && !(w->meant[j] & 4) && (loose || (w->walk[j] && !w->cover[j]))) w->beside[i] = j - i;
+                }
+    }
+}
+
 int M3dShapeRoom(M3dWorld *w, int room)
 {
     const int n = w->nodes_w * w->nodes_h;
@@ -87,15 +106,72 @@ int M3dShapeRoom(M3dWorld *w, int room)
     for (size_t k = 0; k < sizeof kDescribed / sizeof *kDescribed; k++) {
         const Described *d = &kDescribed[k];
         if (d->room != room || d->kind == kBankUp) continue;      /* a bank is what the general rule makes anyway */
-        if (!any) for (int i = 0; i < n; i++) w->said[0][i] = w->said[1][i] = NAN, w->meant[i] = 0;
+        if (!any) for (int i = 0; i < n; i++) w->said[0][i] = w->said[1][i] = NAN, w->meant[i] = 0, w->beside[i] = 0;
         any = 1;
         for (int i = 0; i < n; i++) {
             const float h = HeightAt(d, (float)(i % w->nodes_w * kM3dNode + kM3dNode / 2), (float)(i / w->nodes_w * kM3dNode + kM3dNode / 2));
             if (isnan(h)) continue;
+            if (d->kind == kThingOn) {
+                /* Its outline is generous: only what no tile calls ground belongs to it. A crown (4) is one piece, on its
+                 * own tree's foot, also where its tiles would hang at the usual height. */
+                const int cell = (i / w->nodes_w >> 2) * w->cells_w + (i % w->nodes_w >> 2);
+                const M3dTile *one = w->tile1[cell], *two = w->tile2[cell];
+                if (d->layers & 1 && w->cover[i] && (!one || one->stands == kStands || (d->layers & 4 && one->stands == kHangs))) w->said[1][i] = h, w->meant[i] |= 1;
+                if ((d->layers & 7) == 6) {                 /* leaves on BG2: up to the rest of the crown, open ground below */
+                    if (isnan(w->said[0][i])) w->said[0][i] = w->level[i];
+                    w->said[1][i] = h, w->meant[i] |= 7 | (w->cover[i] ? 0 : 8), w->cover[i] = 1;
+                } else if (d->layers & 2 && !w->cover[i] && two && two->stands == kStands) w->said[0][i] = h, w->meant[i] |= 2;
+                continue;
+            }
+            if (d->layers & 8) {                      /* the ground goes on under it: what it was said to be before */
+                if (!w->cover[i]) w->meant[i] |= 4 | 8, w->cover[i] = 1;
+                w->said[1][i] = h, w->meant[i] |= 1;
+                continue;
+            }
+            if (d->layers & 2 && w->meant[i] & 8) w->meant[i] &= 2, w->cover[i] = 0;
+            /* Who walks behind a thing on BG1 stands on BG2's floor; on a bridge over sunken water, on the bridge. */
             if (d->layers & 2) w->said[0][i] = h;
-            if (d->layers & 1) w->said[1][i] = h, w->meant[i] = d->layers == 1;
-            if (w->walk[i] && (d->kind == kFloorAt || d->kind == kRampAlong)) w->level[i] = h;
+            if (d->layers & 1) w->said[1][i] = h, w->meant[i] = (uint8_t)((w->meant[i] & 2) | ((d->layers & 31) == 1));
+            if (w->walk[i] && (d->layers & 2 || w->said[0][i] < -1) && (d->kind == kFloorAt || d->kind == kRampAlong)) w->level[i] = h;
+        }
+    }
+    if (any) Beneath(w);
+    for (size_t k = 0; any && k < sizeof kClean / sizeof *kClean; k++) {
+        const int c = kClean[k].cell, to = kClean[k].clean, x = c % w->cells_w * 4, y = c / w->cells_w * 4;
+        if (kClean[k].room != room || c >= w->cells_w * w->cells_h || to >= w->cells_w * w->cells_h) continue;
+        for (int i = 0; i < 16; i++) {
+            const int node = (y + (i >> 2)) * w->nodes_w + x + (i & 3);
+            if (!(w->meant[node] & 4)) w->meant[node] |= 16, w->beside[node] = (to / w->cells_w * 4 - y) * w->nodes_w + to % w->cells_w * 4 - x;
         }
     }
     return any;
+}
+
+void M3dShapeStands(M3dWorld *w, int room)
+{
+    for (size_t k = 0; k < sizeof kDescribed / sizeof *kDescribed; k++)
+        for (int i = 0; kDescribed[k].room == room && kDescribed[k].layers & 32 && i < w->nodes_w * w->nodes_h; i++) {
+            const float h = HeightAt(&kDescribed[k], (float)(i % w->nodes_w * kM3dNode + kM3dNode / 2), (float)(i / w->nodes_w * kM3dNode + kM3dNode / 2));
+            if (!isnan(h)) w->level[i] = h;
+        }
+}
+
+int M3dShapeAlive(int room, float x, float y)
+{
+    for (size_t k = 0; k < sizeof kDescribed / sizeof *kDescribed; k++)
+        if (kDescribed[k].room == room && kDescribed[k].kind == kThingOn && kDescribed[k].layers & 16 && Inside(&kDescribed[k], x, y)) return 1;
+    return 0;
+}
+
+int M3dShapeBlock(int room, int *next, M3dBlock *b)
+{
+    for (size_t k = (size_t)*next; k < sizeof kDescribed / sizeof *kDescribed; k++) {
+        const Described *d = &kDescribed[k];
+        if (d->room != room || d->kind != kWallOn || d->v[2] <= 0 || d->feet < 2) continue;
+        const int16_t *p = kPoints + d->foot * 2, *q = p + (d->feet - 1) * 2;
+        *b = (M3dBlock){ p[0], q[0], p[1], d->v[0], d->v[1], d->v[2], d->v[3], d->v[4] > 0 };
+        *next = (int)k + 1;
+        return 1;
+    }
+    return 0;
 }

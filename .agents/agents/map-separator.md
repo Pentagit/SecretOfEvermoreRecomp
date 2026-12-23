@@ -23,6 +23,7 @@ Per room:
 5. **Write** `things.json`. The list of pieces gives rectangles and repeats: copy, do not measure again. One entry per drawing with `repeat`,
    `behind` instead of single fills. No entry for the skin of the ground (sprouts, flowers in undergrowth) or anything below 40 dots,
    except sprites: every one of them counts, a chicken too.
+   A painted shadow (a tree's, a wall's, a stall's on the floor) is a `ground` entry with `shade: true`, over all of its cells.
 6. **Build and Read** `classes-<part>.png` (same command, `build`; all your rooms in one call). Repair until:
    - *ground* looks like a place where nothing ever stood: no stains, halves, outlines, wrong floor;
    - *canopy and fixtures*, *decoration*, *sprites* each hold whole things, without ground or a neighbour's part;

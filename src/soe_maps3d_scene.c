@@ -197,6 +197,21 @@ uint16_t M3dAdd(uint16_t a, uint16_t b, int half)
     return out;
 }
 
+/* What the screen shows of a dot of BG `layer` (1, 2) with `under` of a sub screen layer (its bit) behind it: added, halved
+ * or taken away, as the room's colour math says. */
+uint16_t M3dThrough(const M3dColours *c, int layer, uint16_t top, uint16_t under, int bit)
+{
+    if (!(c->cgadsub & layer) || !(c->sub & bit)) return top;
+    if (!(c->cgadsub & 0x80)) return M3dAdd(top, under, c->cgadsub & 0x40);
+    uint16_t out = 0;
+    for (int shift = 0; shift < 15; shift += 5) {
+        int v = (top >> shift & 31) - (under >> shift & 31);
+        if (v < 0) v = 0;
+        out |= (uint16_t)((c->cgadsub & 0x40 ? v >> 1 : v) << shift);
+    }
+    return out;
+}
+
 int M3dGlows(const M3dColours *c, int layer) { return (c->cgadsub & 0x82) == 0x02 && (c->sub & layer); }
 
 void M3dPaint(const M3dScene *s, const M3dColours *c, uint32_t *pictures)

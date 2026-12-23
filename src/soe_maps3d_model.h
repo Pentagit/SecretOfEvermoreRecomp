@@ -74,6 +74,7 @@ int M3dOpen(const M3dScene *s, int x, int y);       /* the Boy can stand here */
 typedef struct M3dColours { uint16_t cgram[128]; const uint8_t *brightness; uint8_t cgadsub, sub; } M3dColours;
 /* The colour math the rooms use: a layer of the sub screen (bit) is added onto BG2 where BG2 covers it. */
 int M3dGlows(const M3dColours *c, int layer);
+uint16_t M3dThrough(const M3dColours *c, int layer, uint16_t top, uint16_t under, int bit);
 uint16_t M3dAdd(uint16_t a, uint16_t b, int half);
 void M3dPaint(const M3dScene *s, const M3dColours *c, uint32_t *pictures);
 void M3dFreeScene(M3dScene *s);

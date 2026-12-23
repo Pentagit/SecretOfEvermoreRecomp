@@ -403,6 +403,7 @@ static int UpdateModel(void)
     }
     /* The camera sees further than the game's screen where the ground tilts away. */
     const int extra = (s_frame_w - 256) / 2, side = 80 + extra / 4;
+    s_world.flat = Distance() <= 0, s_world.shadows = light && Light() != kLightOff;
     if (!M3dWorldModel(&s_world, &s_world_model, s_now.vram, s_now.tiles1, s_now.tiles2, &s_now.colours,
                        s_now.scroll_x - extra - side, s_now.scroll_y - 112, s_now.scroll_x + 256 + extra + side, s_now.scroll_y + kLines + 72)) return 0;
     s_shown = &s_world_model;
@@ -772,7 +773,9 @@ static uint32_t SpriteColour(int sx, int sy)
     const int ox = x + s_now.shift_x, oy = y + s_now.shift_y, in = ox >= 0 && oy >= 0 && ox < s_room.w && oy < s_room.h;
     const uint16_t word1 = in ? s_room.bg1[(oy >> 4) * s_room.cells_w + (ox >> 4)] : 0, word2 = s_room.bg2[cell];
     const int one = in ? M3dWorldDot(s_now.vram, s_now.tiles1, word1, ox, oy) : 0, two = M3dWorldDot(s_now.vram, s_now.tiles2, word2, x, y);
-    if (one && (word1 & 0x2000)) return 0;
+    if (one && (word1 & 0x2000))      /* a polished floor over them: their reflection */
+        return (s_now.colours.cgadsub & 1) && (s_now.colours.sub & 0x10) && !(two && (word2 & 0x2000))
+            ? Colour(M3dThrough(&s_now.colours, 1, s_now.cgram[one], own, 0x10)) : 0;
     const int over_bg1 = priority == 2 || !one;
     if (two && (word2 & 0x2000))
         return over_bg1 && M3dGlows(&s_now.colours, 0x10)
@@ -780,14 +783,31 @@ static uint32_t SpriteColour(int sx, int sy)
     return priority == 2 || (!one && !two) ? Colour(own) : 0;
 }
 
+/* The same with the room's true depth: what stands nearer hides a dot, by more than `slack` (a wall that leans over the feet of
+ * someone beside it does not). */
+static void FillBehind(int x0, int y0, int x1, int y1, uint32_t c, float depth, float slack, int id, int w, int h)
+{
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    for (int y = y0; y < y1 && y < h; y++) for (int x = x0; x < x1 && x < w; x++) {
+        const size_t o = (size_t)y * (size_t)w + (size_t)x;
+        if (s_depth[o] < depth - (s_id[o] ? 0 : slack)) continue;
+        s_window[o] = c, s_depth[o] = depth, s_id[o] = (uint8_t)id;
+    }
+}
+
 static void DrawSprites(const M3dCamera *camera, int w, int h)
 {
-    const int n = s_drawn_scale, extra = (s_drawn_w - 256) / 2;
+    const int n = s_drawn_scale, extra = (s_drawn_w - 256) / 2, deep = camera->distance > 0 && s_shown == &s_world_model && s_world.described;
     for (int sy = 0; sy < kLines; sy++)
         for (int sx = 0; sx < 256; sx++) {
-            const uint32_t colour = s_sprites.dot[sy][sx] ? SpriteColour(sx, sy) : 0;
-            if (!colour) continue;
             const int owner = s_sprites.owner[sy][sx] - 1;
+            uint32_t colour = s_sprites.dot[sy][sx] ? SpriteColour(sx, sy) : 0;
+            /* The game's layers hide someone where the picture is flat. In a room whose space is known, things stand elsewhere in the
+             * picture: there the depth decides, and the layers only how strictly. */
+            const int behind = !colour && s_sprites.dot[sy][sx] && owner >= 0 && deep;
+            if (behind) colour = Colour(s_now.cgram[s_sprites.dot[sy][sx]]);
+            if (!colour) continue;
             if (owner < 0) {
                 Fill((sx + extra) * n, sy * n, (sx + extra + 1) * n, (sy + 1) * n, colour, 1, kM3dUnlit, w, h);
                 continue;
@@ -800,7 +820,9 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
             /* The right edge at the top edge's depth, so it is the next dot's left edge: else holes, a black grid. */
             M3dProject(camera, x + 1, z0 - row, z0, &x1, &unused, &d);
             M3dProject(camera, x, z1 - row - 1, z1, &unused, &y1, &d);
-            Fill(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, s_sprites.shines[sy][sx] || (owner < 2 && s_glows[s_sprites.dot[sy][sx]]) ? kM3dGlowing : owner + 1, w, h);
+            const int id = s_sprites.shines[sy][sx] || (owner < 2 && s_glows[s_sprites.dot[sy][sx]]) ? kM3dGlowing : owner + 1;
+            if (deep) FillBehind(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, behind ? 4 : 56, id, w, h);
+            else Fill(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, id, w, h);
         }
 }
 

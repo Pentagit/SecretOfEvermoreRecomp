@@ -24,6 +24,14 @@ place and holds no picture: a graphic is only a hash of its dots (`M3dGraphicHas
 - The floor goes on under a thing, although the thing blocks the way. Without that a pit in front of a hut melted into the hut's wall,
   and all of it stood 40 px high.
 - The ground is never higher than the thing that stands on it, or it would hide it.
+- In a described room a thing stands on its own foot, not on the usual one of its tile. A crown is one piece, BG2's leaves included.
+- **In a described room depth decides who hides whom**, not the game's layers: things stand elsewhere in the picture there. Flat (`2d`) keeps
+  the game's rule.
+- **Two sheets, torn where they must be.** The upper sheet is not stretched over a jump of more than 24 px; it hung between a wall's top
+  and the floor like cloth.
+- **Painted shadows** (`shade`) give way to the real ones while light is on. Of 526 such cells 11 have no clean twin in their room and stay.
+- A see-through layer (palace floor, the arena's shade) is mixed as the game mixes it: added, halved or taken away.
+- What is described as an animal is no fire, however red it is and however it moves (the market's hens glowed).
 - A fire's light starts above its own rim and passes over it.
 
 ## Making it
@@ -35,4 +43,4 @@ general rule decides. **The table is made from the descriptions of one machine: 
 A drawing of one colour is water in one room and the void in another. If any description calls it water, the table says `kWaterBeside`:
 the game takes it for water where it touches known water, and knows nothing about it elsewhere.
 
-2026-12-23: 1096 graphics from 13 rooms, 86 left out.
+2026-12-23: 1543 graphics from 19 rooms, 104 left out.

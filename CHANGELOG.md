@@ -18,8 +18,10 @@ One section per release, newest first; the release page shows it. `VERSION` name
 - 3D maps, living water: the pools before the temple in Nobilia and the bay at Crustacia's fire pit have waves. They bend the bed and the mirror image, and torches, spells and glowing
   characters glitter on them. Whoever stands behind the water or on a bridge is mirrored in it, and only who really stands in water makes
   ripples. Option *Living water*; more places follow.
-- 3D maps, Nobilia: the fire pit's court and the way to the palace have real walls now, as high as they are drawn, with buttresses, a
-  straight gate one looks through, and water below its rim. Other rooms still get guessed walls.
+- 3D maps, Nobilia: the fire pit's court, the square, the market, the inn and the way to the palace with its grounds have real walls now, as high as they are drawn, with
+  buttresses, straight gates one looks through, statues on solid podiums, a round fire pit, and calm water below its rim. Whoever stands behind a
+  house is behind it, trees are one piece, and some painted shadows give way to real ones. Other rooms still get guessed walls.
+- 3D maps: see-through floors and shades (the palace, the arena) look as in the game.
 - God mode: press Start in the field to take off in the Windwalker from anywhere. Hold B over a fire pit to land.
 - Not measured yet: the small pack's speed on slow machines, above all with widescreen and 3D maps.
 
