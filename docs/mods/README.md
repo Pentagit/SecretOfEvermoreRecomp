@@ -7,6 +7,7 @@ mod (this folder); the skill `mods` (`.agents/skills/mods/SKILL.md`) is how to m
 |---|---|---|---|---|---|
 | Practice hotkeys | `soe.practice.cheats` 1.0.0, plugin `soe.cheats` | yes | `soe.practice.cheats.lua` | **same** (2026-11-10, replay 02 + every hotkey) | [cheats.md](cheats.md) |
 | God mode | `soe.practice.god_mode` 1.0.0, plugin `soe.god_mode` | yes | `soe.practice.god_mode.lua` | **same** (2026-12-22, replay 02 + strikes and a ring menu) | [god-mode.md](god-mode.md) |
+| Room tour | `soe.practice.room_tour` 1.0.0, plugin `soe.room_tour` | yes, from the first press on | none yet | — | [room-tour.md](room-tour.md) |
 | Debug overlay | `soe.debug.overlay` 1.0.0, plugin `soe.debug.overlay` | no | none: presentation only, no guest state to compare | — | [debug-overlay.md](debug-overlay.md) |
 | Combat RNG | `soe.debug.combat_rng` 1.0.0, plugin `soe.combat_rng` | no | none: presentation only, no guest state to compare | — | [combat-rng.md](combat-rng.md) |
 | Adaptive HUD | `soe.enhancement.hud` 1.0.0, plugin `soe.hud` | no | none: presentation only, no guest state to compare; MesenCE cannot take a layer out of its picture | — | [hud.md](hud.md) |

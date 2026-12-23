@@ -1,0 +1,24 @@
+format_version = 1
+id = "soe.practice.room_tour"
+version = "1.0.0"
+name = "Room tour"
+author = "r-bin"
+description = "Look at all 127 rooms in the order one plays them: the ^ key (left of 1) goes to the next, Shift held walks through walls. The rooms are empty: no scenes, nobody there. Changes the game; use a save slot you can spare."
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "secretofevermore-usa"
+rom_sha256 = "17c864a76d498feb6479eee8e7d6807b951c66225033228622bb66754baab1db"
+
+[[feature]]
+id = "room_tour"
+name = "Room tour"
+description = "^ (the key left of 1) goes to the next room, Shift held is no clip. From the first press on, rooms are entered empty; a reset or a loaded save state ends that (src/soe_room_tour.c)."
+group = "Cheats"
+default_enabled = false
+
+[[plugin]]
+feature = "room_tour"
+id = "soe.room_tour"

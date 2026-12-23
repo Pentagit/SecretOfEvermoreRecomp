@@ -19,6 +19,7 @@
  * mods/mesen/soe.practice.god_mode.lua, which must keep the same rules in the same order).
  */
 #include "soe_god_mode.h"
+#include "soe_start_script.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -59,9 +60,7 @@ enum {
     kHeld = 0x0EC6, kStart = 0x1000,                              /* held buttons in $4218 order */
     kFlags = 0x10, kHalted = 0x21,                                 /* a scene or a text box holds the Boy */
     kMoneyInUse = 0x2348, kLandingZone = 0x237D,
-    kSlots = 0x28FC, kSlotCount = 20, kSlotSize = 79, kSlotBank = 2, kSlotStatus = 3, kSlotRunning = 2,
-    kRunList = 0x2F28, kRunListEnd = 0x86,
-    kFlightBank = 0x92, kFlightScript = 0xDC02,
+    kFlightScript = 0x92DC02,
 };
 
 #define kModPackage "soe.practice.god_mode"
@@ -175,9 +174,8 @@ static void HoldGlitches(void)
     }
 }
 
-/* Starts the flight script as the game starts one ($8C:CF18, $8C:CE86): a free slot, cleared, added to the run list, so
- * the pass that follows this hook runs it. The flight leaves from the landing zone of the region whose money is in use:
- * Prehistoria's pit, Nobilia, Ebon Keep. */
+/* Starts the game's flight script (src/soe_start_script.c). The flight leaves from the landing zone of the region whose money is in
+ * use: Prehistoria's pit, Nobilia, Ebon Keep. */
 static void CallWindwalker(void)
 {
     const uint16_t held = W(kHeld);
@@ -190,14 +188,9 @@ static void CallWindwalker(void)
     const int released = s_start == kStartAlone;
     s_start = kStartUp;
     if (!released || halted) return;
-    uint32_t slot = kSlots;
-    while (W(slot + kSlotStatus)) if ((slot += kSlotSize) == kSlots + kSlotCount * kSlotSize) return;
+    if (!SoeStartScript(kFlightScript)) return;
     const uint8_t money = g_ram[kMoneyInUse];                      /* 0 talons, 3 jewels, 6 gold coins, 9 credits */
     SetW(kLandingZone, money == 0 ? 0 : money == 3 ? 3 : 4);
-    memset(&g_ram[slot], 0, kSlotSize);
-    SetW(slot, kFlightScript); g_ram[slot + kSlotBank] = kFlightBank; SetW(slot + kSlotStatus, kSlotRunning);
-    const uint16_t end = W(kRunListEnd);
-    SetW(kRunList + end, (uint16_t)slot); SetW(kRunList + end + 2, 0); SetW(kRunListEnd, end + 2);
     snes_osd_push("Windwalker", 0);
 }
 
