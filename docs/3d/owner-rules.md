@@ -45,7 +45,7 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Grass one can cut is flat ground with small bumps, one per tuft; on a ramp it follows the ramp | [terraces.md](../renderer/terraces.md) |
 | A cliff is a cliff: upright, flat on top, all of one room equally tall, 3 tiles in `0x5B` and the canyon `0x59` | [terraces.md](../renderer/terraces.md) |
 | The volcano `0x3B`: grey rock 3 tiles high and upright, crust and lava one level; the wall at the back 4 to 5 tiles, 90° | [terraces.md](../renderer/terraces.md), *By colour* |
-| Magmar's cave `0x3F`: lava, crust and the pipes below him are flat, the wall is 4 to 5 tiles, 90° | the same |
+| Magmar's cave `0x3F`: lava and crust are one flat level, the grid of pipes lies level above it, we stand on the pipes; the pipes have volume (the last two still to do, [progress.md](progress.md)); the wall is 4 to 5 tiles, 90° | the same |
 | Small lava pools (`0x3C`) are pits, very full, with 90° edges | the same |
 | The makers' test map `0x15` is flat; its yellow marks shine | `Sparks` in [world §4](../renderer/world.md) |
 | The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |

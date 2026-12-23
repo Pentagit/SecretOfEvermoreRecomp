@@ -21,6 +21,23 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Speed at 3x, the owner's settings | 4 to 16 ms a frame of the 16.6 there are | [checks](../mods/maps3d.md) |
 | Seen by us | still pictures from headless runs only; the owner plays it in a window | |
 
+## Start here: the owner's notes on `a6dd5a9` (2026-12-23), nothing of them begun
+
+1. **Magmar's cave `0x3F`, the ground is too flat.** It has three layers, one above the other: lava, then the grid of pipes, then us. The
+   pipes lie level, but *above* the lava, which shows below and between them. Today `src/soe_maps3d_rough.inc` puts lava, crust and pipes
+   all at height 0; that was our reading of "the pipes are flat".
+2. **`0x3F`, the machine:** "decent attempt", but at the very least its base, what one walks on, must be modelled: the pipes
+   need volume (round, not a painted sheet) and perspective. Seen in the picture too: black gaps beside the platform's
+   upper corners and below the pipes at both sides.
+3. **Most tents have a second copy on the floor**, beside the awning that stands right. Probably bug 30 in [bugs.md](bugs.md).
+4. **A house has holes:** thin dark slits in the paving beside its left wall and dark red-brown patches in the wall under the roof's edge.
+   Grey stone paving, a roof of yellow and red tiles. Room not named by the owner; find it first (the town of the tents is the first guess).
+5. **Side bars beside a person must be level with the bar in front of her.** A dark room; the bars left of her bend upwards in steps while
+   the one in front lies flat. Room not named; find it first, or ask.
+
+Then the tester's list, [bugs.md](bugs.md): the dark fill on cliff sides (1) and the torn blocked rock (15) touch the most rooms. The volcano
+rooms `0x3B` to `0x3F` were left out of the test and need a run with a newly frozen program.
+
 ## Next, in this order
 
 1. The next batches by how many tiles they explain: `6f 17 79`, then `5d 07 64`. With them 40 rooms cover 90 % of all cells of the game.
@@ -112,7 +129,7 @@ Faults of one room are in the table. These show in many:
 | | `f68cb73` | Lava glows and bubbles; candle light burns at the flame; floor goes on under furniture and things stand before the wall; the street of the first scene; the flat test map; windows throw beams, the cinema glows, round shadows of furniture; the mansion of the first scene |
 | | `141270c` | Round gourds, flowers as cutouts over low beds of leaves, whole village plants, soft shadows in window beams, smoke |
 | | `249cf37` | Terraces in `0x25` `0x59` `0x5B`, flat cuttable grass, mushrooms and the face in the hole stand, nobody cut off in the huts of `0x51` |
-| | this commit | The volcano: upright rock and walls, level lava and crust, Magmar's cave, lava pits in `0x3C`, rushing water in the pipes; a persona that tests rooms, [bugs.md](bugs.md) |
+| | `a6dd5a9` | The volcano: upright rock and walls, level lava and crust, Magmar's cave, lava pits in `0x3C`, rushing water in the pipes; a persona that tests rooms, [bugs.md](bugs.md) |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 
