@@ -17,7 +17,8 @@ Per room:
    Judge by meaning, as someone who plays the game. Then find each of them in the layers.
 3. **Work from the background to the front:** canopy and water in few large entries (`like`, `moving`, `not`), then fixtures, decoration, and
    sprites last: when entries overlap, the later one gets the dot.
-4. **Distrust the layers.** For every thing look at the same place in both layer views: its other half, its shadow, its feet on BG2. For every
+4. **Distrust the layers.** For every thing look at the same place in both layer views: its other half, its shadow, its feet on BG2. What BG1 hides of a thing on BG2 is
+   kept too, if `behind` or a fill names the ground there: cover the whole drawing with `at`. For every
    BG1 piece that is ground write a `ground` entry.
 5. **Write** `things.json`. The list of pieces gives rectangles and repeats: copy, do not measure again. One entry per drawing with `repeat`,
    `behind` instead of single fills. No entry for the skin of the ground (sprouts, flowers in undergrowth) or anything below 40 dots,

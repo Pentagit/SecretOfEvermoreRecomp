@@ -29,7 +29,7 @@ export interface Shape extends Area {
 }
 export interface ThingsFile { room: string; things: Thing[]; fills?: Fill[]; notes?: string[] }
 export interface ShapeFile { room: string; shapes: Shape[]; things?: Thing[]; notes?: string[] }
-export interface Placed { thing: Thing; dx: number; dy: number; mask: number[]; foot: number; base: number }
+export interface Placed { thing: Thing; dx: number; dy: number; mask: number[]; hidden: number[]; foot: number; base: number }   // hidden: its BG2 dots behind another thing on BG1
 export interface Model {
     plate: Uint8Array; ground: Float32Array;      /** the room without its things */
     owner: Int32Array; over: Float32Array;        /** per pixel: which placed thing shows here (-1 none), and its height */
@@ -106,7 +106,7 @@ export function buildModel(r: Room, things: ThingsFile | null, shape: ShapeFile 
     const list = said.filter(t => t.class !== 'ground');
     const plate = Uint8Array.from(r.picture.data), filled = new Uint8Array(n), owner = new Int32Array(n).fill(-1);
     const area = new Uint8Array(n);                               // what any thing may take: never a source for filling
-    const all = list.flatMap(t => offsets(r, t).map(([dx, dy]) => ({ thing: t, dx, dy, mask: [] as number[], foot: 0, base: 0, spots: spotsOf(r, t, dx, dy) })));
+    const all = list.flatMap(t => offsets(r, t).map(([dx, dy]) => ({ thing: t, dx, dy, mask: [] as number[], hidden: [] as number[], foot: 0, base: 0, spots: spotsOf(r, t, dx, dy) })));
     for (const p of all) for (const i of p.spots) if (p.thing.layers !== '1' || r.front[i]) area[i] = 1;
 
     // 1. The plate: BG2 where BG1 is carried away ...
@@ -150,6 +150,12 @@ export function buildModel(r: Room, things: ThingsFile | null, shape: ShapeFile 
             { if (owner[i] >= 0) all[owner[i]].mask = all[owner[i]].mask.filter(q => q !== i); owner[i] = k; p.mask.push(i); }
         }
     });
+    // What BG2 holds of a thing behind another one on BG1: known where clean ground was named to compare with.
+    all.forEach((p, k) => {
+        if (p.thing.layers === '1') return;
+        const whole = p.thing.cut === 'all' || p.thing.form === 'water';
+        for (const i of p.spots) if (r.front[i] && owner[i] >= 0 && owner[i] !== k && r.bg2.data[i * 4 + 3] && (whole || (filled[i] === 1 && !same(r.under.data, i, plate, i)))) p.hidden.push(i);
+    });
     for (const p of all) if (!p.mask.length) errors.push(`thing ${p.thing.id} at offset ${p.dx},${p.dy}: no dots`);
     // 3. Heights.
     const ground = Float32Array.from(r.level), claimed = new Int32Array(n).fill(-1);
@@ -161,7 +167,7 @@ export function buildModel(r: Room, things: ThingsFile | null, shape: ShapeFile 
         ground[i] -= p.thing.deep ?? 16;
         if (filled[i] !== 1) for (let c = 0; c < 3; c++) plate[i * 4 + c] = r.picture.data[i * 4 + c] * 0.35;
     }
-    return { plate, ground, owner, over, claimed, kept, placed: all.map(({ thing, dx, dy, mask, foot, base }) => ({ thing, dx, dy, mask, foot, base })), filled, errors };
+    return { plate, ground, owner, over, claimed, kept, placed: all.map(({ thing, dx, dy, mask, hidden, foot, base }) => ({ thing, dx, dy, mask, hidden, foot, base })), filled, errors };
 }
 
 const cellAt = (r: Room, i: number): number => (i / r.w >> 4) * r.cw + (i % r.w >> 4);

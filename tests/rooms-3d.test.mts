@@ -42,6 +42,13 @@ test('a thing on BG2 gives up only the dots that are not floor', () => {
     assert.equal(m.placed[0].mask.length, 64);
     assert.equal(m.plate[at(102, 70) * 4], 60);
 });
+test('a thing on BG2 keeps the dots a thing on BG1 covers, where clean ground was named', () => {
+    const q = room(), rug = { id: 'rug', at: [16, 64, 16, 16], layers: '2', form: 'flat' } as Partial<Thing>, post = { id: 'post', at: [16, 48, 16, 32] } as Partial<Thing>;
+    for (let y = 66; y < 78; y++) for (let x = 18; x < 30; x++) { const i = at(x, y) * 4; q.bg2.data.set([30, 30, 220, 255], i); if (!q.front[i / 4]) q.picture.data.set([30, 30, 220, 255], i); }
+    const hidden = (t: Partial<Thing>): number => buildModel(q, things(t, post), null).placed[0].hidden.length;
+    assert.equal(hidden({ ...rug, behind: [32, 64] }), 8 * 10);
+    assert.equal(hidden(rug), 0);
+});
 test('ground on BG1 has to be named; then it stays', () => {
     const post = { at: [16, 48, 16, 32] as [number, number, number, number] };
     assert.match(lint(r, buildModel(r, things(post), null), null).faults.join(), /no entry speaks for/);

@@ -35,7 +35,7 @@ Everything lands in `out/renderer/rooms/<room>/`, which git ignores: pictures ho
 | `look-<part>.png` | look | picture, collision with levels and piece names, BG2 alone, BG1 alone. Parts are at most 40 x 30 cells |
 | `things.json`, `shape.json` | agents | the description ([shape-language.md](shape-language.md)) |
 | `check.json`, `library.json` | build | machine faults; the things with their tiles, offered to later rooms |
-| `layer-<class>.png` | build | the separation: the room's five classes as pictures, transparent elsewhere |
+| `layer-<class>.png` | build | the separation: the room's five classes as pictures, transparent elsewhere; a thing on BG2 includes what BG1 hides of it |
 | `classes-<part>.png` | build | the same to look at: the picture, coloured by class, ground alone, the rest |
 | `model-<part>.png` | build | (with a shape) picture, plate, things alone; heights with numbers, the model from both sides |
 | `player.png` | build | the fullest screen through the player's camera, from the west and the east |

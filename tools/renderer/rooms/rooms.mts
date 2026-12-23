@@ -118,9 +118,11 @@ function build(r: Room, id: string, save: (f: string, p: Pic) => string): void {
     writeFileSync(join(folder(id), 'check.json'), JSON.stringify({ faults, facts, things: things?.things.length ?? 0, shapes: shape?.shapes.length ?? 0 }, null, 1));
     const gain = 1.35, classOf = (i: number): Class => m.owner[i] < 0 ? 'ground' : m.placed[m.owner[i]].thing.class, art = (i: number): Rgb | null => colourAt(r.picture.data, i);
     // The separation itself: one picture per class, as large as the room, transparent where the class is not. Ground is the plate.
+    // A thing on BG2 keeps the dots something on BG1 covers.
     for (const c of CLASSES) {
         const data = c === 'ground' ? m.plate : Uint8Array.from(r.picture.data);
         if (c !== 'ground') for (let i = 0; i < r.w * r.h; i++) if (classOf(i) !== c) data[i * 4 + 3] = 0;
+        for (const p of m.placed) if (p.thing.class === c) for (const i of p.hidden) if (!data[i * 4 + 3]) data.set(r.under.data.subarray(i * 4, i * 4 + 4), i * 4);
         save(`layer-${c}.png`, { width: r.w, height: r.h, data });
     }
     const grey: Rgb = [70, 70, 86], only = (...c: Class[]) => (i: number): Rgb | null => c.includes(classOf(i)) ? art(i) : grey;
