@@ -1106,6 +1106,8 @@ static void Paint(int band, int bands, void *data)
 #define ARGB(v) (0xFF000000u | (uint32_t)b[(v) & 31] << 16 | (uint32_t)b[(v) >> 5 & 31] << 8 | b[(v) >> 10 & 31])
     for (int i = 0; i < 128; i++) colour[i] = ARGB(c->cgram[i]);
     const int math = c->cgadsub & 3;
+    /* Someone under a window's light or a polished floor is seen through it. */
+    const int through1 = (c->cgadsub & 1) && (c->sub & 0x10), through2 = M3dGlows(c, 0x10);
     for (int y = w->view_h * band / bands; y < w->view_h * (band + 1) / bands; y++) {
         uint8_t line1[kMaxSide * 16], line2[kMaxSide * 16];
         const int ry = y + w->y;
@@ -1121,6 +1123,7 @@ static void Paint(int band, int bands, void *data)
             const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;
             uint32_t ground = colour[two];
             uint32_t cover = colour[one];
+            const int roof1 = line1[x] >= 0x80 && !through1 ? kM3dIsRoof : kM3dIsGround, roof2 = line2[x] >= 0x80 && !through2 ? kM3dIsRoof : kM3dIsGround;
             if (math && one && two) {
                 if (over) { const uint16_t v = M3dThrough(c, 1, c->cgram[one], c->cgram[two], 2); cover = ARGB(v); }
                 else { const uint16_t v = M3dThrough(c, 2, c->cgram[two], c->cgram[one], 1); ground = ARGB(v); }
@@ -1134,14 +1137,14 @@ static void Paint(int band, int bands, void *data)
                 if (mine & 2 || !two) ground = colour[M3dWorldDot(vram, tiles2, w->bg2[from], from % w->cells_w * 16 + (rx & 15), from / w->cells_w * 16 + (ry & 15))];
                 else ground = colour[two];
                 m->texture[0].argb[o] = w->view ? Tinted(w, w->ground, w->low, rx, ry, ground) : ground;
-                m->texture[1].argb[o] = mine & 1 || !over ? 0 : w->view ? Tinted(w, w->over, w->high, rx, ry, cover) : cover;
+                m->texture[1].argb[o] = mine & 1 || !over ? 0 : M3dAs(w->view ? Tinted(w, w->over, w->high, rx, ry, cover) : cover, roof1);
                 continue;
             }
             const int lifted = Lifted(w, rx, ry);
             if (lifted && !over) cover = ground;
             if (lifted || Shaded(w, rx, ry)) ground = colour[Bare(w, vram, tiles2, rx, ry)];
-            m->texture[0].argb[o] = w->view ? Tinted(w, w->ground, w->low, rx, ry, ground) : ground;
-            m->texture[1].argb[o] = !over && !lifted ? 0 : w->view && !w->apart ? Tinted(w, w->over, w->high, rx, ry, cover) : cover;
+            m->texture[0].argb[o] = M3dAs(w->view ? Tinted(w, w->ground, w->low, rx, ry, ground) : ground, lifted ? kM3dIsGround : roof2);
+            m->texture[1].argb[o] = !over && !lifted ? 0 : M3dAs(w->view && !w->apart ? Tinted(w, w->over, w->high, rx, ry, cover) : cover, over ? roof1 : roof2);
         }
     }
 #undef ARGB
@@ -1169,8 +1172,8 @@ static void PaintHut(const M3dWorld *w, M3dTexture *t, const uint16_t *vram, uin
     }
     for (int y = 0; y < kM3dHutSize; y++) {
         uint32_t *row = t->argb + y * t->w;
-        for (int x = 0; x < kM3dHutSize; x++) row[x] = colour[dots[y * kM3dHutSize + x]];
-        for (int x = kM3dHutSize; x < kM3dHutTexture; x++) row[x] = 0xFF060404u;
+        for (int x = 0; x < kM3dHutSize; x++) row[x] = M3dAs(colour[dots[y * kM3dHutSize + x]], kM3dIsThing);
+        for (int x = kM3dHutSize; x < kM3dHutTexture; x++) row[x] = M3dAs(0xFF060404u, kM3dIsThing);
     }
 }
 

@@ -99,7 +99,8 @@ Faults of one room are in the table. These show in many:
 | | `3bd7243` `51341df` `dda3e47` | Nine rooms more; murky swamp water; the volcano's drifting sky |
 | | `285f2de` | Whole seas, cloud shadows instead of stray lights, glowing act 4 weapons, the pyramid as a pyramid |
 | | `3b1c052` | Every room at least roughly: walls as high as drawn with steep sides, a line per room for pits, swamps, fronts and skies, the dark cave |
-| | this commit | The ten round huts share one body: cylinder and cone ([huts](../renderer/huts.md)) |
+| | `0b2b7ab` | The ten round huts share one body: cylinder and cone ([huts](../renderer/huts.md)) |
+| | this commit | Huts in the drawing's form and size; what stands in front in 3D hides characters, not the game's layers ([world](../renderer/world.md)) |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

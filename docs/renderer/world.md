@@ -65,6 +65,21 @@ A room stays the game's flat picture when BG1 or BG2 is off, in Mode 7, and wher
 there BG1 is no picture but the darkness, subtracted from BG2 around the Boy. The mod builds the room from BG2 and lays that darkness
 over the finished picture.
 
+## Who hides whom
+
+In 2D the game's layers hide a character. With depth, things stand elsewhere in the picture, so what is **seen** at a dot decides, not the
+layers (`FillBehind` in `src/soe_maps3d.c`). Each dot of the finished picture carries its kind in its alpha (`M3dAs`) until the characters are drawn:
+
+| Kind | Hides a character who is |
+|---|---|
+| Thing: a body of known shape (hut, a hand-made room's furniture) | more than 6 px behind it |
+| Roof: dots with priority on either layer, unless colour math lets one see through | behind it, or up to 12 px in front: these are guessed heights, and the game means them to cover |
+| Ground: everything else | more than 56 px behind it in a described room, never where the ground is a guess |
+| Another character | behind them |
+
+Sprites of the highest priority treat roofs like ground (birds). Where nothing was built, the game's picture decides. A sprite of the two
+lowest priorities stays hidden where the game hides it. Only the picture is concerned: where one can walk is the game's own collision, untouched.
+
 ## 4. What the rule cannot know
 
 `src/soe_maps3d_rough.inc` is one hand-written line per fact: a room or a rectangle in it, a kind, a number of pixels. It is far

@@ -8,6 +8,8 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Rule | Where |
 |---|---|
 | The camera is the game's own: same place, same framing, never turned | `src/soe_maps3d.c` |
+| It must feel identical to the 2D game: form, size and look of a thing are the drawing's, only with depth. Collision alone is 1:1 | [huts.md](../renderer/huts.md) |
+| What stands in front **in 3D** hides a character; what covers them in the flat picture does not count | *Who hides whom* in [world.md](../renderer/world.md) |
 | Characters stay flat sprites | `src/soe_maps3d.c` |
 | Imperfections are fine; a guess is better than a flat room | [decisions](../renderer/progress.md) |
 | 2D stays possible, with light and water | option *Depth*, [maps3d.md](../mods/maps3d.md) |

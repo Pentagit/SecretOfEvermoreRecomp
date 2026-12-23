@@ -184,30 +184,28 @@ int M3dHutCell(uint32_t graphic, uint16_t word, int mirrored)
 #define kHutBase 116.0f
 #define kHutWall 56.0f
 #define kHutDrawn 0.4f
-/* The body: rounder than the drawing, which is a slab. A full circle (1) with a roof this steep puts the tip above the screen's edge
- * for whoever stands beside the door. */
-#define kHutDeep 0.6f
-#define kHutEaves 62.0f
-#define kHutRise 48.0f
-#define kHutRim 67.0f
-#define kHutFringe 10.0f
+#define kHutDeep 0.55f           /* how deep the body's circles are: rounder than drawn, but its sides still reach the ground */
+/* What is high is near the camera and seen larger: by this much smaller the hut has the size it has in 2D. */
+#define kHutTall 0.87f
+#define kHutWide 0.94f
+#define kHutMiddle (kHutBase + kHutWall * (kHutDrawn - kHutDeep))
 
-/* The drawn roof: its tip, and beside the middle its rim. */
-#define kHutTip 12.0f
-#define kHutBrim 58.0f
-
-static float HutMiddle(float y) { return y + kHutBase + kHutWall * (kHutDrawn - kHutDeep); }
-
-/* Straw and wattle: no circle is perfect. The same in every hut. */
-static float Uneven(float a) { return 1 + 0.018f * sinf(3 * a + 0.7f) + 0.012f * sinf(7 * a + 2); }
+/* The drawn outline from the tip down: radius, and the row where the hut is that wide beside its middle. Bell, brim, hem, wall. */
+static const struct { uint8_t r, row; } kHutLine[] = {
+    { 0, 11 }, { 8, 12 }, { 13, 14 }, { 17, 16 }, { 25, 18 }, { 28, 22 }, { 31, 26 }, { 33, 30 }, { 36, 32 }, { 38, 34 }, { 49, 36 }, { 53, 38 },
+    { 57, 40 }, { 60, 42 }, { 62, 44 }, { 64, 47 }, { 66, 51 }, { 67, 55 }, { 68, 60 }, { 67, 65 }, { 66, 69 }, { 64, 72 }, { 62, 75 }, { 60, 77 },
+    { 56, 80 }, { 56, 84 }, { 56, 88 }, { 56, 92 }, { 56, 96 }, { 56, 100 }, { 56, 104 }, { 56, 108 }, { 56, 112 }, { 56, 116 }, { 56, 120 } };
+enum { kHutLines = sizeof kHutLine / sizeof *kHutLine, kHutHem = 24 };
 
 typedef struct HutPlace { float x, y, ground, u, v; } HutPlace;
 
-/* A point of the body: angle, radius, height; painted with the drawing's dot where it has radius r and height h itself. */
-static M3dVertex HutPoint(const HutPlace *p, int k, float r, float h, float row, float light)
+/* A point of the body: its dot of the drawing, pushed along the line of sight to where a rounder body has it. So the game's own view
+ * shows the drawing, with its height and its outline. Nobody drew the back: it falls away along that line, out of sight. */
+static M3dVertex HutPoint(const HutPlace *p, int k, float r, float row, float light)
 {
-    const float a = (float)k / kTurn * 6.2831853f, s = sinf(a), c = cosf(a), wide = r * (r > 8 ? Uneven(a) : 1);
-    return (M3dVertex){ p->x + kHutX + wide * s, p->ground + h, HutMiddle(p->y) + p->ground + wide * kHutDeep * c, p->u + kHutX + r * s * 0.985f, p->v + row, light };
+    const float a = (float)k / kTurn * 6.2831853f, s = sinf(a), c = cosf(a), up = c > 0 ? kHutTall * (kHutMiddle - row + (kHutDeep - kHutDrawn) * r * c) : kHutTall * (kHutMiddle - row) + kHutDeep * r * c;
+    return (M3dVertex){ p->x + kHutX + kHutWide * r * s, p->ground + up, p->ground + p->y + kHutMiddle + kHutDeep * r * c,
+                        p->u + kHutX + r * s, p->v + row + kHutDrawn * r * fabsf(c), light };
 }
 
 static void HutBand(M3dModel *m, const M3dVertex low[2], const M3dVertex high[2])
@@ -220,42 +218,26 @@ void M3dHut(M3dModel *m, int texture, float x, float y, float ground, float u, f
 {
     const HutPlace p = { x, y, ground, u, v };
     M3dBeginMesh(m, texture, 1);
-    for (int k = 0; k < kTurn; k++) {
-        const float c0 = cosf((float)k / kTurn * 6.2831853f), c1 = cosf((float)(k + 1) / kTurn * 6.2831853f);
-#define AT(n, r, h, row, light) HutPoint(&p, k + (n), r, h, row, light)
-        /* The cone: straw runs straight from the tip to the rim. The drawing shows its front half; the back is painted with the same. */
-        for (float r = 0; r < kHutRim; r += 4) {
-            const float out = fminf(r + 4, kHutRim), h0 = kHutEaves + kHutRise * (1 - r / kHutRim), h1 = kHutEaves + kHutRise * (1 - out / kHutRim);
-#define STRAW(r, c) (kHutTip + (kHutBrim - kHutTip + kHutRim * kHutDrawn * fabsf(c)) * (r) / kHutRim)
-            const M3dVertex low[2] = { AT(0, out, h1, STRAW(out, c0), 1), AT(1, out, h1, STRAW(out, c1), 1) }, high[2] = { AT(0, r, h0, STRAW(r, c0), 1), AT(1, r, h0, STRAW(r, c1), 1) };
+    for (int k = 0; k < kTurn; k++)
+        for (int i = 0; i + 1 < kHutLines; i++) {
+            const float r0 = kHutLine[i].r, r1 = kHutLine[i + 1].r, y0 = kHutLine[i].row, y1 = kHutLine[i + 1].row;
+            const M3dVertex low[2] = { HutPoint(&p, k, r1, y1, 1), HutPoint(&p, k + 1, r1, y1, 1) }, high[2] = { HutPoint(&p, k, r0, y0, 1), HutPoint(&p, k + 1, r0, y0, 1) };
             HutBand(m, low, high);
-        }
-        if (c0 < -0.2f) continue;
-        /* Straw hanging from the eaves. */
-        const M3dVertex hem[2] = { AT(0, kHutRim, kHutEaves - kHutFringe, STRAW(kHutRim, c0) + kHutFringe, 0.8f), AT(1, kHutRim, kHutEaves - kHutFringe, STRAW(kHutRim, c1) + kHutFringe, 0.8f) },
-                        rim[2] = { AT(0, kHutRim, kHutEaves, STRAW(kHutRim, c0), 1), AT(1, kHutRim, kHutEaves, STRAW(kHutRim, c1), 1) };
-        HutBand(m, hem, rim);
-        /* The wall, and in its doorway the dark. */
-        for (float h = -4; h < kHutEaves; h += 4) {
-            const float up = fminf(kHutEaves, h + 4), l0 = 1 - 0.55f * M3dSmoothstep((h - kHutEaves + 30) / 16), l1 = 1 - 0.55f * M3dSmoothstep((up - kHutEaves + 30) / 16), top = kHutBase - 48;
-            const float r0 = kHutBase - h, r1 = kHutBase - up;
-#define WALL(row, c) (fmaxf(row, top) + kHutWall * kHutDrawn * (c))
-            const M3dVertex low[2] = { AT(0, kHutWall, h, WALL(r0, c0), l0), AT(1, kHutWall, h, WALL(r0, c1), l0) }, high[2] = { AT(0, kHutWall, up, WALL(r1, c0), l1), AT(1, kHutWall, up, WALL(r1, c1), l1) };
-            HutBand(m, low, high);
-            M3dVertex in[4] = { AT(0, kHutWall - 14, h, 0, 0.06f), AT(1, kHutWall - 14, h, 0, 0.06f), AT(0, kHutWall - 14, up, 0, 0.06f), AT(1, kHutWall - 14, up, 0, 0.06f) };
-            for (int i = 0; i < 4; i++) in[i].u = dark_u >= 0 ? dark_u : p.u + kHutX, in[i].v = p.v + 40;
+            if (i < kHutHem) continue;
+            /* In the doorway the dark. */
+            M3dVertex in[4] = { HutPoint(&p, k, r1 - 14, y1, 0.06f), HutPoint(&p, k + 1, r1 - 14, y1, 0.06f), HutPoint(&p, k, r0 - 14, y0, 0.06f), HutPoint(&p, k + 1, r0 - 14, y0, 0.06f) };
+            for (int n = 0; n < 4; n++) in[n].u = dark_u >= 0 ? dark_u : p.u + kHutX, in[n].v = p.v + 40;
             HutBand(m, in, in + 2);
         }
-#undef AT
-#undef STRAW
-#undef WALL
-    }
 }
 
 float M3dHutTop(float x, float y, float ground, float at_x, float at_z)
 {
-    const float r = hypotf(at_x - x - kHutX, (at_z - ground - HutMiddle(y)) / kHutDeep);
-    return r > kHutWall ? 0 : ground + kHutEaves + kHutRise * (1 - r / kHutRim);
+    const float dz = (at_z - ground - y - kHutMiddle) / kHutDeep, r = hypotf(at_x - x - kHutX, dz);
+    if (r > kHutWall) return 0;
+    int i = 1;
+    while (i + 1 < kHutLines && kHutLine[i].r < r) i++;
+    return ground + kHutTall * (kHutMiddle - kHutLine[i].row) + (dz > 0 ? kHutTall * (kHutDeep - kHutDrawn) : kHutDeep) * dz;
 }
 
 static void Building(M3dModel *m, const M3dScene *s, const M3dProfile *p, int part)

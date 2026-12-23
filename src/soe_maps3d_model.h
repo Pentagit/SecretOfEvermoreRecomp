@@ -43,6 +43,12 @@ typedef struct M3dTexture {
     uint32_t *argb;
 } M3dTexture;
 
+/* What a dot of a texture, and of the finished picture, does to someone behind it: its alpha. Ground: the
+ * game never draws it over anybody, and its height is a guess; only what is far nearer hides. Thing: a body whose shape is known; what is nearer
+ * hides. Roof: the game draws it over everybody. */
+enum { kM3dIsGround = 0xFF, kM3dIsThing = 0xFE, kM3dIsRoof = 0xFC };
+static inline uint32_t M3dAs(uint32_t argb, int is) { return argb ? (argb & 0xFFFFFFu) | (uint32_t)is << 24 : 0; }
+
 typedef struct M3dVertex { float x, y, z, u, v, light; } M3dVertex;
 typedef struct M3dMesh { int texture, first, count, one_sided; } M3dMesh;
 

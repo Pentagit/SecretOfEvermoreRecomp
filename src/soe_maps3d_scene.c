@@ -226,7 +226,7 @@ void M3dPaint(const M3dScene *s, const M3dColours *c, uint32_t *pictures)
         for (int x = 0; x < s->w; x++) {
             const size_t o = (size_t)y * (size_t)s->w + (size_t)x;
             const int one = s->dots1[o], two = s->dots2[o];
-            pictures[o] = colour[one];
+            pictures[o] = M3dAs(colour[one], kM3dIsThing);
             pictures[n + o] = colour[two];
             const int shell = M3dPartGone(s, x, y) ? 0 : one;
             if (shell && (!two || Bg1Wins(s, x, y))) pictures[2 * n + o] = colour[shell];

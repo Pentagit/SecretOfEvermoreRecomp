@@ -45,6 +45,9 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 
 - **Depth read off a drawing can be too flat.** Artists squash circles. Where a body must look round, give it its own depth and take only the paint
   from the picture; `2d` then needs the sheets instead ([huts.md](../renderer/huts.md)).
+- **Compare sizes in the picture, not in the model.** Perspective enlarges what is high; a hut with the drawing's measurements looks far too tall.
+- **To check hiding, count.** For each character: dots drawn, seen in 2D, seen in 3D, and what kind of dot hid the rest. Over all rooms that took
+  a minute and named 20 places; most were only characters past the picture's edge, which perspective moves outward.
 
 ## Working with agents
 

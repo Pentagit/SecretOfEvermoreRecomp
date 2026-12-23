@@ -877,30 +877,35 @@ static uint32_t SpriteColour(int sx, int sy)
     return priority == 2 || (!one && !two) ? Colour(own) : 0;
 }
 
-/* The same with the room's true depth: what stands nearer hides a dot, by more than `slack` (a wall that leans over the feet of
- * someone beside it does not). */
-static void FillBehind(int x0, int y0, int x1, int y1, uint32_t c, float depth, float slack, int id, int w, int h)
+/* The same with the room's depth: what is seen at each dot of the finished picture says whether it hides one at this depth (M3dAs). Not
+ * the game's layers: they say it for the flat picture, where things are elsewhere. */
+static void FillBehind(int x0, int y0, int x1, int y1, uint32_t c, float depth, int above, int shown, int id, int w, int h)
 {
+    /* Where nobody described the ground its height is a guess, and the game never draws it over anybody. */
+    const float kRoofReach = 12, kThingSlack = 6, kGroundSlack = s_world.described && s_shown == &s_world_model ? 56 : 1e6f;
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;
     for (int y = y0; y < y1 && y < h; y++) for (int x = x0; x < x1 && x < w; x++) {
         const size_t o = (size_t)y * (size_t)w + (size_t)x;
-        if (s_depth[o] < depth - (s_id[o] ? 0 : slack)) continue;
+        const uint32_t is = s_window[o] >> 24;
+        if (s_depth[o] >= 1e8f && !shown) continue;      /* nothing was built here: the game's picture decides */
+        const float slack = s_id[o] ? 0 : is == kM3dIsThing ? kThingSlack : is == kM3dIsGround || above ? kGroundSlack : -kRoofReach;
+        if (s_depth[o] < depth - slack) continue;
         s_window[o] = c, s_depth[o] = depth, s_id[o] = (uint8_t)id;
     }
 }
 
 static void DrawSprites(const M3dCamera *camera, int w, int h)
 {
-    const int n = s_drawn_scale, extra = (s_drawn_w - 256) / 2, deep = camera->distance > 0 && s_shown == &s_world_model && s_world.described;
+    const int n = s_drawn_scale, extra = (s_drawn_w - 256) / 2, deep = camera->distance > 0;
     for (int sy = 0; sy < kLines; sy++)
         for (int sx = 0; sx < 256; sx++) {
             const int owner = s_sprites.owner[sy][sx] - 1;
             uint32_t colour = s_sprites.dot[sy][sx] ? SpriteColour(sx, sy) : 0;
-            /* The game's layers hide someone where the picture is flat. In a room whose space is known, things stand elsewhere in the
-             * picture: there the depth decides, and the layers only how strictly. */
-            const int behind = !colour && s_sprites.dot[sy][sx] && owner >= 0 && deep;
-            if (behind) colour = Colour(s_now.cgram[s_sprites.dot[sy][sx]]);
+            /* The game's layers hide someone where the picture is flat. With depth, things stand elsewhere in the picture: there what is
+             * seen decides (FillBehind). Only what the game puts under both layers altogether stays hidden. */
+            const int shown = colour != 0;
+            if (!colour && s_sprites.dot[sy][sx] && owner >= 0 && deep && s_sprites.priority[sy][sx] >= 2) colour = Colour(s_now.cgram[s_sprites.dot[sy][sx]]);
             if (!colour) continue;
             /* Colour math leaves sprites of the first four palettes alone. */
             if (s_now.veil && (s_now.colours.cgadsub & 0x10) && s_sprites.dot[sy][sx] >= 192) colour = Veiled(sx, sy, colour);
@@ -917,7 +922,7 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
             M3dProject(camera, x + 1, z0 - row, z0, &x1, &unused, &d);
             M3dProject(camera, x, z1 - row - 1, z1, &unused, &y1, &d);
             const int id = s_sprites.shines[sy][sx] || (owner < 2 && s_glows[s_sprites.dot[sy][sx]]) ? kM3dGlowing : owner + 1;
-            if (deep) FillBehind(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, behind ? 4 : 56, id, w, h);
+            if (deep) FillBehind(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, s_sprites.priority[sy][sx] == 3, shown, id, w, h);
             else Fill(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, id, w, h);
         }
 }
@@ -1033,6 +1038,7 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     NameRoom();
     if (s_lightable) FindLights();
     DrawSprites(&camera, w, h);
+    for (size_t i = 0; i < (size_t)w * (size_t)h; i++) s_window[i] |= 0xFF000000u;      /* from here on it is a picture */
     Took(kTimeSprites);
     if (s_lightable && s_world.view != kM3dShape) LightUp(&camera, w, h);
     if (s_now.veil) DrawVeil(w);

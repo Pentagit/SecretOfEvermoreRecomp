@@ -114,7 +114,7 @@ static void Triangle(const M3dVertex *v, const Dot p[3], const M3dTexture *t, in
             depth[o] = d;
             if (lit) {
                 const uint32_t l = (uint32_t)(M3dClamp(v[0].light + b1 * dl1 + b2 * dl2, 0, 1) * 256);
-                c = 0xFF000000u | (((c & 0xFF00FF) * l >> 8) & 0xFF00FF) | (((c & 0x00FF00) * l >> 8) & 0x00FF00);
+                c = (c & 0xFF000000u) | (((c & 0xFF00FF) * l >> 8) & 0xFF00FF) | (((c & 0x00FF00) * l >> 8) & 0x00FF00);
             }
             out[o] = c;
         }

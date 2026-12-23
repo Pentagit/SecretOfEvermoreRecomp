@@ -47,8 +47,8 @@ the HUD mod draw:
    a fade or another palette changes neither. A room that does not look as its profile says stays 2D.
 4. **Paint.** The textures are filled from VRAM and CGRAM every frame: tile animation, fades and the dimming under a menu
    follow by themselves.
-5. **Characters.** The sprites in OAM. Which dots show is the PPU's own rule (OAM order, priorities), so what hides a
-   character in the game hides them here; in the window's glow the light is added onto them, as the game does. Each
+5. **Characters.** The sprites in OAM. Which dots show is the PPU's own rule (OAM order, priorities), so without
+   depth the same hides them; with depth, what stands in front in 3D (*Who hides whom* in [renderer/world.md](../renderer/world.md)); in the window's glow the light is added onto them, as the game does. Each
    sprite is matched to its entity by the entity's sprite record and stands on that entity's feet.
 6. **Light** (`src/soe_maps3d_light.c`). Lights are found and followed, then every dot of the room and the characters is lit.
    Described water is painted over the textures before (`src/soe_maps3d_water.c`).
@@ -73,7 +73,8 @@ time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_SHOT=<dir>` with `
 - In the window's resolution the host skips its own steps for that frame: frame blending has no effect, its messages are
   smaller, and the save-state menu's backdrop is the last frame the host drew itself.
 - In a wide picture, characters the widescreen mod adds in the margins are not drawn in 3D rooms.
-- Where perspective moves the edge of a thing, a character behind it is cut along the game's edge, a pixel or two off.
+- Whoever stands close behind something of guessed height may be hidden a little too much or too little: *Who hides whom* in
+  [renderer/world.md](../renderer/world.md).
 - The faults of the rooms: [3d/progress.md](../3d/progress.md), of the shapes nobody described: [renderer/world.md](../renderer/world.md).
 
 ## MesenCE counterpart
@@ -125,5 +126,7 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | Cost of the higher walls (widescreen, 3x, dramatic; headless, one run each) | `0x65` 10.0, `0x1B` 9.3, `0x78` 6.9 ms a frame; the frame that builds the room up to 50 ms |
 | 2026-12-23 | The round huts in `0x25` `0x33` `0x01`, by eye, 17 places, soft and dramatic; `2d` against a run without the mod, six places in four rooms | round wall and cone everywhere, no holes; 0.12 to 0.21 % (`0x34` was 8.1) |
 | 2026-12-23 | Their cost in `0x25` (widescreen, 3x, dramatic; headless, three runs each, old and new in turn) | 11.1 → 12.4 ms a frame |
+| 2026-12-23 | Hiding by depth: every character's visible dots in 2D and 3D, one place in all 127 rooms; the 19 places that differed most by eye or by cause | past the picture's edge, or behind a pillar, statue or wall that stands there in 3D. Two creatures in `0x1F` lose up to a quarter of their dots to pillars and slopes beside them |
+| 2026-12-23 | The same build: `2d` in 12 rooms; `lab.mts sync`; village at 3x, three runs | at most 0.21 %; in sync with and without the mod; 8.2, 12.4 and 12.2 ms a frame |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, the rooms from end to end, a weaker machine.
