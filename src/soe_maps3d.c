@@ -1073,7 +1073,7 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     const float distance = Distance();
     const M3dCamera camera = { (float)(s_now.scroll_x + 128), (float)(s_now.scroll_y + kLines / 2), distance, (float)s_scale,
                                (float)w / 2, (float)h / 2, ViewLevel() };
-    M3dDraw(s_shown, &camera, distance > 0 && s_shown == &s_model, s_back, s_window, s_depth, w, h);
+    M3dDraw(s_shown, &camera, distance > 0 && (s_shown == &s_model || s_world.terraces), s_back, s_window, s_depth, w, h);
     memset(s_id, kM3dRoom, (size_t)w * (size_t)h);
     Took(kTimeDraw);
     NameRoom();

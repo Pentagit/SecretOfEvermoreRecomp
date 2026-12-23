@@ -51,8 +51,11 @@ int M3dShapeBlock(int room, int *next, M3dBlock *b);
 /* What a room nobody described is like, by rectangles (soe_maps3d_rough.inc): walls this high; what one cannot walk on lies this far
  * below the floor it touches, or level and only so much lower; a front that stands upright on y1; the game's flat picture;
  * sky or depth between platforms, a smooth sheet that hangs this far below them, and they all lie level;
- * all level, and what is bright in it gives light. */
-enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks };
+ * all level, and what is bright in it gives light. Terraces (soe_maps3d_terrace.c): the room has them, and cliffs this tall; the floor at the point
+ * (x0, y0) lies this high; a painted ramp that climbs this much to the north, the east or the west; the room's first so many kinds of cells are
+ * grass that can be cut. */
+enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks,
+       kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass };
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
 
@@ -76,11 +79,13 @@ typedef struct M3dWorld {
     uint8_t *meant;              /* per node, 1 for BG1 and 2 for BG2: that entry knows better than the tile; 4: BG2 is drawn with BG1;
                                   * 8: only for that is there a cover here; 16: a shadow is painted here */
     int *beside;                 /* per node with 4 or 16: how many nodes away the same ground lies bare */
+    int terraces;                /* its floors lie on different heights, with cliffs between them (soe_maps3d_terrace.c) */
     int described;               /* somebody did in this room */
     int huts;                    /* round huts, all of one drawing (docs/renderer/huts.md): */
     struct { int x, y; float ground; } hut[kM3dMaxHuts];
     uint16_t hut_word[kM3dHutCells * kM3dHutCells];     /* the drawing's cells as this room has them, */
     uint8_t hut_layer[kM3dHutCells * kM3dHutCells];     /* on which layer; 0: nowhere */
+    uint8_t *grass;              /* per cell: grass that can be cut, and is not */
     uint8_t *hutted;             /* per cell, 1 BG1 and 2 BG2: that is paint of a hut, no ground */
     int *hut_bare;               /* per cell: the cell whose ground is shown there instead */
     float *top;                  /* per 4x4 of the ground (x, z): how high something stands there; what stops a ray */
@@ -119,12 +124,21 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
 void M3dWorldDump(const M3dWorld *w, const char *file);      /* all heights and classes, for tools/renderer */
 /* soe_maps3d_class.c: the floors' heights (after walk); what BG2 is; what BG1 is (after the heights); a class's colour. */
 void M3dLevels(M3dWorld *w);
+/* soe_maps3d_terrace.c: how tall this room's cliffs are, 0: it has no terraces; its kinds of grass; the floors' heights instead of M3dLevels;
+ * the walls between them; the grass on them. */
+float M3dCliffs(int room);
+int M3dGrassKinds(int room);
+int M3dTerraces(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *leaves);
+int M3dBehindRim(const M3dWorld *w, int node);
+int M3dTerraceWalls(M3dWorld *w, float tall, const uint8_t *leaves);
+void M3dTerraceRims(M3dWorld *w, const uint8_t *leaves);
+void M3dGrassBumps(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
 void M3dClassify(M3dWorld *w, const uint8_t *liquid, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
 void M3dClassifyCover(M3dWorld *w, const uint8_t *hangs);
 void M3dRims(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *rim);
 /* Blocked ground that BG2 paints as floor: something of BG1 stands on it, and no wall. It gets the level of the floor it belongs to. */
 void M3dLaid(M3dWorld *w, const uint8_t *rim, uint8_t *laid);
-void M3dPieces(M3dWorld *w, uint8_t *hangs, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);      /* BG1's heights, drawing by drawing */
+void M3dPieces(M3dWorld *w, uint8_t *hangs, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int rims);      /* BG1's heights, drawing by drawing; rims: BG1's flat patches and a path's ragged edge lie level */
 uint32_t M3dSurfaceColour(int surface);
 /* The CGRAM index each layer has at a room pixel. */
 int M3dWorldDot(const uint16_t *vram, uint32_t tiles, uint16_t word, int x, int y);

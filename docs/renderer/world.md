@@ -34,6 +34,8 @@ disagree, the first wins and a step shows. A room without stairs has one level. 
 under 32 nodes that nothing leads to (the gap behind a chest) says nothing and takes the room's usual level. The picture is drawn at its own size on the level
 the Boy stands on.
 
+**Where the game has no stairs,** a few lines per room name the floors, ramps and cliffs: [terraces.md](terraces.md).
+
 ## 3. Heights
 
 | Class | Shape |
@@ -50,6 +52,7 @@ the Boy stands on.
 | Indoors, blocked ground that BG2 paints like walked floor (`M3dLaid`) | floor, under a chest or a barrel: the thing stands on it. Before, the floor rose to a wedge there |
 | Indoors, a BG1 drawing that ends on the floor and reaches over the wall behind (`StandOnFloor`) | upright before the wall, up to 96 px; a candlestick's arms stand with its stem |
 | Leaves on the ground (`Beds`) | one soft mound, at most 10 px. Gourds, flowers and fire pits: [props.md](props.md) |
+| Grass one can cut | ground whose leaves rise up to 4 px: [terraces.md](terraces.md) |
 | Hanging | 44 px above the floor |
 | BG1 that scrolls at another speed than BG2 (the jungle `0x38`: 1.25 times) | one flat sheet at canopy height, moved by the difference |
 | Scroll that changes down the screen (`0x52`: clouds and mist drift, the peaks stand still) | each layer's row is read with its band's scroll, the shape stays. The bands are an interrupt's list (`$90:9C3B`, pointer `$1518`): first lines, at +`$0C` BG1's scroll, at +`$18` BG2's; the first line only starts the list. The scroll registers still hold the last band's values when the frame begins |

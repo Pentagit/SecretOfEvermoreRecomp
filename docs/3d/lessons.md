@@ -56,6 +56,11 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
   village. Look at each layer alone before blaming the heights.
 - **Some drawings are no part of the ground.** No heights made the gourds and flowers right; taking them off the sheet did ([props.md](../renderer/props.md)).
 - **"Outdoors" is no property of plants.** `0x36` has a roof and the same flower beds. Tie a rule to the thing it is about.
+- **The planes tell rims after all.** They do not say how high a floor lies, but bits 6 and 12 of the collision word say where one walks behind an edge
+  ([terraces.md](../renderer/terraces.md)).
+- **Look at the animation list before searching a picture.** The mushroom and the face were in no map: the game draws them only for a part of the time.
+- **A light on a corner counts only where the painter is told so.** Dark sides did nothing for a long time: `M3dDraw`'s `lit` was off for ordinary rooms.
+- **A straight cut through a person is a rule about their feet,** no thing that stands there: a roof on the floor hid all that is 12 pixels above them and lower.
 
 ## Working with agents
 

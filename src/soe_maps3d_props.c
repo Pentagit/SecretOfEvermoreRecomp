@@ -26,8 +26,15 @@ static const uint32_t kFlowers[5] = { 0x8066C6EF, 0xAFEE4285, 0x92215D98, 0x241F
 /* A ring of stones round a fire: its upper left tile; the two upper tiles of a cold one's inside, and those below. */
 static const uint32_t kRing = 0xA64DCE59, kCold[4] = { 0xB44644B9, 0xC33B815D, 0xE9EEBCD9, 0x524F6881 };
 
+/* Tiles the game redraws while one looks: a mushroom that comes out of the grass and goes back (the bare grass, three sizes), and the face in a hole
+ * in a cliff, left halves, above and below (the empty hole, two steps). Which dots stand is asked again each frame. */
+static const uint32_t kMushroom[4] = { 0xEDC89A26, 0xCC81EF98, 0x392CE08A, 0x3DA042DC };
+static const uint32_t kFace[2][3] = { { 0xE277C7D9, 0x10B0452B, 0x2D118FB4 }, { 0x0D51FDF0, 0xA9623D61, 0x4E6FD215 } };
+static const uint8_t kHole[2][16] = { { 16, 16, 16, 16, 16, 16, 12, 11, 10, 10, 10, 10, 10, 10, 10, 10 }, { 10, 12, 13, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16 } };
+enum { kPartMushroom = 20, kPartFace /* and below it */, kMushroomFoot = 12 /* rows */ };
+
 /* What of a cell is taken out: the dots of one word, the way the cell shows it. */
-typedef struct Mask { uint16_t word, body[16], shadow[16]; uint8_t fill[256]; int part; uint8_t rects, rect[4][4]; } Mask;
+typedef struct Mask { uint16_t word, body[16], shadow[16]; uint8_t fill[256]; int part; uint8_t rects, rect[4][4]; uint32_t seen; } Mask;
 static Mask s_mask[kMaxMasks];
 static int s_masks;
 static uint8_t *s_cell[2];       /* per cell, BG1 and BG2: mask + 1 */
@@ -36,7 +43,7 @@ static size_t s_cells;
 static struct { int x, y; float ground; } s_gourd[kMaxGourds];
 static struct { int16_t x0, y0, x1, y1; float ground; } s_flower[kMaxFlowers];
 static M3dHearth s_hearth[kMaxHearths];
-static int s_gourds, s_flowers, s_hearths;
+static int s_gourds, s_flowers, s_blossoms, s_hearths;
 
 int M3dIsGourd(uint32_t graphic) { return graphic == kGourds[0] || graphic == kGourds[1]; }
 
@@ -131,6 +138,48 @@ static int FlowerMask(const uint16_t *vram, uint32_t tiles, uint16_t word)
     return n;
 }
 
+/* The dots of a live tile that stand now. A mushroom is drawn in colours the grass lacks, from edge to edge of each row; the face is what is not the
+ * hole's dark. */
+static void Look(Mask *m, const uint16_t *vram, uint32_t tiles)
+{
+    uint8_t dot[256];
+    uint32_t seen = 0x811C9DC5u;
+    for (int i = 0; i < 256; i++) dot[i] = (uint8_t)(M3dWorldDot(vram, tiles, m->word, i & 15, i >> 4) & 15), seen = (seen ^ dot[i]) * 0x01000193u;
+    if (seen == m->seen) return;
+    m->seen = seen;
+    for (int y = 0; y < 16; y++) {
+        const uint8_t *row = dot + 16 * y;
+        m->body[y] = 0;
+        if (m->part == kPartMushroom) {
+            int a = 16, b = -1;
+            for (int x = 0; x < 16; x++) if (row[x] >= 7 && row[x] != 9 && row[x] != 13) a = x < a ? x : a, b = x;
+            for (int x = a; x <= b && y < kMushroomFoot; x++) m->body[y] |= (uint16_t)(1 << (15 - x));
+        } else for (int x = kHole[m->part - kPartFace][y]; x < 16; x++) {
+            const int at = m->word & 0x4000 ? 15 - x : x;
+            if (row[at] != 8 && row[at] != 12) m->body[y] |= (uint16_t)(1 << (15 - at));
+        }
+    }
+    Fill(m);
+}
+
+void M3dPropsLook(const uint16_t *vram, uint32_t tiles2)
+{
+    for (int i = 0; i < s_masks; i++) if (s_mask[i].part >= kPartMushroom) Look(&s_mask[i], vram, tiles2);
+}
+
+static int LiveMask(const uint16_t *vram, uint32_t tiles, uint16_t word, int part)
+{
+    const int n = NewMask(word, part);
+    if (n > 0) Look(&s_mask[n - 1], vram, tiles);
+    return abs(n);
+}
+
+static void Stand(int x0, int y0, int x1, int y1)
+{
+    if (s_flowers == kMaxFlowers) return;
+    s_flower[s_flowers].x0 = (int16_t)x0, s_flower[s_flowers].y0 = (int16_t)y0, s_flower[s_flowers].x1 = (int16_t)x1, s_flower[s_flowers++].y1 = (int16_t)y1;
+}
+
 static int Room(size_t cells)
 {
     if (cells > s_cells) {
@@ -147,7 +196,7 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     static uint8_t looked[2][0x400];
     const int cw = w->cells_w, cells = cw * w->cells_h;
     memset(looked, 0, sizeof looked);
-    s_masks = s_gourds = s_flowers = s_hearths = 0;
+    s_masks = s_gourds = s_flowers = s_blossoms = s_hearths = 0;
     if (!Room((size_t)cells)) return;
     memset(s_cell[0], 0, (size_t)cells), memset(s_cell[1], 0, (size_t)cells), memset(s_pit, 0, (size_t)cells);
     if (w->veil) return;
@@ -166,11 +215,17 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
                 if (is != kFlowers[f]) continue;
                 const int n = FlowerMask(vram, tiles, word);
                 s_cell[1][c] = (uint8_t)n;
-                for (int r = 0; n && r < s_mask[n - 1].rects && s_flowers < kMaxFlowers; r++) {
+                for (int r = 0; n && r < s_mask[n - 1].rects; r++, s_blossoms++) {
                     const uint8_t *b = s_mask[n - 1].rect[r];
-                    s_flower[s_flowers].x0 = (int16_t)(c % cw * 16 + b[0]), s_flower[s_flowers].y0 = (int16_t)(c / cw * 16 + b[1]);
-                    s_flower[s_flowers].x1 = (int16_t)(c % cw * 16 + b[2]), s_flower[s_flowers++].y1 = (int16_t)(c / cw * 16 + b[3]);
+                    Stand(c % cw * 16 + b[0], c / cw * 16 + b[1], c % cw * 16 + b[2], c / cw * 16 + b[3]);
                 }
+            }
+            const int cx = c % cw * 16, cy = c / cw * 16;
+            for (int f = 0; k && f < 4; f++) if (is == kMushroom[f] && (s_cell[1][c] = (uint8_t)LiveMask(vram, tiles, word, kPartMushroom))) Stand(cx, cy, cx + 16, cy + kMushroomFoot);
+            for (int f = 0; k && f < 6; f++) {
+                if (is != kFace[f / 3][f % 3] || word & 0x8000) continue;
+                s_cell[1][c] = (uint8_t)LiveMask(vram, tiles, word, kPartFace + f / 3);
+                if (s_cell[1][c] && f < 3 && !(word & 0x4000)) Stand(cx + 10, cy + 6, cx + 22, cy + 19);
             }
             for (int p = 0; !k && p < 4; p++) if (is == kCold[p]) s_pit[c] = (uint8_t)(p + 1);
             if (!k && is == kRing && s_hearths < kMaxHearths)
@@ -192,7 +247,7 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     }
 }
 
-int M3dPropsFlowers(void) { return s_flowers; }
+int M3dPropsFlowers(void) { return s_blossoms; }
 
 int M3dPropsNode(const M3dWorld *w, int node)
 {

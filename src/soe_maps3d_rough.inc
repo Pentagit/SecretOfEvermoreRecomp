@@ -41,3 +41,39 @@
 { 0x6A, kRoughPicture, 0, 0, 0, 0, 0 },   /* a waterfall one falls down */
 { 0x6D, kRoughTall, 0, 0, 0, 0, 176 },   /* the waterfall behind the grating */
 { 0x75, kRoughDrop, 130, 147, 355, 450, 96 },   /* the shaft beside the stairs */
+/* Terraces (docs/renderer/terraces.md). A level is a point of the floor; a ramp climbs from its low end to its high end. */
+{ 0x25, kRoughCliff, 0, 0, 0, 0, 64 },   /* the village on its hill: the lowest ground, the middle, the right-hand fire, the upper huts */
+{ 0x25, kRoughLevel, 560, 700, 0, 0, 0 },
+{ 0x25, kRoughLevel, 400, 545, 0, 0, 24 },
+{ 0x25, kRoughRamp, 340, 392, 456, 440, 40 },
+{ 0x25, kRoughRamp, 456, 432, 560, 484, 28 },
+{ 0x5B, kRoughCliff, 0, 0, 0, 0, 48 },   /* the sand below, a path over the cliff, rock in the south-east */
+{ 0x5B, kRoughLevel, 620, 300, 0, 0, 0 },
+{ 0x5B, kRoughRampEast, 624, 96, 704, 176, 48 },
+{ 0x5B, kRoughRampWest, 500, 100, 600, 160, 48 },
+{ 0x5B, kRoughRampEast, 600, 576, 644, 656, 48 },
+{ 0x59, kRoughCliff, 0, 0, 0, 0, 48 },   /* a canyon of sand between rocks one walks on */
+{ 0x59, kRoughLevel, 330, 540, 0, 0, 0 },
+{ 0x59, kRoughRamp, 496, 200, 576, 232, 48 },   /* through the cave */
+{ 0x59, kRoughRamp, 128, 1056, 176, 1120, 48 },
+{ 0x59, kRoughLevel, 10, 10, 0, 0, 96 },
+{ 0x59, kRoughLevel, 24, 170, 0, 0, 48 },
+{ 0x59, kRoughLevel, 780, 230, 0, 0, 48 },
+{ 0x59, kRoughLevel, 700, 200, 0, 0, 48 },
+{ 0x59, kRoughLevel, 90, 480, 0, 0, 48 },
+{ 0x59, kRoughLevel, 200, 990, 0, 0, 48 },
+{ 0x59, kRoughLevel, 130, 1200, 0, 0, 48 },
+{ 0x59, kRoughLevel, 610, 760, 0, 0, 48 },
+{ 0x59, kRoughLevel, 450, 745, 0, 0, 48 },
+{ 0x59, kRoughLevel, 650, 1170, 0, 0, 48 },
+{ 0x59, kRoughLevel, 24, 360, 0, 0, 48 },
+{ 0x59, kRoughLevel, 40, 380, 0, 0, 48 },
+{ 0x59, kRoughLow, 432, 328, 536, 416, 0 },   /* rubble across the way out of the cave */
+/* How many of the room's kinds of cells are grass to be cut: they come first. */
+{ 0x05, kRoughGrass, 0, 0, 0, 0, 9 },
+{ 0x07, kRoughGrass, 0, 0, 0, 0, 7 },
+{ 0x36, kRoughGrass, 0, 0, 0, 0, 5 },
+{ 0x38, kRoughGrass, 0, 0, 0, 0, 72 },
+{ 0x41, kRoughGrass, 0, 0, 0, 0, 29 },
+{ 0x5B, kRoughGrass, 0, 0, 0, 0, 17 },
+{ 0x69, kRoughGrass, 0, 0, 0, 0, 29 },

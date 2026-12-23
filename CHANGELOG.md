@@ -52,6 +52,8 @@ One section per release, newest first; the release page shows it. `VERSION` name
   instead of bulging. The torn plants in the village are whole.
 - 3D maps, light: shadows in the light of a hut's window are soft, without black blocks and stripes.
 - 3D maps, smoke: fire pits and hearths smoke. It rises, curls and drifts, takes the fire's colour and swirls when someone walks through it. Option *Smoke*.
+- 3D maps, cliffs: the village lies on its hill, with ramps where steps are painted; the canyon and the jungle's edge have upright cliffs of one height
+  instead of hills. Grass you can cut is flat ground with small tufts. Mushrooms and the face in the hole stand up. In the huts nobody is cut off at the dark edge.
 - Widescreen, *Whole room alive*: the arena in Nobilia and the volcano's top no longer crash.
 - 3D maps: see-through floors and shades (the palace, the arena) look as in the game.
 - God mode: press Start in the field to take off in the Windwalker from anywhere. Hold B over a fire pit to land.

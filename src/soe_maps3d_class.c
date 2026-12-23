@@ -257,7 +257,7 @@ static int Rim(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, const u
 
 /* Cover looks at BG1 node by node. A whole drawing says more: a small one that stands free on the floor is a plant, a sign, a post, and
  * stands upright on its lowest row; a flat patch is no canopy because some of its tiles have priority. Rooms nobody described. */
-void M3dPieces(M3dWorld *w, uint8_t *hangs, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
+void M3dPieces(M3dWorld *w, uint8_t *hangs, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int rims)
 {
     enum { kWide = 12, kTall = 14, kLitter = 2 };        /* nodes: a free thing is no larger; what is lower lies on the ground */
     const int gw = w->nodes_w, gh = w->nodes_h, n = gw * gh;
@@ -289,10 +289,10 @@ void M3dPieces(M3dWorld *w, uint8_t *hangs, const uint16_t *vram, uint32_t tiles
                 const int i = todo[k];
                 w->high[i] = low ? w->level[i] : ground + (float)((y1 + 1 - i / gw) * kM3dNode), hangs[i] = small ? kM3dSmall : kM3dFree;
             }
-        } else if (hung && prior * 2 < free_)
+        } else if (rims && hung && prior * 2 < free_)
             for (int k = 0; k < end; k++) if (hangs[todo[k]] == kM3dHangs) w->high[todo[k]] = w->level[todo[k]], hangs[todo[k]] = 0;
     }
-    for (int c = 0; w->outdoors && c < w->cells_w * w->cells_h; c++)
+    for (int c = 0; rims && w->outdoors && c < w->cells_w * w->cells_h; c++)
         if (Rim(w, vram, tiles1, common, c))
             for (int k = 0; k < 16; k++) {
                 const int i = (c / w->cells_w * 4 + (k >> 2)) * gw + c % w->cells_w * 4 + (k & 3);

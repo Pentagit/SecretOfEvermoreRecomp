@@ -10,7 +10,7 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | The camera is the game's own: same place, same framing, never turned | `src/soe_maps3d.c` |
 | It must feel identical to the 2D game: form, size and look of a thing are the drawing's, only with depth. Collision alone is 1:1 | [huts.md](../renderer/huts.md) |
 | What stands in front **in 3D** hides a character; what covers them in the flat picture does not count | *Who hides whom* in [world.md](../renderer/world.md) |
-| Nobody is cut off at the side of a hut's inside: the black there is no mask | `FillBehind` |
+| Nobody is cut off at the side of a hut's inside, in every hut: black that lies on the floor is no mask | `FillBehind`, `Paint` |
 | Characters stay flat sprites | `src/soe_maps3d.c` |
 | Imperfections are fine; a guess is better than a flat room | [decisions](../renderer/progress.md) |
 | 2D stays possible, with light and water | option *Depth*, [maps3d.md](../mods/maps3d.md) |
@@ -40,6 +40,10 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | The mansion's front `0x02` (the four notes of 2026-12-23): a wall with taller posts at its end and the gate between, mirrored; stairs that go round the corner; the entrance level with posts and statues; the balcony one can walk on, a wall before it | `0x02`, taken over from `0x03` |
 | Gourds look like the drawing, in every room | [props.md](../renderer/props.md) |
 | Flowers stand up as flat cutouts over a green floor; leaves make no huge bulges | [props.md](../renderer/props.md) |
+| Mushrooms, and the face in the hole, stand up as flat cutouts too | [props.md](../renderer/props.md) |
+| The village lies on a hill: levels where the huts are, ramps where steps are painted, cliffs and no hills between them | [terraces.md](../renderer/terraces.md) |
+| Grass one can cut is flat ground with small bumps, one per tuft; on a ramp it follows the ramp | [terraces.md](../renderer/terraces.md) |
+| A cliff is a cliff: upright, flat on top, all of one room equally tall, 3 tiles in `0x5B` and the canyon `0x59` | [terraces.md](../renderer/terraces.md) |
 | The makers' test map `0x15` is flat; its yellow marks shine | `Sparks` in [world §4](../renderer/world.md) |
 | The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |
 

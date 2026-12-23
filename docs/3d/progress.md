@@ -13,7 +13,8 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Rooms described by agents and by hand | 36 of 127 tell their things, 28 of them their space too | below |
 | Light: flames, glowing and bubbling lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
 | Shadows of clouds outdoors | works | [light](../renderer/light.md) |
-| Gourds, flowers and fire pits stand on their own, in every room | works | [props](../renderer/props.md) |
+| Terraces: levels, ramps, equally tall cliffs where the game has no stairs | `0x25` `0x59` `0x5B`; next `0x67` `0x69` | [terraces](../renderer/terraces.md) |
+| Gourds, flowers, mushrooms and fire pits stand on their own, in every room | works | [props](../renderer/props.md) |
 | Smoke over fire pits and hearths, simulated | works | [smoke](../renderer/smoke.md) |
 | Living water: waves, mirror images, shores | works where water is described | [water](../renderer/water.md) |
 | Painted shadows replaced by real ones | in `0x0A` `0x0C` `0x3E`; everywhere else both show | [tiles](tiles.md) |
@@ -51,7 +52,7 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 | `0x0C` the inn | ✅ | ✅ | 5 4 4 | a dark square above the jug |
 | `0x20` the forest clearing | ✅ | ✅ | – | |
 | `0x23` the dark cellar | ✅ | ✅ | – | |
-| `0x25` the village | ✅ | – | 4 4 4 | its huts are bodies; second round; 73 cells where the ground still differs from the picture; hard edge of light at the pit |
+| `0x25` the village | ✅ | – | 4 4 4 | its huts are bodies; second round; 73 cells where the ground still differs from the picture; terraces |
 | `0x2C` | ✅ | – | 4 4 4 | the rock at the east wall takes pieces of the hall's rim along |
 | `0x31` the street of the first scene | ✅ | ✅ | – | by hand after the owner's notes: awnings at 45°, leaning roofs, dormers, the cinema; the window beside an awning's corner bends a little |
 | `0x32` the same street later | ✅ | ✅ | – | by hand: fence, heap, meters, hydrant, dustbins; the cinema glows |
@@ -83,7 +84,7 @@ Faults of one room are in the table. These show in many:
 - A room nobody described keeps its guess: a table is a block, curtains are wavy, a pit rises like a wall unless
   `src/soe_maps3d_rough.inc` names it ([world §4](../renderer/world.md)).
 - Seen while looking through all of them: very dark in `0x22` `0x47`, spiky pillars at the
-  southern edge of `0x64`, black pillar tops in `0x0F`, a hard edge of light and square cells by the fire of `0x2E`, torn rock in `0x59` `0x69`, dark square cells in `0x36` and beside the logs of `0x65`, a torn gorge in `0x67`,
+  southern edge of `0x64`, black pillar tops in `0x0F`, a hard edge of light and square cells by the fire of `0x2E`, torn rock in `0x69`, dark square cells in `0x36` and beside the logs of `0x65`, a torn gorge in `0x67`,
   a dark wedge at the right of `0x72`, a strip where waterfall and pool of `0x21` meet, furniture at the lower edge of `0x14`.
 - Walls of several storeys bulge at the sides: `0x6E`, and the right wall of `0x54`.
 - Shadows of tree crowns are hard triangles.
@@ -109,7 +110,8 @@ Faults of one room are in the table. These show in many:
 | | `086eea6` | Huts in the drawing's form and size; what stands in front in 3D hides characters, not the game's layers ([world](../renderer/world.md)) |
 | | `bde812b` | The general rule again: floors that end over black end cleanly, posts and small plants stand, the ground goes on past the room's border, room light no longer turns white, no windows where there are none ([world §3](../renderer/world.md), [light](../renderer/light.md)) |
 | | `f68cb73` | Lava glows and bubbles; candle light burns at the flame; floor goes on under furniture and things stand before the wall; the street of the first scene; the flat test map; windows throw beams, the cinema glows, round shadows of furniture; the mansion of the first scene |
-| | this commit | Round gourds, flowers as cutouts over low beds of leaves, whole village plants, soft shadows in window beams, smoke |
+| | `141270c` | Round gourds, flowers as cutouts over low beds of leaves, whole village plants, soft shadows in window beams, smoke |
+| | this commit | Terraces in `0x25` `0x59` `0x5B`, flat cuttable grass, mushrooms and the face in the hole stand, nobody cut off in the huts of `0x51` |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 
