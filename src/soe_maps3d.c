@@ -378,13 +378,16 @@ static int UpdateHandmade(void)
     return 1;
 }
 
+static void ReadSprites(int hud_line);
+static void FindFigures(void);
+
 /* The model this frame shows; 0 leaves the frame to the game. */
 static int UpdateModel(void)
 {
     const int every = EveryRoom(), light = Light() != kLightOff || Lamps();
     s_world.water = every && Water();
     for (int i = 0; s_world.water && i < s_now.owners.count && i < kM3dMaxWaders; i++)
-        if (!s_now.owners.o[i].z) M3dWaterTouch(i, s_now.owners.o[i].x, s_now.owners.o[i].y);
+        if (!s_now.owners.o[i].z) M3dWaterTouch(&s_world, i, s_now.owners.o[i].x, s_now.owners.o[i].y);
     /* The light needs the heights of a hand-made room too: they are what stops its rays. */
     const int world = (every || light || View() != kM3dArt) &&
                       M3dWorldUpdate(&s_world, s_now.room, g_ram, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.shift_x, s_now.shift_y) &&
@@ -531,6 +534,19 @@ static void ReadSprites(int hud_line)
             }
         }
     }
+}
+
+/* Whom the water mirrors: everyone with sprites but shots. */
+static void FindFigures(void)
+{
+    static M3dFigures f;
+    f.count = 0, f.scroll_x = s_now.scroll_x, f.scroll_y = s_now.scroll_y;
+    f.owner = &s_sprites.owner[0][0], f.dot = &s_sprites.dot[0][0];
+    for (int i = 0x80; i < 0x100; i++) f.colour[i] = Colour(s_now.cgram[i]);
+    for (int i = 0; i < s_now.owners.count && f.count < kM3dMaxWaders; i++)
+        if (!s_now.owners.o[i].shot && s_sprites.box[i + 1].x1 >= 0)
+            f.figure[f.count++] = (M3dFigure){ i + 1, s_sprites.box[i + 1].x0, s_sprites.box[i + 1].y0, s_sprites.box[i + 1].x1, s_sprites.box[i + 1].y1, s_now.owners.o[i].y };
+    M3dWaterFigures(&f);
 }
 
 /* ---- light ------------------------------------------------------------------------------------- */
@@ -884,18 +900,19 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     const int w = s_drawn_w * s_scale, h = kLines * s_scale;
     Shot("game", px, s_drawn_w, kLines, number);
     const uint64_t start = s_since = SDL_GetPerformanceCounter();
+    const int hud_line = SoeHudCapturedFrom();
+    ReadSprites(hud_line);
+    if (Water()) FindFigures();
     if (!UpdateModel() || !Buffers(w, h)) return;
     Took(kTimeModel);
 
     const float distance = Distance();
     const M3dCamera camera = { (float)(s_now.scroll_x + 128), (float)(s_now.scroll_y + kLines / 2), distance, (float)s_scale,
                                (float)w / 2, (float)h / 2, ViewLevel() };
-    const int hud_line = SoeHudCapturedFrom();
     M3dDraw(s_shown, &camera, distance > 0 && s_shown == &s_model, s_back, s_window, s_depth, w, h);
     memset(s_id, kM3dRoom, (size_t)w * (size_t)h);
     Took(kTimeDraw);
     NameRoom();
-    ReadSprites(hud_line);
     if (s_lightable) FindLights();
     DrawSprites(&camera, w, h);
     Took(kTimeSprites);

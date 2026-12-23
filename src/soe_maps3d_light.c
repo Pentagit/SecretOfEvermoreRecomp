@@ -316,6 +316,8 @@ static void Rays(int band, int bands, void *data)
                 const float len = 1 / sqrtf(nrm.x * nrm.x + 1 + nrm.z * nrm.z);
                 nrm.x *= len, nrm.y *= len, nrm.z *= len;
             }
+            /* What lies below the floor (a sunken pool) gets the light of its rim: the heights that stop rays know no pits. */
+            if (p.y < 0) p.y = 0;
             /* Off the surface, or it shades itself. */
             const Point from = { p.x + nrm.x * 3, p.y + nrm.y * 2 + 1, p.z + nrm.z * 5 };
             /* Corners get less of the light that comes from everywhere. */

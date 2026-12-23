@@ -108,6 +108,7 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | Living water in `0x4C`, by eye in 3D and `2d`: ripples of the jets, the mirror image torn by them, a lamp's glitter with the Boy in the pool, the grid's lines on top | as [water.md](../renderer/water.md) says. The first build had no water while the grid was on: fixed |
 | 2026-12-23 | Living water on against off, same script on the owner's setup: WRAM, VRAM, CGRAM, OAM, SRAM | identical |
 | 2026-12-23 | Its cost there (widescreen, 3x, dramatic, lamps, grid; headless, unlimited, two runs each) | the mod 6.2 → 7.4 and 8.3 ms a frame; 109 and 108 → 93 and 81 fps |
+| 2026-12-23 | Described space in `0x3A` and `0x4C`, by eye against the build before, three places each: walls to their full height, gate and steps straight, water 16 below its rim, the Boy mirrored in it from the rim | good. The front wall's rim at the lower edge was not looked at from close by |
 | 2026-12-23 | Tiles of ten rooms and the level shore: `2d`, light and water off, against the game's picture in `0x25` (two scenes) `0x34` `0x04` `0x4C` | 0.00 to 1.18 % of the pixels differ |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, most of the 127 rooms, a weaker machine.

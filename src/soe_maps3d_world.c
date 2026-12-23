@@ -47,7 +47,7 @@ static void Release(M3dWorld *w)
 {
     free(w->bg1); free(w->bg2); free(w->collision); free(w->moving);
     free(w->level); free(w->ground); free(w->over);
-    free(w->tile1); free(w->tile2);
+    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant);
     free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->near_top);
     memset(w, 0, sizeof *w);
     w->room = -1;
@@ -65,7 +65,9 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->near_top = malloc(cells * sizeof(float));
     w->level = calloc(nodes, sizeof(float)), w->ground = calloc(nodes, 1), w->over = calloc(nodes, 1);
     w->tile1 = calloc(cells, sizeof *w->tile1), w->tile2 = calloc(cells, sizeof *w->tile2);
-    if (w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
+    w->said[0] = malloc(nodes * sizeof(float)), w->said[1] = malloc(nodes * sizeof(float));
+    w->meant = malloc(nodes);
+    if (w->meant && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
     Release(w);
     return 0;
 }
@@ -119,6 +121,23 @@ static int Blocks(uint16_t word)
     return word & 0xF;
 }
 
+/* A plain square is the bay in one room and the void in another: water when it touches water, else unknown. */
+static void WaterBeside(const M3dWorld *w, const M3dTile **tile)
+{
+    static const M3dTile water = { 0, kM3dFixture, kWater, 0, 0, 0 };
+    const int cw = w->cells_w, n = cw * w->cells_h;
+    for (int more = 1; more;) {
+        more = 0;
+        for (int i = 0; i < n; i++) {
+            if (!tile[i] || tile[i]->stands != kWaterBeside) continue;
+            const int beside[4] = { i % cw ? i - 1 : -1, i % cw < cw - 1 ? i + 1 : -1, i - cw, i + cw };
+            for (int k = 0; k < 4; k++)
+                if (beside[k] >= 0 && beside[k] < n && tile[beside[k]] && tile[beside[k]]->stands == kWater) { tile[i] = &water, more = 1; break; }
+        }
+    }
+    for (int i = 0; i < n; i++) if (tile[i] && tile[i]->stands == kWaterBeside) tile[i] = NULL;
+}
+
 /* Looks the room's graphics up. One that is animated keeps the name it was once known by. */
 static void NameTiles(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
 {
@@ -137,6 +156,8 @@ static void NameTiles(M3dWorld *w, int room, const uint16_t *vram, uint32_t tile
             }
             (k ? w->tile2 : w->tile1)[i] = k || !w->apart ? known[k][slot] : NULL;
         }
+    WaterBeside(w, w->tile1);
+    WaterBeside(w, w->tile2);
 }
 
 static int Shines(const M3dWorld *w, int cell)
@@ -292,21 +313,22 @@ static void Known(M3dWorld *w, uint8_t *hangs)
         const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2), row = (y & 3) * kM3dNode + kM3dNode / 2;
         const M3dTile *one = w->cover[i] ? w->tile1[cell] : NULL, *two = w->tile2[cell];
         /* A thing blocks the way here, not the terrain: under it the ground goes on level. */
-        if (((one && one->stands != kStays) || (two && two->stands != kStays)) && (w->ground[i] == kM3dThing || w->ground[i] == kM3dFoliage)) w->low[i] = w->level[i];
+        if (((one && one->stands != kStays) || (two && two->stands != kStays)) && (w->ground[i] == kM3dThing || w->ground[i] == kM3dFoliage)
+            && !(w->described && !isnan(w->said[0][i]))) w->low[i] = w->level[i];
         for (int k = 0; k < 2; k++) {
             const M3dTile *t = k ? one : two;
             float *h = k ? w->high : w->low;
-            if (!t) continue;
+            if (!t || (k && w->described && w->meant[i])) continue;
             if (t->stands == kStands) {
                 const int up = t->foot - row, foot = y + (up > 0 ? up / kM3dNode : 0);
                 h[i] = w->level[(foot < gh ? foot : gh - 1) * gw + x] + M3dClamp((float)up, 0, t->height);
-            } else if (t->stands == kLies || t->stands == kWater) h[i] = w->level[i];
+            } else if (t->stands == kLies || t->stands == kWater) h[i] = w->described && !(k && t->stands == kLies && w->walk[i]) && !isnan(w->said[k][i]) ? w->said[k][i] : w->level[i];
             else if (t->stands == kHangs) h[i] = w->level[i] + kCanopy;
             else if (k && hangs[i]) h[i] = w->low[i];
             if (k) hangs[i] = t->stands == kHangs;
         }
         /* Ground drawn over water is its shore: it lies as low as the water. */
-        if (w->cover[i] && two && two->stands == kWater && (!one || one->stands == kStays)) w->high[i] = w->level[i], hangs[i] = 0;
+        if (w->cover[i] && two && two->stands == kWater && (!one || one->stands == kStays) && !(w->described && !isnan(w->said[1][i]))) w->high[i] = w->level[i], hangs[i] = 0;
         if (!w->cover[i]) w->high[i] = w->low[i];
         /* The ground under a thing never rises above it: it would hide a low one (a ring of stones round a fire). */
         else if (one && one->stands == kStands) w->low[i] = fminf(w->low[i], w->high[i]);
@@ -392,6 +414,12 @@ static int OnFloor(const M3dTile *t, int row)
     return t && (t->stands == kLies || (t->stands == kStands && (t->height <= 24 || t->foot - row <= 16)));
 }
 
+int M3dWorldStands(const M3dWorld *w, int x, int row)
+{
+    if (x < 0 || row < 0 || x >= w->w || row >= w->h || !w->collision) return 0;
+    return !SoeCollisionSolid(Blocks(w->collision[(row >> 4) * w->cells_w + (x >> 4)]), x & 15, row & 15);
+}
+
 static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
 {
     const int gw = w->nodes_w, gh = w->nodes_h, cw = w->cells_w;
@@ -430,10 +458,15 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     for (int i = 0; i < gw * gh; i++) stand += w->walk[i];
     if (stand * 50 < gw * gh) memset(w->walk, 1, (size_t)(gw * gh));
     M3dLevels(w);
+    w->described = !w->apart && M3dShapeRoom(w, room);
     M3dClassify(w, liquid, vram, tiles1, tiles2, cgram);
     Rise(w, w->low);
+    for (int i = 0; w->described && i < gw * gh; i++) if (!isnan(w->said[0][i])) w->low[i] = w->said[0][i];
     if (w->apart) for (int i = 0; i < gw * gh; i++) w->high[i] = kCanopy, hangs[i] = 1;
     else Cover(w, hangs);
+    /* What is drawn on BG1 belongs to the wall or the floor there, unless its tile says more. */
+    for (int i = 0; w->described && i < gw * gh; i++)
+        if (!isnan(w->said[1][i])) w->high[i] = w->cover[i] ? w->said[1][i] : w->low[i], hangs[i] = 0;
     if (!w->apart) Known(w, hangs);
     FindLedges(w, ledge);
     Occupy(w, hangs, ledge);

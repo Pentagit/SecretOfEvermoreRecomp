@@ -19,8 +19,9 @@ enum { kM3dStill, kM3dStirs, kM3dBurns };
 enum { kM3dNothing, kM3dFloor, kM3dStairs, kM3dLiquid, kM3dFoliage, kM3dWall, kM3dThing, kM3dVoid, kM3dDecor, kM3dCanopy, kM3dCreature,
        kM3dGlow, kM3dFixture, kM3dSurfaces };
 
-/* How a tile of a described thing stands: it is ground; upright on its foot; flat on the ground; above our heads; a water's surface. */
-enum { kStays, kStands, kLies, kHangs, kWater };
+/* How a tile of a described thing stands: it is ground; upright on its foot; flat on the ground; above our heads; a water's surface;
+ * a drawing of one colour that is water beside water and says nothing elsewhere (never in tile1 and tile2). */
+enum { kStays, kStands, kLies, kHangs, kWater, kWaterBeside };
 
 /* What somebody said a 16x16 graphic is (soe_maps3d_tiles.c, docs/3d/tiles.md). */
 typedef struct M3dTile {
@@ -30,6 +31,11 @@ typedef struct M3dTile {
     uint8_t shines;
 } M3dTile;
 const M3dTile *M3dTileOf(uint32_t graphic);   /* NULL: nobody did */
+
+struct M3dWorld;
+/* The space somebody described for this room (docs/3d/shape-language.md): per node the height of BG2 and of BG1, NAN where nobody
+ * said; and the level of the floors one stands on. 0: the room is not described. */
+int M3dShapeRoom(struct M3dWorld *w, int room);
 
 enum { kM3dArt, kM3dGrid, kM3dShape };
 
@@ -47,6 +53,9 @@ typedef struct M3dWorld {
     uint8_t *ground, *over;      /* per node: what BG2 and BG1 are here (kM3dFloor ...) */
     float tallest;               /* the highest top */
     float *low, *high;           /* per node: height of BG2 and of BG1 */
+    float *said[2];              /* per node: what somebody said these are; NAN: nobody did */
+    uint8_t *meant;              /* per node: that entry speaks of BG1 alone, so it knows better than the tile */
+    int described;               /* somebody did in this room */
     float *top;                  /* per 4x4 of the ground (x, z): how high something stands there; what stops a ray */
     float *top_down;             /* the same without the ledges: what stops light that falls southward from a higher place */
     float *near_top;             /* per cell: the highest top within 16 pixels of anywhere in it */
@@ -82,6 +91,8 @@ static inline float M3dWorldLevel(const M3dWorld *w, int x, int row)
 {
     return x < 0 || row < 0 || x >= w->w || row >= w->h || !w->level ? 0 : w->level[(row / kM3dNode) * w->nodes_w + x / kM3dNode];
 }
+/* The game lets someone stand at a map pixel. */
+int M3dWorldStands(const M3dWorld *w, int x, int row);
 /* A height per ground point (top or top_down) at (x, z); 0 on open ground and outside the room. */
 static inline float M3dWorldAt(const M3dWorld *w, const float *top, float x, float z)
 {

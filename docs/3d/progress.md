@@ -11,9 +11,15 @@ How to go on: `node tools/renderer/rooms/rooms.mts status`, then [pipeline.md](p
 | `0x0A` | passed in the second round, narrowly (4, 4, 4) | the caged parrots are decoration with their cages; small stains on the plate at 48,1084 and 96,944 |
 | `0x04` | passed | its bay is living water; the invented cliff foot behind the east crowns has hard edges |
 | `0x77` | passed in the second round, on the limit (5, 3, 4) | judged before covered dots were kept; the painted monster is whole since |
+| `0x2C` | passed (4, 4, 4) | the rock at the east wall takes some square pieces of the hall's rim along |
+| `0x3F` | passed, on the limit (5, 4, 3) | lava told as a fill behind the machine stays bright beside the dark bed |
+| `0x4A` | passed (5, 5, 4) | shadows of the removed nozzles start with a hard edge |
 | `0x34` `0x51` | described by hand for the light, not judged | the huts |
 
-No room has a described structure (`shape.json`) yet: that step comes after the separation. The game uses what is there already, tile by tile: [tiles.md](tiles.md).
+The game uses this tile by tile: [tiles.md](tiles.md).
+
+**Space (`shape.json`), used by the game room by room:** `0x3A` and `0x4C`, by hand after the owner's drawing. Next: the rest of Nobilia
+(`08 0b 0a 0c`, then `1c 1d 1e 4d`). Every other room keeps the general rule, whose walls stop at 40 pixels.
 
 ## What the rooms taught
 
@@ -23,7 +29,9 @@ No room has a described structure (`shape.json`) yet: that step comes after the 
 - **Cost:** 12 agents and 1.5 million tokens for six rooms (16 parts of at most 40 x 30 cells). All 116 rooms have 480 parts, so not every
   room can be looked at this way for the same effort.
 - **Most of it is not needed.** Rooms share tiles. Chosen by how many new cells each room explains, 24 more rooms cover 83 % of all cells of
-  the game and 40 rooms 90 %. In that order: `04 77 2c 3f 4a 58 70 3e 5a 01 23 20 52 44 6c 03 34 6f 17 79 4d 5d 07 64`.
+  the game and 40 rooms 90 %. In that order (done up to `4a`): `04 77 2c 3f 4a 58 70 3e 5a 01 23 20 52 44 6c 03 34 6f 17 79 4d 5d 07 64`.
+- **A drawing of one colour means nothing alone:** the bay's plain water is the black void of `0x2C`. It is water beside water only
+  ([tiles.md](tiles.md)). Compare the table before and after each batch: a line that vanishes or changes is a room that got worse.
 - **A thing on BG2 can go on behind BG1:** the market's baskets behind awnings, the painted monster in `0x77`. The tool keeps the covered
   dots of such a thing when it is told the clean ground there (`behind` or a fill).
 - The judge earns its place: both failures were real and had been called done by the separator.

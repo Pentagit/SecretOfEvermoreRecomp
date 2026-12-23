@@ -10,9 +10,19 @@
 /* After the room was measured: finds its pools and their bed. */
 void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);
 void M3dWaterForget(void);
-/* Someone (`who`, below kM3dMaxWaders) stands at a map pixel: whoever moves in the water makes waves. */
+/* Someone (`who`, below kM3dMaxWaders) stands at a map pixel: whoever moves in the water makes waves. Not in water that lies
+ * below its rim or that the game lets nobody into, and not on a bridge over it. */
 enum { kM3dMaxWaders = 64 };
-void M3dWaterTouch(int who, float x, float row);
+void M3dWaterTouch(const M3dWorld *w, int who, float x, float row);
+/* Who is mirrored: the dots `id` of a sprite picture (screen pixels), standing with the feet on map row `feet`. */
+typedef struct M3dFigure { int id, x0, y0, x1, y1; float feet; } M3dFigure;
+typedef struct M3dFigures {
+    int count, scroll_x, scroll_y;
+    const uint8_t *owner, *dot;  /* 256 a row */
+    uint32_t colour[256];
+    M3dFigure figure[kM3dMaxWaders];
+} M3dFigures;
+void M3dWaterFigures(const M3dFigures *f);          /* for the next paint; the caller keeps it */
 /* A frame further; then paints the pools into the model's textures, over the art that is there. */
 void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c);
 /* The slope of the water one sees at a map pixel; 0 where one sees none. */

@@ -22,6 +22,7 @@ node tools/renderer/rooms/rooms.mts look  <room ...> --from <everscript>   # pic
 node tools/renderer/rooms/rooms.mts build <room ...> --from <everscript>   # model, machine faults, review pictures
 node tools/renderer/rooms/rooms.mts zoom  <room> <x,y,w,h> --from <everscript>  # one place, magnified: picture, things, ground, both layers
 node tools/renderer/rooms/tiles.mts --from <everscript>                    # all descriptions into the game's table (tiles.md)
+node tools/renderer/rooms/shapes.mts                                       # all shape.json into the game's table of described rooms
 node tools/renderer/rooms/rooms.mts status                                 # every room's state
 node tools/renderer/rooms/rooms.mts archive <topic> [room ...]             # keep the review pictures, dated and numbered
 ```

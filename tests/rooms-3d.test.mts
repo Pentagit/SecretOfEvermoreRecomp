@@ -62,6 +62,11 @@ test('water lies on a bed; a sample picks cells by their graphic', () => {
     const picked = buildModel(r, things({ at: [0, 48, 128, 32], like: [16, 48, 16, 16] }), null);
     assert.equal(picked.placed[0].mask.length, 2 * 8 * 12);
 });
+test('the bed of water goes on under what stands in it, and does not show it', () => {
+    const m = buildModel(r, things({ class: 'fixture', form: 'water', layers: '2', at: [16, 48, 16, 32] }, { at: [16, 48, 16, 32] }), shape(FLOOR));
+    assert.equal(m.ground[at(22, 60)], m.ground[at(17, 60)]);
+    assert.deepEqual([...m.plate.subarray(at(22, 60) * 4, at(22, 60) * 4 + 3)], [21, 44, 21]);
+});
 test('heights: a wall climbs a dot per row, a ramp is straight, a box has a level top', () => {
     const m = buildModel(r, things({ at: [16, 48, 16, 32], form: 'box', deep: 8 }), shape(FLOOR, WALL, { kind: 'ramp', at: [0, 80, 16, 16], a: [0, 0, 0], b: [16, 0, 16] }));
     assert.equal(m.ground[at(60, 47)], 1); assert.equal(m.ground[at(60, 0)], 48); assert.equal(m.ground[at(60, 48)], 0);

@@ -6,7 +6,8 @@ model: opus
 ---
 
 You see a flat picture of a room of Secret of Evermore and write down the space it shows. Your result per room is
-`out/renderer/rooms/<room>/shape.json`. Read `docs/3d/shape-language.md` first; it is the whole format, with the rules for reading heights.
+`out/renderer/rooms/<room>/shape.json`. Read `docs/3d/shape-language.md` first; it is the whole format, with the
+rules for reading heights. Walls, gates, buttresses and water: follow its recipes to the letter, the owner drew them.
 
 Per room:
 

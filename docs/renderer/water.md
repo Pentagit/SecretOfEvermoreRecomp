@@ -22,7 +22,7 @@ in the pool. What makes them:
 | Cause | How it is known |
 |---|---|
 | Something falls in (the jets of `0x4C`) | animated BG1 over water, the lowest cell of it |
-| The Boy, the Dog, anyone else moves in the water | the feet from the entity records; needs *No clip* in `0x4C` |
+| The Boy, the Dog, anyone else moves in the water | the feet from the entity records, only where the game lets them stand in it: not on a bridge, not beside a pool that lies below its rim |
 | A light wind | six long sines on top, for the picture only |
 
 ## 3. What one sees
@@ -32,6 +32,7 @@ in the pool. What makes them:
 | Bed | the room's commonest 32x32 pixels of level floor, repeated; moved by the slope (refraction), with the distance from the rim more in the colour the game gives this water |
 | Light on the bed | brighter under a crest, darker under a trough: the curve of the waves is a lens |
 | Mirror | the art north of the shore, upside down. The slope moves it, by more the further away the thing stands, and a slope away from us shows more of it: so ripples tear it apart |
+| People | the frame's sprites, upside down from their feet; from a rim, twice its height further down. Only who stands north of the water or over it: we look north |
 | Flanks | lit from the upper left, as the game's pictures are |
 
 ## 4. Light on it
@@ -44,6 +45,6 @@ In `src/soe_maps3d_light.c`, for every light of the frame (lamps, fires, shots, 
 
 ## 5. Limits
 
-- Characters are not mirrored. The water lies level with the floor round it.
+- Water lies level with the floor round it unless the room's space is described ([3d/shape-language.md](../3d/shape-language.md)); `0x4C`'s lies 16 lower.
 - The bed is invented: the game has none.
 - A mirror image starts at the first thing north of the water, whatever its height.

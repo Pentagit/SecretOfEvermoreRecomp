@@ -32,4 +32,7 @@ place and holds no picture: a graphic is only a hash of its dots (`M3dGraphicHas
 table; then build. A graphic used for different things in different places (less than 65 % agreement by dots) is left out: there the
 general rule decides. **The table is made from the descriptions of one machine: run it where all of them are**, or entries get lost.
 
-2026-12-23: 681 graphics from 8 rooms, 73 left out.
+A drawing of one colour is water in one room and the void in another. If any description calls it water, the table says `kWaterBeside`:
+the game takes it for water where it touches known water, and knows nothing about it elsewhere.
+
+2026-12-23: 1096 graphics from 13 rooms, 86 left out.

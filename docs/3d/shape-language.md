@@ -39,7 +39,7 @@ tile, the Boy is about 32 tall. Rectangles are `[x, y, width, height]`. Why heig
 | `box` | front face, then a level top of `deep` rows | crates, tables, beds, altars |
 | `round` | upright, curved to the sides | jars, barrels, trunks, statues, gourds |
 | `flat` | lies on the ground | rugs, shadows, straw, lily pads |
-| `water` | level surface, its bed `deep` (default 16) below it | rivers, moats, sea, lava. A waterfall is a `card` with `cut: "all"` |
+| `water` | level surface, its bed `deep` (default 16) below it | rivers, moats, sea; lava with `glow`, which the game then lets lie and shine instead of rippling. A waterfall is a `card` with `cut: "all"` |
 | `hang` | level, `up` (default 44) above the ground | tree cover, awnings, arches and beams one walks beneath |
 
 `fills` copies pieces of the plate, in order, before anything is cut out: `to` a rectangle, `from` the upper left corner of the clean
@@ -68,6 +68,8 @@ a clean patch of that size is repeated over `to`. Holes without a fill get the n
 | `dome`, `cone` | `peak` `[x, y]`, `top`, `base` | highest at the peak, `base` at the outline: straw roofs, tents, hills |
 | `void` | – | nothing there: the black around a room |
 
+`layers` `"1"` or `"2"` limits a shape to what that layer draws. `"1"` also beats what a tile's own entry says (a gate's repeated bars).
+
 `things` in this file replace things of the same `id`, or add some: for a height the modeller knows better.
 
 ## Rules of thumb
@@ -77,5 +79,15 @@ a clean patch of that size is repeated over `to`. Holes without a fill get the n
 - **Straight stairs** climb about half a dot per row, or what the wall beside them says. The wall wins.
 - **Floors that connect without stairs lie level.** A step where one can walk is reported as a fault.
 - **A side wall** running up the picture is drawn 16 to 48 wide: a `ramp` from its foot line to its top edge.
+- **A walled place is two outlines** (the owner's rule): the inner one is the floor, the outer one the walls' top edge; the sides lean from one to
+  the other, the back wall stands on the inner outline and fills everything up to its top. Never cut a wall off lower than it is drawn.
+- **A diagonal beam in a corner or along a side wall is a buttress**, a slab square to that wall: its small foot lies on the floor, the light beam is its
+  sloping top, the dark triangle below it its face. Nobilia's are 64 x 112 with a foot 16 deep and a wall 96 high. For a left wall with its
+  top edge at x = 16 and the slab's front at y = z: `ramp`, layers `"1"`, `poly` [16,z-112] [80,z-16] [80,z] [16,z-96], `a` [80,0,0], `b` [16,0,96];
+  `wall`, layers `"1"`, `foot` [16,z] [80,z], `height` 96, `poly` [16,z-96] [80,z] [48,z].
+- **A gate** stands flush in its wall: a `wall` on layers `"1"` with the wall's foot line, frame included. What one sees between the bars is the ground
+  behind: a `floor` on layers `"2"` over the opening.
 - **An opening** (door, gate, arch) shows what lies behind: `floor` at the floor's height inside the wall, laid after the wall.
-- **Water** usually lies below its rim: use the face of the rim.
+- **Water** usually lies below its rim: a `liquid` at minus the rows of the rim's face, and a `wall` for the face (`base` the water, `height` its rows).
+  In the game such water has no ripples from people on the rim and mirrors them deeper down.
+- **A bridge** on BG1 over it: a `floor` on layers `"1"` at the height one walks on, laid after the water.

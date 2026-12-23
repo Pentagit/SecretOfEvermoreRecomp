@@ -26,6 +26,7 @@ export interface Thing extends Area {
 export interface Shape extends Area {
     id: string; what?: string; kind: 'floor' | 'liquid' | 'wall' | 'ramp' | 'bank' | 'dome' | 'cone' | 'void';
     h?: number; foot?: Point[]; base?: number; height?: number; top?: number; peak?: Point; a?: [number, number, number]; b?: [number, number, number];
+    layers?: '1' | '2';          /** only what this layer draws lies so: a passage on BG2 behind a wall on BG1. The tool's model has one height per dot: BG1's */
 }
 export interface ThingsFile { room: string; things: Thing[]; fills?: Fill[]; notes?: string[] }
 export interface ShapeFile { room: string; shapes: Shape[]; things?: Thing[]; notes?: string[] }
@@ -163,9 +164,9 @@ export function buildModel(r: Room, things: ThingsFile | null, shape: ShapeFile 
     const over = new Float32Array(n);
     for (const p of all) if (p.mask.length) raise(r, p, ground, over);
     // Water lies on its bed, which nobody painted: the same picture, dark, a little lower. After the heights of things are known.
-    for (const p of all) if (p.thing.form === 'water') for (const i of p.mask) {
+    for (const p of all) if (p.thing.form === 'water') for (const i of [...p.mask, ...p.hidden]) {
         ground[i] -= p.thing.deep ?? 16;
-        if (filled[i] !== 1) for (let c = 0; c < 3; c++) plate[i * 4 + c] = r.picture.data[i * 4 + c] * 0.35;
+        if (filled[i] !== 1) for (let c = 0; c < 3; c++) plate[i * 4 + c] = (r.front[i] && p.thing.layers === '2' ? r.under : r.picture).data[i * 4 + c] * 0.35;
     }
     return { plate, ground, owner, over, claimed, kept, placed: all.map(({ thing, dx, dy, mask, hidden, foot, base }) => ({ thing, dx, dy, mask, hidden, foot, base })), filled, errors };
 }
@@ -215,7 +216,7 @@ function guess(r: Room, area: Uint8Array, i: number): number {
 const need = <T,>(v: T | undefined, name: string): T => { if (v === undefined) throw new Error(`needs "${name}"`); return v; };
 
 function lay(r: Room, s: Shape, k: number, ground: Float32Array, claimed: Int32Array): void {
-    const set = (i: number, h: number): void => { ground[i] = h; claimed[i] = k; };
+    const set = (i: number, h: number): void => { if (s.layers && (s.layers === '1') !== (r.front[i] > 0)) return; ground[i] = h; claimed[i] = k; };
     if (s.kind === 'wall') {
         const foot = need(s.foot, 'foot'), height = need(s.height, 'height'), base = s.base ?? 0, clip = s.poly || s.at ? new Set(pixels(r, s)) : null;
         for (let n = 0; n + 1 < foot.length; n++) {

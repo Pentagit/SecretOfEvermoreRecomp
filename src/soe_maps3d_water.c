@@ -29,6 +29,7 @@ static struct {
     uint8_t *rim;                /* pixels to the nearest edge, up to 255 */
     uint16_t *shore;             /* the first row of the water that reaches down to here */
     uint8_t *seen;               /* this frame one sees water here */
+    uint8_t *sunk;               /* pixels its surface lies below the floor beside it */
     int bed_x, bed_y;            /* the floor it copies */
     int dots[128];               /* how often the drawn water uses each colour */
     int x0, y0, x1, y1;          /* what moves now: the view and a margin */
@@ -44,7 +45,7 @@ static float Chance(void) { s.seed = s.seed * 1664525u + 1013904223u; return (fl
 
 void M3dWaterForget(void)
 {
-    free(s.pool); free(s.high); free(s.speed); free(s.z); free(s.rim); free(s.shore); free(s.seen);
+    free(s.pool); free(s.high); free(s.speed); free(s.z); free(s.rim); free(s.shore); free(s.seen); free(s.sunk);
     memset(&s, 0, sizeof s);
 }
 
@@ -88,9 +89,9 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     if (!s.any || s.w != w->w || s.h != w->h) {
         M3dWaterForget();
         s.w = w->w, s.h = w->h, s.seed = 7;
-        s.pool = malloc(n), s.rim = malloc(n), s.seen = calloc(n, 1), s.shore = malloc(n * sizeof *s.shore);
+        s.pool = malloc(n), s.rim = malloc(n), s.seen = calloc(n, 1), s.sunk = calloc(n, 1), s.shore = malloc(n * sizeof *s.shore);
         s.high = calloc(n, sizeof(float)), s.speed = calloc(n, sizeof(float)), s.z = calloc(n, sizeof(float));
-        if (!s.pool || !s.rim || !s.seen || !s.shore || !s.high || !s.speed || !s.z) { M3dWaterForget(); return; }
+        if (!s.pool || !s.rim || !s.seen || !s.sunk || !s.shore || !s.high || !s.speed || !s.z) { M3dWaterForget(); return; }
         s.any = 1;
     }
     memset(s.dots, 0, sizeof s.dots);
@@ -101,6 +102,9 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
             const int one = w->apart ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y), above = one && IsWater(w->tile1[cell]);
             const int open = above || (IsWater(w->tile2[cell]) && (!one || w->moving[cell]));     /* nothing stands here */
             s.pool[i] = (uint8_t)(above || IsWater(w->tile2[cell]));
+            const int node = (y / kM3dNode) * w->nodes_w + x / kM3dNode;
+            const float drop = w->described && !isnan(w->said[0][node]) ? w->level[node] - w->said[0][node] : 0;
+            s.sunk[i] = (uint8_t)(s.pool[i] ? M3dClamp(drop, 0, 255) : 0);
             s.shore[i] = (uint16_t)(!open ? y + 1 : y ? s.shore[i - s.w] : 0);
             const int up = y ? s.rim[i - s.w] : 0, left = x ? s.rim[i - 1] : 0, least = (up < left ? up : left) + 1;
             s.rim[i] = (uint8_t)(!s.pool[i] ? 0 : least > 255 ? 255 : least);
@@ -130,10 +134,11 @@ static void Push(int x, int y, float hard)
     *d = (Drop){ x, y, 0, hard };
 }
 
-void M3dWaterTouch(int who, float x, float row)
+void M3dWaterTouch(const M3dWorld *w, int who, float x, float row)
 {
     if (!s.any || who < 0 || who >= kM3dMaxWaders) return;
-    const int px = (int)x, py = (int)row, in = px >= 0 && py >= 0 && px < s.w && py < s.h && s.pool[py * s.w + px];
+    const int px = (int)x, py = (int)row, in = px >= 0 && py >= 0 && px < s.w && py < s.h && s.w == w->w && s.h == w->h && s.pool[py * s.w + px] &&
+        !s.sunk[py * s.w + px] && !w->cover[(py / kM3dNode) * w->nodes_w + px / kM3dNode] && M3dWorldStands(w, px, py);
     const float dx = x - s.wader[who].x, dy = row - s.wader[who].y, far = dx * dx + dy * dy;
     if (in && s.wader[who].known && far > 0 && far < 32 * 32 && Chance() < 0.5f)
         Push(px + (int)(Chance() * 7) - 3, py + (int)(Chance() * 5) - 2, 2.6f);
@@ -266,6 +271,29 @@ static uint32_t Art(const Painting *p, int x, int y)
     return two ? p->colour[two] : 0;
 }
 
+static const M3dFigures *s_figures;
+void M3dWaterFigures(const M3dFigures *f) { s_figures = f; }
+
+/* The dot of someone who is mirrored at a map pixel of the water: as far below its surface as they reach above it. The rim of
+ * a sunken pool hides the first rows. */
+static uint32_t Figure(int x, int y, float gx, float gy)
+{
+    const M3dFigures *f = s_figures;
+    const int i = y * s.w + x, sunk = s.sunk[i];
+    if (!f || (s.shore[i] && y - s.shore[i] < sunk)) return 0;
+    for (int k = 0; k < f->count; k++) {
+        const M3dFigure *q = &f->figure[k];
+        const float below = (float)y - q->feet - 2 * (float)sunk;       /* how high above the feet the dot is */
+        if (below < -12 || below > (float)(q->y1 - q->y0) + 24) continue;
+        const float reach = 14 + 0.6f * fmaxf(0, below) + (float)sunk;
+        const int sx = x + (int)floorf(gx * reach + 0.5f) - f->scroll_x, sy = (int)floorf(q->feet - below - gy * reach) - f->scroll_y;
+        if (sx < q->x0 || sx > q->x1 || sy < q->y0 || sy > q->y1 || (float)(sy + f->scroll_y) >= q->feet) continue;
+        const int o = sy * 256 + sx;
+        if (f->owner[o] == q->id && f->dot[o]) return f->colour[f->dot[o]];
+    }
+    return 0;
+}
+
 static float Mix(float a, float b, float t) { return a + (b - a) * t; }
 
 static uint32_t Dot(const Painting *p, int x, int y)
@@ -285,8 +313,9 @@ static uint32_t Dot(const Painting *p, int x, int y)
     /* The mirror: a slope of a few degrees moves what one sees in it by many pixels, more the further away it stands. */
     const float reach = 46 + from_shore * 0.9f;
     const float up = (float)s.shore[i] - 1 - from_shore * 0.85f - gy * reach;
-    const uint32_t art = s.shore[i] && up < (float)s.shore[i] ? Art(p, x + (int)floorf(gx * reach + 0.5f), (int)floorf(up)) : 0;
-    const float see = art ? M3dClamp(1 - from_shore / kFar, 0, 1) : 0, mirror = M3dClamp(0.36f - gy * 3.4f, 0.10f, 0.78f);
+    const uint32_t figure = Figure(x, y, gx, gy);
+    const uint32_t art = figure ? figure : s.shore[i] && up < (float)s.shore[i] ? Art(p, x + (int)floorf(gx * reach + 0.5f), (int)floorf(up)) : 0;
+    const float see = figure ? 1 : art ? M3dClamp(1 - from_shore / kFar, 0, 1) : 0, mirror = M3dClamp((figure ? 0.55f : 0.36f) - gy * 3.4f, figure ? 0.30f : 0.10f, 0.78f);
     const float flank = M3dClamp((-gx * 0.75f - gy * 1.25f - 0.115f) * 9, 0, 1) * 0.42f;
     uint32_t out = 0xFF000000u;
     for (int c = 0; c < 3; c++) {
