@@ -20,10 +20,9 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 
 ## Next, in this order
 
-1. The coast the owner plays in: `0x07` (cliffs are guesses, dark notches) and `0x4F` (dark square beside the bones), then `0x05` `0x68`.
-2. The next batches by how many tiles they explain: `6f 17 79`, then `5d 07 64`. With them 40 rooms cover 90 % of all cells of the game.
-3. Space for the rooms that have only their things: `0x04` `0x25` `0x2C` `0x36` `0x3F` `0x4A` `0x51` `0x5C` `0x77`.
-4. The faults below.
+1. The next batches by how many tiles they explain: `6f 17 79`, then `5d 07 64`. With them 40 rooms cover 90 % of all cells of the game.
+2. Space for the rooms that have only their things: `0x04` `0x25` `0x2C` `0x36` `0x3F` `0x4A` `0x51` `0x5C` `0x77`.
+3. The faults below.
 
 Asked by the owner on 2026-12-23: **bump maps for tiles.** Possible without new art. `Rays` in `src/soe_maps3d_light.c` has a surface normal per game
 pixel (from the 3D shape); a relief per tile would tilt it before the lights are summed, as the water's waves do already. The relief comes at runtime from
@@ -78,8 +77,10 @@ Faults of one room are in the table. These show in many:
 
 - A room nobody described keeps its guess: a table is a block, curtains are wavy, a pit rises like a wall unless
   `src/soe_maps3d_rough.inc` names it ([world §4](../renderer/world.md)).
-- Seen while looking through all of them: dark square shadows in `0x07`, very bright in `0x64`, very dark in `0x22` `0x47` `0x5F` `0x73`,
-  small black bars on the house fronts of `0x32`.
+- Seen while looking through all of them: very dark in `0x22` `0x47`, small black bars on the house fronts of `0x32`, spiky pillars at the
+  southern edge of `0x64`, black pillar tops in `0x0F`, dark square cells in `0x36` and beside the logs of `0x65`, a torn gorge in `0x67`,
+  a dark wedge at the right of `0x72`, a strip where waterfall and pool of `0x21` meet, furniture at the lower edge of `0x14`.
+- Walls of several storeys bulge at the sides: `0x6E`, and the right wall of `0x54`.
 - Shadows of tree crowns are hard triangles.
 - The dark blob the game draws under people shows beside their real shadow.
 - Behind the pyramid's lowest rim (`0x06`) lies a strip of still water; only someone flying north of it sees it.
@@ -100,7 +101,8 @@ Faults of one room are in the table. These show in many:
 | | `285f2de` | Whole seas, cloud shadows instead of stray lights, glowing act 4 weapons, the pyramid as a pyramid |
 | | `3b1c052` | Every room at least roughly: walls as high as drawn with steep sides, a line per room for pits, swamps, fronts and skies, the dark cave |
 | | `0b2b7ab` | The ten round huts share one body: cylinder and cone ([huts](../renderer/huts.md)) |
-| | this commit | Huts in the drawing's form and size; what stands in front in 3D hides characters, not the game's layers ([world](../renderer/world.md)) |
+| | `086eea6` | Huts in the drawing's form and size; what stands in front in 3D hides characters, not the game's layers ([world](../renderer/world.md)) |
+| | this commit | The general rule again: floors that end over black end cleanly, posts and small plants stand, the ground goes on past the room's border, room light no longer turns white, no windows where there are none ([world §3](../renderer/world.md), [light](../renderer/light.md)) |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

@@ -13,6 +13,8 @@
 #include <string.h>
 
 #define kStep 4.0f               /* map pixels between two looks at the heights */
+#define kEasy 1.25f              /* light that is taken as it is */
+#define kMost 2.1f               /* and the most a surface can get */
 #define kSofter 7.0f             /* a larger number makes a harder shadow edge */
 
 /* ---- the frame's lights ----------------------------------------------------------------------- */
@@ -87,7 +89,8 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
     for (int i = 0; i < w->emitters; i++) {
         const M3dEmitter *e = &w->emitter[i];
         if (e->x1 <= x0 || e->x0 >= x1 || e->y1 <= y0 || e->y0 >= y1) continue;
-        const int liquid = e->kind == kEmitLiquid, step = liquid ? 4 : e->kind == kEmitWindow ? 2 : 1;
+        /* A lake of lava is one light, and a million dots: every fourth says the same. */
+        const int liquid = e->kind == kEmitLiquid, large = (e->x1 - e->x0) * (e->y1 - e->y0) > 96 * 96, step = liquid || large ? 4 : e->kind == kEmitWindow ? 2 : 1;
         if (e->kind == kEmitWindow && !added) continue;
         float n = 0, sx = 0, sy = 0, r = 0, g = 0, b = 0;
         for (int y = e->y0; y < e->y1 && y < w->h; y += step)
@@ -308,6 +311,22 @@ static float Cloud(float x, float z)
     return t * t * (3 - 2 * t);
 }
 
+/* How much of this place in the picture is room: 1 on anything drawn, less and less out in the black around it. Nothing is there to be lit;
+ * the light fades instead of stopping, so that the last tiles of a floor show no edge. */
+static float Room(const M3dWorld *w, float x, float y)
+{
+    static const signed char kSteps[16][2] = { { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 }, { 4, 0 }, { -4, 0 }, { 0, 4 }, { 0, -4 },
+                                               { 3, 3 }, { -3, 3 }, { 3, -3 }, { -3, -3 }, { 6, 0 }, { -6, 0 }, { 0, 6 }, { 0, -6 } };
+    const int nx = (int)x / kM3dNode, ny = (int)y / kM3dNode, gw = w->nodes_w, gh = w->nodes_h;
+    if (nx < 0 || ny < 0 || nx >= gw || ny >= gh || w->ground[ny * gw + nx] != kM3dVoid) return 1;
+    int room = 0;
+    for (int k = 0; k < 16; k++) {
+        const int a = nx + kSteps[k][0], b = ny + kSteps[k][1];
+        room += a >= 0 && b >= 0 && a < gw && b < gh && w->ground[b * gw + a] != kM3dVoid;
+    }
+    return fminf(1, (float)room / 8);
+}
+
 static void Rays(int band, int bands, void *data)
 {
     Job *j = data;
@@ -386,8 +405,11 @@ static void Rays(int band, int bands, void *data)
                 }
             }
             /* A face has bright colours already: too much light would wash it out. */
-            const float most = r > g ? (r > b ? r : b) : (g > b ? g : b), k = id != kM3dRoom && most > 1.45f ? 1.45f / most : 1;
-            lit[0] = r * k, lit[1] = g * k, lit[2] = b * k;
+            const float most = r > g ? (r > b ? r : b) : (g > b ? g : b);
+            /* The room takes more, but never without end: where many lights meet it nears kMost and keeps its drawing. */
+            const float k = most <= kEasy ? 1 : id != kM3dRoom ? (most > 1.45f ? 1.45f / most : 1) : (kEasy + (kMost - kEasy) * (1 - expf((kEasy - most) / (kMost - kEasy)))) / most;
+            const float room = id == kM3dRoom && k * most > ambient ? Room(l->world, p.x, p.z - p.y) : 1;
+            lit[0] = ambient + (r * k - ambient) * room, lit[1] = ambient + (g * k - ambient) * room, lit[2] = ambient + (b * k - ambient) * room;
         }
 }
 

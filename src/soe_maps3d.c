@@ -957,6 +957,10 @@ static void Shot(const char *name, const uint32_t *px, int w, int h, unsigned nu
         snprintf(path, sizeof path, "%s/%u-%s-%d.bgrx", dir, number, name, w);
         FILE *f = fopen(path, "wb");
         if (f) { fwrite(px, 4, (size_t)w * (size_t)h, f); fclose(f); }
+        if (!strcmp(name, "window") && s_lightable) {
+            snprintf(path, sizeof path, "%s/%u-heights.bin", dir, number);
+            M3dWorldDump(&s_world, path);
+        }
         return;
     }
 }

@@ -128,5 +128,7 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | Their cost in `0x25` (widescreen, 3x, dramatic; headless, three runs each, old and new in turn) | 11.1 → 12.4 ms a frame |
 | 2026-12-23 | Hiding by depth: every character's visible dots in 2D and 3D, one place in all 127 rooms; the 19 places that differed most by eye or by cause | past the picture's edge, or behind a pillar, statue or wall that stands there in 3D. Two creatures in `0x1F` lose up to a quarter of their dots to pillars and slopes beside them |
 | 2026-12-23 | The same build: `2d` in 12 rooms; `lab.mts sync`; village at 3x, three runs | at most 0.21 %; in sync with and without the mod; 8.2, 12.4 and 12.2 ms a frame |
+| 2026-12-23 | After the general rule's rework (rims, posts, border, room light): 122 rooms by eye before and after; `flat` in all 127 | by eye better or equal in each but the right wall of `0x54`, which spreads; under 1 % except `0x52` 2.6, `0x4B` 4.1, `0x68` 1.1 and the two in mid-fade (`0x22` `0x74`), all as before |
+| 2026-12-23 | The same build: `ctest`; old against new in turn at 3x, three runs each, two games running beside (so only the ratio counts) | 15/15 in sync; `0x3B` 14 to 27 → 8 to 15 ms a frame, `0x79` a quarter less, `0x25` and `0x65` about a fifth more (`0x65` least 15.4 ms: at the limit) |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, the rooms from end to end, a weaker machine.

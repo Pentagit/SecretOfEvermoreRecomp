@@ -15,7 +15,7 @@ The game has no lights, only bright pixels. Each frame the tracker collects them
 | Shot | the projectile pool `$7E6387`, 8 slots of 44 bytes: position, height, sprite | the slot | seen: the Bazooka's shell, 8 px a frame |
 | Spell | the spell slots `$7E3564` (stride `$76`, active `+$14`, position `+$48`/`+$4A`) | the slot | **unproven**: no recording here ever made one |
 | Still fire | tiles someone described as shining ([tiles.md](../3d/tiles.md)): embers and hearths are painted once and never change | the cluster | seen: the village's fire pit, the hut's hearth |
-| Window | BG1 cells behind BG2 that are there only to be added by colour math: daylight on a wall. Only indoors: outdoors the sun does that | the cluster | seen: the hut's window |
+| Window | BG1 cells behind BG2 that are there only to be added by colour math: daylight on a wall. Only indoors: outdoors the sun does that. More than two in a room are none: there BG1 is added for something else | the cluster | seen: the hut's window |
 | Weapon | the green dots of the Boy's sprite while one of the act 4 weapons is equipped (`$235F` = `$08` `$10` `$18`). They shine themselves too | one | seen: sword, axe, spear |
 | Aura | the Boy's or the Dog's palette, against the one they had while nothing worked on them: what got brighter is the glow's colour. Not the flash that says "rested" (`$0B4D` Boy, `$0B4F` Dog): a sign to the player, no light | the character | seen: a blue spell; Defend's orange outline |
 | Effect | while a spell plays: clusters of bright sprite dots that belong to nobody, matched to the nearest light of the frame before | given on first sight | seen: two spells |
@@ -54,6 +54,9 @@ changed from column to column: streaks on round walls, black patches beside torc
 steepest top so far. A pixel is dark where that top is steeper than the way to the pixel: one look into the table. Marching from every
 pixel cost twice the time and gave the same picture by eye. The sun's rays still march; where nothing within 16 pixels comes near
 (`near_top`) they take those 16 at once.
+
+**Bright is not white** (`kEasy`, `kMost`): where many lights meet, the light on the room nears a limit and the drawing stays visible. **The black
+around a room takes no light** (`Room`): it fades out there within a few tiles, so no edge shows.
 
 It runs on the processor, in bands on up to four threads: it works with every video backend and without a window, so tests see
 the same picture as players.

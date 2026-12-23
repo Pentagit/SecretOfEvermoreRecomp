@@ -72,9 +72,11 @@ void M3dLevels(M3dWorld *w)
 
 /* ---- classes ---------------------------------------------------------------------------------- */
 
-/* The share of a cell's dots (of 16) that is green, and that is black. */
+/* The share of a cell's dots (of 16) that is green, and that is black. A cell of one dark colour is black too: the nothing around a room
+ * is brown in a cave of lava. */
 static void Tint(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, int cell, int *green, int *black)
 {
+    int first = 0, same = 0, dark = 0;
     *green = *black = 0;
     for (int k = 0; k < 16; k++) {
         const int x = (k & 3) * 4 + 2, y = (k >> 2) * 4 + 1;
@@ -82,9 +84,12 @@ static void Tint(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint3
         if (!dot) dot = M3dWorldDot(vram, tiles2, w->bg2[cell], x, y);
         const int c = cgram[dot], r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
         *black += r + g + b <= 7;
+        if (!k) first = c, dark = r + g + b <= 16;
+        same += c == first;
         /* Leaves, in the sun or in the dark; grey stone has a green tinge too, but as much blue. */
         *green += g > r && (g - b >= 4 || g >= 2 * (r > b ? r : b));
     }
+    if (dark && same == 16) *black = 16;
 }
 
 /* Blocked nodes that touch: what reaches the map's edge or is large carries the room; what stands alone is a thing. */
@@ -136,6 +141,109 @@ void M3dClassify(M3dWorld *w, const uint8_t *liquid, const uint16_t *vram, uint3
     free(todo);
 }
 
+/* The cells that show the nothing around the room: a rim. A post or a wall on the floor's edge has none of its colour.
+ * kM3dRimOne: BG1 paints it; kM3dRimSeen: it is seen, on whichever layer. */
+void M3dRims(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *rim)
+{
+    static uint16_t count[0x8000];
+    const int cw = w->cells_w, cells = cw * w->cells_h;
+    int nothing = -1;
+    memset(rim, 0, (size_t)cells);
+    memset(count, 0, sizeof count);
+    for (int c = 0; c < cells; c++) {
+        if (w->ground[(c / cw * 4 + 1) * w->nodes_w + c % cw * 4 + 1] != kM3dVoid) continue;
+        int dot = w->apart ? 0 : M3dWorldDot(vram, tiles1, w->bg1[c], 5, 5);
+        if (!dot) dot = M3dWorldDot(vram, tiles2, w->bg2[c], 5, 5);
+        const int colour = cgram[dot] & 0x7FFF;
+        if (++count[colour] > (nothing < 0 ? 0 : count[nothing])) nothing = colour;
+    }
+    for (int c = 0; nothing >= 0 && !w->apart && c < cells; c++) {
+        int one = 0, seen = 0;
+        for (int k = 0; k < 64; k++) {
+            const int x = k % 8 * 2 + (k >> 3 & 1), y = k / 8 * 2, over = M3dWorldDot(vram, tiles1, w->bg1[c], x, y);
+            const int is = (cgram[over ? over : M3dWorldDot(vram, tiles2, w->bg2[c], x, y)] & 0x7FFF) == nothing;
+            seen += is, one += is && over;
+        }
+        rim[c] = (uint8_t)((one >= 6 ? kM3dRimOne : 0) | (seen >= 16 ? kM3dRimSeen : 0));
+    }
+}
+
+/* The colours the walked ground is painted with, by CGRAM index: at least one dot in a hundred each. */
+static void GroundColours(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, uint8_t common[128])
+{
+    int count[128] = { 0 }, all = 0;
+    for (int i = 0; i < w->nodes_w * w->nodes_h; i++) {
+        if (!w->walk[i] || w->cover[i]) continue;
+        const int x = i % w->nodes_w * kM3dNode + 1, y = i / w->nodes_w * kM3dNode + 1;
+        const uint16_t word = w->bg2[(y >> 4) * w->cells_w + (x >> 4)];
+        count[M3dWorldDot(vram, tiles2, word, x, y)]++, count[M3dWorldDot(vram, tiles2, word, x + 2, y + 1)]++, all += 2;
+    }
+    for (int c = 0; c < 128; c++) common[c] = (c & 15) && count[c] * 100 > all;
+}
+
+/* The rim of a path that BG1 draws over the rock beside it: a cell of the ground's own colours, with walked ground next to it. */
+static int Rim(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, const uint8_t common[128], int cell)
+{
+    const int cw = w->cells_w, cx = cell % cw, cy = cell / cw;
+    int dots = 0, same = 0, near = 0;
+    for (int k = 0; k < 64; k++) {
+        const int dot = M3dWorldDot(vram, tiles1, w->bg1[cell], k % 8 * 2 + (k >> 3 & 1), k / 8 * 2);
+        dots += dot != 0, same += common[dot];
+    }
+    if (dots < 6 || same * 10 < dots * 9) return 0;
+    for (int y = cy * 4 - 4; y < cy * 4 + 8; y++)
+        for (int x = cx * 4 - 4; x < cx * 4 + 8; x++)
+            near += x >= 0 && y >= 0 && x < w->nodes_w && y < w->nodes_h && w->walk[y * w->nodes_w + x];
+    return near >= 16;
+}
+
+/* Cover looks at BG1 node by node. A whole drawing says more: a small one that stands free on the floor is a plant, a sign, a post, and
+ * stands upright on its lowest row; a flat patch is no canopy because some of its tiles have priority. Rooms nobody described. */
+void M3dPieces(M3dWorld *w, uint8_t *hangs, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
+{
+    enum { kWide = 12, kTall = 14, kLitter = 2 };        /* nodes: a free thing is no larger; what is lower lies on the ground */
+    const int gw = w->nodes_w, gh = w->nodes_h, n = gw * gh;
+    uint8_t common[128], *seen = calloc((size_t)n, 1);
+    int *todo = malloc((size_t)n * sizeof *todo);
+    if (!seen || !todo) { free(seen); free(todo); return; }
+    GroundColours(w, vram, tiles2, common);
+    for (int start = 0; start < n; start++) {
+        if (seen[start] || !w->cover[start]) continue;
+        int end = 1, free_ = 0, prior = 0, hung = 0, moves = 0, x0 = gw, y0 = gh, x1 = 0, y1 = 0;
+        todo[0] = start, seen[start] = 1;
+        for (int k = 0; k < end; k++) {
+            const int i = todo[k], x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2);
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+            free_ += w->walk[i], prior += w->walk[i] && (w->bg1[cell] & 0x2000), hung += hangs[i] == kM3dHangs, moves += w->moving[cell] != 0;
+            /* A gap of one node does not part a drawing: leaves have holes. */
+            for (int j = y - 2; j <= y + 2; j++)
+                for (int h = x - 2; h <= x + 2; h++)
+                    if (h >= 0 && j >= 0 && h < gw && j < gh && !seen[j * gw + h] && w->cover[j * gw + h]) seen[j * gw + h] = 1, todo[end++] = j * gw + h;
+        }
+        const int inside = x0 > 0 && y0 > 0 && x1 < gw - 1 && y1 < gh - 1;
+        if (inside && !moves && x1 - x0 < kWide && y1 - y0 < kTall && free_ * 10 >= end * 9) {
+            const float ground = w->level[(y1 + 1) * gw + (x0 + x1) / 2];
+            const int low = y1 - y0 < kLitter, small = low || (x1 - x0 < 8 && y1 - y0 < 7);      /* a tuft of grass: its shadow would be a few squares */
+            for (int k = 0; k < end; k++) {
+                const int i = todo[k];
+                w->high[i] = low ? w->level[i] : ground + (float)((y1 + 1 - i / gw) * kM3dNode), hangs[i] = small ? kM3dSmall : kM3dFree;
+            }
+        } else if (hung && prior * 2 < free_)
+            for (int k = 0; k < end; k++) if (hangs[todo[k]] == kM3dHangs) w->high[todo[k]] = w->level[todo[k]], hangs[todo[k]] = 0;
+    }
+    for (int c = 0; w->outdoors && c < w->cells_w * w->cells_h; c++)
+        if (Rim(w, vram, tiles1, common, c))
+            for (int k = 0; k < 16; k++) {
+                const int i = (c / w->cells_w * 4 + (k >> 2)) * gw + c % w->cells_w * 4 + (k & 3);
+                if (w->cover[i]) w->high[i] = w->level[i], hangs[i] = 0;
+            }
+    free(seen);
+    free(todo);
+}
+
 /* What BG1 is, once the heights are known. */
 void M3dClassifyCover(M3dWorld *w, const uint8_t *hangs)
 {
@@ -149,7 +257,7 @@ void M3dClassifyCover(M3dWorld *w, const uint8_t *hangs)
             : w->moving[cell] == kM3dBurns && w->ground[i] != kM3dLiquid ? kM3dGlow
             : w->moving[cell] == kM3dStirs && w->ground[i] != kM3dLiquid ? kM3dCreature
             : w->ground[i] == kM3dStairs ? kM3dStairs
-            : hangs[i] ? kM3dCanopy
+            : hangs[i] == kM3dHangs ? kM3dCanopy
             : !w->walk[i] ? w->ground[i]
             : w->high[i] < w->level[i] + 2 ? kM3dDecor : kM3dThing);
         if (w->cover[i] || w->ground[i] == kM3dLiquid) continue;

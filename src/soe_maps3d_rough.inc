@@ -12,6 +12,9 @@
 { 0x18, kRoughTall, 0, 0, 0, 0, 176 },   /* the wall that is an insect */
 { 0x19, kRoughTall, 0, 0, 0, 0, 24 },   /* hedges */
 { 0x1A, kRoughDrop, 0, 0, 0, 0, 120 },   /* stairs between pillars */
+{ 0x21, kRoughTall, 0, 0, 0, 0, 144 },   /* the cliff beside the waterfall, */
+{ 0x21, kRoughFace, 176, 0, 272, 144, 0 },   /* the waterfall */
+{ 0x21, kRoughFace, 160, 96, 176, 144, 0 },
 { 0x27, kRoughDrop, 110, 220, 660, 700, 56 },   /* pits full of bones */
 { 0x2E, kRoughTall, 0, 0, 0, 0, 128 },   /* cave under a cliff */
 { 0x31, kRoughFace, 0, 0, 1568, 168, 0 },   /* a street of the first scene */

@@ -17,7 +17,7 @@ every light.
 | Bush | green | blocked, and at least half of the cell's dots are leaf green |
 | Wall | red | blocked, and connected to the map's edge or larger than 24 cells |
 | Thing | orange | blocked, small, standing alone; or BG1 standing on such a foot |
-| Nothing there | dark grey | blocked and black |
+| Nothing there | dark grey | blocked and black, or one dark colour all over the cell: around the lava cave `0x3B` it is brown |
 | Decoration | purple | BG1 lying flat on walkable floor or on a liquid: a carpet, lily pads |
 | Hanging | light green | BG1 with priority over walkable floor: a canopy, an arch |
 | Creature | pink | small animated tiles that change little: goats, chickens, guards drawn as tiles |
@@ -40,8 +40,12 @@ the Boy stands on.
 | Floor, stairs, liquid, decoration | on its level |
 | Blocked, outdoors, but the same tile is walked on in three or more places | level: a beach that ends at the sea is no wall. Beside water the colours of walked ground are enough (`Trodden`) |
 | Blocked, on BG2 | a wall seen from the south rises 1 px per px from its foot, up to 96 px (leaves: 40). Its other sides are steep: 3 px per px indoors, 1.5 on rocks outdoors, 1 on leaves. Between a high floor and a low one south of it: the wall that carries the high one |
-| Large black areas | what is behind the walls: as high as the wall in front of them, no hill of their own (`FindBehind`) |
-| BG1 over blocked ground | stands on the southern foot of that ground, up to 96 px, leaves 40. Never below the ground it is painted on |
+| Large black areas (`FindBehind`) | outdoors as high as the wall in front of them. Indoors level: raised they show nothing more and hide the floor behind them |
+| The rim where a floor ends towards us or beside us, then black (`OpenFront`) | level with the floor. A rim's cells hold the colour of the black (`M3dRims`); a post, a candlestick or a chest on the edge has none of it and stands |
+| A wall that ends over the black (`StandOverBlack`) | stands there, as on a floor |
+| BG1 over blocked ground | outdoors it stands on the southern foot of that ground, up to 96 px, leaves 40, never below the ground it is painted on. Indoors it is as high as the wall behind it |
+| A small BG1 drawing alone on the floor (`M3dPieces`): plant, sign, post | upright on its lowest row, all of it; a few pixels high it lies flat. Tufts of grass throw no shadow |
+| BG1 in the ground's own colours beside a path (`Rim`) | level: the ragged edge of the path, no ledge |
 | Hanging | 44 px above the floor |
 | BG1 that scrolls at another speed than BG2 (the jungle `0x38`: 1.25 times) | one flat sheet at canopy height, moved by the difference |
 | Scroll that changes down the screen (`0x52`: clouds and mist drift, the peaks stand still) | each layer's row is read with its band's scroll, the shape stays. The bands are an interrupt's list (`$90:9C3B`, pointer `$1518`): first lines, at +`$0C` BG1's scroll, at +`$18` BG2's; the first line only starts the list. The scroll registers still hold the last band's values when the frame begins |
@@ -53,6 +57,9 @@ night from a cellar (2026-12-23, all rooms). Outside the sun shines only where t
 Tiles that someone described ([tiles.md](../3d/tiles.md)) take their class and height from there. One exception: 48 px or taller in a room
 nobody described, where the wall rule already lifts it. A shaft is one tile over and over; by its own height it started again in every cell
 and pillars zigzagged.
+
+**Past the room's border** (`Border`) nobody painted anything, and with depth one looks there. The ground goes on at its height, mirrored, and
+fades out within 96 px.
 
 Rooms with a shape of their own (`shape.json`) keep it; walls there still follow the older limits of 40 and 72 px where the shape says nothing.
 
@@ -99,7 +106,7 @@ cheaper than a real description. Such a line never changes a room that has a sha
 - Heights are a guess: a pit no line of §4 names rises like a wall, a table is a block, stairs are a ramp, curtains are wavy.
 - Classes are a guess too: dark hedges can count as wall, a statue as half thing, half hanging. Floors reached only by a door or a
   jump lie at level 0. Things are not yet objects with a name (stool, candle, carpet): that is what [descriptions](../3d/README.md) are for.
-- Past the room's edge there is nothing: near the border a black wedge shows at the side.
+- Castle walls with several storeys above each other (`0x6E`) bulge at the sides; torches there lean.
 - Slopes are made of 4 px squares and look faceted where light grazes them.
 - Rooms nobody described were looked at in one or two places each, not from end to end.
 

@@ -57,7 +57,8 @@ export function doorScript(wram: Uint8Array, address: number, frames = 700): str
 const clone = (from: string, to: string): void => cpSync(from, to, { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE });
 
 function build(): void {
-    if (!existsSync(BUILD)) {
+    const fresh = !existsSync(BUILD);     // its objects are as new as the copy, and still made from older sources
+    if (fresh) {
         const whole = join(REPO, 'build');
         if (!existsSync(join(whole, GAME))) throw new Error('no whole build yet in build/: docs/setup.md');
         mkdirSync(LAB, { recursive: true });
@@ -66,14 +67,18 @@ function build(): void {
     const flags = readFileSync(join(BUILD, OBJECTS, 'flags.make'), 'utf8'), flag = (k: string): string => flags.match(new RegExp(`^${k} = (.*)$`, 'm'))?.[1] ?? '';
     const src = join(REPO, 'src'), ours = readdirSync(src).filter(f => f.startsWith('soe_maps3d')), time = (f: string): number => existsSync(f) ? statSync(f).mtimeMs : 0;
     const shared = Math.max(...ours.filter(f => !f.endsWith('.c')).map(f => time(join(src, f))));
-    const old = ours.filter(f => f.endsWith('.c')).filter(f => { const o = time(join(BUILD, OBJECTS, 'src', `${f}.o`)); return o <= time(join(src, f)) || o <= shared; });
+    const old = ours.filter(f => f.endsWith('.c')).filter(f => { const o = time(join(BUILD, OBJECTS, 'src', `${f}.o`)); return fresh || o <= time(join(src, f)) || o <= shared; });
     // One shell runs them side by side; `wait` hides their exit codes, so each leaves a mark when it fails.
     const failed = join(BUILD, 'failed');
     rmSync(failed, { force: true });
     const cc = old.map(f => `(/usr/bin/cc ${flag('C_DEFINES')} ${flag('C_INCLUDES')} ${flag('C_FLAGS')} -c '${join(src, f)}' -o ${OBJECTS}/src/${f}.o || echo ${f} >> failed) &`).join('\n');
     execFileSync('/bin/sh', ['-c', `${cc}\nwait`], { cwd: BUILD, stdio: 'inherit' });
     if (existsSync(failed)) { for (const f of old) rmSync(join(BUILD, OBJECTS, 'src', `${f}.o`), { force: true }); throw new Error(`does not compile: ${readFileSync(failed, 'utf8').trim()}`); }
-    if (old.length) execFileSync('/bin/sh', [join(OBJECTS, 'link.txt')], { cwd: BUILD, stdio: 'inherit' });
+    if (old.length) {
+        execFileSync('/bin/sh', [join(OBJECTS, 'link.txt')], { cwd: BUILD, stdio: 'inherit' });
+        // The runs of the program before this one: each holds on to its 180 MB. The sheets lie beside them and stay.
+        rmSync(join(LAB, 'runs'), { recursive: true, force: true });
+    }
     clone(join(REPO, 'mods/preloaded/packages/soe.enhancement.maps3d'), join(BUILD, 'mods/preloaded/packages/soe.enhancement.maps3d'));
     console.log(old.length ? `built: ${old.join(' ')}` : 'nothing to do');
 }

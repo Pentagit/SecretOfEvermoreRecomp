@@ -41,6 +41,9 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
   would have cost millions of tokens. Describe a room when it deserves more than rough.
 - **A higher wall comes through whatever hung above it.** `0x38`'s sheet of leaves hangs at 44; walls of 96 pushed plants through it. No eye
   saw it, `flat` did: run it over **every** room after a change of the general rule.
+- **Ask the colour before the shape.** A thin rim and a thin pillar have the same outline; only the rim is painted with the colour of the black
+  beside it. That one question replaced several rules about widths.
+- **Smoothing columns hides one fault and makes another.** Averaged heights turned straight walls into waves; take the height of the wall behind.
 - **A tile knows its place in one thing only.** See the zigzag pillars in [world.md §3](../renderer/world.md).
 
 - **Depth read off a drawing can be too flat.** Artists squash circles. Where a body must look round, give it its own depth and take only the paint

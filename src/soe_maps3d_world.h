@@ -15,6 +15,10 @@ enum { kM3dNode = 4, kM3dMaxEmitters = 512, kM3dMaxBands = 6 };
  * guard shifts his weight (4). */
 enum { kM3dStill, kM3dStirs, kM3dBurns };
 
+/* `hangs`, per node: BG1 hangs here; or it is a thing that stands free on the floor, and one too small for a shadow of its own. */
+enum { kM3dHangs = 1, kM3dFree, kM3dSmall };
+enum { kM3dRimOne = 1, kM3dRimSeen = 2 };
+
 /* What a surface is. */
 enum { kM3dNothing, kM3dFloor, kM3dStairs, kM3dLiquid, kM3dFoliage, kM3dWall, kM3dThing, kM3dVoid, kM3dDecor, kM3dCanopy, kM3dCreature,
        kM3dGlow, kM3dFixture, kM3dSurfaces };
@@ -92,6 +96,7 @@ typedef struct M3dWorld {
     int outdoors, sunny;         /* no ceiling over it; and the picture is not one of the night */
     M3dEmitter emitter[kM3dMaxEmitters];
     int emitters;
+    int west, east, north;       /* the nodes between which the map is painted: some leave a column or a row empty at their edge */
     int view;                    /* kM3dArt, or what each surface is taken for: as lines over the art, or filled */
     int flat;                    /* seen from straight above, as the game draws it: nothing unpainted may show */
     int shadows;                 /* the light throws its own: painted ones are left out */
@@ -109,10 +114,13 @@ int M3dWorldUpdate(M3dWorld *w, int room, const uint8_t *wram, const uint16_t *v
 /* The model of the piece around the screen, painted with this frame's tiles and colours. */
 int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c,
                   int x0, int y0, int x1, int y1);
+void M3dWorldDump(const M3dWorld *w, const char *file);      /* all heights and classes, for tools/renderer */
 /* soe_maps3d_class.c: the floors' heights (after walk); what BG2 is; what BG1 is (after the heights); a class's colour. */
 void M3dLevels(M3dWorld *w);
 void M3dClassify(M3dWorld *w, const uint8_t *liquid, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
 void M3dClassifyCover(M3dWorld *w, const uint8_t *hangs);
+void M3dRims(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *rim);
+void M3dPieces(M3dWorld *w, uint8_t *hangs, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);      /* BG1's heights, drawing by drawing */
 uint32_t M3dSurfaceColour(int surface);
 /* The CGRAM index each layer has at a room pixel. */
 int M3dWorldDot(const uint16_t *vram, uint32_t tiles, uint16_t word, int x, int y);
