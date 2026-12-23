@@ -44,7 +44,10 @@ the Boy stands on.
 | BG1 that scrolls at another speed than BG2 (the jungle `0x38`: 1.25 times) | one flat sheet at canopy height, moved by the difference |
 
 Inside, walls and black count as endless for light: nothing shines over them, as if there were a ceiling. Outside light passes
-over what is low. Inside or outside: a room with next to no black in its picture is outside.
+over what is low. Which rooms lie under the open sky is a list (`kOpenSky`): no measure of the picture tells a jungle at
+night from a cellar (2026-12-23, all rooms). Outside the sun shines only where the picture has next to no black in it.
+
+Tiles that someone described ([tiles.md](../3d/tiles.md)) take their class and height from there.
 
 Both layers are sheets of the picture, lifted. A lifted pixel moves along the line of sight, so through the game's own
 projection every room must give the game's picture back, whatever the heights are. That is the test: `SOE_MAPS3D_DEPTH=flat`.

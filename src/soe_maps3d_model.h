@@ -129,4 +129,7 @@ typedef struct M3dProfile {
 static inline float M3dClamp(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
 static inline float M3dSmoothstep(float t) { t = M3dClamp(t, 0, 1); return t * t * (3 - 2 * t); }
 
+/* Names a 16x16 graphic without its palette, flips or slot (soe_maps3d_scene.c). */
+uint32_t M3dGraphicHash(const uint16_t *vram, uint32_t tiles, uint16_t word);
+
 #endif

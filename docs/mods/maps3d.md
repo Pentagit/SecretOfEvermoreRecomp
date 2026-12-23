@@ -100,5 +100,8 @@ None: only the picture changes, so there is no guest state to compare.
 | 2026-12-23 | By eye: the Shape view in eleven rooms, stairs in six, light in 2D in three, a blue spell's aura | as described in [world.md](../renderer/world.md) |
 | 2026-12-23 | 3D debugging from a saved selection naming 1.0.0: keys 1, 2, 1, 3, 4 pressed by `SOE_MAPS3D_KEYS` | each did what the table says, by eye. The physical keys were not pressed by us |
 | 2026-12-23 | `ctest` with this mod on in `replay_0x_widescreen` (every room in 3D now, at the game's resolution) | 12/12 |
+| 2026-12-23 | Light, by eye from save states in the village `0x25` and the huts `0x34` `0x51`: fire pit, hearth, window, light over a ledge, the outline of a spell (glow bits `$7E:4F23` set by a script) | all shine; light falls down the ledge; the Boy throws no shadow in his own glow |
+| 2026-12-23 | `2d` with light off against the game's picture after that change, four scenes in `0x25` `0x34` `0x51` | 0.00 to 1.18 % of the pixels differ |
+| 2026-12-23 | Speed on the owner's setup (widescreen, 3x, dramatic, lamps and grid on; headless, unlimited, MacBook Air), old build against new, one after the other | 68 → 88 fps; the mod takes 10.0 → 6.3 ms a frame (worst 13.3 → 11.2). Without the mod 204 fps |
 
 Not checked: a real window (all runs were headless), a long dialogue, a longer fight, most of the 127 rooms, a weaker machine.

@@ -142,6 +142,9 @@ void M3dClassifyCover(M3dWorld *w, const uint8_t *hangs)
     const int gw = w->nodes_w;
     for (int i = 0; i < gw * w->nodes_h; i++) {
         const int cell = (i / gw >> 2) * w->cells_w + (i % gw >> 2);
+        const M3dTile *one = w->cover[i] ? w->tile1[cell] : NULL, *two = w->tile2[cell];
+        if (two && two->stands != kStays) w->ground[i] = two->is;
+        if (one && one->stands != kStays) { w->over[i] = one->is; continue; }
         w->over[i] = (uint8_t)(!w->cover[i] ? kM3dNothing
             : w->moving[cell] == kM3dBurns && w->ground[i] != kM3dLiquid ? kM3dGlow
             : w->moving[cell] == kM3dStirs && w->ground[i] != kM3dLiquid ? kM3dCreature
@@ -160,7 +163,7 @@ uint32_t M3dSurfaceColour(int surface)
     static const uint32_t kColour[kM3dSurfaces] = {
         [kM3dNothing] = 0x000000, [kM3dFloor] = 0x3B7DD8, [kM3dStairs] = 0xFFD400, [kM3dLiquid] = 0x00D5E0, [kM3dFoliage] = 0x2FB344,
         [kM3dWall] = 0xD8342B, [kM3dThing] = 0xFF8C1A, [kM3dVoid] = 0x4A4A55, [kM3dDecor] = 0xA45BE0, [kM3dCanopy] = 0xB6E35A,
-        [kM3dCreature] = 0xFF6FB5, [kM3dGlow] = 0xFFFFFF,
+        [kM3dCreature] = 0xFF6FB5, [kM3dGlow] = 0xFFFFFF, [kM3dFixture] = 0x5A96FF,
     };
     return kColour[surface];
 }

@@ -19,7 +19,7 @@ tile, the Boy is about 32 tall. Rectangles are `[x, y, width, height]`. Why heig
 | Field | Meaning |
 |---|---|
 | `class` | `canopy`, `ground`, `fixture`, `decoration`, `sprite`: [classes.md](classes.md). An entry of class `ground` changes nothing, it only says that its BG1 dots were looked at; it needs no `form` |
-| `at` or `poly` | where it is: a rectangle, or an outline `[[x,y],...]` when something else is in the rectangle. Be generous over plain floor: only its dots are taken |
+| `at` or `poly` | where it is: a rectangle, or an outline `[[x,y],...]` when something else is in the rectangle. On BG1 be generous over plain floor: only its dots are taken. On BG2 draw tight: there everything inside counts, the floor too |
 | `layers` | whose dots: `"1"` BG1, `"2"` BG2, `"12"` both. From BG2 only dots that differ from the plate are taken, so **first fill the floor behind it** |
 | `cut: "all"` | take every BG2 dot inside, for a thing whose colours are the floor's |
 | `not` | rectangles inside that belong to something else |

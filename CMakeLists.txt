@@ -81,6 +81,7 @@ add_executable(SecretOfEvermoreSNESRecomp
     src/soe_maps3d_interior.c
     src/soe_maps3d_outdoor.c
     src/soe_maps3d_profiles.c
+    src/soe_maps3d_tiles.c
     src/soe_maps3d_world.c
     src/soe_maps3d_class.c
     src/soe_maps3d_light.c
@@ -93,7 +94,7 @@ add_executable(SecretOfEvermoreSNESRecomp
 # 3D maps draws every dot itself: worth optimising in the quick build too, which is -O1.
 if(NOT MSVC)
     set_source_files_properties(src/soe_maps3d.c src/soe_maps3d_scene.c src/soe_maps3d_raster.c src/soe_maps3d_world.c src/soe_maps3d_class.c
-        src/soe_maps3d_light.c PROPERTIES COMPILE_OPTIONS -O2)
+        src/soe_maps3d_light.c PROPERTIES COMPILE_OPTIONS "-O2;-fno-math-errno")
 endif()
 
 # Routines replaced with reconstructed C (src/soe_bindings.c, docs/game-rtl.md 4b). src/bound-c/ is an imported copy:

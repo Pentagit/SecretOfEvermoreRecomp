@@ -12,6 +12,9 @@ One section per release, newest first; the release page shows it. `VERSION` name
   guessed from where one can walk, so some are wrong. The light also works on the flat
   2D picture (Depth: None). New options: Light and Rooms. New feature
   *3D debugging*: keys 1 to 4 show the grid, give the Boy and the Dog lamps, and switch light and depth. Off by default, only the picture changes.
+- 3D maps, light: hearths, fire pits and lit windows shine now. Light falls down over a ledge but not up. The Boy and the Dog throw
+  no shadow in their own glow, and the outline of a spell glows itself. In the places described so far, bushes, stones and furniture
+  have their own height, so a bush no longer blocks light like a tree. Drawing takes less time.
 - Not measured yet: the small pack's speed on slow machines, above all with widescreen and 3D maps.
 
 ## 0.1.0

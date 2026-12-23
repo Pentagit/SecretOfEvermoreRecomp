@@ -100,8 +100,9 @@ static void Triangle(const M3dVertex *v, const Dot p[3], const M3dTexture *t, in
     for (int y = ya; y <= yb; y++) {
         const float fy = (float)y + 0.5f - p[0].y, fx = (float)xa + 0.5f - p[0].x;
         float b1 = (fx * ey2 - ex2 * fy) * inv, b2 = (ex1 * fy - fx * ey1) * inv;
-        for (int x = xa; x <= xb; x++, b1 += db1, b2 += db2) {
-            if (b1 < -1e-4f || b2 < -1e-4f || b1 + b2 > 1.0001f) continue;
+        for (int x = xa, in = 0; x <= xb; x++, b1 += db1, b2 += db2) {
+            if (b1 < -1e-4f || b2 < -1e-4f || b1 + b2 > 1.0001f) { if (in) break; continue; }
+            in = 1;
             const size_t o = (size_t)y * (size_t)w + (size_t)x;
             const float d = p[0].depth + b1 * dd1 + b2 * dd2;
             if (d >= depth[o]) continue;
@@ -176,13 +177,36 @@ void M3dParallel(M3dBand *work, void *data)
 
 /* ---- the picture ---- */
 
+enum { kGroup = 96 };            /* vertices of neighbouring triangles, left out together where a band cannot see them */
+typedef struct Rows { float top, bottom; } Rows;
+
 typedef struct Picture {
     const M3dModel *model;
-    const Dot *dot;              /* the projected vertices */
+    const M3dCamera *camera;
+    Dot *dot;                    /* the projected vertices */
+    Rows *group;                 /* which rows each group of them reaches */
     int lit, w, h;
     uint32_t back, *out;
     float *depth;
 } Picture;
+
+static void ProjectBand(int band, int bands, void *data)
+{
+    const Picture *p = data;
+    const M3dModel *m = p->model;
+    const int groups = (m->vertices + kGroup - 1) / kGroup;
+    for (int g = groups * band / bands; g < groups * (band + 1) / bands; g++) {
+        Rows r = { 1e9f, -1e9f };
+        for (int k = g * kGroup; k < (g + 1) * kGroup && k < m->vertices; k++) {
+            const M3dVertex *v = &m->vertex[k];
+            Dot *d = &p->dot[k];
+            M3dProject(p->camera, v->x, v->y, v->z, &d->x, &d->y, &d->depth);
+            if (d->y < r.top) r.top = d->y;
+            if (d->y > r.bottom) r.bottom = d->y;
+        }
+        p->group[g] = r;
+    }
+}
 
 static void DrawBand(int band, int bands, void *data)
 {
@@ -192,25 +216,28 @@ static void DrawBand(int band, int bands, void *data)
     for (size_t i = (size_t)top * (size_t)w; i < (size_t)bottom * (size_t)w; i++) p->out[i] = p->back, p->depth[i] = 1e9f;
     for (int i = 0; i < m->meshes; i++) {
         const M3dMesh *mesh = &m->mesh[i];
-        for (int k = mesh->first; k < mesh->first + mesh->count; k += 3)
+        for (int k = mesh->first; k < mesh->first + mesh->count; k += 3) {
+            if (k % kGroup == 0 && (p->group[k / kGroup].bottom < (float)top || p->group[k / kGroup].top > (float)bottom)) { k += kGroup - 3; continue; }
             Triangle(&m->vertex[k], &p->dot[k], &m->texture[mesh->texture], mesh->one_sided, p->lit, p->out, p->depth, w, top, bottom);
+        }
     }
 }
 
 void M3dDraw(const M3dModel *m, const M3dCamera *c, int lit, uint32_t back, uint32_t *out, float *depth, int w, int h)
 {
     static Dot *dot;
+    static Rows *group;
     static int capacity;
     if (m->vertices > capacity) {
         Dot *grown = realloc(dot, (size_t)m->vertices * sizeof *grown);
         if (!grown) return;
         dot = grown;
+        Rows *more = realloc(group, ((size_t)m->vertices / kGroup + 1) * sizeof *more);
+        if (!more) return;
+        group = more;
         capacity = m->vertices;
     }
-    for (int k = 0; k < m->vertices; k++) {
-        const M3dVertex *v = &m->vertex[k];
-        M3dProject(c, v->x, v->y, v->z, &dot[k].x, &dot[k].y, &dot[k].depth);
-    }
-    Picture p = { m, dot, lit, w, h, back, out, depth };
+    Picture p = { m, c, dot, group, lit, w, h, back, out, depth };
+    M3dParallel(ProjectBand, &p);
     M3dParallel(DrawBand, &p);
 }

@@ -9,7 +9,7 @@
 
 enum { kM3dMaxLights = 24, kM3dMaxCasters = 48 };
 
-typedef enum { kLightFlame, kLightLiquid, kLightShot, kLightSpell, kLightEffect, kLightAura } M3dLightKind;
+typedef enum { kLightFlame, kLightLiquid, kLightShot, kLightSpell, kLightEffect, kLightAura, kLightWindow } M3dLightKind;
 
 /* One light, in world pixels; velocity in pixels a frame. The same light keeps its id for as long as it burns. */
 typedef struct M3dLight {
@@ -19,13 +19,15 @@ typedef struct M3dLight {
     float r, g, b;               /* its strength per colour, eased */
     float to_r, to_g, to_b;      /* what this frame's picture says */
     float radius;
+    int carrier;                 /* the caster that carries it and throws no shadow in it; 0: nobody */
+    float floor;                 /* what is no higher than the floor it burns over does not stop it: it shines down over an edge */
 } M3dLight;
 
 /* A character: a card that turns to face each light, with the silhouette of its sprites. */
 typedef struct M3dCaster { float x, y, z; int id, x0, y0, x1, y1; } M3dCaster;   /* feet; the screen box of its dots */
 
 /* What a dot of the picture belongs to. */
-enum { kM3dRoom = 0, kM3dUnlit = 255 };      /* 1..254: caster id */
+enum { kM3dRoom = 0, kM3dGlowing = 254, kM3dUnlit = 255 };      /* 1..253: caster id; glowing: shines itself, with a halo */
 
 typedef struct M3dLighting {
     float ambient;               /* without any light */
@@ -44,11 +46,13 @@ typedef struct M3dLighting {
 /* The frame's lights: begin, name each one seen, end (eases them in and out, and drops the dark ones). */
 void M3dLightsBegin(int room);
 void M3dLightSeen(int id, M3dLightKind kind, float x, float y, float z, float r, float g, float b, float radius);
+/* Right after it was seen: the floor it burns over and who carries it. */
+void M3dLightOver(int id, float floor, int carrier);
 void M3dLightsEnd(void);
 int M3dLights(const M3dLight **out);
 /* The flames and liquids of the room on and near the screen. */
 void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram,
-                     int scroll_x, int scroll_y, int extra);
+                     int scroll_x, int scroll_y, int extra, int added);   /* added: colour math adds BG1 to BG2 now */
 /* How much a colour shines: 0 for all that is neither fire nor magic. */
 float M3dShine(uint16_t colour, int warm_only);
 

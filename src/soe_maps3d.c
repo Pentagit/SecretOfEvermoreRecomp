@@ -618,8 +618,11 @@ static void LooseLights(void)
 
 /* The Boy and the Dog glow when something works on them: the game pulses their palette. What is brighter than the palette they
  * had while nothing happened is the glow, and a little of it falls on what is near. */
+static uint8_t s_glows[256];      /* CGRAM entries that shine now: the glow itself, mostly an outline */
+
 static void Auras(void)
 {
+    memset(s_glows, 0, sizeof s_glows);
     static struct { uint16_t rest[16], last[16]; int row, still; } s_skin[2];
     static int room = -1;
     if (room != s_now.room) memset(s_skin, 0, sizeof s_skin), room = s_now.room;
@@ -637,15 +640,19 @@ static void Auras(void)
         s_skin[i].row = row;
         if (first || s_skin[i].still >= 90) memcpy(s_skin[i].rest, now, sizeof s_skin[i].rest);
         float more[3] = { 0 };
-        for (int c = 1; c < 16; c++)
+        for (int c = 1; c < 16; c++) {
+            int far = 0;
             for (int k = 0; k < 3; k++) {
                 const int d = (now[c] >> 5 * k & 31) - (s_skin[i].rest[c] >> 5 * k & 31);
-                if (d > 0) more[k] += 1.8f * (float)d / 15 / 31;
+                if (d > 0) more[k] += 4.5f * (float)d / 15 / 31, far += d;
             }
+            s_glows[row * 16 + c] = far >= 8;
+        }
         if (more[0] + more[1] + more[2] < 0.04f) continue;
         const Owner *o = &s_now.owners.o[i];
         const float level = LevelOf(o);
-        M3dLightSeen(0x60000 + i, kLightAura, o->x, (float)o->z + level + 18, (float)o->y + level + 6, more[0], more[1], more[2], 64);
+        M3dLightSeen(0x60000 + i, kLightAura, o->x, (float)o->z + level + 18, (float)o->y + level + 6, fminf(1, more[0]), fminf(1, more[1]), fminf(1, more[2]), 88);
+        M3dLightOver(0x60000 + i, level, i + 1);
     }
 }
 
@@ -657,7 +664,10 @@ static void MovingLights(void)
         const Owner *o = &s_now.owners.o[i];
         const float level = LevelOf(o);
         if (s_sprites.box[i + 1].x1 >= 0)
+        {
             M3dLightSeen(0x70000 + i, kLightAura, o->x, (float)o->z + level + 20, (float)o->y + level + 8, kLamp[i][0], kLamp[i][1], kLamp[i][2], 128);
+            M3dLightOver(0x70000 + i, level, i + 1);
+        }
     }
     Auras();
     if (W(kOpenRing)) return;                 /* the ring's icons are no lights */
@@ -690,7 +700,7 @@ static void LogLights(unsigned number)
 static void FindLights(void)
 {
     M3dLightsBegin(s_now.room);
-    M3dLightsOfRoom(&s_world, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.scroll_x, s_now.scroll_y, (s_drawn_w - 256) / 2);
+    M3dLightsOfRoom(&s_world, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.scroll_x, s_now.scroll_y, (s_drawn_w - 256) / 2, M3dGlows(&s_now.colours, 1));
     MovingLights();
     M3dLightsEnd();
 }
@@ -698,7 +708,7 @@ static void FindLights(void)
 static void LightUp(const M3dCamera *camera, int w, int h)
 {
     static M3dLighting l;
-    const int dramatic = Light() == kLightDramatic, sun = s_world.outdoors;
+    const int dramatic = Light() == kLightDramatic, sun = s_world.sunny;
     /* A room is darkened once a light of its own was seen in it, and slowly. */
     static struct { int room, lit; float dark; } mood = { .room = -1 };
     const M3dLight *light;
@@ -762,7 +772,7 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
             /* The right edge at the top edge's depth, so it is the next dot's left edge: else holes, a black grid. */
             M3dProject(camera, x + 1, z0 - row, z0, &x1, &unused, &d);
             M3dProject(camera, x, z1 - row - 1, z1, &unused, &y1, &d);
-            Fill(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, s_sprites.shines[sy][sx] ? kM3dUnlit : owner + 1, w, h);
+            Fill(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, s_sprites.shines[sy][sx] || (owner < 2 && s_glows[s_sprites.dot[sy][sx]]) ? kM3dGlowing : owner + 1, w, h);
         }
 }
 
@@ -801,6 +811,10 @@ static void Shot(const char *name, const uint32_t *px, int w, int h, unsigned nu
 }
 
 /* SOE_MAPS3D_LOG: what a drawn frame costs, every 100 of them. */
+enum { kTimeModel, kTimeDraw, kTimeSprites, kTimeLight, kTimeRest, kTimes };
+static uint64_t s_time[kTimes], s_since;
+static void Took(int what) { const uint64_t now = SDL_GetPerformanceCounter(); s_time[what] += now - s_since; s_since = now; }
+
 static void LogTime(uint64_t ticks)
 {
     static uint64_t sum, worst;
@@ -811,6 +825,9 @@ static void LogTime(uint64_t ticks)
     if (++n < 100) return;
     const double ms = 1000.0 / (double)SDL_GetPerformanceFrequency();
     fprintf(stderr, "[maps3d] %.1f ms a frame, worst %.1f, at %d dots per pixel\n", (double)sum * ms / n, (double)worst * ms, s_drawn_scale);
+    fprintf(stderr, "[maps3d]   model %.1f, draw %.1f, sprites %.1f, light %.1f, rest %.1f\n", (double)s_time[0] * ms / n, (double)s_time[1] * ms / n,
+            (double)s_time[2] * ms / n, (double)s_time[3] * ms / n, (double)s_time[4] * ms / n);
+    memset(s_time, 0, sizeof s_time);
     sum = worst = 0;
     n = 0;
 }
@@ -854,8 +871,9 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     s_drawn_scale = s_scale;
     const int w = s_drawn_w * s_scale, h = kLines * s_scale;
     Shot("game", px, s_drawn_w, kLines, number);
-    const uint64_t start = SDL_GetPerformanceCounter();
+    const uint64_t start = s_since = SDL_GetPerformanceCounter();
     if (!UpdateModel() || !Buffers(w, h)) return;
+    Took(kTimeModel);
 
     const float distance = Distance();
     const M3dCamera camera = { (float)(s_now.scroll_x + 128), (float)(s_now.scroll_y + kLines / 2), distance, (float)s_scale,
@@ -863,16 +881,20 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     const int hud_line = SoeHudCapturedFrom();
     M3dDraw(s_shown, &camera, distance > 0 && s_shown == &s_model, s_back, s_window, s_depth, w, h);
     memset(s_id, kM3dRoom, (size_t)w * (size_t)h);
+    Took(kTimeDraw);
     NameRoom();
     ReadSprites(hud_line);
     if (s_lightable) FindLights();
     DrawSprites(&camera, w, h);
+    Took(kTimeSprites);
     if (s_lightable && s_world.view != kM3dShape) LightUp(&camera, w, h);
+    Took(kTimeLight);
     if (s_lightable && s_world.view != kM3dArt) MarkLights(&camera, w, h);
     if (s_lightable) LogLights(number);
     KeepWindows(px, hud_line, w, h);
     Shrink(px, s_scale);
     memcpy(s_after, px, (size_t)s_drawn_w * kLines * 4);
+    Took(kTimeRest);
     s_drawn = 1;
     s_drawn_number = number;
     LogTime(SDL_GetPerformanceCounter() - start);

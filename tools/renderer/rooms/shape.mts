@@ -138,10 +138,16 @@ export function buildModel(r: Room, things: ThingsFile | null, shape: ShapeFile 
     }
     // 2. The things: BG1's dots, and BG2's that are not the plate's.
     all.forEach((p, k) => {
+        const takes = new Set<number>();
         for (const i of p.spots) {
             const one = p.thing.layers !== '2' && r.front[i];
             const two = p.thing.layers !== '1' && !r.front[i] && (p.thing.cut === 'all' || p.thing.form === 'water' || !same(r.picture.data, i, plate, i));
-            if (one || two) { if (owner[i] >= 0) all[owner[i]].mask = all[owner[i]].mask.filter(q => q !== i); owner[i] = k; p.mask.push(i); }
+            if (one || two) takes.add(i);
+        }
+        // Dots inside the outline that happen to have the floor's colour belong to it too.
+        if (p.thing.layers !== '1' && p.thing.form !== 'flat') for (const i of enclosed(r, p.spots, takes)) takes.add(i);
+        for (const i of takes) {
+            { if (owner[i] >= 0) all[owner[i]].mask = all[owner[i]].mask.filter(q => q !== i); owner[i] = k; p.mask.push(i); }
         }
     });
     for (const p of all) if (!p.mask.length) errors.push(`thing ${p.thing.id} at offset ${p.dx},${p.dy}: no dots`);
@@ -159,6 +165,23 @@ export function buildModel(r: Room, things: ThingsFile | null, shape: ShapeFile 
 }
 
 const cellAt = (r: Room, i: number): number => (i / r.w >> 4) * r.cw + (i % r.w >> 4);
+
+/** Small patches (up to 30 dots) shut in by a thing's own dots. */
+function enclosed(r: Room, spots: number[], takes: Set<number>): number[] {
+    const area = new Set(spots), seen = new Set<number>(), out: number[] = [];
+    for (const s of spots) {
+        if (takes.has(s) || seen.has(s)) continue;
+        const patch = [s]; seen.add(s);
+        let open = false;
+        for (let n = 0; n < patch.length; n++) for (const k of near(patch[n], r.w, r.h)) {
+            if (takes.has(k) || seen.has(k)) continue;
+            if (!area.has(k)) { open = true; continue; }
+            seen.add(k); patch.push(k);
+        }
+        if (!open && patch.length <= 30) out.push(...patch);
+    }
+    return out;
+}
 
 function spotsOf(r: Room, t: Thing, dx: number, dy: number): number[] {
     let spots = pixels(r, t, dx, dy);
@@ -238,7 +261,7 @@ function share(poly: Point[], [px, py]: Point, x: number, y: number): number {
 
 function raise(r: Room, p: Placed, ground: Float32Array, over: Float32Array): void {
     const t = p.thing, low = p.mask.reduce((m, i) => Math.max(m, i / r.w | 0), 0) + 1;
-    const xs = p.mask.map(i => i % r.w), x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, y0 = p.mask.reduce((m, i) => Math.min(m, i / r.w | 0), r.h);
+    const x0 = p.mask.reduce((m, i) => Math.min(m, i % r.w), r.w), x1 = p.mask.reduce((m, i) => Math.max(m, i % r.w), 0) + 1, y0 = p.mask.reduce((m, i) => Math.min(m, i / r.w | 0), r.h);
     p.foot = t.foot === undefined ? low : t.foot + p.dy;
     const at = Math.max(0, Math.min(r.h - 1, p.foot - 1)) * r.w + Math.max(0, Math.min(r.w - 1, (x0 + x1) >> 1));
     p.base = t.base ?? ground[at];
@@ -287,6 +310,10 @@ export function lint(r: Room, m: Model, shape: ShapeFile | null): { faults: stri
     for (let i = 0; i < r.w * r.h; i++) if (r.front[i] && r.bg2.data[i * 4 + 3] && m.owner[i] < 0 && !m.kept[i]) silent.set(cellAt(r, i), (silent.get(cellAt(r, i)) ?? 0) + 1);
     const some = [...silent].filter(([, n]) => n >= 24).sort((a, b) => b[1] - a[1]);
     if (some.length) faults.push(`BG1 dots no entry speaks for (name them, as class ground if they are): ${some.length} cells, first at ${some.slice(0, 12).map(([c]) => `${c % r.cw * 16},${(c / r.cw | 0) * 16}`).join('  ')}`);
+    const changed = new Map<number, number>();
+    for (let i = 0; i < r.w * r.h; i++) if (m.owner[i] < 0 && !same(m.plate, i, r.picture.data, i)) changed.set(cellAt(r, i), (changed.get(cellAt(r, i)) ?? 0) + 1);
+    const lost = [...changed].filter(([, n]) => n >= 8).sort((a, b) => b[1] - a[1]);
+    if (lost.length) faults.push(`the ground is not the picture's where no thing covers it (a fill reaches too far, or a BG2 thing has no clean ground: give it "behind" or a fill): ${lost.length} cells, first at ${lost.slice(0, 12).map(([c]) => `${c % r.cw * 16},${(c / r.cw | 0) * 16}`).join('  ')}`);
     const share = CLASSES.map(c => `${c} ${(100 * (c === 'ground' ? m.owner.reduce((s, o) => s + (o < 0 ? 1 : 0), 0) : m.placed.filter(p => p.thing.class === c).reduce((s, p) => s + p.mask.length, 0)) / r.w / r.h).toFixed(1)} %`);
     facts.push(`the picture by class: ${share.join(', ')}`);
     const guessed = m.filled.reduce((s, f) => s + (f === 2 ? 1 : 0), 0);

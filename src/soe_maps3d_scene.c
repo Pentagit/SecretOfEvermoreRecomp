@@ -78,7 +78,7 @@ void M3dReadDots(M3dScene *s, const uint16_t *vram, uint32_t tiles1, uint32_t ti
 }
 
 /* FNV-1a over a 16x16 tile's 128 bytes: names a graphic without its palette or its slot. */
-static uint32_t GraphicHash(const uint16_t *vram, uint32_t tiles, uint16_t word)
+uint32_t M3dGraphicHash(const uint16_t *vram, uint32_t tiles, uint16_t word)
 {
     uint32_t h = 0x811C9DC5u;
     for (int t = 0; t < 4; t++) {
@@ -140,7 +140,7 @@ void M3dFindParts(M3dScene *s, const uint16_t *vram, uint32_t tiles1)
         const uint8_t id = (uint8_t)s->parts;
         const uint16_t palette = s->bg1[start] & 0x1C00;
         int border = 0, light = 1, blocked = 0, n = 0;
-        *p = (M3dPart){ .graphic = GraphicHash(vram, tiles1, s->bg1[start]), .x0 = s->w, .y0 = s->h, .x1 = -1, .y1 = -1 };
+        *p = (M3dPart){ .graphic = M3dGraphicHash(vram, tiles1, s->bg1[start]), .x0 = s->w, .y0 = s->h, .x1 = -1, .y1 = -1 };
         todo[n++] = (int16_t)start;
         s->part_of[start] = id;
         while (n) {

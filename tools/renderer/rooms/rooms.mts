@@ -1,6 +1,7 @@
 // Rooms as 3D models, room by room (docs/3d/pipeline.md):
 //   node tools/renderer/rooms/rooms.mts look <room> --from <everscript>    what the room is made of: pictures and a list
 //   node tools/renderer/rooms/rooms.mts build <room> --from <everscript>   model from things.json and shape.json: checks and pictures
+//   node tools/renderer/rooms/rooms.mts zoom <room> <x,y,w,h> --from <everscript>   one place, large: picture, classes, ground, both layers
 //   node tools/renderer/rooms/rooms.mts status                             where every room stands
 //   node tools/renderer/rooms/rooms.mts archive <topic> [room ...]         keep the review pictures, dated
 // Everything is written to out/renderer/rooms/<room>/. It holds the game's art and traces of its maps: never commit it.
@@ -39,6 +40,7 @@ interface Known { room: string; thing: Thing; layer: 1 | 2; x: number; y: number
 
 if (command === 'status') status();
 else if (command === 'archive') archive(names[0], names.slice(1));
+else if (command === 'zoom') zoom(names[0], names[1]);
 else if ((command === 'look' || command === 'build') && names.length > 1) await several();
 else if (command === 'look' || command === 'build') {
     const decoder = openDecoder();
@@ -48,7 +50,7 @@ else if (command === 'look' || command === 'build') {
         const save = (file: string, p: Pic): string => { const f = join(folder(id), file); writeFileSync(f, decoder.encodePng(p.width, p.height, p.data)); return f; };
         (command === 'look' ? look : build)(r, id, save);
     }
-} else { console.error('rooms.mts look|build|status|archive (see the head of this file)'); process.exit(2); }
+} else { console.error('rooms.mts look|build|zoom|status|archive (see the head of this file)'); process.exit(2); }
 
 function look(r: Room, id: string, save: (f: string, p: Pic) => string): void {
     const list = candidates(r), groups = new Map<string, typeof list>();
@@ -93,6 +95,18 @@ function known(but: string): Known[] {
         if (!seen.has(key)) { seen.add(key); out.push(k); }
     }
     return out;
+}
+
+function zoom(name: string, where: string): void {
+    const decoder = openDecoder(), id = hex(parseInt(name, 16)), r = loadRoom(decoder, parseInt(name, 16)), [x, y, w, h] = where.split(',').map(Number);
+    const s = { name: '', x: Math.max(0, x), y: Math.max(0, y), w: Math.min(w, r.w - x), h: Math.min(h, r.h - y) }, by = Math.max(1, Math.min(8, Math.floor(480 / Math.max(w, h))));
+    const m = buildModel(r, json<ThingsFile>(join(folder(id), 'things.json')), json<ShapeFile>(join(folder(id), 'shape.json')));
+    const view = (title: string, at: (i: number) => Rgb | null): Pic => panel(r, s, by, title, at, true, 1.35), grey: Rgb = [70, 70, 86];
+    const p = tile([[view('PICTURE', i => colourAt(r.picture.data, i)), view('THINGS', i => m.owner[i] < 0 ? grey : colourAt(r.picture.data, i)), view('GROUND', i => colourAt(m.plate, i))],
+        [view('BG1', i => colourAt(r.bg1.data, i)), view('BG2', i => r.bg2.data[i * 4 + 3] ? colourAt(r.under.data, i) : null)]]);
+    mkdirSync(folder(id), { recursive: true });
+    const f = join(folder(id), `zoom-${s.x}-${s.y}.png`);
+    writeFileSync(f, decoder.encodePng(p.width, p.height, p.data)); console.log(f);
 }
 
 function build(r: Room, id: string, save: (f: string, p: Pic) => string): void {

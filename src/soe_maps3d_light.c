@@ -35,7 +35,7 @@ void M3dLightSeen(int id, M3dLightKind kind, float x, float y, float z, float r,
             for (i = 0; i < s_lights && s_light[i].seen; i++) {}
             if (i == s_lights) return;
         } else s_lights++;
-        s_light[i] = (M3dLight){ .id = id, .x = x, .y = y, .z = z };
+        s_light[i] = (M3dLight){ .id = id, .x = x, .y = y, .z = z, .floor = -1e6f };
     }
     M3dLight *l = &s_light[i];
     /* A slot used again far away is another light: it did not fly there. */
@@ -45,6 +45,11 @@ void M3dLightSeen(int id, M3dLightKind kind, float x, float y, float z, float r,
     l->kind = kind, l->seen = 1, l->age++;
     l->x = x, l->y = y, l->z = z, l->radius = radius;
     l->to_r = r, l->to_g = g, l->to_b = b;
+}
+
+void M3dLightOver(int id, float floor, int carrier)
+{
+    for (int i = 0; i < s_lights; i++) if (s_light[i].id == id) s_light[i].floor = floor, s_light[i].carrier = carrier;
 }
 
 void M3dLightsEnd(void)
@@ -75,41 +80,61 @@ float M3dShine(uint16_t colour, int warm_only)
 }
 
 void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram,
-                     int scroll_x, int scroll_y, int extra)
+                     int scroll_x, int scroll_y, int extra, int added)
 {
     const int reach = 96, x0 = scroll_x - extra - reach, x1 = scroll_x + 256 + extra + reach, y0 = scroll_y - reach, y1 = scroll_y + 224 + reach;
     for (int i = 0; i < w->emitters; i++) {
         const M3dEmitter *e = &w->emitter[i];
         if (e->x1 <= x0 || e->x0 >= x1 || e->y1 <= y0 || e->y0 >= y1) continue;
-        const int step = e->liquid ? 4 : 1;
+        const int liquid = e->kind == kEmitLiquid, step = liquid ? 4 : e->kind == kEmitWindow ? 2 : 1;
+        if (e->kind == kEmitWindow && !added) continue;
         float n = 0, sx = 0, sy = 0, r = 0, g = 0, b = 0;
         for (int y = e->y0; y < e->y1 && y < w->h; y += step)
             for (int x = e->x0; x < e->x1 && x < w->w; x += step) {
                 const int cell = (y >> 4) * w->cells_w + (x >> 4);
-                if (!w->moving[cell]) continue;
+                if (e->kind == kEmitFlame || liquid ? !w->moving[cell] : 0) continue;
                 int dot = w->apart ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y);
                 if (!dot) dot = M3dWorldDot(vram, tiles2, w->bg2[cell], x, y);
                 /* Outdoors only fire: a blue bird is no lamp. Inside a display or a teleporter shines in its own colour. */
-                const float s = dot ? M3dShine(cgram[dot], w->outdoors || e->liquid) : 0;
+                float s = dot ? M3dShine(cgram[dot], w->outdoors || e->kind != kEmitFlame) : 0;
+                /* Someone said that these tiles shine: embers are darker than flames. Daylight is what is bright of it. */
+                if (dot && e->kind == kEmitStill && s <= 0 && (cgram[dot] & 31) >= 12 && (cgram[dot] & 31) - (cgram[dot] >> 10 & 31) >= 8) s = 0.5f;
+                if (e->kind == kEmitWindow) s = dot && dot < 128 ? (float)((cgram[dot] & 31) + (cgram[dot] >> 5 & 31)) / 62 : 0, s *= s;
                 if (s <= 0) continue;
                 const uint16_t c = cgram[dot];
                 n += s, sx += s * (float)x, sy += s * (float)y;
                 r += s * (float)(c & 31), g += s * (float)(c >> 5 & 31), b += s * (float)(c >> 10 & 31);
             }
         const float dots = n * (float)(step * step);
-        if (dots < (e->liquid ? 200 : 6)) continue;
-        const float x = sx / n, y = sy / n, k = e->liquid ? fminf(1, dots / 1600) * 0.55f : M3dClamp(sqrtf(dots / 90), 0.5f, 1.3f);
+        if (dots < (liquid ? 200 : e->kind == kEmitWindow ? 24 : 6)) continue;
+        const float x = sx / n, y = sy / n, k = liquid ? fminf(1, dots / 1600) * 0.55f : M3dClamp(sqrtf(dots / 90), 0.5f, 1.3f);
         const int node = ((int)y / kM3dNode) * w->nodes_w + (int)x / kM3dNode;
         const float h = w->cover[node] && !w->apart ? w->high[node] : w->low[node];
+        /* A fire in a bowl or a ring of stones shines over its rim. */
+        const int still = e->kind == kEmitStill, low = h < w->level[node] + 20;
         /* A flame hangs in front of its wall; a liquid shines from its surface. */
-        if (e->liquid) M3dLightSeen(0x10000 + e->id, kLightLiquid, x, h + 5, y + h, k * r / n / 31, k * g / n / 31, k * b / n / 31, 72);
-        else M3dLightSeen(0x20000 + e->id, kLightFlame, x, h + 6, y + h + 9, k * r / n / 31, k * g / n / 31, k * b / n / 31, 104);
+        if (e->kind == kEmitWindow) {
+            const float most = fmaxf(r, fmaxf(g, b)) / 1.05f;          /* the wall's texture dims it: only its hue counts */
+            M3dLightSeen(0x80000 + e->id, kLightWindow, x, h + 4, y + h + 36, r / most, g / most, b / most, 190);
+            M3dLightOver(0x80000 + e->id, w->level[node], 0);
+        } else if (liquid) M3dLightSeen(0x10000 + e->id, kLightLiquid, x, h + 5, y + h, k * r / n / 31, k * g / n / 31, k * b / n / 31, 72);
+        else {
+            const float up = still ? 14 : 6, most = fmaxf(r, fmaxf(g, b)), s = still ? 1.1f / most : k / n / 31;   /* embers glow stronger than they are painted */
+            M3dLightSeen(0x20000 + e->id, kLightFlame, x, h + up, y + h + (still ? 2 : 9), s * r, s * g, s * b, still ? 136 : 104);
+        }
+        if (e->kind == kEmitFlame || e->kind == kEmitStill) M3dLightOver(0x20000 + e->id, still && low ? h : w->level[node], 0);
     }
 }
 
 /* ---- rays ------------------------------------------------------------------------------------- */
 
 typedef struct Point { float x, y, z; } Point;
+
+/* What a light sees around it: per direction and distance the steepest top so far, and where it stands. A point is dark
+ * where that top is steeper than the way to the point. Built once per light and frame, instead of a march per dot. */
+enum { kWays = 512, kRings = 48, kNearest = 8, kRing = 4 };
+typedef struct Horizon { float slope, at; } Horizon;
+static Horizon s_horizon[kM3dMaxLights][kWays][kRings];
 
 typedef struct Job {
     const M3dLighting *l;
@@ -139,10 +164,17 @@ static float Clear(const M3dWorld *w, Point p, float dx, float dy, float dz, flo
     float open = 1;
     if (flat < 0.05f) return 1;
     const float step = kStep / flat;
+    const float far4 = step * 4, sinks = dy < 0 ? dy * far4 : 0;
     for (float t = step; t < far; t += step) {
         const float y = p.y + dy * t;
         if (dy > 0 && y > w->tallest && w->outdoors) break;
-        const float over = y - M3dWorldTop(w, p.x + dx * t, p.z + dz * t);
+        /* The next 16 pixels at once where nothing there comes near enough to matter. */
+        const int cx = (int)(p.x + dx * t) >> 4, cz = (int)(p.z + dz * t) >> 4;
+        if (p.x + dx * t >= 0 && p.z + dz * t >= 0 && cx < w->cells_w && cz < w->cells_h) {
+            const float most = w->near_top[cz * w->cells_w + cx];
+            if ((y + sinks - most + 1) * kSofter >= t + far4) { t += far4 - step; continue; }
+        }
+        const float top = M3dWorldTop(w, p.x + dx * t, p.z + dz * t), over = y - top;
         if (over < -1) return 0;
         const float o = (over + 1) * kSofter / t;
         if (o < open) open = o;
@@ -150,15 +182,61 @@ static float Clear(const M3dWorld *w, Point p, float dx, float dy, float dz, flo
     return open < 0 ? 0 : open;
 }
 
+/* A direction as a number from 0 to kWays, along the edge of a diamond: as good as an angle and much cheaper. */
+static float WayOf(float x, float z)
+{
+    const float t = z / (fabsf(x) + fabsf(z) + 1e-6f);
+    return (x >= 0 ? 1 + t : 3 - t) * (kWays / 4);
+}
+
+static void LookRound(int band, int bands, void *data)
+{
+    const Job *j = data;
+    const M3dWorld *w = j->l->world;
+    for (int way = kWays * band / bands; way < kWays * (band + 1) / bands; way++) {
+        const float e = (float)way * 4 / kWays, across = e < 2 ? e - 1 : 3 - e;
+        float x = e < 2 ? 1 - fabsf(across) : fabsf(across) - 1, z = across;
+        const float len = sqrtf(x * x + z * z);
+        x /= len, z /= len;
+        for (int i = 0; i < j->lights; i++) {
+            const M3dLight *a = &j->light[i];
+            /* A light shines down over a ledge south of it. */
+            const float *tops = z > 0 && a->floor > -1e5f ? w->top_down : w->top;
+            Horizon h = { -1e6f, 0 }, *out = s_horizon[i][way];
+            for (int k = 0; k < kRings && kNearest + k * kRing < (int)a->radius; k++) {
+                const float r = (float)(kNearest + k * kRing), top = M3dWorldAt(w, tops, a->x + x * r, a->z + z * r);
+                const float slope = (top - a->y) / r;
+                if (top > a->floor + 3 && slope > h.slope) h = (Horizon){ slope, r };
+                out[k] = h;
+            }
+        }
+    }
+}
+
+/* 1 where light i reaches the point `flat` pixels away from it in direction `way`, less the closer something comes. */
+static float Sees(int i, float way, float flat, float rise, float skin)
+{
+    const int k = (int)((flat - kNearest - skin) / kRing), a = (int)way & (kWays - 1);
+    if (flat < kNearest + skin) return 1;
+    const float slope = rise / flat, part = way - floorf(way);
+    float open = 0;
+    for (int n = 0; n < 2; n++) {
+        const Horizon *h = &s_horizon[i][(a + n) & (kWays - 1)][k < kRings ? k : kRings - 1];
+        const float o = h->at > 0 ? M3dClamp(((slope - h->slope) * h->at + 1) * kSofter / (flat - h->at), 0, 1) : 1;
+        open += o * (n ? part : 1 - part);
+    }
+    return open;
+}
+
 /* The characters between a point and a light: each a card through its feet, turned to face the ray. */
-static float PastCasters(const M3dLighting *l, Point p, int self, float dx, float dy, float dz, float far)
+static float PastCasters(const M3dLighting *l, Point p, int self, int carrier, float dx, float dy, float dz, float far)
 {
     const float flat = sqrtf(dx * dx + dz * dz);
     if (flat < 0.05f) return 1;
     const float ux = dx / flat, uz = dz / flat;
     for (int i = 0; i < l->casters; i++) {
         const M3dCaster *c = &l->caster[i];
-        if (c->id == self) continue;
+        if (c->id == self || c->id == carrier) continue;
         const float along = (c->x - p.x) * ux + (c->z - p.z) * uz, t = along / flat;
         if (along < 2 || t >= far - 6) continue;
         const float side = (p.x + dx * t - c->x) * uz - (p.z + dz * t - c->z) * ux;   /* across the ray */
@@ -206,7 +284,7 @@ static void Rays(int band, int bands, void *data)
             float *lit = j->lit + 3 * i;
             const int id = j->id[(size_t)(y * n + n / 2) * (size_t)j->w + (size_t)(x * n + n / 2)];
             lit[0] = lit[1] = lit[2] = 1;
-            if (j->sample_depth[i] >= 1e8f || id == kM3dUnlit) continue;
+            if (j->sample_depth[i] >= 1e8f || id >= kM3dGlowing) continue;
             Point p = j->at[i], nrm = { 0, 0.6f, 0.8f };        /* a character faces us */
             if (id == kM3dRoom) {
                 const Point e = Towards(j, i, x > 1 ? i - 2 : i + 2, x < j->gw - 2 ? i + 2 : i - 2);
@@ -224,13 +302,15 @@ static void Rays(int band, int bands, void *data)
                 static const float kAround[4][2] = { { 7, 0 }, { -7, 0 }, { 0, 7 }, { 0, -7 } };
                 shut += M3dClamp((M3dWorldTop(l->world, from.x + kAround[k][0], from.z + kAround[k][1]) - p.y) / 24, 0, 1);
             }
+            /* The face of a wall lies a little inside what blocks the way: that much of the wall does not darken itself. */
+            const float skin = id == kM3dRoom && M3dWorldTop(l->world, from.x, from.z) > p.y + 2 ? 40 : kRing;
             const float ambient = l->ambient * (1 - 0.07f * shut);
             float r = ambient, g = ambient, b = ambient;
             if (l->sun > 0) {
                 const float facing = nrm.x * sx + nrm.y * sy + nrm.z * sz;
                 if (facing > 0) {
                     const float s = l->sun * fminf(1, facing * 1.25f) * Clear(l->world, from, sx, sy, sz, 130) *
-                                    PastCasters(l, p, id, sx, sy, sz, 130);
+                                    PastCasters(l, p, id, 0, sx, sy, sz, 130);
                     r += s, g += s * 0.97f, b += s * 0.88f;
                 }
             }
@@ -242,10 +322,12 @@ static void Rays(int band, int bands, void *data)
                 const float d = sqrtf(d2) + 1e-3f;
                 dx /= d, dy /= d, dz /= d;
                 /* A little light creeps round: the pictures have no detail to show in full black. */
-                const float facing = 0.25f + 0.75f * fmaxf(0, nrm.x * dx + nrm.y * dy + nrm.z * dz);
+                const float dot = nrm.x * dx + nrm.y * dy + nrm.z * dz, facing = a->floor > -1e5f ? 0.35f + 0.65f * fmaxf(0, (dot + 0.35f) / 1.35f) : 0.25f + 0.75f * fmaxf(0, dot);
                 const float fade = 1 - d / a->radius, s0 = l->power * facing * fade * fade * 1.9f;
                 if (s0 * (a->r + a->g + a->b) < 0.01f) continue;
-                const float s = s0 * Clear(l->world, from, dx, dy, dz, d - 7) * PastCasters(l, p, id, dx, dy, dz, d);
+                const float clear = Sees(k, WayOf(-dx, -dz), sqrtf(dx * dx + dz * dz) * d, -dy * d, skin);
+                if (clear <= 0) continue;
+                const float s = s0 * clear * PastCasters(l, p, id, a->carrier, dx, dy, dz, d);
                 r += s * a->r, g += s * a->g, b += s * a->b;
             }
             /* A face has bright colours already: too much light would wash it out. */
@@ -254,11 +336,20 @@ static void Rays(int band, int bands, void *data)
         }
 }
 
-static uint32_t Lit(uint32_t c, const float *l, float sheen)
+typedef struct Shade { int times[3], plus[3]; } Shade;     /* in 1/1024 */
+
+static Shade ShadeOf(const float *l, float sheen)
+{
+    Shade s;
+    /* Night ground is drawn nearly black, and black times any light is black: it gives back a little of what is added. */
+    for (int k = 0; k < 3; k++) s.times[k] = (int)(l[k] * 1024), s.plus[k] = l[k] > 1 ? (int)((l[k] - 1) * sheen * 1024) : 0;
+    return s;
+}
+
+static uint32_t Lit(uint32_t c, const Shade *s)
 {
     int v[3];
-    /* Night ground is drawn nearly black, and black times any light is black: it gives back a little of what is added. */
-    for (int k = 0; k < 3; k++) v[k] = (int)((float)(c >> (16 - 8 * k) & 255) * l[k] + (l[k] > 1 ? (l[k] - 1) * sheen : 0));
+    for (int k = 0; k < 3; k++) v[k] = ((int)(c >> (16 - 8 * k) & 255) * s->times[k] + s->plus[k]) >> 10;
     /* What is brighter than bright spills into the other colours: hot, not flat. */
     const int spill = ((v[0] > 255 ? v[0] - 255 : 0) + (v[1] > 255 ? v[1] - 255 : 0) + (v[2] > 255 ? v[2] - 255 : 0)) / 4;
     for (int k = 0; k < 3; k++) v[k] = v[k] + spill > 255 ? 255 : v[k] + spill;
@@ -270,20 +361,88 @@ static void Apply(int band, int bands, void *data)
     Job *j = data;
     const int n = j->scale;
     for (int y = j->gh * band / bands * n; y < j->gh * (band + 1) / bands * n; y++)
-        for (int x = 0; x < j->w; x++) {
-            const size_t o = (size_t)y * (size_t)j->w + (size_t)x;
-            const float d = j->depth[o];
-            if (d >= 1e8f || j->id[o] == kM3dUnlit) continue;
-            /* An edge crosses the game pixel: take the light of the neighbour this dot belongs to. */
-            const int gx = x / n, gy = y / n;
-            int best = gy * j->gw + gx;
-            float off = fabsf(j->sample_depth[best] - d);
-            if (off > 5) {
-                const int mx = x % n < n / 2 ? -1 : 1, my = y % n < n / 2 ? -1 : 1;
-                const int near[2] = { gx + mx >= 0 && gx + mx < j->gw ? best + mx : best, gy + my >= 0 && gy + my < j->gh ? best + my * j->gw : best };
-                for (int k = 0; k < 2; k++) if (fabsf(j->sample_depth[near[k]] - d) < off) off = fabsf(j->sample_depth[near[k]] - d), best = near[k];
+        for (int gx = 0, gy = y / n; gx < j->gw; gx++) {
+            const Shade own = ShadeOf(j->lit + 3 * (gy * j->gw + gx), j->l->sheen);
+            for (int x = gx * n; x < gx * n + n; x++) {
+                const size_t o = (size_t)y * (size_t)j->w + (size_t)x;
+                const float d = j->depth[o];
+                if (d >= 1e8f || j->id[o] >= kM3dGlowing) continue;
+                /* An edge crosses the game pixel: take the light of the neighbour this dot belongs to. */
+                int best = gy * j->gw + gx;
+                float off = fabsf(j->sample_depth[best] - d);
+                if (off > 5) {
+                    const int mx = x % n < n / 2 ? -1 : 1, my = y % n < n / 2 ? -1 : 1;
+                    const int near[2] = { gx + mx >= 0 && gx + mx < j->gw ? best + mx : best, gy + my >= 0 && gy + my < j->gh ? best + my * j->gw : best };
+                    for (int k = 0; k < 2; k++) if (fabsf(j->sample_depth[near[k]] - d) < off) off = fabsf(j->sample_depth[near[k]] - d), best = near[k];
+                }
+                if (best == gy * j->gw + gx) { j->px[o] = Lit(j->px[o], &own); continue; }
+                const Shade other = ShadeOf(j->lit + 3 * best, j->l->sheen);
+                j->px[o] = Lit(j->px[o], &other);
             }
-            j->px[o] = Lit(j->px[o], j->lit + 3 * best, j->l->sheen);
+        }
+}
+
+/* What glows by itself (a spell's sparks, the outline of someone under a spell) gets a halo: its colour, spread over the
+ * neighbourhood by two passes of a box, once per game pixel, and laid smoothly over the picture. */
+enum { kHalo = 4, kHaloPad = 2 * kHalo + 1 };
+
+static void Halo(uint32_t *px, const uint8_t *id, int w, int gw, int gh, int n)
+{
+    static float *a, *b;
+    static size_t size;
+    int x0 = gw, y0 = gh, x1 = -1, y1 = -1;
+    for (int y = 0; y < gh; y++)
+        for (int x = 0; x < gw; x++)
+            if (id[(size_t)(y * n + n / 2) * (size_t)w + (size_t)(x * n + n / 2)] == kM3dGlowing) {
+                if (x < x0) x0 = x;
+                if (x > x1) x1 = x;
+                if (y < y0) y0 = y;
+                if (y > y1) y1 = y;
+            }
+    if (x1 < 0) return;
+    x0 = x0 > kHaloPad ? x0 - kHaloPad : 0, y0 = y0 > kHaloPad ? y0 - kHaloPad : 0;
+    x1 = x1 + kHaloPad < gw ? x1 + kHaloPad : gw - 1, y1 = y1 + kHaloPad < gh ? y1 + kHaloPad : gh - 1;
+    const int bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    const size_t need = (size_t)bw * (size_t)bh * 3;
+    if (need > size) {
+        free(a); free(b);
+        a = malloc(need * sizeof *a), b = malloc(need * sizeof *b), size = a && b ? need : 0;
+        if (!size) return;
+    }
+    for (int y = 0; y < bh; y++)
+        for (int x = 0; x < bw; x++) {
+            const size_t o = (size_t)((y + y0) * n + n / 2) * (size_t)w + (size_t)((x + x0) * n + n / 2);
+            for (int c = 0; c < 3; c++) a[(y * bw + x) * 3 + c] = id[o] == kM3dGlowing ? (float)(px[o] >> (16 - 8 * c) & 255) : 0;
+        }
+    for (int pass = 0; pass < 4; pass++) {      /* across, down, across, down: a running sum each */
+        const int along = pass & 1 ? bw * 3 : 3, lines = pass & 1 ? bw : bh, next = pass & 1 ? 3 : bw * 3, len = pass & 1 ? bh : bw;
+        for (int l = 0; l < lines; l++)
+            for (int c = 0; c < 3; c++) {
+                const float *in = a + l * next + c;
+                float *out = b + l * next + c, sum = 0;
+                for (int k = 0; k < kHalo && k < len; k++) sum += in[k * along];
+                for (int k = 0; k < len; k++) {
+                    if (k + kHalo < len) sum += in[(k + kHalo) * along];
+                    if (k > kHalo) sum -= in[(k - kHalo - 1) * along];
+                    out[k * along] = sum / (2 * kHalo + 1);
+                }
+            }
+        float *t = a; a = b, b = t;
+    }
+    for (int y = y0 * n; y < (y1 + 1) * n; y++)
+        for (int x = x0 * n; x < (x1 + 1) * n; x++) {
+            const size_t o = (size_t)y * (size_t)w + (size_t)x;
+            if (id[o] >= kM3dGlowing) continue;
+            const float fx = M3dClamp(((float)x + 0.5f) / (float)n - 0.5f - (float)x0, 0, (float)(bw - 1)), fy = M3dClamp(((float)y + 0.5f) / (float)n - 0.5f - (float)y0, 0, (float)(bh - 1));
+            const int ix = (int)fx, iy = (int)fy, jx = ix + 1 < bw ? 3 : 0, jy = iy + 1 < bh ? bw * 3 : 0;
+            const float tx = fx - (float)ix, ty = fy - (float)iy, *s = a + (iy * bw + ix) * 3;
+            uint32_t out = 0xFF000000u;
+            for (int c = 0; c < 3; c++, s++) {
+                const float add = ((s[0] * (1 - tx) + s[jx] * tx) * (1 - ty) + (s[jy] * (1 - tx) + s[jy + jx] * tx) * ty) * 1.1f;
+                const int v = (int)(px[o] >> (16 - 8 * c) & 255) + (int)add;
+                out |= (uint32_t)(v > 255 ? 255 : v) << (16 - 8 * c);
+            }
+            px[o] = out;
         }
 }
 
@@ -301,6 +460,8 @@ void M3dTrace(const M3dLighting *l, uint32_t *px, const float *depth, const uint
     j.l = l, j.px = px, j.depth = depth, j.id = id, j.w = w, j.h = h, j.scale = scale, j.gw = w / scale, j.gh = h / scale;
     j.lights = M3dLights(&j.light);
     M3dParallel(Places, &j);
+    M3dParallel(LookRound, &j);
     M3dParallel(Rays, &j);
     M3dParallel(Apply, &j);
+    Halo(px, id, w, j.gw, j.gh, scale);
 }

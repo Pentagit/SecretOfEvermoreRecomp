@@ -17,12 +17,25 @@ enum { kM3dStill, kM3dStirs, kM3dBurns };
 
 /* What a surface is. */
 enum { kM3dNothing, kM3dFloor, kM3dStairs, kM3dLiquid, kM3dFoliage, kM3dWall, kM3dThing, kM3dVoid, kM3dDecor, kM3dCanopy, kM3dCreature,
-       kM3dGlow, kM3dSurfaces };
+       kM3dGlow, kM3dFixture, kM3dSurfaces };
+
+/* How a tile of a described thing stands: it is ground; upright on its foot; flat on the ground; above our heads; a water's surface. */
+enum { kStays, kStands, kLies, kHangs, kWater };
+
+/* What somebody said a 16x16 graphic is (soe_maps3d_tiles.c, docs/3d/tiles.md). */
+typedef struct M3dTile {
+    uint32_t graphic;            /* M3dGraphicHash */
+    uint8_t is, stands;          /* kM3dFloor ...; kStays ... */
+    uint8_t foot, height;        /* rows from the tile's top to the thing's foot; how high the whole thing is */
+    uint8_t shines;
+} M3dTile;
+const M3dTile *M3dTileOf(uint32_t graphic);   /* NULL: nobody did */
 
 enum { kM3dArt, kM3dGrid, kM3dShape };
 
 /* A place in the room whose graphic keeps changing and has the colours of fire or magic. */
-typedef struct M3dEmitter { int id, x0, y0, x1, y1, liquid; } M3dEmitter;   /* room pixels, exclusive */
+enum { kEmitFlame, kEmitLiquid, kEmitStill, kEmitWindow };   /* still: a fire that is painted once and never moves */
+typedef struct M3dEmitter { int id, x0, y0, x1, y1, kind; } M3dEmitter;   /* room pixels, exclusive */
 
 typedef struct M3dWorld {
     int room, cells_w, cells_h, w, h, nodes_w, nodes_h;
@@ -35,14 +48,19 @@ typedef struct M3dWorld {
     float tallest;               /* the highest top */
     float *low, *high;           /* per node: height of BG2 and of BG1 */
     float *top;                  /* per 4x4 of the ground (x, z): how high something stands there; what stops a ray */
+    float *top_down;             /* the same without the ledges: what stops light that falls southward from a higher place */
+    float *near_top;             /* per cell: the highest top within 16 pixels of anywhere in it */
     uint8_t *moving;             /* per cell: kM3dStirs or more when its graphic changed since the room was entered */
     int shift_x, shift_y;        /* BG1 scrolls ahead of BG2 by this much now: a canopy nearer than the ground */
+    const M3dTile **tile1, **tile2;   /* per cell: what is known of BG1's and BG2's graphic, or NULL */
     int apart;                   /* BG1 has a scroll of its own in this room: its cells do not lie over BG2's */
-    int outdoors;                /* the picture has next to no black in it */
+    int outdoors, sunny;         /* no ceiling over it; and the picture is not one of the night */
     M3dEmitter emitter[kM3dMaxEmitters];
     int emitters;
     int view;                    /* kM3dArt, or what each surface is taken for: as lines over the art, or filled */
     int x, y, view_w, view_h;    /* the piece of the room the model covers now */
+    unsigned measured, built;    /* counts the measurings; the one the model was built from, and for which place */
+    int built_x, built_y;
 } M3dWorld;
 
 /* Reads the room; 0 when WRAM holds none. Shapes are measured again when the grid or the set of moving graphics changed. */
@@ -63,12 +81,13 @@ static inline float M3dWorldLevel(const M3dWorld *w, int x, int row)
 {
     return x < 0 || row < 0 || x >= w->w || row >= w->h || !w->level ? 0 : w->level[(row / kM3dNode) * w->nodes_w + x / kM3dNode];
 }
-/* The height of something standing at ground point (x, z); 0 on open ground and outside the room. */
-static inline float M3dWorldTop(const M3dWorld *w, float x, float z)
+/* A height per ground point (top or top_down) at (x, z); 0 on open ground and outside the room. */
+static inline float M3dWorldAt(const M3dWorld *w, const float *top, float x, float z)
 {
     if (x < 0 || z < 0) return 0;
     const int gx = (int)x / kM3dNode, gz = (int)z / kM3dNode;
-    return gx < w->nodes_w && gz < w->nodes_h ? w->top[gz * w->nodes_w + gx] : 0;
+    return gx < w->nodes_w && gz < w->nodes_h ? top[gz * w->nodes_w + gx] : 0;
 }
+static inline float M3dWorldTop(const M3dWorld *w, float x, float z) { return M3dWorldAt(w, w->top, x, z); }
 
 #endif

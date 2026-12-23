@@ -14,7 +14,9 @@ The game has no lights, only bright pixels. Each frame the tracker collects them
 | Liquid | large moving patches and still lava, one light per 3x3 cells | the block | seen: lava |
 | Shot | the projectile pool `$7E6387`, 8 slots of 44 bytes: position, height, sprite | the slot | seen: the Bazooka's shell, 8 px a frame |
 | Spell | the spell slots `$7E3564` (stride `$76`, active `+$14`, position `+$48`/`+$4A`) | the slot | **unproven**: no recording here ever made one |
-| Aura | the Boy's or the Dog's palette, against the one they had while nothing worked on them: what got brighter is the glow's colour | the character | seen: a blue spell. Faint on purpose |
+| Still fire | tiles someone described as shining ([tiles.md](../3d/tiles.md)): embers and hearths are painted once and never change | the cluster | seen: the village's fire pit, the hut's hearth |
+| Window | BG1 cells behind BG2 that are there only to be added by colour math: daylight on a wall | the cluster | seen: the hut's window |
+| Aura | the Boy's or the Dog's palette, against the one they had while nothing worked on them: what got brighter is the glow's colour | the character | seen: a blue spell; Defend's orange outline |
 | Effect | while a spell plays: clusters of bright sprite dots that belong to nobody, matched to the nearest light of the frame before | given on first sight | seen: two spells |
 
 A light is `{ id, kind, x, y, z, vx, vy, vz, r, g, b, radius }` (`M3dLight`), in room pixels and pixels a frame. Colour and
@@ -30,10 +32,20 @@ One sample per game pixel, for the finished picture:
 
 1. The depth buffer gives the pixel's place in the room, its neighbours give the surface's direction.
 2. Outdoors one ray goes to the sun (upper left, as the art is drawn; its direction is a value in `M3dLighting`, so it can move). One ray goes to each light in reach.
-3. A ray marches over the room's heights (`M3dWorld.top`: [world.md](world.md)); inside, walls have no top. How narrowly it clears
+3. The way to the light leads over the room's heights (`M3dWorld.top`: [world.md](world.md)); inside, walls have no top. How narrowly it clears
    an edge makes the shadow soft.
 4. Characters are cards facing the light with their sprites' silhouette, so the Boy throws a shadow shaped like the Boy.
-5. Colours are multiplied. Lit black ground also gets a little light added, or a spell at night would light nothing.
+5. **Whoever carries a light throws no shadow in it** (`carrier`).
+6. **Light goes down a ledge, not up.** A light remembers the floor it burns over (`floor`): what is no higher does not stop it. A ledge,
+   outdoors, is a band of blocked terrain up to 56 px deep between two floors; it stops light going north, up the face, and none going
+   south (`M3dWorld.top_down`).
+7. **What glows shines itself.** Sparks and the outline of someone under a spell take no shade and get a halo of their own colour (`Halo`).
+8. Colours are multiplied. Lit black ground also gets a little light added, or a spell at night would light nothing.
+
+**Each lamp looks round once, instead of a march per pixel** (`LookRound`): in 512 directions it notes, every 4 pixels outward, the
+steepest top so far. A pixel is dark where that top is steeper than the way to the pixel: one look into the table. Marching from every
+pixel cost twice the time and gave the same picture by eye. The sun's rays still march; where nothing within 16 pixels comes near
+(`near_top`) they take those 16 at once.
 
 It runs on the processor, in bands on up to four threads: it works with every video backend and without a window, so tests see
 the same picture as players.
@@ -42,7 +54,7 @@ the same picture as players.
 
 ## Next: what should shine
 
-Asked for by the owner (2026-12-23), open: god rays through the jungle's canopy and through windows, lamps that do not move, a glow
+Asked for by the owner (2026-12-23), open: god rays through the jungle's canopy, light shafts from windows, a glow
 per spell element where the particles are too small to see, a sun that moves slowly.
 
 ## Next: a shader
@@ -53,7 +65,7 @@ texture, and the light list. Worth it for light per window pixel, bounced light,
 
 ## Known faults
 
-- Lamps that never change (stained glass, lit windows, machines) give no light: only change and lava colours count.
+- Lamps that never change (stained glass, machines) give light only where someone described them; described so far: 8 rooms.
 - A lightning strike lights as an effect, not the whole sky.
 - Effects outside a spell (explosions of bosses, switches) are not lights yet.
 - Slot positions are read a frame early or late now and then: a light can jump by a few pixels.
