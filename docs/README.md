@@ -21,7 +21,8 @@ end are background, dated and not kept current.
 | [pr/upstream-main-79a2afb4.md](pr/upstream-main-79a2afb4.md) | Moving to snesrecomp main 79a2afb4: done 2026-12-22; what broke the sync and the fixes, as history |
 | [snesrecomp-bugs/progress.md](snesrecomp-bugs/progress.md) | What upstream snesrecomp does wrong or lacks for this game: one future ticket per file, what our glue does until then, and each one's state |
 | [todo/release-0.1.1.md](todo/release-0.1.1.md) | What the inspection of 0.1.0 found, to settle for 0.1.1 |
-| [todo/5gb.md](todo/5gb.md) | A small pack that plays at once instead of building for 20 minutes in 5 GB: why it is so today, what replaces it, the steps |
+| [small-pack.md](small-pack.md) | The pack that plays at once: the interpreter and our C without generated code, how it works, build and test |
+| [todo/5gb.md](todo/5gb.md) | What the small pack still lacks |
 | [todo/compare-cache.md](todo/compare-cache.md) | A MesenCE hash cache, compares every N seconds, frame-by-frame brackets and save states: least CPU per test |
 | [framework.md](framework.md) | The snesrecomp submodule, taken as it is: how to move to a new upstream state |
 | [pr/README.md](pr/README.md) | Each framework change as an upstream pull request: tracker, texts, what each needs, how to reproduce it |

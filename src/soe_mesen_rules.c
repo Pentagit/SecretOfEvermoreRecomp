@@ -3,8 +3,9 @@
  * framework's fix (docs/snesrecomp-bugs/), and goes when the framework has the rule itself:
  * - the master clock rate of the sound CPU's timeline (apu-clock-rate.md);
  * - the display turned off part way through a line leaves the rest of that line dark (midline-display-off.md);
- * - a DMA the start of line 0 delays stops a later CPU cycle, whose length its end wait fits (dma-end-cycle-at-line-0.md).
- * SOE_MESEN_RULES=<letters> keeps only the named ones, for measuring: r(ate), b(lank), d(ma); "-" for none.
+ * - a DMA the start of line 0 delays stops a later CPU cycle, whose length its end wait fits (dma-end-cycle-at-line-0.md);
+ * - a DMA in the first cycle of an interpreted instruction does not make that instruction end earlier (nmi-after-interpreted-dma.md).
+ * SOE_MESEN_RULES=<letters> keeps only the named ones, for measuring: r(ate), b(lank), d(ma), n(mi); "-" for none.
  */
 #include "soe_mesen_rules.h"
 #include "soe_frame_driver.h"
@@ -162,9 +163,26 @@ uint64_t soe_mesen_rules_dma_tail(uint64_t clocks) {
     return s_dma.tail;
 }
 
+/*
+ * The driver takes the NMI (or IRQ) after the last instruction only when that one's last cycle started late enough, and
+ * takes off the clocks of a DMA charged since the instruction was reported, as those of its own $420B write. The
+ * interpreter reports an instruction before its opcode fetch, and a DMA still pending then runs in that fetch: it comes
+ * before the instruction's last cycle, so nothing may be taken off. Compiled code reports after the fetch, and bound C runs
+ * a DMA inside its write: neither has one pending here.
+ */
+static bool s_nmi_rule, s_dma_was_pending;
+static uint64_t s_dma_charged_before;
+
+void soe_mesen_rules_slice_end(void) {
+    if (s_nmi_rule && s_dma_was_pending) g_snes_dma_charged = s_dma_charged_before;
+    s_dma_was_pending = false;
+}
+
 void soe_mesen_rules_instruction(uint32_t pc24) {
     s_pc_before = s_pc;
     s_pc = pc24;
+    s_dma_was_pending = g_cpu_dma_pending != 0;
+    s_dma_charged_before = g_snes_dma_charged;
     if (s_blank_rule) note_blank();
 }
 
@@ -174,6 +192,7 @@ void soe_mesen_rules_install(void) {
     s_installed = true;
     s_blank_rule = rule_on('b');
     s_dma_rule = rule_on('d');
+    s_nmi_rule = rule_on('n');
     s_was_blank = PPU_forcedBlank(g_ppu);
     if (rule_on('r') && apu_reference_mesen()) RtlSetCpuAccessClockHook(access_clock_at_mesen_rate);
 }

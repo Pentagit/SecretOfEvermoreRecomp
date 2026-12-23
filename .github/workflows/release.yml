@@ -1,4 +1,4 @@
-# Every push to a release/X.Y.Z branch: the four setup packs under their final version, with checksums and build attestation.
+# Every push to a release/X.Y.Z branch: the packs of all four systems under their final version, with checksums and build attestation.
 # These are the packs to test. Nothing is published: moving main to this commit publishes them unchanged (publish.yml).
 # The branch, VERSION and the CHANGELOG.md section must name the same version, or it fails before anything is built.
 name: Release
@@ -48,12 +48,14 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Four packs and their checksums
+      - name: The packs and their checksums
         run: |
           set -euo pipefail
           cd dist
-          count="$(ls secretofevermore-"${{ needs.version.outputs.version }}"-*.zip | wc -l)"
-          [[ "$count" -eq 4 ]] || { echo "::error::expected 4 packs, found $count"; exit 1; }
+          for pack in secretofevermore secretofevermore-selfbuild; do
+            count="$(ls "$pack-${{ needs.version.outputs.version }}"-*.zip | wc -l)"
+            [[ "$count" -eq 4 ]] || { echo "::error::expected 4 packs of $pack, found $count"; exit 1; }
+          done
           sha256sum secretofevermore-*.zip | tee SHA256SUMS
       - uses: actions/attest-build-provenance@v4
         with:

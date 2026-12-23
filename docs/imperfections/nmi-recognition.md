@@ -49,6 +49,12 @@ NMI 6,894: `STA $420B` at `$90:93FF`, then `REP #$20`; MesenCE takes the NMI aft
 the pushed address). Nothing else followed from it. Gone since main `dc473ae0` starts a DMA at
 the CPU's next bus cycle ([../snesrecomp-bugs/dma-refresh-nmi.md](../snesrecomp-bugs/dma-refresh-nmi.md)).
 
+## The same DMA, interpreted (2026-12-23)
+Main now runs the DMA in the next instruction's fetch, but the interpreter reports that instruction before the fetch, so the driver
+took the DMA's clocks off the wrong instruction and the NMI came one instruction late: replay 02 at key 3,221, replay 01 at 3,876,
+interpreted runs only. Made up in our glue, `SOE_MESEN_RULES` letter `n`
+([../snesrecomp-bugs/nmi-after-interpreted-dma.md](../snesrecomp-bugs/nmi-after-interpreted-dma.md)).
+
 ## Refresh inside the interrupt sequence (2026-10-31)
 The 8-cycle interrupt sequence was charged without a look at the refresh points; the handler's refresh accounting
 starts after it, so a refresh point inside the sequence was never charged and the CPU stayed 40 clocks early.

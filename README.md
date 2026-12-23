@@ -3,27 +3,32 @@
 A native recompilation of **Secret of Evermore** (SNES, USA), built on
 [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp).
 
-> **You must own the game.** No ROM data is distributed with this project, in the repository or in any release. The C code
-> is generated on your machine from your own copy and is never committed.
+> **You must own the game.** No ROM data is distributed with this project, in the repository or in any release. C code
+> generated from the game is never committed or shipped.
 
 The game runs natively and plays exactly as the reference emulator, MesenCE 2.2.1, on every recorded replay, the longest a complete
 run of 86 minutes. Version 0.1.0 is an early preview: [CHANGELOG.md](CHANGELOG.md) names what works and what is untested.
 
 ## Play
 
-1. Get the pack for your system from [Releases](https://github.com/r-bin/SecretOfEvermoreRecomp/releases) and unpack it to a folder you
-   can write to, with a short path. Or [build it](#build) yourself. A pack is a setup program, not the
-   game: it builds the game on your machine from your ROM.
+1. Get `secretofevermore-<version>-<your system>.zip` from [Releases](https://github.com/r-bin/SecretOfEvermoreRecomp/releases)
+   (about 4 MB) and unpack it to a folder you can write to.
 2. Start `SecretOfEvermoreSNESRecomp`. The programs are not signed, so the first start needs a yes:
 
    | System | Needs | First start |
    |---|---|---|
    | Windows x64 | Windows 10 or later | "Windows protected your PC": *More info*, *Run anyway* |
-   | macOS 11 or later, Apple Silicon (`macos-arm64`) or Intel (`macos-x64`) | the Xcode Command Line Tools: `xcode-select --install` | in Terminal: `xattr -dr com.apple.quarantine <the unpacked folder>`, then start it |
+   | macOS 11 or later, Apple Silicon (`macos-arm64`) or Intel (`macos-x64`) | nothing | in Terminal: `xattr -dr com.apple.quarantine <the unpacked folder>`, then start it |
    | Linux x64 | glibc 2.35 (Ubuntu 22.04, SteamOS 3) and OpenGL | start it from a terminal if nothing happens, it prints why |
 
-3. Let it download the build tools (once; 90 to 800 MB depending on the system), choose your ROM, and press *Generate & rebuild*.
-   Generating takes several minutes and building several more, and needs about 5 GB of free disk. The game then starts; from then on run it from `build/`.
+3. Choose your ROM and play. Nothing is built or downloaded.
+
+This pack runs the game's code from your ROM as you play: about two thirds of the instructions as our own C, the rest in an
+interpreter ([how](docs/small-pack.md)). Version 0.1.0 does not have it yet.
+
+**The native build** has everything compiled and is faster; it plays the same. Take the `selfbuild` pack (0.1.0 has only this kind), let the launcher download
+the build tools (90 to 800 MB; on macOS first `xcode-select --install`), choose your ROM and press *Generate & rebuild*. That takes
+about 20 minutes and 5 GB of free disk; use a short path. From then on run the game from `build/`. Or [build it](#build) from the source.
 
 The ROM must be *Secret of Evermore* (USA), 3 MB without a copier header; the launcher checks it:
 
@@ -42,7 +47,7 @@ Default keys (change them in the launcher or in `keybinds.ini` and `config.ini`;
 | Start, Select | Return, right Shift | | Pause | Shift+P |
 | | | | Full screen | Alt+Return |
 
-Saves, `config.ini` and `keybinds.ini` live beside the executable and survive rebuilds.
+Saves, `config.ini` and `keybinds.ini` live beside the executable.
 
 **Something wrong?** [Open an issue](https://github.com/r-bin/SecretOfEvermoreRecomp/issues) with the version, your system, what you did, and
 `last_run_report.json` or the newest `crash_report_*.json` from beside the executable. Never attach a ROM or a save state.
@@ -102,8 +107,8 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
 
-The replay tests check the recomp against stored MesenCE runs, so MesenCE is not needed; each replay runs twice, once
-plain and once with widescreen, the adaptive HUD, the debug overlay and 3D maps on, which may change only the picture. To compare
+The replay tests check the recomp against stored MesenCE runs, so MesenCE is not needed; each replay runs three times:
+plain, all interpreted, and with widescreen, the adaptive HUD, the debug overlay and 3D maps on, which may change only the picture. To compare
 against MesenCE itself (the 2.2.1 release, nesdev-org/MesenCE commit `20ba206c`), and for what each test proves:
 [docs/testing.md](docs/testing.md).
 
@@ -138,8 +143,8 @@ this repository; only new seeds need an everscript-vscode checkout ([docs/setup.
 
 "Correct" here means identical to MesenCE 2.2.1 (nesdev-org/MesenCE commit `20ba206c`) at every NMI from power-on: on
 replays 01 and 02 (8,592 and 23,756 NMIs) and the complete run (311,006) WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, the S-DSP state and the rendered picture
-(with MesenCE's brightness rule) match byte for byte, with nothing copied in or masked, natively and fully interpreted
-alike; the audio sample stream is not compared yet. Since 2026-12-22 this runs on
+(with MesenCE's brightness rule) match byte for byte, with nothing copied in or masked, natively;
+interpreted runs and the small pack are checked on 01 and 02; the audio sample stream is not compared yet. Since 2026-12-22 this runs on
 plain upstream snesrecomp: our changes are merged there, `framework/snesrecomp.patch` is empty, and what main still lacks is made
 up in our glue ([docs/snesrecomp-bugs/](docs/snesrecomp-bugs/progress.md)). Per memory region: [docs/progress.md](docs/progress.md); the PRs:
 [docs/pr/README.md](docs/pr/README.md); every difference found and fixed: [docs/imperfections/](docs/imperfections/README.md).

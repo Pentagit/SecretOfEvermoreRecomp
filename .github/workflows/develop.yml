@@ -1,4 +1,4 @@
-# Every push to develop, and every pull request: checks and the four setup packs under a development version, kept 14 days as
+# Every push to develop, and every pull request: checks and the packs of all four systems under a development version, kept 14 days as
 # artifacts of the run. Nothing is published. Only the newest push is built to its end. How to release: docs/releasing.md.
 name: Develop
 

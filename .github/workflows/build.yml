@@ -1,9 +1,12 @@
-# The setup packs for Linux, Windows, macOS arm64 and macOS Intel, with their checks. Called by develop.yml (every
+# The packs for Linux, Windows, macOS arm64 and macOS Intel, two each, with their checks. Called by develop.yml (every
 # push to develop) and release.yml (a release/X.Y.Z branch), so both build the same way.
 #
-# A pack is not the game. src/gen/*.c is recompiler output derived from ROM bytes: never committed, never in CI, never in
-# a zip. CI builds the SETUP HOST, the same executable without recompiled code, and packs it with the recompiler and this
-# source tree. On the player's machine the launcher takes their own ROM, generates, rebuilds and starts the real game.
+# secretofevermore-<version>-<system>.zip is the game without generated code: it runs the player's ROM through the
+# interpreter and our own C, so CI can build all of it (docs/small-pack.md).
+#
+# secretofevermore-selfbuild-<version>-<system>.zip is not the game. src/gen/*.c is recompiler output derived from ROM
+# bytes: never committed, never in CI, never in a zip. For it CI builds the SETUP HOST, the same executable without
+# recompiled code, and packs it with the recompiler and this source tree. On the player's machine the launcher takes their own ROM, generates, rebuilds and starts the real game.
 #
 # The build tools (cmake-clang-v1) are the ones the player's rebuild uses: if they cannot build this game, it must fail
 # here. The packs do not contain them, the launcher downloads them once: a pack stays small, and we do not redistribute
@@ -121,22 +124,24 @@ jobs:
         if: runner.os == 'macOS'
         run: bash snesrecomp/tools/ci/prefetch_sdl3.sh --out-dir .cache/sdl3-src
 
-      - name: Build the setup host
+      - name: Build the game and the setup host
         run: |
           set -euo pipefail
           # shellcheck disable=SC1091
           source "${TOOLCHAIN_DIR}/env.sh"
           # No FreeType: the runner's own copy would end up in the pack, built for the runner's OS version. The launcher
           # falls back to outline emoji.
-          ARGS=(-DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_SETUP_HOST=ON -DSNESRECOMP_ENABLE_TRACE=OFF
+          ARGS=(-DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_ENABLE_TRACE=OFF
                 -DSNESRECOMP_BUILD_VERSION="${RELEASE_VERSION}" -DCMAKE_DISABLE_FIND_PACKAGE_Freetype=ON)
           if [[ -n "${SNESRECOMP_SDL3_SOURCE_DIR:-}" ]]; then
             ARGS+=("-DSNESRECOMP_SDL3_SOURCE_DIR=${SNESRECOMP_SDL3_SOURCE_DIR}")
           fi
           JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
           # soe_reference_c compiles every imported C file, bound or not (gate G0).
-          if ! { cmake -S . -B build-ci -G Ninja "${ARGS[@]}" &&
-                 cmake --build build-ci -j"${JOBS}" --target "${EXE_NAME}" soe_reference_c; } 2>&1 | tee build.log; then
+          if ! { cmake -S . -B build-game -G Ninja "${ARGS[@]}" -DSOE_INTERPRETER_ONLY=ON &&
+                 cmake --build build-game -j"${JOBS}" --target "${EXE_NAME}" soe_reference_c &&
+                 cmake -S . -B build-ci -G Ninja "${ARGS[@]}" -DSNESRECOMP_SETUP_HOST=ON &&
+                 cmake --build build-ci -j"${JOBS}" --target "${EXE_NAME}"; } 2>&1 | tee build.log; then
             grep -E 'error|Error|undefined' build.log | head -8 | sed 's/^/::error::/'
             exit 1
           fi
@@ -148,11 +153,14 @@ jobs:
           source "${TOOLCHAIN_DIR}/env.sh"
           # The analyzer must start on a Windows without the Visual C++ runtime.
           if [[ "${{ runner.os }}" == "Windows" ]]; then export RUSTFLAGS="-C target-feature=+crt-static"; fi
-          if ! bash scripts/package_release.sh build-ci "${{ matrix.artifact }}" 2>&1 | tee pack.log; then
+          if ! { bash scripts/package_game.sh build-game "${{ matrix.artifact }}" &&
+                 bash scripts/package_release.sh build-ci "${{ matrix.artifact }}"; } 2>&1 | tee pack.log; then
             tail -n 5 pack.log | sed 's/^/::error::/'
             exit 1
           fi
-          "$(command -v python3 || command -v python)" tools/ci/check_pack.py "dist/${ZIP_PREFIX}-${RELEASE_VERSION}-${{ matrix.artifact }}.zip"
+          for pack in "${ZIP_PREFIX}" "${ZIP_PREFIX}-selfbuild"; do
+            "$(command -v python3 || command -v python)" tools/ci/check_pack.py "dist/${pack}-${RELEASE_VERSION}-${{ matrix.artifact }}.zip"
+          done
 
       - uses: actions/upload-artifact@v7
         with:

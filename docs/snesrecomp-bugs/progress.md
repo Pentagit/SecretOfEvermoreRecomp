@@ -7,6 +7,7 @@ Framework: plain upstream main `7ef57e08` (2026-12-22, includes #450 with our #4
 | [apu-clock-rate.md](apu-clock-rate.md) | option | yes, replay 01 needs it from NMI 320 | `39e1014c`, with test | not raised | PR: the rate follows `SNESRECOMP_APU_REFERENCE` |
 | [midline-display-off.md](midline-display-off.md) | bug, picture | yes, `04-complete-run` needs it at NMI 26,463 | `38f87034`, with test | not raised | PR |
 | [dma-end-cycle-at-line-0.md](dma-end-cycle-at-line-0.md) | bug, timing | yes, `04-complete-run` needs it at NMI 123,412 | no | not raised | PR |
+| [nmi-after-interpreted-dma.md](nmi-after-interpreted-dma.md) | bug, timing | yes, interpreted runs need it: 01 at NMI 3,876, 02 at 3,221 | no | not raised | PR |
 | [per-clock-dsp-in-native-builds.md](per-clock-dsp-in-native-builds.md) | option | yes, by CMake | no (our #402 option was reverted) | decided against once | ask first |
 | [cgram-writes-during-rendering.md](cgram-writes-during-rendering.md) | missing behaviour | for DMA, colour 0 | no | known in their source | issue with the evidence |
 | [reset-keeps-cpu-registers.md](reset-keeps-cpu-registers.md) | bug | yes | no | not raised | PR |

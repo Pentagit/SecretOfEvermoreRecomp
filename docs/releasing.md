@@ -4,7 +4,7 @@ Gitflow. The steps, with every test: skill [`release`](../.agents/skills/release
 
 | Branch | What it is | What a push does | Workflow |
 |---|---|---|---|
-| `develop` | where the work happens, pushed after every commit | checks without a ROM and the four setup packs (Linux x64, Windows x64, macOS arm64, macOS x64) as `X.Y.Z-dev.<run>.g<commit>`, 14 days as artifacts of the run; a newer push replaces a running one | `develop.yml` |
+| `develop` | where the work happens, pushed after every commit | checks without a ROM and the packs, two kinds for each of Linux x64, Windows x64, macOS arm64 and macOS x64, as `X.Y.Z-dev.<run>.g<commit>`, 14 days as artifacts of the run; a newer push replaces a running one | `develop.yml` |
 | `release/X.Y.Z` | one version being tested: `develop`, the newest snesrecomp main, fixes | the same packs under their final version `X.Y.Z`, `SHA256SUMS`, build attestation, kept 90 days. These are tested; nothing is published | `release.yml` |
 | `main` | released versions only | tags the commit `vX.Y.Z` and publishes the packs the release branch built from that same commit; builds nothing | `publish.yml` |
 
@@ -19,7 +19,14 @@ tag. Patch for fixes, minor for features and mods, 1.0.0 when a person has playe
 
 ## What a pack is
 
-CI cannot build the game: its C is generated from the ROM. A pack holds the setup program, the launcher's assets, the mods, the
+There are two for each system:
+
+- **`secretofevermore-<version>-<system>.zip`, the game.** Program, launcher assets, mods, licenses; about 4 MB, plays at once. CI can
+  build it whole because it holds nothing generated from the ROM ([small-pack.md](small-pack.md)). Made by `scripts/package_game.sh`.
+- **`secretofevermore-selfbuild-<version>-<system>.zip`, the native build,** made by the player. The rest of this section is about it. Made by
+  `scripts/package_release.sh`.
+
+CI cannot build the native game: its C is generated from the ROM. The selfbuild pack holds the setup program, the launcher's assets, the mods, the
 ROM analyzer and the source tree. The launcher downloads the build tools, generates with `recomp/generate.toml` (the same
 switches as `tools/regen.sh`) and builds. The build tools are not in the pack: it stays small, and we need not redistribute
 Clang, CMake and Python with their licenses.
@@ -29,7 +36,8 @@ C, save state or file of one machine; every mod off by default.
 
 ## The player's path, by hand
 
-CI has no ROM, so after a change to `recomp/`, `tools/regen.sh` or the framework, build once as a player does: unpack a pack into
+CI has no ROM, so test the game's pack by hand: unpack it, start it, choose the ROM, play; then run the tests below on that program.
+For the selfbuild pack, after a change to `recomp/`, `tools/regen.sh` or the framework, build once as a player does: unpack a pack into
 an empty folder, start it, *Generate & rebuild*, then run the ROM tests on that program:
 
 ```sh

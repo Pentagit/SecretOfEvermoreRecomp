@@ -29,7 +29,7 @@ Three goals, in this order, each resting on the one before: **WRAM sync** (the r
 | Tests | `ctest`: tool tests, the generated bindings, reset, save state, both replays against stored MesenCE runs, plain and widescreen ([testing.md](testing.md)) |
 | Framework | Upstream snesrecomp main `11d58148` plus `framework/snesrecomp.patch` = PRs 9-12 and the #281 fix, all open upstream as #401-#405; PRs 1, 2, 6, 7 merged ([pr/README.md](pr/README.md)) |
 | What the proof leaves out | The audio sample stream, and all but about 9 minutes of play |
-| Release and player features | 0.1.0 (2026-12-22), four setup packs |
+| Release and player features | 0.1.0 (2026-12-22), four setup packs; since 2026-12-23 also the [small pack](small-pack.md), which builds nothing |
 
 ## 1. Publish
 

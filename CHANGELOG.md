@@ -4,6 +4,12 @@ One section per release, newest first; the release page shows it. `VERSION` name
 
 ## 0.1.1
 
+- **Download, choose your ROM, play.** The new small pack is about 4 MB and builds nothing: no build tools, no 5 GB, no 20 minutes. It runs
+  the game's code from your ROM, about two thirds of it as our own C and the rest in an interpreter. In the recorded runs
+  compared so far it plays exactly as the native build does.
+- The pack that builds the native game on your machine is now called `selfbuild`. It is the faster of the two.
+- Not measured yet: the small pack's speed on slow machines, above all with widescreen and 3D maps.
+
 ## 0.1.0
 
 First release, an early preview.

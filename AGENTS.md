@@ -50,6 +50,7 @@ Skills are `.agents/skills/<name>/SKILL.md`, personas `.agents/agents/<name>.md`
 | `src/soe_frame_driver.c` | drives snesrecomp's beam frame driver: compare, free time, deadlines for bound C |
 | `src/soe_mesen_rules.c`, `src/soe_ppu_fixes.c` | what main lacks: sound clock, display off mid-line; PPU, open bus and DMA |
 | `src/soe_bindings.c`, `src/soe_cost.c` | routines run as C, and the walk that charges them the ROM's clocks |
+| `src/no_generated_code.c` | the small pack's game: our C entered from the interpreter ([docs/small-pack.md](docs/small-pack.md)) |
 | `src/soe_mesen_state.c` | a MesenCE save state as a run's start |
 | other `src/soe_*.c` | one mod each; `src/soe_ws_*.c` and `src/soe_widescreen.c` are widescreen |
 | `recomp/` | seeds, `generate.toml` (all generation switches), `bindings.txt`, `seed-exclusions.txt`, `symbols.toml` |

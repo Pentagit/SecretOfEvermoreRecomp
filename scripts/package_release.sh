@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Package a Secret of Evermore release: a SETUP PACK.
+# Package a Secret of Evermore release: a SETUP PACK, for players who want the native build. The pack that plays at once
+# is scripts/package_game.sh.
 #
 # The zip does not contain the game. It contains a setup program (the host
 # built with -DSNESRECOMP_SETUP_HOST=ON, i.e. without recompiled code), the
@@ -16,7 +17,7 @@
 # the cmake-clang-v1 pack named by RETCOMM_TOOLCHAIN_DIR into the zip so the
 # player downloads nothing.
 #
-# Writes: dist/secretofevermore-<VERSION>-<platform-tag>.zip
+# Writes: dist/secretofevermore-selfbuild-<VERSION>-<platform-tag>.zip
 set -euo pipefail
 
 # A silent exit is the worst outcome a packaging step can have: the first
@@ -63,7 +64,7 @@ exec bash "$IMPL" \
   --build-dir "$BUILD_DIR" \
   --artifact "$PLATFORM" \
   --exe-name SecretOfEvermoreSNESRecomp \
-  --zip-prefix secretofevermore \
+  --zip-prefix secretofevermore-selfbuild \
   --display-name "Secret of Evermore" \
   --rom-hint "$ROM_FILE" \
   --rom-sha256 "$ROM_SHA256" \

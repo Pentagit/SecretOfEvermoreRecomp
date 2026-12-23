@@ -331,6 +331,14 @@ static void own_frame(const CpuState *cpu, uint16_t entry_s, uint32_t entry24, b
     s_frames_tail++;
 }
 static RecompReturn yield_in_frame(CpuState *cpu, uint32_t pc24, uint16_t entry_s, uint32_t entry24, bool inside) {
+#ifdef SOE_INTERPRETER_ONLY
+    /* No generated code (src/no_generated_code.c): no compiled frame to keep. The interpreter goes on at pc24; at the entry
+     * itself it would find this helper in the resume table again, for ever, so the entry is handed back: it runs that
+     * one instruction. */
+    (void)inside;
+    if (pc24 == entry24) return interp_tier_dispatch_tail(cpu, entry24, entry24, entry_s, 0);
+    return interp_bridge_lle_yield_unwind(cpu, pc24);
+#endif
     own_frame(cpu, entry_s, entry24, inside);
     return interp_bridge_lle_yield_unwind(cpu, pc24);
 }
@@ -1679,6 +1687,15 @@ static void call_rom(uint32_t target, soe_regs r) {
     uint32_t ret_pc = 0;
     const uint32_t site24 = (uint32_t)cpu->PB << 16 | (site & 0xFFFF);
     if (frame == 3) cpu->PB = (uint8_t)(target >> 16);     /* the JSL's bank: a bound callee walks its own bytes */
+#ifdef SOE_INTERPRETER_ONLY
+    /* A callee that is not bound has no compiled code here, and the framework would run it whole in a nested interpreter,
+     * past the slice's deadline (the title screen's decompressor: 19 fields without an NMI). The scheduler's interpreter
+     * runs it instead, from the pushed return frame, and goes on in the ROM behind the call. */
+    if (interp_bridge_in_lle_scheduler() && !cpu_dispatch_has_entry(cpu, target)) {
+        run_log(run->which, "callee not bound");
+        c_leave(interp_bridge_lle_yield_unwind(cpu, (uint32_t)cpu->PB << 16 | (target & 0xFFFFu)));
+    }
+#endif
     run->in_call = true;
     const RecompReturn rr = cpu_dispatch_call_pc_pushed(cpu, target, site24, (uint8_t)frame, &ret_pc);
     run->in_call = false;

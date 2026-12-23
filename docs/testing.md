@@ -40,6 +40,7 @@ ctest --test-dir build --output-on-failure        # about 3 minutes on an M-seri
 | `save_state_resume` | ROM | a save state resumes the run |
 | `replay_01_recorded` | ROM, node | replay 01 equals the stored MesenCE run at every 60th NMI |
 | `replay_02_recorded` | ROM, node | replay 02 equals the stored MesenCE run at every 60th NMI |
+| `replay_01_interpreted`, `replay_02_interpreted` | ROM, node | the same runs with nothing compiled: the interpreter plays the same. Not in the small build, which has nothing compiled anyway ([small-pack.md](small-pack.md)) |
 | `replay_01_widescreen`, `replay_02_widescreen` | ROM, node | the same runs with widescreen 21:9, the HUD and the debug overlay on: these may change only the drawing |
 
 Node 23.6 or later (the tools are TypeScript run directly). Without `-DSOE_TEST_ROM` only the first six run (they also run on GitHub for every push to `develop`). The build

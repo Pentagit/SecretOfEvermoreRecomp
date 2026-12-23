@@ -27,7 +27,8 @@ Done when the pin is upstream's main, or the reason it is not is written down.
 A fix restarts this step. `<rom>` is the USA ROM. Long runs are governed (AGENTS.md); one compare per build folder at a time, so copy
 `build/` to run two.
 
-1. `bash tools/regen.sh --rom <rom>`, build, `ctest --test-dir build --output-on-failure`. Regenerate even if `src/gen/` exists: one
+1. `bash tools/regen.sh --rom <rom>`, build, `ctest --test-dir build --output-on-failure`; the same ctest on the small build
+   ([docs/small-pack.md](../../../docs/small-pack.md)). Regenerate even if `src/gen/` exists: one
    older than the framework proves nothing.
 2. Replay 01 against MesenCE itself, every key (docs/testing.md "Reproduce").
 3. The complete run, every key and memory, against MesenCE's kept hashes; it must say `in sync through counter $0100 = 311006`:
@@ -41,7 +42,7 @@ A fix restarts this step. `<rom>` is the USA ROM. Long runs are governed (AGENTS
    only on the owner's machine (gitignored); without them run against `mesen` and `--record` them again.
    Try `--frames 20000` first.
 4. Every mod's parity check (skill `mods`) if a mod or the framework changed since the last release.
-5. Push the branch and wait for the Release run: checks, four packs, `Checksums and attestation`, all green.
+5. Push the branch and wait for the Release run: checks, eight packs, `Checksums and attestation`, all green.
 6. The player's path with this machine's pack ("The player's path" in docs/releasing.md). Take it from the run
    (`gh run download <id>`, needs a login); else build one from the same clean commit with `scripts/package_release.sh`.
 
@@ -57,7 +58,7 @@ Only with the owner's go. The tested commit itself must become `main`, no merge 
 git push origin release/X.Y.Z:main        # a fast-forward; the Publish run tags vX.Y.Z and releases the branch's packs
 ```
 
-Look at the release page: four zips, `SHA256SUMS`, the right text; one downloaded zip matches its checksum. A failed Publish
+Look at the release page: eight zips, `SHA256SUMS`, the right text; one downloaded zip matches its checksum. A failed Publish
 run has published nothing: fix and re-run it. A bad release is never replaced, it gets the next patch version.
 
 ## 5. Back to develop

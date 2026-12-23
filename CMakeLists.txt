@@ -199,6 +199,14 @@ if(SOE_TEST_ROM)
                              $<TARGET_FILE:SecretOfEvermoreSNESRecomp> ${SOE_TEST_ROM} ${replay})
             set_tests_properties(replay_${n}_widescreen PROPERTIES TIMEOUT 1800
                                  ENVIRONMENT "SOE_WIDESCREEN=1;SNESRECOMP_WS_EXTRA=96;SOE_HUD=1;SOE_HUD_POSITION=top;SOE_HUD_LAYOUT=edges;SOE_DEBUG_OVERLAY=1;SOE_MAPS3D=1")
+            # The interpreter runs what is not compiled, and everything in the small pack without our C: it has to play
+            # the same. The small build itself (SOE_INTERPRETER_ONLY) runs it in every test above.
+            if(NOT SOE_INTERPRETER_ONLY)
+                add_test(NAME replay_${n}_interpreted
+                         COMMAND bash ${CMAKE_SOURCE_DIR}/tests/replay_recorded.sh
+                                 $<TARGET_FILE:SecretOfEvermoreSNESRecomp> ${SOE_TEST_ROM} ${replay} --interpreted)
+                set_tests_properties(replay_${n}_interpreted PROPERTIES TIMEOUT 1800)
+            endif()
         endforeach()
     endif()
 endif()
@@ -219,7 +227,21 @@ snesrecomp_rom_identity(SecretOfEvermoreSNESRecomp ${CMAKE_SOURCE_DIR}/rom_ident
 # still a hard error (the framework owns the message). SOE_GEN_DIR builds a variant
 # that tools/regen.sh --out-dir generated elsewhere (docs/testing.md, Variants).
 set(SOE_GEN_DIR ${CMAKE_SOURCE_DIR}/src/gen CACHE PATH "Generated C to build (tools/regen.sh --out-dir)")
-snesrecomp_target_generated_code(SecretOfEvermoreSNESRecomp ${SOE_GEN_DIR})
+# SOE_INTERPRETER_ONLY builds the small pack's game instead: no generated code, the interpreter runs the player's ROM
+# (docs/small-pack.md). It takes no generated C into account, so it refuses a folder that holds some.
+option(SOE_INTERPRETER_ONLY "Build the game without generated code: the interpreter runs the ROM" OFF)
+if(SOE_INTERPRETER_ONLY)
+    file(GLOB _soe_gen_c "${SOE_GEN_DIR}/*.c")
+    if(_soe_gen_c)
+        message(FATAL_ERROR "SOE_INTERPRETER_ONLY=ON but ${SOE_GEN_DIR} holds generated C, which this build must never "
+            "carry. Point SOE_GEN_DIR at an empty folder: -DSOE_GEN_DIR=${CMAKE_BINARY_DIR}/no-gen")
+    endif()
+    target_sources(SecretOfEvermoreSNESRecomp PRIVATE src/no_generated_code.c)
+    target_compile_definitions(SecretOfEvermoreSNESRecomp PRIVATE SOE_INTERPRETER_ONLY=1)
+    message(STATUS "Secret of Evermore: interpreter only, no generated code")
+else()
+    snesrecomp_target_generated_code(SecretOfEvermoreSNESRecomp ${SOE_GEN_DIR})
+endif()
 
 # The mod catalog. This names WHERE the packages are; the framework owns the
 # layout they are staged into beside the executable, and stages them on every
@@ -287,11 +309,13 @@ recomp_target_launcher_ui(SecretOfEvermoreSNESRecomp CONSOLE snes
 # project contributes no configuration (snesrecomp_codegen_host_autowire in
 # src/main.c). recomp-ui/src is on the include path because the host speaks
 # RecompLauncherCGameInfo.
-target_sources(SecretOfEvermoreSNESRecomp PRIVATE
-    ${SNESRECOMP_ROOT}/host/snesrecomp_codegen_host.c)
-target_include_directories(SecretOfEvermoreSNESRecomp PRIVATE
-    ${SNESRECOMP_ROOT}/host
-    ${RECOMP_UI_ROOT}/src)
+# The interpreter-only build has nothing to generate: host_main.c offers the step only when it finds this header.
+if(NOT SOE_INTERPRETER_ONLY)
+    target_sources(SecretOfEvermoreSNESRecomp PRIVATE
+        ${SNESRECOMP_ROOT}/host/snesrecomp_codegen_host.c)
+    target_include_directories(SecretOfEvermoreSNESRecomp PRIVATE ${SNESRECOMP_ROOT}/host)
+endif()
+target_include_directories(SecretOfEvermoreSNESRecomp PRIVATE ${RECOMP_UI_ROOT}/src)
 
 # Netplay is not built into this target.
 # No multitap: two seats, one controller per port.

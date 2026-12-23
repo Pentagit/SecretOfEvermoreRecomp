@@ -19,6 +19,7 @@
 #include "soe_frame_driver.h"
 #include "soe_ppu_fixes.h"
 #include "soe_mesen_rules.h"
+#include "no_generated_code.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -328,6 +329,7 @@ static bool on_field_nmi(uint64_t frame_end) {
 static bool on_slice_end(void) {
     const bool taken_back = free_slice_end();
     soe_ppu_fixes_slice_end();
+    soe_mesen_rules_slice_end();
     return taken_back;
 }
 
@@ -341,6 +343,9 @@ static const SnesBeamFrameHooks s_hooks = {
 
 void soe_frame_driver_run_frame(void) {
     bank_stats_init();
+#ifdef SOE_INTERPRETER_ONLY
+    soe_no_generated_code_select();
+#endif
     soe_ppu_fixes_install();
     soe_mesen_rules_install();
     snes_beam_frame_driver_set_hooks(&s_hooks);
