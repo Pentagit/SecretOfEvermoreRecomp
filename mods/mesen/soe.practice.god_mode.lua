@@ -9,6 +9,7 @@
 do
   local ATLAS = "strong"                           -- strong (at every charge), glitch (as the real one), off
   local INVINCIBLE, ALCHEMY, WEAPONS, ITEMS, LEVEL, NOCLIP = true, true, true, true, true, false
+  local WINDWALKER = true                          -- press and release Start in the field: fly, B lands at a fire pit
 
   local wram, rom = emu.memType.snesWorkRam, emu.memType.snesPrgRom
   local BOY, DOG = 0x4E89, 0x4F37
@@ -95,6 +96,31 @@ do
     if (r16(0x243D) & r16(0x243F) & 0x8000) ~= 0 then w16((r8(0x2261) & 0x20) ~= 0 and 0x243D or 0x243F, 0) end
   end
 
+  local start = "up"                                              -- up, alone, spent (another button came with it)
+
+  local function call_windwalker()                                -- the game's flight script $92:DC02 in a free slot
+    local held, halted = r16(0x0EC6), (r8(BOY + 0x10) & 0x21) ~= 0
+    if (held & 0x1000) ~= 0 then
+      if held ~= 0x1000 or halted then start = "spent" elseif start == "up" then start = "alone" end
+      return
+    end
+    local released = start == "alone"
+    start = "up"
+    if not released or halted then return end
+    local slot = 0x28FC
+    while r16(slot + 3) ~= 0 do
+      slot = slot + 79
+      if slot == 0x28FC + 20 * 79 then return end
+    end
+    local money = r8(0x2348)
+    w16(0x237D, money == 0 and 0 or money == 3 and 3 or 4)
+    for i = 0, 78 do w8(slot + i, 0) end
+    w16(slot, 0xDC02); w8(slot + 2, 0x92); w16(slot + 3, 2)
+    local last = r16(0x86)
+    w16(0x2F28 + last, slot); w16(0x2F28 + last + 2, 0); w16(0x86, last + 2)
+    emu.displayMessage("Cheats", "Windwalker")
+  end
+
   emu.addMemoryCallback(function()
     if ALCHEMY then alchemy() end
     if WEAPONS then weapons() end
@@ -111,5 +137,6 @@ do
       if INVINCIBLE then w8(rec + 0x14, r8(rec + 0x14) | 0x08) end
       if NOCLIP then w8(rec + 0x11, r8(rec + 0x11) | 0x04) end
     end
+    if WINDWALKER then call_windwalker() end
   end, emu.callbackType.exec, 0x8EE45C, 0x8EE45C, emu.cpuType.snes, emu.memType.snesMemory)
 end

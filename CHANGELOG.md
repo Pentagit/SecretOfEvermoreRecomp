@@ -15,6 +15,7 @@ One section per release, newest first; the release page shows it. `VERSION` name
 - 3D maps, light: hearths, fire pits and lit windows shine now. Light falls down over a ledge but not up. The Boy and the Dog throw
   no shadow in their own glow, and the outline of a spell glows itself. In the places described so far, bushes, stones and furniture
   have their own height, so a bush no longer blocks light like a tree. Drawing takes less time.
+- God mode: press Start in the field to take off in the Windwalker from anywhere. Hold B over a fire pit to land.
 - Not measured yet: the small pack's speed on slow machines, above all with widescreen and 3D maps.
 
 ## 0.1.0

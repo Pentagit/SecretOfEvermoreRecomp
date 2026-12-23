@@ -84,6 +84,14 @@ description = "Walk through walls. Exits and scenes can be missed this way."
 type = "boolean"
 default = false
 
+[[option]]
+feature = "god_mode"
+id = "windwalker"
+label = "Windwalker on Start"
+description = "Press and release Start in the field to take off in the Windwalker from anywhere, and land at any fire pit. The story does not notice."
+type = "boolean"
+default = true
+
 [[plugin]]
 feature = "god_mode"
 id = "soe.god_mode"

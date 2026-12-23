@@ -9,7 +9,11 @@
  *
  * The six key items next to the charms are left alone: they are story flags.
  *
- * Settings: the mod feature "god_mode" (options atlas, invincible, alchemy, weapons, items, level, noclip).
+ * Start calls the Windwalker wherever the Boy may act: the mod starts the game's own flight script, which flies, lands
+ * at a fire pit and sets the region's money and the Dog's shape. No story flag changes.
+ *
+ * Settings: the mod feature "god_mode" (options atlas, invincible, alchemy, weapons, items, level, noclip,
+ * windwalker).
  * SOE_GOD_MODE=0 switches it off (kill switch for the replay tests, which read the launcher's shared selection);
  * SOE_GOD_MODE=1 switches it on with the options' defaults whatever the launcher holds (the parity check with
  * mods/mesen/soe.practice.god_mode.lua, which must keep the same rules in the same order).
@@ -50,13 +54,22 @@ enum {
     kWeaponFlags = 0x22DA, kWeaponLevels = 0x0ADD, kBazooka = 13, kAmmo = 0x2345, kAmmoCount = 3,
     kDogAttackLevel = 0x0B07, kDogChargeMax = 0x0A9C,
     kWeaponInHand = 0x0ABA, kWeaponLoaded = 0x1434, kNoWeapon = 0xFFFF,
+
+    /* calling the Windwalker */
+    kHeld = 0x0EC6, kStart = 0x1000,                              /* held buttons in $4218 order */
+    kFlags = 0x10, kHalted = 0x21,                                 /* a scene or a text box holds the Boy */
+    kMoneyInUse = 0x2348, kLandingZone = 0x237D,
+    kSlots = 0x28FC, kSlotCount = 20, kSlotSize = 79, kSlotBank = 2, kSlotStatus = 3, kSlotRunning = 2,
+    kRunList = 0x2F28, kRunListEnd = 0x86,
+    kFlightBank = 0x92, kFlightScript = 0xDC02,
 };
 
 #define kModPackage "soe.practice.god_mode"
 #define kModFeature "god_mode"
 
 enum Atlas { kAtlasOff, kAtlasStrong, kAtlasGlitch };
-static struct { int on; enum Atlas atlas; int invincible, alchemy, weapons, items, level, noclip; } s_mod;
+static struct { int on; enum Atlas atlas; int invincible, alchemy, weapons, items, level, noclip, windwalker; } s_mod;
+static enum { kStartUp, kStartAlone, kStartSpent } s_start;   /* Start pressed: by itself so far, or with another button */
 
 static uint16_t W(uint32_t a) { return (uint16_t)(g_ram[a] | g_ram[a + 1] << 8); }
 static void SetW(uint32_t a, uint16_t v) { g_ram[a] = (uint8_t)v; g_ram[a + 1] = (uint8_t)(v >> 8); }
@@ -162,6 +175,32 @@ static void HoldGlitches(void)
     }
 }
 
+/* Starts the flight script as the game starts one ($8C:CF18, $8C:CE86): a free slot, cleared, added to the run list, so
+ * the pass that follows this hook runs it. The flight leaves from the landing zone of the region whose money is in use:
+ * Prehistoria's pit, Nobilia, Ebon Keep. */
+static void CallWindwalker(void)
+{
+    const uint16_t held = W(kHeld);
+    const int halted = g_ram[kBoy + kFlags] & kHalted;
+    if (held & kStart) {                       /* Start with a direction belongs to the practice hotkeys */
+        if (held != kStart || halted) s_start = kStartSpent;
+        else if (s_start == kStartUp) s_start = kStartAlone;
+        return;
+    }
+    const int released = s_start == kStartAlone;
+    s_start = kStartUp;
+    if (!released || halted) return;
+    uint32_t slot = kSlots;
+    while (W(slot + kSlotStatus)) if ((slot += kSlotSize) == kSlots + kSlotCount * kSlotSize) return;
+    const uint8_t money = g_ram[kMoneyInUse];                      /* 0 talons, 3 jewels, 6 gold coins, 9 credits */
+    SetW(kLandingZone, money == 0 ? 0 : money == 3 ? 3 : 4);
+    memset(&g_ram[slot], 0, kSlotSize);
+    SetW(slot, kFlightScript); g_ram[slot + kSlotBank] = kFlightBank; SetW(slot + kSlotStatus, kSlotRunning);
+    const uint16_t end = W(kRunListEnd);
+    SetW(kRunList + end, (uint16_t)slot); SetW(kRunList + end + 2, 0); SetW(kRunListEnd, end + 2);
+    snes_osd_push("Windwalker", 0);
+}
+
 static void ModActivate(void);
 
 void SoeGodModeFieldFrame(void)
@@ -180,6 +219,7 @@ void SoeGodModeFieldFrame(void)
     if (new_charm || rose) AskForStats();
     if (rose) snes_osd_push("God mode", 0);
     HoldGlitches();
+    if (s_mod.windwalker) CallWindwalker();
 }
 
 static int Option(const char *id, int dflt)
@@ -189,7 +229,7 @@ static int Option(const char *id, int dflt)
     return !strcmp(v, "true") || !strcmp(v, "1");
 }
 
-static void ModReset(void) { memset(&s_mod, 0, sizeof s_mod); }
+static void ModReset(void) { memset(&s_mod, 0, sizeof s_mod); s_start = kStartUp; }
 
 static void ModActivate(void)
 {
@@ -206,6 +246,7 @@ static void ModActivate(void)
     s_mod.items = Option("items", 1);
     s_mod.level = Option("level", 1);
     s_mod.noclip = Option("noclip", 0);
+    s_mod.windwalker = Option("windwalker", 1);
 }
 
 /* Changes the game: registered as an ordinary plugin. */

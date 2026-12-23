@@ -19,6 +19,7 @@ Every option can be switched off by itself.
 | All weapons (`weapons`) | on | 13 weapons at level 3, 99 of each bazooka ammunition, the Dog's attack at level 3 | `$22DA-$22DB`, `$0ADF-$0AF5`, `$2345-$2347`, `$0B07`, `$0A9C` |
 | All items and money (`items`) | on | 14 charms, 6 of each armour piece and consumable (99 Call Beads where the capacity was 0), 99 of each trade good, 666,666 of each money | `$2261-$2263`, `$2315`, `$234A`, `$231D` (40), `$2517` (13 words), `$0AC6-$0AD1` |
 | Level 99 (`level`) | on | Level, experience, stats, full HP | `$0A50`/`$0A49`, `$0A9A`/`$0A93`, entity `+$94`, `+$2A` |
+| Windwalker (`windwalker`) | on | Press and release Start in the field: take off from anywhere, land at any fire pit. See [below](#the-windwalker) | a script slot at `$28FC`, run list `$2F28` + `$86`, `$237D`; the game's landing writes `$2348` (money in use) and `$2443` (the Dog's shape) |
 | No clip (`noclip`) | off | Walk through walls | entity `+$11` bit `$04`; held |
 
 ## How it works
@@ -44,6 +45,26 @@ Code: [src/soe_god_mode.c](../../src/soe_god_mode.c). The contents follow the ev
 - **Left alone:** the six key items beside the charms (story flags) and `$2261` bits 0-1 (a scene left a character out).
 - **Switches:** `SOE_GOD_MODE=0` off (`tests/replay_recorded.sh`); `SOE_GOD_MODE=1` on with the defaults, without the
   launcher.
+
+## The Windwalker
+
+Start flies. In the air: direction buttons steer, L or R changes between the view over the wings and the map, and
+**hold B over a fire pit to land**. The flight leaves from the pit of the region whose money is in use.
+
+| Fire pit | Room | From there |
+|---|---|---|
+| Prehistoria, both pits | `0x36` | jungle or swamp |
+| Crustacia | `0x04` | the beach |
+| Nobilia | `0x3A` | west to the square `0x08`, whose upper exit is the temple entrance `0x4C` |
+| Ebon Keep | `0x39` | the tinker's yard |
+
+- **How:** the mod starts the game's own flight script `$92:DC02` in a free script slot, as `$8C:CF18` and `$8C:CE86`
+  do. It takes no arguments, plays the Mode 7 flight (opcode `0x99`) and lands (`$92:DB75`).
+- **When:** Start is released without another button having come with it, and the Boy is free (`+$10` & `$21` clear).
+  Start with a direction stays with the practice hotkeys.
+- **The story does not notice.** `$22DC` bit 3 (Windwalker owned: closes exits, moves people) and `$2355` (its type) stay
+  as they are. So no Windwalker stands at the pit after landing: press Start again to leave. Omnitopia is not reachable.
+- The scene that was left is gone: a room is left without its own exit script.
 
 ## Known effects on the story
 
@@ -73,5 +94,6 @@ All 2026-12-22, headless, from isolated copies of the build with their own `stat
 | Invincibility alone, replay i06 | no hit lands; without it the same input takes five hits and the Boy dies at key 2,774 |
 | Attack, replay i06, first enemy (18 HP) | `strong` kills it at the first strike; `glitch` does 1, 1, then the rest below full charge |
 | `ctest` | 10/10 |
+| Windwalker, 2026-12-23: from rooms `0x25`, `0x34`, `0x4C`; leaving from three regions | takes off, flies, lands in `0x36`, `0x3A`, `0x39`; the Boy is free; `$22DC` bit 3 and `$2355` unchanged; Nobilia's pit to `0x4C` reached |
 
-Not checked: a real window, a whole playthrough, no clip in motion.
+Not checked: the Windwalker's Lua counterpart in MesenCE, landing at Crustacia, a real window, a whole playthrough, no clip in motion.
