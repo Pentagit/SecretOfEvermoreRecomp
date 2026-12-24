@@ -44,9 +44,11 @@ on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera s
 | | Tears | Jumps | Cells with a jump of 24 px or more |
 |---|---|---|---|
 | before halls became closed bodies ([sides.md](../renderer/sides.md)) | 51,352 | 571,360 | 26,748 |
-| after, with 18 more rooms as halls | 7,435 | 170,927 | 12,884 |
+| after, with 18 more rooms as halls | 7,478 | 451,191 | 23,931 |
 
-Left are tears in `0x59` `0x67` (no halls), and jumps where rock under open sky has no paint for its side: `0x48` `0x49` `0x67` `0x02` `0x69` `0x62` lead.
+The halls alone: 30,503 tears became 1,588 and 74,095 jumps 11,482. Left are tears in `0x59` `0x67`, and jumps in rooms that are no halls: `0x48` 50,478, `0x1A` 33,646,
+`0x7C` 21,500, `0x16` 20,990, `0x27` 19,781, `0x49` 19,661, `0x3C` 18,308, `0x28` 12,774, `0x0D` 10,365. (The 170,927 jumps in the message of commit 4586a41 are wrong:
+they were counted while an experiment hid the smears.)
 
 ## Next, in this order
 

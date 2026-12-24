@@ -5,7 +5,8 @@ The sheet ([world.md](world.md)) drew four painted dots out over the whole side:
 sheet ended nothing closed the gap: in the skeleton view a tear, in the picture a black slit. Code: `src/soe_maps3d_side.c`.
 
 It acts in rooms made of a block ([halls.md](halls.md)), and elsewhere only where a line `Side` in `src/soe_maps3d_rough.inc` names a paint. Tried on every
-room, it did harm: a fence of `0x49`, the ribs of `0x17`, the trees of `0x0D` and the houses of `0x1C` got the side of some rock or roof nearby.
+room, it did harm: a fence of `0x49`, the ribs of `0x17`, the armour of `0x0D` and the houses of `0x1C` got the side of some rock or roof nearby. The second try,
+the thing's own front mirrored round the corner, was no better either (`0x39` `0x58` `0x35` worse, no room clearly better): out there the net itself is wrong, not its paint.
 
 ## 1. A block has no gaps
 

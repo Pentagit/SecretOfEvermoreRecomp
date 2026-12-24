@@ -612,12 +612,6 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** lamp off: still there; skeleton: a red and yellow fan beside it (44 at 16,128); sheet 3a
 - **Likely cause:** the side wall leans over its own corner and shows the ground behind it, painted with the floor's stone
 
-### 142. Dark bands lie across flat sand from one side of the room to the other  (A)
-- **Where:** `0x2F` the whole field, one band about every 60 px from north to south (stand at 236,568, 488,528, 192,372, 460,692)
-- **2D shows / 3D shows:** one even sand / dark and light bars like the steps of a terrace. The Boy's lamp and the fire light only the light bars, so the ground looks stepped although it is level
-- **Proof:** heights.bin: level 0 all the way at x 500 and 820; lamp on and off alike; skeleton: nothing there; sheet 2f
-- **Likely cause:** light: the ground gets a slope or a shadow it does not have; not the model
-
 ### 143. Splinters of lava hang at the rims of the rock, black gaps beside the rock walls  (B)
 - **Where:** `0x3B` 700 to 750,360 to 420 (stand at 576,536), 480,380 (stand at 656,300), a black gap in the western wall of the small pit 520,900 (stand at 584,916), black wedge at 660,960 (stand at 852,1012)
 - **2D shows / 3D shows:** the rock ends in a ragged edge above the lava / long orange spikes stand out of the edge into the rock's face, the side wall is open and black
@@ -631,6 +625,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 | Opening an urn, pot, chest or bowl moved the rock and floor beside it (seen by the owner in the skeleton) | the one of 2026-12-24, "Vessels stand on their own": every look of a kind is known, one body each; a room is measured again with the pictures of the time before, so nothing else moves either |
 | 86. Black squares beside heads of columns and statues in `0x24` `0x2D` | the same: the floor goes on beneath them, heads stand on the block's edge |
 | 105. Gutters of `0x74` `0x7A` wind like snakes | the same: `Flat` lines |
+| 142. Dark bands across the sand of `0x2F` (A) | the one of 2026-12-24, "rows of a wood shade only where they are painted": each row threw its shadow over its whole width, clearings too |
 | 119. The cave water of `0x4B` is a patchwork | the one of 2026-12-24, "Cave water, pumpkins, pillars" |
 | 59. A pumpkin hides who stands before it: the belly of every gourd, bowl and urn lay before its foot | the same |
 | 33. The pillars of `0x0D` fold over the floor: `Tree` lines, a pillar on both layers is no different | the same |

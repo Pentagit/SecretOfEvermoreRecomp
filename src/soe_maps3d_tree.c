@@ -107,7 +107,14 @@ void M3dTreesStand(M3dWorld *w)
     for (int n = 0; n < s_trees; n++) {
         Tree *t = &s_tree[n];
         t->ground = M3dWorldLevel(w, (t->x0 + t->x1) / 2, t->y1 + 2 < w->h ? t->y1 + 2 : w->h - 1);
-        M3dBlockShade(w, t->x0 + 8, t->x1 - 8, (float)t->y1 + t->ground - 4, (float)t->y1 + t->ground, t->ground + (float)(t->y1 - t->y0) * 0.8f);
+        /* Shadow only where it is painted: the rows of a wood cross clearings and paths, too. */
+        for (int x = t->x0 & -kCell; x < t->x1; x += kCell) {
+            int y = t->y0 & -kCell;
+            while (y < t->y1 && (x < 0 || y < 0 || x >= w->w || y >= w->h || s_of[(y >> 4) * w->cells_w + (x >> 4)] != n + 1)) y += kCell;
+            if (y >= t->y1) continue;
+            const int from = x > t->x0 + 8 ? x : t->x0 + 8, to = x + kCell < t->x1 - 8 ? x + kCell : t->x1 - 8;
+            if (from < to) M3dBlockShade(w, from, to, (float)t->y1 + t->ground - 4, (float)t->y1 + t->ground, t->ground + (float)(t->y1 - y) * 0.8f);
+        }
     }
     for (int i = 0; s_trees && i < w->nodes_w * w->nodes_h; i++) {
         const int tree = s_of[(i / w->nodes_w >> 2) * w->cells_w + (i % w->nodes_w >> 2)];
