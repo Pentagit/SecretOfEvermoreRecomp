@@ -117,6 +117,12 @@ cheaper than a real description. Such a line never changes a room that has a sha
 **The side of a house** nobody painted gets the clean front stone nearest to that corner: no door, no drain, no roof. Where a stall hides
 it, the best front of the room does (`CleanRun`, `FindFront`). **Under an awning** BG2 shows the paving, not a copy of the cloth (`BelowRoof`).
 
+## When a room is measured again
+
+Finding all heights takes 20 to 75 ms, several frames. It happens when the room's grid or collision changes, and when one of its graphics is seen to move
+for the first time, because then it may be a flame or water. Only graphics that the room's two maps show count (`WatchTiles`): the watch once took in the
+characters' graphics too, and Bugmuck was measured 53 times in its first 400 frames. Late finds are gathered for 12 frames (`kGather`).
+
 ## Known faults
 
 - Heights are a guess: a pit no line of §4 names rises like a wall, a table is a block, stairs are a ramp, curtains are wavy.

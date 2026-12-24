@@ -25,7 +25,10 @@ In `src/soe_maps3d_rough.inc`, in room pixels:
 3. **Cliffs.** The wall stands upright on the floor south of it, up to the height of the cliffs; its top goes on level. Sideways it is steep.
 4. **Rocks on their own** are as tall as the cliffs. Their tops are often painted on both layers, so BG2's copy rises with BG1's.
 5. **Plants** (found by their greens) are no rock: they stand on the lower floor or slope gently between two.
-6. **Unpainted sides.** The game never drew a plateau's side or back. With depth one sees a little of it: the floor's paint there, darkened.
+   The floor hidden behind a rock's rim does not hold the rock down: once it did, and pillars sagged in the middle and shaded themselves with a dark band.
+6. **Unpainted sides.** The game never drew a plateau's side or back, and with depth one sees them. They get the paint of the room's largest rock front,
+   mirrored (`FindFace`, `SetAside`, `FaceSides`, as in the volcano). Before, they showed the floor's paint, stretched and dark: slabs that read as holes.
+   A room without such a front (`0x25`, all earth and leaves) keeps the darkened floor.
 
 ## By colour: the volcano
 
@@ -63,6 +66,6 @@ room's list of cell kinds, where those of the grass come first. Rooms: `0x05` `0
 
 ## Known faults
 
-- `0x59`: a small black wedge west of (330,760), a dark strip on a few rock faces, and stones stretched on slopes in the north.
+- `0x59`: stones stretched on slopes in the north; the borrowed rock ends in steps of a cell.
 - `0x25`: narrow dark strips beside two palms, where the ground drops next to a ramp.
 - `0x69` has cliffs too and no lines yet. `0x67` is in [giants.md](giants.md).

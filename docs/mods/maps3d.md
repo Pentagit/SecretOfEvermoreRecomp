@@ -147,3 +147,5 @@ Not checked: a real window (all runs were headless), a long dialogue, a longer f
 | 2026-12-24 | Magmar's pipes in `0x3F`, stalls and houses in `0x0A`, the bug, rocks and tar in `0x67`, by eye in still pictures, about 20 places in `0x67`, dramatic; `0x08` `0x1C` `0x4C` for damage | good; left over: short dark lines beside doors in `0x0A`, ragged rock west of the bug's head |
 | 2026-12-24 | The same build: `flat` in 10 rooms, 12 places | 0.00 to 0.35 % |
 | 2026-12-24 | The same build: `lab.mts sync` | four of four in sync, with and without the mod |
+| 2026-12-24 | Rock on the sides of cliffs, whole pillars: `0x59` in 9 places, `0x67` in 6, by eye against the build before; `0x25` `0x5B` `0x3B` `0x3F` `0x07` `0x0A` for damage | good; `flat` in 8 rooms, 10 places 0.00 to 0.28 %; `sync` four of four |
+| 2026-12-24 | A room measured less often: frame 400 after loading (widescreen, dramatic, headless, two runs each, old and new in turn) | `0x67` 16.6 and 18.8 → 8.6 and 9.3 ms a frame, worst 92 and 106 → 10 and 11; `0x59` the same as before |

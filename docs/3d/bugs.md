@@ -18,11 +18,11 @@ An entry:
 
 ## Open
 
-### 1. Sides of cliffs that 2D never shows are filled with flat dark blocks, with a sawtooth foot  (A)
-- **Where:** `0x59` at 130,480 and 250,530 (north and east of the western massif), 270,560, 390,380 to 440,470 (plateau), 520,280 to 540,340 (rubble below the pillar), 660,130 to 690,230, 230,990, 330,570; stand at 448,560, 544,424, 272,736, 768,210; `0x67` at 170,85 to 190,150, 300,90, 460,40, 600,120 (stand at 168,84, 460,292, 600,172); `0x07` at 540,480 to 590,520 (stand at 472,496) and 390,300; `0x69` at 200,620, 440,600, 560,720 (stand at 200,596, 624,720)
+### 1. Cliff sides that 2D never shows are filled with flat dark blocks, in rooms without terraces  (A)
+- **Where:** `0x07` at 540,480 to 590,520 (stand at 472,496) and 390,300; `0x69` at 200,620, 440,600, 560,720 (stand at 200,596, 624,720). Repaired in `0x59` and `0x67`
 - **2D shows / 3D shows:** a clean rock edge on sand / dark green-black bands as wide as a person, stepped by 8 px, along every edge that faces away, black patches on flat plateaus; they read as holes and shadows
-- **Proof:** light off: still there, so it is paint, not shadow; sheets 59-a-p, 59-o-p
-- **Likely cause:** terrace cliffs of equal height get a side the drawing does not hold, and the fill has one dark colour and ends cell by cell. Rock of the same palette would do
+- **Proof:** light off: still there, so it is paint, not shadow
+- **Likely cause:** these rooms have no lines for terraces, and only terraces borrow a rock front for their sides (terraces.md, point 6)
 
 ### 2. Dark rectangles and bars lie on flat ground or rock  (B)
 - **Where:** `0x25` at 718,251, 685,205, 671,226, 738,245 (path north of the great flower bed), 553,360 (bar beside the palm), 440,320 (east of the hut); `0x36` at 265,286 (stone floor); `0x5B` at 473 to 700,112 (two long bars over rock and leaves), 730 to 800,530 to 560 (row of teeth on the south-eastern rock), 670,600 (wedge); `0x18` edges of the great web floor and the bridge south of it at 130,470 and 210,470 (stand at 148,428)
@@ -364,6 +364,7 @@ An entry:
 
 | Bug | Commit |
 |---|---|
+| 1. Dark slabs for cliff sides, in `0x59` and `0x67` | the one of 2026-12-24, "Cliff sides" |
 | 30. Awnings show a second sheet beside themselves (`0x0A`) | the one of 2026-12-24, "The great bug" |
 
 ## Rooms tested

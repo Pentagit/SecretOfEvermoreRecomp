@@ -28,7 +28,8 @@ The owner's five notes of 2026-12-23 and those of 2026-12-24 are done: Magmar's 
 the bug of `0x67`. **Left of them:** short dark lines beside the doors of the houses in `0x0A` (around 700,480). They show only with light on, and not from every place of
 the camera; neither the shape tables nor the light of `a6dd5a9` cause them. Thin slits in the paving beside a house's left wall were not found again.
 
-Next is the tester's list, [bugs.md](bugs.md): the dark fill on cliff sides (1) and the torn blocked rock (15) touch the most rooms. The volcano
+Next is the tester's list, [bugs.md](bugs.md): the torn blocked rock (15) touches the most rooms, and the dark fill on cliff sides (1) is left in
+`0x07` and `0x69`, which have no lines for terraces yet: writing them may cure both. The volcano
 rooms `0x3B` to `0x3F` were left out of the test and need a run with a newly frozen program.
 The tester stopped after `0x2C` (54 rooms, 58 open bugs, 10 of them A); it goes on at `0x2D`. Second cause to repair: a tall thing (pillar,
 statue, column) gets several heights on one sheet and buckles (33 42 44 45 49 54).
@@ -125,6 +126,8 @@ Faults of one room are in the table. These show in many:
 | | `141270c` | Round gourds, flowers as cutouts over low beds of leaves, whole village plants, soft shadows in window beams, smoke |
 | | `249cf37` | Terraces in `0x25` `0x59` `0x5B`, flat cuttable grass, mushrooms and the face in the hole stand, nobody cut off in the huts of `0x51` |
 | | `a6dd5a9` | The volcano: upright rock and walls, level lava and crust, Magmar's cave, lava pits in `0x3C`, rushing water in the pipes; a persona that tests rooms, [bugs.md](bugs.md) |
+| 2026-12-24 | `6b8cc3f` | The great bug of Bugmuck as a sculpture ([giants](../renderer/giants.md)), tar, round pipes and Magmar, level counters and stone house sides |
+| | "Cliff sides" | Cliff sides get the paint of a real rock front ([terraces](../renderer/terraces.md)), pillars no longer sag, a room is measured far less often |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

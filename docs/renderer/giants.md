@@ -45,6 +45,6 @@ whole tiles; bubbles and banks keep their own dots. In `src/soe_maps3d_water.c` 
 
 ## Known faults
 
-- The rocks west of the bug's head are ragged where its feeler lies over them.
+- A withered bush that hangs over a rock's edge is smeared over it (`0x67` at 640,480).
 - The body ends in deep shadow under the legs: the game paints black there and our own shadow comes on top.
 - Bugmuck's inside (`0x66`) is a green swamp with a palette of its own and still has guessed ground.

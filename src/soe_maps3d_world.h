@@ -111,6 +111,7 @@ typedef struct M3dWorld {
     float *top;                  /* per 4x4 of the ground (x, z): how high something stands there; what stops a ray */
     float *top_down;             /* the same without the ledges: what stops light that falls southward from a higher place */
     float *near_top;             /* per cell: the highest top within 16 pixels of anywhere in it */
+    int news, waited;            /* a graphic was seen to move since the last measuring; frames since then */
     uint8_t *moving;             /* per cell: kM3dStirs or more when its graphic changed since the room was entered */
     int shift_x, shift_y;        /* BG1 scrolls ahead of BG2 by this much now: a canopy nearer than the ground */
     int bands;                   /* the room changes its scroll down the screen (drifting clouds, fixed peaks, drifting mist): */

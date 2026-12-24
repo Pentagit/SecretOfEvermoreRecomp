@@ -44,6 +44,8 @@ One section per release, newest first; the release page shows it. `VERSION` name
   counters are level all round, and houses have stone sides.
 - 3D maps, the volcano: its grey rock is a real plateau with upright walls, lava and its crust lie level, small lava pools are full pits, Magmar sits before
   an upright wall over flat pipes, and the water in the green pipes rushes as fast as it carries you.
+- 3D maps: the sides of cliffs that the game never draws are rock now, no longer dark slabs of sand, and rock pillars are round and whole from
+  top to bottom. Entering a large room such as Bugmuck no longer stutters for seconds.
 - 3D maps, light: lava glows and bubbles by itself and warms the rock around it. Candles light the room from their flame, so shadows beside
   them fall where they should.
 - 3D maps, light: daylight falls through a hut's window as a beam with visible rays. A stove lights what is around it, the cinema's sign glows, and

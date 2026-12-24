@@ -185,6 +185,8 @@ int M3dTerraceWalls(M3dWorld *w, float tall, const uint8_t *leaves)
     if (good) {
         for (int i = 0; i < n; i++) w->low[i] = w->walk[i] ? w->level[i] : kUnknown, from[i] = w->level[i];
 #define LEAF(i) leaves[((i) / gw >> 2) * w->cells_w + ((i) % gw >> 2)]
+        /* The floor behind a rim is not what one sees there: the rock's top is. It does not hold the rock down. */
+#define HIDDEN(k) (w->walk[k] && !leaf && !LEAF(k) && M3dBehindRim(w, k))
 #define NEAR(k, d) { const int a = (k); if (w->low[a] < kUnknown) { const float top = from[a] + tall; const int past = w->low[a] >= top; const float v = fminf(w->low[a] + (leaf ? kLeaves * kM3dNode : (d)), top); \
             if (v < w->low[i] - 0.01f && over[a] + past <= kOver) w->low[i] = v, from[i] = from[a], over[i] = (uint8_t)(over[a] + past), more = 1; } }
         for (int more = 1, turn = 0; more && turn < 40; turn++) {
@@ -193,12 +195,13 @@ int M3dTerraceWalls(M3dWorld *w, float tall, const uint8_t *leaves)
                 const int i = turn & 1 ? n - 1 - k : k, x = i % gw, leaf = LEAF(i);
                 if (w->walk[i]) continue;
                 if (i + gw < n) NEAR(i + gw, kM3dNode)
-                if (x) NEAR(i - 1, kSteepSide * kM3dNode)
-                if (x + 1 < gw) NEAR(i + 1, kSteepSide * kM3dNode)
-                if (i >= gw) NEAR(i - gw, tall)
+                if (x && !HIDDEN(i - 1)) NEAR(i - 1, kSteepSide * kM3dNode)
+                if (x + 1 < gw && !HIDDEN(i + 1)) NEAR(i + 1, kSteepSide * kM3dNode)
+                if (i >= gw && !HIDDEN(i - gw)) NEAR(i - gw, tall)
             }
         }
 #undef NEAR
+#undef HIDDEN
         /* Far from every floor: as high as what lies beside it. */
         for (int turn = 0; turn < 2; turn++)
             for (int k = 0; k < n; k++) {
