@@ -311,6 +311,22 @@
 { 0x45, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x46, kRoughHall, 0, 0, 0, 0, 144 },
 { 0x47, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x12, kRoughHall, 0, 0, 0, 0, 48 },    /* one walks in the pipes, between blocks of stone */
+{ 0x12, kRoughFlat, 0, 0, 0x710, 0x5A0, 0, 1 << 3 },
+{ 0x12, kRoughFlat, 976, 272, 1056, 304, 0 },    /* where a pipe has caved in */
+{ 0x12, kRoughFlat, 1424, 272, 1504, 304, 0 },
+{ 0x12, kRoughFlat, 672, 608, 752, 640, 0 },
+{ 0x12, kRoughFlat, 1248, 608, 1376, 640, 0 },
+{ 0x12, kRoughFlat, 544, 896, 624, 928, 0 },
+{ 0x12, kRoughFlat, 1488, 896, 1568, 928, 0 },
+{ 0x12, kRoughCard, 208, 800, 256, 864, 0, 1 << 4 },    /* barricades */
+{ 0x12, kRoughCard, 896, 320, 944, 384, 0, 1 << 4 },
+{ 0x12, kRoughCard, 1600, 496, 1648, 560, 0, 1 << 4 },
+{ 0x12, kRoughCard, 480, 640, 528, 704, 0, 1 << 4 },
+{ 0x12, kRoughCard, 896, 672, 944, 736, 0, 1 << 4 },
+{ 0x12, kRoughCard, 1168, 768, 1216, 832, 0, 1 << 4 },
+{ 0x12, kRoughCard, 1600, 944, 1648, 1008, 0, 1 << 4 },
+{ 0x12, kRoughCard, 896, 1104, 944, 1168, 0, 1 << 4 },
 { 0x7E, kRoughHall, 0, 0, 0, 0, 80 },
 { 0x7E, kRoughLow, 192, 240, 960, 416, 10 },   /* the lake: no block of stone, a little below its edge */
 { 0x79, kRoughHall, 0, 0, 0, 0, 48 },   /* sewer: blocks of stone, */

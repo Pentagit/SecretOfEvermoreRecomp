@@ -199,6 +199,17 @@ const M3dTile kM3dShoreTile = { 0, kM3dFixture, kWater, 0, 0, 0 }, kM3dTarTile =
 /* Nothing that stands or shines: the ground of some room, or nobody said. */
 static int Plain(const M3dTile *t) { return !t || (!t->shines && (t->stands == kStays || t->stands == kLies)); }
 
+/* A single still tile of water on BG1, with none beside it, is something else here (the corner of a pipe in 0x12). */
+static void LoneWater(M3dWorld *w)
+{
+    const int cw = w->cells_w, n = cw * w->cells_h;
+#define WET(C) ((w->tile1[C] && w->tile1[C]->stands == kWater) || (w->tile2[C] && w->tile2[C]->stands == kWater))
+    for (int i = 0; i < n; i++)
+        if (w->tile1[i] && w->tile1[i]->stands == kWater && !w->moving[i] && !(w->tile2[i] && w->tile2[i]->stands == kWater)
+            && !(i % cw && WET(i - 1)) && !(i % cw < cw - 1 && WET(i + 1)) && !(i >= cw && WET(i - cw)) && !(i + cw < n && WET(i + cw))) w->tile1[i] = NULL;
+#undef WET
+}
+
 /* Where someone described a piece of the water, the rest of it is water too: from the known tiles it spreads over what touches
  * them and is as blue, whole tiles first. In a tile with a shore each dot counts for itself (kM3dShoreTile, wet). */
 static void SpreadWater(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
@@ -1243,6 +1254,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     }
     NameTiles(w, room, vram, tiles1, tiles2);
     w->outdoors = kOpenSky[room >> 5 & 3] >> (room & 31) & 1;
+    LoneWater(w);
     SpreadWater(w, vram, tiles1, tiles2, cgram);
     FindTar(w, room, vram, tiles2);
     /* A waterfall stands: what a line calls an upright front is no pool, however it moves. */
@@ -1380,7 +1392,8 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     M3dRavine(w, room, vram, tiles1, tiles2, hangs);
     w->halls = 0;
     M3dHalls(w, room, hangs);
-    for (int i = 0; i < gw * gh; i++) if (OnPlate(w, i)) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
+    /* A floor said by its colours (a pipe, a gutter) lies level, whatever hangs down to it from the wall. */
+    for (int i = 0; i < gw * gh; i++) if (OnPlate(w, i) || (w->halls && rough.kind[i] == kRoughFlat + 1)) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
     M3dGaps(w, room, hangs);
     if (w->described || w->halls) FindTints(w, vram, tiles1, tiles2, cgram);
     if (w->halls) HungUp(w, room);

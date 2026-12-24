@@ -69,3 +69,5 @@ Tar is a liquid of its own: [giants.md](giants.md).
 - Water lies level with the floor round it unless the room's space is described ([3d/shape-language.md](../3d/shape-language.md)); `0x4C`'s lies 16 lower.
 - The bed is invented: the game has none.
 - A mirror image starts at the first thing north of the water, whatever its height.
+
+**A lone tile of water** on BG1, still and with no water beside it, is none (`LoneWater`): the corner of a pipe in `0x12` has the graphic of a water tile of another room, and mirrored the Dog.

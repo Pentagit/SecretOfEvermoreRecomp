@@ -228,12 +228,6 @@ An entry:
 - **Proof:** sheet 0e-a-p
 - **Likely cause:** the stand's lowest tile lies on the wall's top
 
-### 39. Rusty pipes and the walls beside them are torn apart  (A)
-- **Where:** `0x12` at 800,500 (stand at 716,552), 950,310 and 1100,300 (stand at 1156,216), 920,630 (stand at 1096,680); `0x12` 850,320, 730,380 (stand at 876,200), 1400,480 (stand at 1624,368), 390,1040 to 220,950 (stand at 140,912)
-- **2D shows / 3D shows:** round pipes of even width along the wall / the pipe jumps up and down, opens into black holes and becomes stripes; one cannot tell pipe, wall and passage apart
-- **Proof:** sheet 12-a-p
-- **Likely cause:** general rule: pipes are blocked ground of changing height. They need one height along their length
-
 ### 40. Furniture in the foreground is crushed  (B)
 - **Where:** `0x14` desk and globe (its pipes are repaired) at the lower edge, 115,475 to 330,530 (stand at 348,400)
 - **2D shows / 3D shows:** upright desk, shelves and round pipes / desks fold, the pipes break off, parts of shelves hang in the dark
@@ -573,6 +567,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 | Bug | Commit |
 |---|---|
+| 39. The pipes of `0x12`: one walks inside them, between blocks of stone | the one of 2026-12-24, "Pipe maze" |
 | 110. The half-timbered houses of `0x7B` and `0x7C` | the one of 2026-12-24, "Town houses" |
 | 105. The gutters and 106. the walls of `0x79`; 108. the lake of acid in `0x7E` | the one of 2026-12-24, "Sewer" |
 | 102. The battlements of `0x70`; 15. the roofs of the town below them | the one of 2026-12-24, "Battlements" |

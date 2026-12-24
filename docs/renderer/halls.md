@@ -4,7 +4,7 @@
 are missing, with upright sides and all nearly equally deep. The drawing shows only the walls that face us. The rest is black, and black says
 nothing about a height, so the general rule made slopes and lost the hidden passages.
 
-A line `Hall` in `src/soe_maps3d_rough.inc` names the area and the depth. Rooms: `0x24` (64 px), `0x29` and `0x2D` (104 px); the castle of act 3 `0x6E` `0x71` `0x72`, its cellars `0x73` and the houses `0x7D`; the station of act 4
+A line `Hall` in `src/soe_maps3d_rough.inc` names the area and the depth. Rooms: `0x24` (64 px), `0x29` and `0x2D` (104 px); the castle of act 3 `0x6E` `0x71` `0x72`, its cellars `0x73`, its houses `0x7D`, the sewer `0x79` and the pipe maze `0x12` (gutters and pipes are floors by `Flat` with colours; nothing that hangs down from the wall lifts them); the station of act 4
 `0x00` `0x42` to `0x47` `0x54` `0x7E`. One line made these rooms upright that were cloths before. Code: `src/soe_maps3d_hall.c`.
 
 | Rule | Reason |
