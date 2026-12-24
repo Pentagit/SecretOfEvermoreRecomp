@@ -13,4 +13,5 @@ A line `Hall` in `src/soe_maps3d_rough.inc` names the area and the depth. Rooms:
 | A floor of fewer than 80 nodes is none | flames move, so their tile was taken for floor and cut holes into the stone |
 | A pillar is one piece on one foot | several heights on one sheet buckle |
 | A hidden passage is a floor like any other | one walks inside the wall, between two upright sides |
+| The chasms between the halls are pieces of `Gap` ([terraces.md](terraces.md)), laid after the stone | no colour says where they end |
 | South of a floor the ground goes on dark (`M3dHallGaps`) | otherwise one looks through a slit into nothing |

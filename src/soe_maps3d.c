@@ -218,7 +218,8 @@ static void DebugKeys(unsigned number)
 /* ---- what this frame is drawn with ------------------------------------------------------------ */
 
 /* Someone who has sprites: feet and height in room pixels, the sprite records of the body and the shadow. */
-typedef struct Owner { int16_t x, y, z; uint32_t body, shadow; int shot, plane; } Owner;   /* shot: projectile slot + 1; plane: the collision plane it is on, -1 none */
+typedef struct Owner { int16_t x, y, z; uint32_t body, shadow; int shot, plane, stand_in; } Owner;
+/* shot: projectile slot + 1; plane: the collision plane it is on, -1 none; stand_in: nobody, a script plays an effect on it */
 typedef struct Owners { int count; Owner o[kMaxOwners]; } Owners;
 
 static struct {
@@ -267,11 +268,14 @@ static int DrawnScroll(uint16_t reg, uint16_t shadow)
 
 static uint32_t Long(uint32_t a) { return W(a) | (uint32_t)g_ram[a + 2] << 16; }
 
-/* An entity: +$06 body, +$09 shadow (24-bit), +$18 its collision plane (bits 4 and 5), +$1A/+$1C x, y, +$1E height in 1/16 pixels. */
+/* An entity: +$06 body, +$09 shadow (24-bit), +$18 its collision plane (bits 4 and 5), +$1A/+$1C x, y, +$1E height in 1/16 pixels,
+ * +$60 its character record in bank $8E. */
+enum { kStandInRecord = 0xB678 + 25 * 74 };   /* the character without a body: teleporters, sparks */
 static void AddEntity(Owners *o, uint32_t e)
 {
     if (o->count >= kMaxOwners) return;
-    o->o[o->count++] = (Owner){ (int16_t)W(e + 0x1A), (int16_t)W(e + 0x1C), (int16_t)((int16_t)W(e + 0x1E) >> 4), Long(e + 0x06), Long(e + 0x09), 0, W(e + 0x18) >> 4 & 3 };
+    o->o[o->count++] = (Owner){ (int16_t)W(e + 0x1A), (int16_t)W(e + 0x1C), (int16_t)((int16_t)W(e + 0x1E) >> 4), Long(e + 0x06), Long(e + 0x09), 0, W(e + 0x18) >> 4 & 3,
+                                W(e + 0x60) == kStandInRecord };
 }
 
 static void ReadOwners(Owners *o)
@@ -286,7 +290,7 @@ static void ReadOwners(Owners *o)
     for (uint32_t p = kProjectiles; p < kProjectiles + kProjectileCount * kProjectileStride; p += kProjectileStride, shot++)
         if (W(p + 0x10) && o->count < kMaxOwners)
             o->o[o->count++] = (Owner){ (int16_t)((int16_t)W(p + 0x14) >> 4), (int16_t)((int16_t)W(p + 0x16) >> 4),
-                                        (int16_t)((int16_t)W(p + 0x18) >> 4), Long(p + 0x06), 0, shot, -1 };
+                                        (int16_t)((int16_t)W(p + 0x18) >> 4), Long(p + 0x06), 0, shot, -1, 0 };
 }
 
 void SoeMaps3dPrepareFrame(int drawable_h, int frame_w, int frame_h)
@@ -593,6 +597,58 @@ static void ReadSprites(int hud_line)
     }
 }
 
+/* What the darkness on BG1 leaves of a colour at a dot of the screen. */
+static uint32_t Veiled(int sx, int sy, uint32_t c)
+{
+    const int x = sx + s_now.veil_x, y = sy + s_now.veil_y;
+    const uint32_t v = Colour(s_now.cgram[M3dWorldDot(s_now.vram, s_now.tiles1, s_now.vram[(y >> 4 & 31) * 32 + (x >> 4 & 31)], x, y)]);
+    uint32_t out = 0xFF000000u;
+    for (int k = 0; k < 24; k += 8) { const int left = (int)(c >> k & 255) - (int)(v >> k & 255); if (left > 0) out |= (uint32_t)left << k; }
+    return out;
+}
+
+/* The darkness of a cave with a hole round the Boy: where rays are traced he carries a real lamp instead. The layer is dark but for
+ * the hole; mist and tints are not, they stay. Once seen it holds for the room: the layer repeats every 512 pixels, so what it shows
+ * further off is no measure. How wide the hole is. */
+static struct { int on, room; float wide; } s_hole = { .room = -1 };
+static void FindHole(void)
+{
+    enum { kStep = 4, kNear = 72 };
+    const Owner *o = s_now.owners.count ? &s_now.owners.o[0] : NULL;
+    if (s_hole.room != s_now.room) s_hole.room = s_now.room, s_hole.wide = 0;
+    s_hole.on = 0;
+    if (!s_now.veil || !s_lightable || !o) return;
+    s_hole.on = s_hole.wide > 0;
+    if (s_hole.on) return;
+    const float full = 3.0f * (float)s_now.brightness[31], bx = (float)(o->x - s_now.scroll_x), by = (float)(o->y - s_now.scroll_y - 16);
+    if (full < 3 * 128) return;                                  /* the picture still fades in */
+    int all = 0, black = 0, lit = 0;
+    for (int sy = 0; sy < kLines; sy += kStep)
+        for (int sx = 0; sx < 256; sx += kStep, all++) {
+            const uint32_t left = Veiled(sx, sy, Colour(0x7FFF));
+            const float bright = (float)((left >> 16 & 255) + (left >> 8 & 255) + (left & 255));
+            const float dx = (float)sx - bx, dy = (float)sy - by;
+            black += bright < 0.3f * full, lit += bright > 0.4f * full && dx * dx + dy * dy < kNear * kNear;
+        }
+    if (4 * black < all) return;
+    s_hole.wide = M3dClamp(sqrtf((float)(lit * kStep * kStep) / 3.1416f), 34, 52);
+    s_hole.on = 1;
+}
+
+/* How deep everyone stands in water: they go in and come out step by step. */
+static float s_wades[kMaxOwners];
+static void Wade(void)
+{
+    static int room = -1;
+    for (int i = 0; i < kMaxOwners; i++) {
+        const Owner *o = &s_now.owners.o[i];
+        const int here = i < s_now.owners.count && !o->shot && !o->z && Water() && s_shown == &s_world_model && Distance() > 0;
+        const float to = here ? M3dWaterWade(&s_world, o->x, o->y, i < 2) : 0;
+        s_wades[i] = room != s_now.room || !here ? to : s_wades[i] + M3dClamp(to - s_wades[i], -1.5f, 1.5f);
+    }
+    room = s_now.room;
+}
+
 /* Whom the water mirrors: everyone with sprites but shots. */
 static void FindFigures(void)
 {
@@ -602,7 +658,7 @@ static void FindFigures(void)
     for (int i = 0x80; i < 0x100; i++) f.colour[i] = Colour(s_now.cgram[i]);
     for (int i = 0; i < s_now.owners.count && f.count < kM3dMaxWaders; i++)
         if (!s_now.owners.o[i].shot && s_sprites.box[i + 1].x1 >= 0)
-            f.figure[f.count++] = (M3dFigure){ i + 1, s_sprites.box[i + 1].x0, s_sprites.box[i + 1].y0, s_sprites.box[i + 1].x1, s_sprites.box[i + 1].y1, s_now.owners.o[i].y };
+            f.figure[f.count++] = (M3dFigure){ i + 1, s_sprites.box[i + 1].x0, s_sprites.box[i + 1].y0, s_sprites.box[i + 1].x1, s_sprites.box[i + 1].y1, s_now.owners.o[i].y, s_wades[i] };
     M3dWaterFigures(&f);
 }
 
@@ -778,12 +834,20 @@ static void MovingLights(void)
             M3dLightOver(0x70000 + i, level, i + 1);
         }
     }
+    if (s_hole.on) {
+        /* The Boy carries the lamp. It reaches a little further than the hole did, and fades. */
+        const Owner *o = &s_now.owners.o[0];
+        const float level = LevelOf(o);
+        M3dLightSeen(kCaveLamp, kLightAura, o->x, (float)o->z + level + 26, (float)o->y + level + 8, 1.25f, 1.0f, 0.68f, 2.9f * s_hole.wide);
+        M3dLightOver(kCaveLamp, level, 1);
+    }
     Auras();
     WeaponLight();
     if (W(kOpenRing)) return;                 /* the ring's icons are no lights */
     for (int i = 0; i < s_now.owners.count; i++) {
         const Owner *o = &s_now.owners.o[i];
         if (o->shot) LightOfDots(0x30000 + o->shot, kLightShot, 0, 0, 255, kLines - 1, i + 1, (float)o->y + LevelOf(o), 112);
+        if (o->stand_in && s_sprites.box[i + 1].x1 >= 0) LightOfDots(0x48000 + i, kLightEffect, 0, 0, 255, kLines - 1, i + 1, (float)o->y + LevelOf(o) + 6, 128);
     }
     int playing = 0;
     for (int i = 0; i < kSpellSlots; i++) {
@@ -842,6 +906,7 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     l.clouds = Clouds() ? 0.55f : 0, l.wind_x = wind, l.wind_z = wind * 0.4f;
     l.ambient = sun ? 1.02f - l.sun : dramatic ? 0.88f - 0.38f * mood.dark : 0.96f - 0.18f * mood.dark;
     l.power = dramatic ? 1.25f : 0.8f;
+    if (s_hole.on) l.sun = 0, l.ambient = 0.035f, l.power = 1.25f;
     s_grey = 0.62f * (l.ambient + 0.5f * l.sun);
     l.sheen = 18.0f * (float)s_now.brightness[31] / 255;
     for (int i = 0; i < s_now.owners.count && l.casters < kM3dMaxCasters; i++) {
@@ -867,16 +932,6 @@ static void DrawSmoke(const M3dCamera *camera, int w, int h)
     const float fade = (float)s_now.brightness[31] / 255;
     M3dSmokeStep(s_now.room, camera, stir, n);
     M3dSmokeDraw(s_window, s_depth, w, h, s_drawn_scale, camera, (s_lightable ? s_grey : 0.6f) * fade, Light() == kLightDramatic ? fade : 0.7f * fade);
-}
-
-/* What the darkness on BG1 leaves of a colour at a dot of the screen. */
-static uint32_t Veiled(int sx, int sy, uint32_t c)
-{
-    const int x = sx + s_now.veil_x, y = sy + s_now.veil_y;
-    const uint32_t v = Colour(s_now.cgram[M3dWorldDot(s_now.vram, s_now.tiles1, s_now.vram[(y >> 4 & 31) * 32 + (x >> 4 & 31)], x, y)]);
-    uint32_t out = 0xFF000000u;
-    for (int k = 0; k < 24; k += 8) { const int left = (int)(c >> k & 255) - (int)(v >> k & 255); if (left > 0) out |= (uint32_t)left << k; }
-    return out;
 }
 
 static void DrawVeil(int w)
@@ -943,20 +998,30 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
             if (!colour && s_sprites.dot[sy][sx] && owner >= 0 && deep && s_sprites.priority[sy][sx] >= 2) colour = Colour(s_now.cgram[s_sprites.dot[sy][sx]]);
             if (!colour) continue;
             /* Colour math leaves sprites of the first four palettes alone. */
-            if (s_now.veil && (s_now.colours.cgadsub & 0x10) && s_sprites.dot[sy][sx] >= 192) colour = Veiled(sx, sy, colour);
+            if (s_now.veil && !s_hole.on && (s_now.colours.cgadsub & 0x10) && s_sprites.dot[sy][sx] >= 192) colour = Veiled(sx, sy, colour);
             if (owner < 0) {
                 Fill((sx + extra) * n, sy * n, (sx + extra + 1) * n, (sy + 1) * n, colour, 1, kM3dUnlit, w, h);
                 continue;
             }
             /* Above the feet the dot stands upright there; below them (a shadow) it lies on the ground. */
             const float x = (float)(sx + s_now.scroll_x), row = (float)(sy + s_now.scroll_y), feet = s_now.owners.o[owner].y;
-            const float level = LevelOf(&s_now.owners.o[owner]), z0 = fmaxf(row, feet) + level, z1 = fmaxf(row + 1, feet) + level;
+            const float wades = s_wades[owner], level = LevelOf(&s_now.owners.o[owner]) - wades, z0 = fmaxf(row, feet) + level, z1 = fmaxf(row + 1, feet) + level;
             float x0, y0, x1, y1, unused, d;
+            if (wades > 0 && row >= feet) continue;             /* no shadow lies on the water where one breaks it */
             M3dProject(camera, x, z0 - row, z0, &x0, &y0, &d);
             /* The right edge at the top edge's depth, so it is the next dot's left edge: else holes, a black grid. */
             M3dProject(camera, x + 1, z0 - row, z0, &x1, &unused, &d);
             M3dProject(camera, x, z1 - row - 1, z1, &unused, &y1, &d);
             const int id = s_sprites.shines[sy][sx] || (owner < 2 && s_glows[s_sprites.dot[sy][sx]]) ? kM3dGlowing : owner + 1;
+            if (wades > 0 && row >= feet - wades) {             /* under water: what is left of it, and less further down */
+                const int cx = Round((x0 + x1) / 2), cy = Round((y0 + y1) / 2);
+                if (cx < 0 || cy < 0 || cx >= w || cy >= h) continue;
+                const uint32_t water = s_window[(size_t)cy * (size_t)w + (size_t)cx];
+                const float left = 0.42f * (1 - (row - feet + wades) / (wades + 1));
+                uint32_t mixed = 0xFF000000u;
+                for (int k = 0; k < 24; k += 8) mixed |= (uint32_t)((float)(water >> k & 255) * (1 - left) + (float)(colour >> k & 255) * left) << k;
+                colour = mixed;
+            }
             if (deep) FillBehind(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, s_sprites.priority[sy][sx] == 3, shown, id, w, h);
             else Fill(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, id, w, h);
         }
@@ -1067,6 +1132,7 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     const uint64_t start = s_since = SDL_GetPerformanceCounter();
     const int hud_line = SoeHudCapturedFrom();
     ReadSprites(hud_line);
+    Wade();
     if (Water()) FindFigures();
     if (!UpdateModel() || !Buffers(w, h)) return;
     Took(kTimeModel);
@@ -1078,13 +1144,14 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     memset(s_id, kM3dRoom, (size_t)w * (size_t)h);
     Took(kTimeDraw);
     NameRoom();
+    FindHole();
     if (s_lightable) FindLights();
     DrawSprites(&camera, w, h);
     for (size_t i = 0; i < (size_t)w * (size_t)h; i++) s_window[i] |= 0xFF000000u;      /* from here on it is a picture */
     Took(kTimeSprites);
     if (s_lightable && s_world.view != kM3dShape) LightUp(&camera, w, h);
     if (s_world.smoke && s_world.view != kM3dShape && s_world.room == s_now.room) DrawSmoke(&camera, w, h);
-    if (s_now.veil) DrawVeil(w);
+    if (s_now.veil && !s_hole.on) DrawVeil(w);
     Took(kTimeLight);
     if (s_lightable && s_world.view != kM3dArt) MarkLights(&camera, w, h);
     if (s_lightable) LogLights(number);

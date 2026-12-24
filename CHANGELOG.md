@@ -39,6 +39,11 @@ One section per release, newest first; the release page shows it. `VERSION` name
   that are a single picture (a skyline, a waterfall) stay flat.
 - 3D maps, act 2: painted people and animals stand up flat like the Boy instead of hanging over the counter. In Nobilia the buttresses are smooth, the statue is made of
   several pieces, tree crowns stand a little before their trunks, and houses have no holes. The halls are cut into brick with upright walls, and hidden passages run inside the wall.
+- 3D maps, stone built straight: the pyramid's maze, the outside of the temple and Vigor's arena are made of plain blocks now, closed at the back, with straight
+  stairs, solid pillars, and statues on sockets before the wall. The great columns in the halls are round, with their flames before them. Fire burns in a trench round the arena. Urns are round, the tiny pyramids are real ones, and
+  the ravine, the dug holes and the chasms in the halls go straight down.
+- 3D maps, light: a real lamp lights the dark Oglin tunnel instead of a painted circle, and teleporters glow.
+- 3D maps, water: whoever stands in water stands in it up to the knees, and the mirror image begins at the surface.
 - 3D maps, living water: a swamp stays murky and green, and its leaves float on the water. Along the shores of Antiqua the whole sea moves
   now, up to its edge, and the rock below the surface shows through. The foam no longer makes endless ripples.
 - 3D maps, light: the shadows of clouds drift slowly over the ground outdoors. Option *Cloud shadows*. Sand and water no longer glow by

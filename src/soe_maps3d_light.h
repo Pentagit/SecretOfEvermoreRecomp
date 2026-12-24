@@ -47,6 +47,8 @@ typedef struct M3dLighting {
     const uint8_t *owner;        /* 256 x 224: caster id of the sprite dot at a screen dot, 0 none */
 } M3dLighting;
 
+/* The lamp that stands for a dark cave's hole in the darkness: one by hand throws no mirror image on the water right below it. */
+enum { kCaveLamp = 0x71000 };
 /* The frame's lights: begin, name each one seen, end (eases them in and out, and drops the dark ones). */
 void M3dLightsBegin(int room);
 void M3dLightSeen(int id, M3dLightKind kind, float x, float y, float z, float r, float g, float b, float radius);

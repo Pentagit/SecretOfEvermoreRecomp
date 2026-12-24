@@ -23,6 +23,18 @@ static const uint32_t kOutline[kGourd] = {
 
 /* The upper left tile of a gourd: closed; opened; both, painted together with the ground (BG2). */
 static const uint32_t kGourds[4] = { 0xCCEB0F4F, 0x86EB9E91, 0x4994EFA5, 0x3EEA4DD5 };
+/* A small pyramid of stone on BG1, two tiles wide, drawn in two ways: its tip in the middle of three rows of tiles, or in the upper of two.
+ * The tile on the left with the tip's row in it, and how far that lies below the tile's upper edge. */
+static const uint32_t kTip[2] = { 0x5100F0B2, 0x93000621 };
+static const int kTipRow[2] = { -7, 1 };
+enum { kMaxPyramids = 64, kPyramid = 32, kTall = 21, kBackRow = 10, kPartPyramid = 36 };     /* dots: how wide, how high, the row of its hidden northern edge */
+/* That of a brass urn with two handles on BG1, two tiles by two: all that is drawn there is urn. */
+static const uint32_t kUrn = 0x6CB74AAE;
+/* That of a great round column of the halls, four tiles wide on BG1: a black top, a capital, two flames on the shaft (which is on BG2), a foot. The drawing is
+ * put on a body of rings, each an ellipse as wide and as deep as it is drawn. A ring: the row of its middle on the drawing, half its width, half its depth. */
+static const uint32_t kColumn = 0xF15E0B77;
+static const float kRingOf[][3] = { { 14.5f, 24, 14.5f }, { 21.5f, 24, 14.5f }, { 30, 16, 10 }, { 140, 16, 10 }, { 141, 20, 12 }, { 146, 24, 14.5f }, { 154.5f, 24, 14.5f } };
+enum { kMaxColumns = 32, kColumnMid = 32, kColumnTall = 169, kColumnRings = sizeof kRingOf / sizeof *kRingOf, kRound = 20, kFlamesFrom = 64, kFlamesTo = 128, kPastShaft = 8 };
 /* The upper left tile of a big round bush, three tiles by three on BG1, also drawn mirrored. */
 static const uint32_t kBushy = 0x3C7A564D;
 /* That of a crystal as tall as a house, two tiles wide and four or five tall, in a palette of its own. Where BG2 has its inside too, the ground below it
@@ -33,6 +45,9 @@ static const uint32_t kFern = 0x88014E26, kFronds[3][6] = { { 0xA8A9E7C2, 0x8801
     { 0x16A96E18, 0xFE8F4980, 0x58F9A207, 0x12D7B9DB, 0x7EBCB475, 0x5B5629E1 } };
 /* Leaf tiles with flowers on them, all on BG2. */
 static const uint32_t kFlowers[5] = { 0x8066C6EF, 0xAFEE4285, 0x92215D98, 0x241F0254, 0xFB73B28B };
+/* Tufts of grass and small bushes, a tile each; then those painted together with the ground: their dots are the second half of the palette from 10 on. */
+static const uint32_t kTufts[8] = { 0xC371885D, 0xB5F9E88F, 0x5B2F3EE7, 0xE69A9D20, 0x4F527EDF, 0xBD43A81E, 0xB2F4E1D0, 0xF3B2DB6A };
+enum { kLowBush = 4, kBushTop, kInGround, kBlade = 10 };         /* the bush whose top is in the cell above, and that top */
 /* A ring of stones round a fire: its upper left tile; the two upper tiles of a cold one's inside, and those below. */
 static const uint32_t kRing = 0xA64DCE59, kCold[4] = { 0xB44644B9, 0xC33B815D, 0xE9EEBCD9, 0x524F6881 };
 
@@ -41,7 +56,7 @@ static const uint32_t kRing = 0xA64DCE59, kCold[4] = { 0xB44644B9, 0xC33B815D, 0
 static const uint32_t kMushroom[4] = { 0xEDC89A26, 0xCC81EF98, 0x392CE08A, 0x3DA042DC };
 static const uint32_t kFace[2][3] = { { 0xE277C7D9, 0x10B0452B, 0x2D118FB4 }, { 0x0D51FDF0, 0xA9623D61, 0x4E6FD215 } };
 static const uint8_t kHole[2][16] = { { 16, 16, 16, 16, 16, 16, 12, 11, 10, 10, 10, 10, 10, 10, 10, 10 }, { 10, 12, 13, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16 } };
-enum { kPartMushroom = 20, kPartFace /* and below it */, kPartBush = 30, kPartFern = 40 /* and the eight cells after it */, kMushroomFoot = 12 /* rows */ };
+enum { kPartMushroom = 20, kPartFace /* and below it */, kPartBush = 30, kPartFern = 40 /* and the eight cells after it */, kPartTuft = 50, kPartInGround, kMushroomFoot = 12 /* rows */ };
 
 /* What of a cell is taken out: the dots of one word, the way the cell shows it. */
 typedef struct Mask { uint16_t word, body[16], shadow[16]; uint8_t fill[256]; int part; uint8_t rects, rect[4][4]; uint32_t seen; } Mask;
@@ -52,6 +67,10 @@ static uint8_t *s_bare;          /* per cell: BG2 has no ground here, the next c
 static uint8_t *s_pit;           /* per cell: a part of a cold pit's inside + 1 */
 static size_t s_cells;
 static struct { int x, y; float ground; } s_gourd[kMaxGourds], s_bush[kMaxBushes];
+static struct { int x, y; float ground; } s_pyramid[kMaxPyramids];
+static int s_pyramids;
+static struct { int x, y; float ground; } s_column[kMaxColumns];
+static int s_columns;
 static struct { int x, y, tall; float ground; } s_crystal[kMaxCrystals];
 static struct { int16_t x0, y0, x1, y1; float ground; } s_flower[kMaxFlowers];
 static M3dHearth s_hearth[kMaxHearths];
@@ -111,6 +130,16 @@ static int BushMask(const uint16_t *vram, uint32_t tiles, uint16_t word, int lay
     const int n = NewMask(word, kPartBush + layer);
     if (n <= 0) return -n;
     for (int i = 0; i < 256; i++) if (M3dWorldDot(vram, tiles, word, i & 15, i >> 4)) s_mask[n - 1].body[i >> 4] |= (uint16_t)(1 << (15 - (i & 15)));
+    return n;
+}
+
+static int TuftMask(const uint16_t *vram, uint32_t tiles, uint16_t word, int inside)
+{
+    const int n = NewMask(word, inside ? kPartInGround : kPartTuft);
+    if (n <= 0) return -n;
+    Mask *m = &s_mask[n - 1];
+    for (int i = 0; i < 256; i++) if ((M3dWorldDot(vram, tiles, word, i & 15, i >> 4) & 15) >= (inside ? kBlade : 1)) m->body[i >> 4] |= (uint16_t)(1 << (15 - (i & 15)));
+    if (inside) Fill(m);
     return n;
 }
 
@@ -234,6 +263,7 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     static uint8_t looked[2][0x400];
     const int cw = w->cells_w, cells = cw * w->cells_h;
     memset(looked, 0, sizeof looked);
+    s_pyramids = s_columns = 0;
     s_masks = s_ferns = s_gourds = s_bushes = s_crystals = s_flowers = s_blossoms = s_hearths = 0;
     if (!Room((size_t)cells)) return;
     memset(s_cell[0], 0, (size_t)cells), memset(s_cell[1], 0, (size_t)cells), memset(s_pit, 0, (size_t)cells), memset(s_bare, 0, (size_t)cells);
@@ -249,6 +279,18 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
                 for (int q = 0; q < 4; q++) { const int at = c + (q & 1) + (q >> 1) * cw; s_cell[k][at] = (uint8_t)GourdMask(vram, tiles, k ? w->bg2[at] : w->bg1[at], q, k, g & 1); }
                 s_gourd[s_gourds].x = c % cw * 16, s_gourd[s_gourds].y = c / cw * 16, s_gourd[s_gourds++].ground = 0;
             }
+            if (!k && is == kUrn && !(word & 0xC000) && c % cw + 1 < cw && c + cw < cells && s_gourds < kMaxGourds) {
+                for (int q = 0; q < 4; q++) { const int at = c + (q & 1) + (q >> 1) * cw; s_cell[0][at] = (uint8_t)BushMask(vram, tiles, w->bg1[at], 0); }
+                s_gourd[s_gourds].x = c % cw * 16, s_gourd[s_gourds].y = c / cw * 16, s_gourd[s_gourds++].ground = 0;
+            }
+            for (int f = 0; !k && f < 2; f++) {
+                const int x0 = c % cw * 16, y0 = c / cw * 16 + kTipRow[f], up = y0 / 16;
+                if (is != kTip[f] || word & 0xC000 || y0 < 0 || c % cw + 1 >= cw || y0 + kPyramid > w->h || s_pyramids == kMaxPyramids) continue;
+                for (int q = up * 2; q < (y0 + kPyramid + 14) / 16 * 2; q++) { const int at = q / 2 * cw + c % cw + (q & 1); if (at < cells && !s_cell[0][at]) s_cell[0][at] = (uint8_t)BushMask(vram, tiles, w->bg1[at], kPartPyramid - kPartBush); }
+                s_pyramid[s_pyramids].x = x0, s_pyramid[s_pyramids].y = y0, s_pyramid[s_pyramids++].ground = 0;
+            }
+            if (!k && is == kColumn && !(word & 0xC000) && c % cw + 3 < cw && s_columns < kMaxColumns)
+                s_column[s_columns].x = c % cw * 16, s_column[s_columns].y = c / cw * 16, s_column[s_columns++].ground = 0;
             const int left = word & 0x4000 ? c - 2 : c;
             if (!k && is == kBushy && !(word & 0x8000) && left >= 0 && left % cw + 2 < cw && left / cw + 2 < w->cells_h && s_bushes < kMaxBushes) {
                 for (int q = 0; q < 9; q++) { const int at = left + q % 3 + q / 3 * cw; s_cell[0][at] = (uint8_t)BushMask(vram, tiles, w->bg1[at], 0); }
@@ -283,6 +325,13 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
                 }
             }
             const int cx = c % cw * 16, cy = c / cw * 16;
+            for (int f = 0; f < 8; f++) {
+                if (is != kTufts[f] || (k && f < kInGround) || word & 0x8000) continue;
+                s_cell[k][c] = (uint8_t)TuftMask(vram, tiles, word, f >= kInGround);
+                const int below = c + cw < cells && M3dGraphicHash(vram, tiles, w->bg1[c + cw]) == kTufts[kLowBush];
+                if (f == kLowBush && cy && M3dGraphicHash(vram, tiles, w->bg1[c - cw]) == kTufts[kBushTop]) continue;       /* one drawing with its top */
+                if (s_cell[k][c] && !(k && s_cell[0][c])) Stand(cx, cy, cx + 16, cy + (f == kBushTop && below ? 32 : 16));
+            }
             for (int f = 0; k && f < 4; f++) if (is == kMushroom[f] && (s_cell[1][c] = (uint8_t)LiveMask(vram, tiles, word, kPartMushroom))) Stand(cx, cy, cx + 16, cy + kMushroomFoot);
             for (int f = 0; k && f < 6; f++) {
                 if (is != kFace[f / 3][f % 3] || word & 0x8000) continue;
@@ -311,6 +360,41 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
 
 int M3dPropsFlowers(void) { return s_blossoms; }
 
+/* Is this dot of the room in the outline of column n? */
+static int InColumn(int n, int x, int y)
+{
+    const float dx = fabsf((float)(x - s_column[n].x - kColumnMid) + 0.5f), row = (float)(y - s_column[n].y) + 0.5f;
+    if (dx >= 24 || row < 0 || row >= kColumnTall) return 0;
+    const float a = 14.5f * sqrtf(1 - dx * dx / 576);
+    return (dx < 16 && row > 20 && row < 150) || (row >= 14.5f - a && row <= 29) || (row > 29 && row < 38 && dx < 24 - (row - 29)) || (row >= 151 - a && row <= 154.5f + a) ||
+           (row >= kFlamesFrom && row < kFlamesTo && dx < 16 + kPastShaft);
+}
+
+int M3dPropsColumn(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, int x, int y, int over, int *under)
+{
+    for (int i = 0; i < s_columns; i++) {
+        if (!InColumn(i, x, y)) continue;
+        const int px = x - s_column[i].x - kColumnMid, row = y - s_column[i].y, cell = (y >> 4) * w->cells_w, aside = px < -16 || px >= 16;
+        /* Which layer has the middle of its top and its foot differs from room to room. What shows inside the outline is always the column. */
+        if (!over && aside) return 0;
+        *under = aside || (over && (row < 48 || row >= kFlamesTo)) ? M3dWorldDot(vram, tiles2, w->bg2[cell + (x >> 4)], x, y) : 0;
+        if (!*under) *under = M3dWorldDot(vram, tiles2, w->bg2[cell + (s_column[i].x >> 4)], x, y);
+        return 1;
+    }
+    return 0;
+}
+
+int M3dPropsFlame(float x, float row, float *h)
+{
+    for (int i = 0; i < s_columns; i++) {
+        const float up = (float)s_column[i].y + 154.5f + 10 - row;
+        if (fabsf(x - (float)(s_column[i].x + kColumnMid)) >= 24 || up < 154.5f + 10 - kFlamesTo || up > 154.5f + 10 - kFlamesFrom) continue;
+        *h = s_column[i].ground + up;
+        return 1;
+    }
+    return 0;
+}
+
 int M3dPropsNode(const M3dWorld *w, int node)
 {
     const int x = node % w->nodes_w * kM3dNode, y = node / w->nodes_w * kM3dNode;
@@ -318,6 +402,9 @@ int M3dPropsNode(const M3dWorld *w, int node)
         if (x >= s_gourd[i].x && y >= s_gourd[i].y && x < s_gourd[i].x + kGourd && y < s_gourd[i].y + kGourd) return y >= s_gourd[i].y + kGourd / 2 ? 2 : 1;
     for (int i = 0; i < s_bushes; i++) if (x >= s_bush[i].x && y >= s_bush[i].y && x < s_bush[i].x + kBush && y < s_bush[i].y + kBush) return 2;
     for (int i = 0; i < s_crystals; i++) if (x >= s_crystal[i].x && y >= s_crystal[i].y && x < s_crystal[i].x + 32 && y < s_crystal[i].y + s_crystal[i].tall) return 2;
+    for (int i = 0; i < s_pyramids; i++) if (x >= s_pyramid[i].x && y >= s_pyramid[i].y && x < s_pyramid[i].x + kPyramid && y < s_pyramid[i].y + kPyramid) return 2;
+    for (int i = 0; i < s_columns; i++)
+        if (InColumn(i, x + 1, y + 1) || InColumn(i, x + 2, y + 2)) return w->walk[node + (s_column[i].x + 4 - x) / kM3dNode] ? 2 : 1;
     return 0;
 }
 
@@ -378,6 +465,37 @@ void M3dPropsStand(M3dWorld *w)
                 w->tallest = fmaxf(w->tallest, top);
             }
     }
+    for (int n = 0; n < s_pyramids; n++) {
+        const int x0 = s_pyramid[n].x, y0 = s_pyramid[n].y;
+        const float ground = s_pyramid[n].ground = M3dWorldLevel(w, x0 + 16, y0 + kPyramid + 4 < w->h ? y0 + kPyramid + 4 : w->h - 1);
+        for (int y = y0; y < y0 + kPyramid; y += kM3dNode)
+            for (int x = x0; x < x0 + kPyramid; x += kM3dNode) { const int i = y / kM3dNode * gw + x / kM3dNode; w->low[i] = w->high[i] = w->level[i] = ground; }
+        for (int y = y0 + kBackRow; y < y0 + kPyramid; y += kM3dNode)
+            for (int x = x0; x < x0 + kPyramid; x += kM3dNode) {
+                const int i = (y + (int)ground) / kM3dNode * gw + x / kM3dNode;
+                const float dx = fabsf((float)(x - x0) + 2 - 16) / 16, dy = fabsf((float)(y - y0) + 2 - 21) / 11, top = ground + kTall * (1 - fmaxf(dx, dy));
+                if (i < 0 || i >= gw * w->nodes_h || top <= ground) continue;
+                w->top[i] = fmaxf(w->top[i], top), w->top_down[i] = fmaxf(w->top_down[i], top), w->tallest = fmaxf(w->tallest, top);
+            }
+    }
+    for (int n = 0; n < s_columns; n++) {
+        const int x0 = s_column[n].x, y0 = s_column[n].y;
+        const float mx = (float)(x0 + kColumnMid), foot = (float)y0 + 154.5f, ground = s_column[n].ground = M3dWorldLevel(w, x0 + 4, (int)foot < w->h ? (int)foot : w->h - 1), top = ground + 140;
+        /* What goes on behind it is what lies beside it. */
+        for (int y = y0; y < y0 + kColumnTall && y < w->h; y += kM3dNode)
+            for (int x = x0 + 8; x < x0 + 56; x += kM3dNode) {
+                const int i = y / kM3dNode * gw + x / kM3dNode, from = y / kM3dNode * gw + x0 / kM3dNode + 1;
+                if (InColumn(n, x + 1, y + 1) || InColumn(n, x + 2, y + 2)) w->low[i] = w->high[i] = w->low[from], w->level[i] = w->level[from];
+            }
+        for (int z = (int)(foot + ground - 12) / kM3dNode; z <= (int)(foot + ground + 12) / kM3dNode; z++)
+            for (int x = x0 + 12; x < x0 + 52; x += kM3dNode) {
+                const float dx = ((float)x + 2 - mx) / 17, dz = ((float)(z * kM3dNode) + 2 - foot - ground) / 11;
+                const int i = z * gw + x / kM3dNode;
+                if (dx * dx + dz * dz > 1 || z < 0 || z >= w->nodes_h) continue;
+                w->top[i] = fmaxf(w->top[i], top), w->top_down[i] = fmaxf(w->top_down[i], top);
+            }
+        w->tallest = fmaxf(w->tallest, top);
+    }
     for (int n = 0; n < s_crystals; n++) {
         const int x0 = s_crystal[n].x, y0 = s_crystal[n].y, foot = y0 + s_crystal[n].tall;
         const float ground = s_crystal[n].ground = M3dWorldLevel(w, x0 + 16, foot + 2 < w->h ? foot + 2 : w->h - 1), top = ground + (float)s_crystal[n].tall - 24;
@@ -411,7 +529,7 @@ int M3dPropsDot(int cell, int x, int y, int *fill)
         const Mask *m = &s_mask[s_cell[k][cell] - 1];
         if (Bit(m->shadow, x, y)) return kM3dPropShadow;
         if (!Bit(m->body, x, y)) continue;
-        *fill = k ? m->fill[(y & 15) * 16 + (x & 15)] : -1;
+        *fill = k || m->part == kPartInGround ? m->fill[(y & 15) * 16 + (x & 15)] : -1;
         return k + 1;
     }
     return 0;
@@ -500,6 +618,70 @@ static void Crystal(M3dModel *m, int n)
         }
 }
 
+/* A pyramid: four sides on a square seen from above and before. The one to the north nobody drew: it has the western one's dots. */
+static M3dVertex PyramidPoint(int n, float px, float py, float h, float u, float v, float light)
+{
+    const float x = (float)s_pyramid[n].x, y = (float)s_pyramid[n].y, ground = s_pyramid[n].ground;
+    return (M3dVertex){ x + px, ground + h, y + py + h + ground, x + u, y + v, light };
+}
+
+static void Pyramid(M3dModel *m, int n)
+{
+    static const float kBase[5][2] = { { 0.5f, kBackRow }, { 0.5f, 31 }, { 31.5f, 31 }, { 31.5f, kBackRow }, { 0.5f, kBackRow } };
+    for (int side = 0; side < 4; side++) {
+        const float *a = kBase[side], *b = kBase[side + 1];
+        const int back = side == 3;
+        const M3dVertex tip = PyramidPoint(n, 16, 0.5f, kTall, 16, 0.5f, back ? 0.7f : 1);
+        M3dTriangle(m, tip, PyramidPoint(n, a[0], a[1], 0, back ? kBase[1][0] : a[0], back ? kBase[1][1] : a[1], back ? 0.7f : 1),
+                    PyramidPoint(n, b[0], b[1], 0, b[0], b[1], back ? 0.7f : 1));
+    }
+}
+
+/* A point of ring r of a column, `at` of kRound steps round it, 0 in the east, then the front. What faces away from us has the dots of the front. */
+static M3dVertex ColumnPoint(int n, int r, int at)
+{
+    const float turn = 6.2831853f * (float)at / kRound, side = cosf(turn), front = sinf(turn);
+    const float *a = kRingOf[r], x = (float)(s_column[n].x + kColumnMid) + a[1] * side, h = s_column[n].ground + 154.5f - a[0];
+    const float inside = 0.98f;                                     /* the outermost dots are the ground's already */
+    float v = a[0] + a[2] * fabsf(front) * inside;
+    /* The foot of one that stands behind another one's top was never drawn: its shaft goes on. */
+    for (int k = 0; k < s_columns && r > 2; k++)
+        if (s_column[k].x == s_column[n].x && s_column[k].y > s_column[n].y && (float)s_column[n].y + v >= (float)s_column[k].y) v = (float)(s_column[k].y - s_column[n].y) - 1;
+    return (M3dVertex){ x, h, (float)s_column[n].y + 154.5f + s_column[n].ground + a[2] * front, (float)(s_column[n].x + kColumnMid) + a[1] * side * inside, (float)s_column[n].y + v, front < -0.01f ? 0.6f : 1 };
+}
+
+static void Column(M3dModel *m, int n)
+{
+    /* The lid, as drawn. */
+    const float mx = (float)(s_column[n].x + kColumnMid), mv = (float)s_column[n].y + 14.5f, h = s_column[n].ground + 140, mz = (float)s_column[n].y + 154.5f + s_column[n].ground;
+    for (int at = 0; at < kRound; at++) {
+        M3dVertex a = ColumnPoint(n, 0, at), b = ColumnPoint(n, 0, at + 1);
+        a.v = mv + (a.z - mz) * 0.95f, b.v = mv + (b.z - mz) * 0.95f, a.light = b.light = 1;
+        M3dTriangle(m, (M3dVertex){ mx, h, mz, mx, mv, 1 }, a, b);
+    }
+    /* A step of the shaft is no taller than a tile, or the camera's depth would bend its paint. */
+    for (int r = 0; r + 1 < kColumnRings; r++) {
+        const int steps = (int)((kRingOf[r + 1][0] - kRingOf[r][0]) / 16) + 1;
+        for (int s = 0; s < steps; s++)
+            for (int at = 0; at < kRound; at++) {
+                M3dVertex q[4] = { ColumnPoint(n, r, at), ColumnPoint(n, r, at + 1), ColumnPoint(n, r + 1, at + 1), ColumnPoint(n, r + 1, at) }, p[4];
+                for (int k = 0; k < 4; k++) {
+                    const M3dVertex *a = &q[k == 1 || k == 2], *b = &q[k == 1 || k == 2 ? 2 : 3];
+                    const float t = (float)(s + (k > 1)) / (float)steps;
+                    p[k] = (M3dVertex){ a->x + (b->x - a->x) * t, a->y + (b->y - a->y) * t, a->z + (b->z - a->z) * t, a->u + (b->u - a->u) * t, a->v + (b->v - a->v) * t, a->light };
+                }
+                M3dQuad(m, p[0], p[1], p[2], p[3]);
+            }
+    }
+    /* What of the flames reaches past the shaft. */
+    for (int east = 0; east < 2; east++) {
+        const float x0 = mx + (east ? 15.0f : -16.0f - kPastShaft), x1 = x0 + kPastShaft + 1, y = (float)s_column[n].y, z = mz + 4;
+        const float up = s_column[n].ground + 154.5f + 4;
+        M3dQuad(m, (M3dVertex){ x0, up - kFlamesFrom, z, x0, y + kFlamesFrom, 1 }, (M3dVertex){ x1, up - kFlamesFrom, z, x1, y + kFlamesFrom, 1 },
+                (M3dVertex){ x1, up - kFlamesTo, z, x1, y + kFlamesTo, 1 }, (M3dVertex){ x0, up - kFlamesTo, z, x0, y + kFlamesTo, 1 });
+    }
+}
+
 static void Bush(M3dModel *m, int n)
 {
     for (int py = 0; py < kBush; py += 4) for (int px = 0; px < kBush; px += 4)
@@ -515,6 +697,10 @@ void M3dPropsModel(const M3dWorld *w, M3dModel *m, int texture)
             M3dGourd(m, (float)s_gourd[n].x, (float)s_gourd[n].y, s_gourd[n].ground);
     for (int n = 0; n < s_bushes; n++)
         if (s_bush[n].x < x1 && s_bush[n].x + kBush > w->x && s_bush[n].y < y1 && s_bush[n].y + kBush > w->y) Bush(m, n);
+    for (int n = 0; n < s_pyramids; n++)
+        if (s_pyramid[n].x < x1 && s_pyramid[n].x + kPyramid > w->x && s_pyramid[n].y < y1 && s_pyramid[n].y + kPyramid > w->y) Pyramid(m, n);
+    for (int n = 0; n < s_columns; n++)
+        if (s_column[n].x < x1 && s_column[n].x + 64 > w->x && s_column[n].y < y1 && s_column[n].y + kColumnTall > w->y) Column(m, n);
     for (int n = 0; n < s_ferns; n++)
         if (s_fern[n].x < x1 && s_fern[n].x + 48 > w->x && s_fern[n].y < y1 && s_fern[n].y + 48 > w->y) Fern(m, n);
     for (int n = 0; n < s_crystals; n++)

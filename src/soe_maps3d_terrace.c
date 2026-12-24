@@ -341,6 +341,79 @@ static void PaintedPits(M3dWorld *w, const M3dRough *l, const uint16_t *vram, ui
     }
 }
 
+static int InCut(const M3dRough *l, int gx, int gy)
+{
+    const int x = gx * kM3dNode + kM3dNode / 2, y = gy * kM3dNode + kM3dNode / 2;
+    return x + y >= l->x0 + l->y0 && x + y < l->x1 + l->y1 && x - y < l->x0 - l->y0 && x - y >= l->x1 - l->y1;
+}
+
+/* How deep the corner (x, y) of a node in a dug hole lies: a row down per row from the straight rim, to its floor. -1: the node is in none. */
+float M3dDug(const M3dWorld *w, int gx, int gy, int x, int y)
+{
+    int next = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(w->room, &next));) {
+        if (l->kind != kRoughCut || !InCut(l, gx, gy)) continue;
+        const int left = l->x0 + l->y0 - x, right = x - (l->x0 - l->y0);
+        return M3dClamp((float)(y - (left > right ? left : right)), 0, l->v);
+    }
+    return -1;
+}
+
+/* A chasm painted nearly black, so that no colour tells where it ends: rectangles do, from north to south, each going on from what lies north of it.
+ * The southern wall looks away from us. What stands on BG1 before it stays. */
+void M3dGaps(M3dWorld *w, int room, uint8_t *hangs)
+{
+    int next = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
+        if (l->kind != kRoughGap || l->y0 < kM3dNode) continue;
+        for (int x = l->x0 / kM3dNode; x < l->x1 / kM3dNode && x < w->nodes_w; x++) {
+            const int over = (l->y0 / kM3dNode - 1) * w->nodes_w + x;
+            const float from = w->walk[over] ? w->level[over] : fminf(w->low[over], w->level[over]);
+            for (int y = l->y0 / kM3dNode; y < l->y1 / kM3dNode && y < w->nodes_h; y++) {
+                const int i = y * w->nodes_w + x;
+                w->low[i] = from - fminf((float)(y * kM3dNode + 2 - l->y0), l->v), w->walk[i] = 0;
+                if (!w->cover[i]) w->high[i] = w->low[i];
+                hangs[i] = 0;
+            }
+        }
+    }
+}
+
+/* A cliff that falls from a rim drawn by lines, each a piece of it from west to east, down into the dark. The ground on our side of the dark is level again. */
+void M3dRavine(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, uint8_t *hangs)
+{
+    int next = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
+        if (l->kind != kRoughEdge) continue;
+        for (int x = l->x0 / kM3dNode; x < l->x1 / kM3dNode && x < w->nodes_w; x++) {
+            const float rim = (float)l->y0 + (float)(l->y1 - l->y0) * (float)(x * kM3dNode + 2 - l->x0) / (float)(l->x1 - l->x0);
+            int dark = 0;
+            for (int y = (int)rim / kM3dNode; y < w->nodes_h; y++) {
+                const int i = y * w->nodes_w + x, cell = (y >> 2) * w->cells_w + (x >> 2);
+                int none = 0;
+                for (int k = 0; k < 16; k++) { const int px = (x & 3) * 4 + (k & 3), py = (y & 3) * 4 + (k >> 2); none += !M3dWorldDot(vram, tiles1, w->bg1[cell], px, py) && !M3dWorldDot(vram, tiles2, w->bg2[cell], px, py); }
+                if (dark && !none) break;
+                dark |= none;
+                w->low[i] = w->high[i] = -M3dClamp((float)(y * kM3dNode + 2) - rim, 0, l->v), hangs[i] = 0;
+            }
+        }
+    }
+}
+
+/* A hole dug with straight edges, turned by 45 degrees: the line gives its northern and southern corner. All that is drawn inside lies in it, but for
+ * what a line calls flat: a plank across it. */
+static void Dug(M3dWorld *w, int room, const M3dRough *l)
+{
+    const int gw = w->nodes_w;
+    for (int i = 0; i < gw * w->nodes_h; i++) {
+        const int cell = (i / gw >> 2) * w->cells_w + (i % gw >> 2);
+        if (!InCut(l, i % gw, i / gw)) continue;
+        int plank = 0, next = 0;
+        for (const M3dRough *f; (f = M3dRoughOf(room, &next));) plank |= f->kind == kRoughFlat && Covers(w, f, i % gw, i / gw);
+        if (!plank) w->pit[i] = (uint8_t)l->v, w->pit_over[i] = w->bg1[cell] != 0, w->pits = 2;
+    }
+}
+
 int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, uint8_t *paint)
 {
     const int gw = w->nodes_w, n = gw * w->nodes_h, cliffs = M3dCliffs(room) > 0;
@@ -391,7 +464,7 @@ int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint
         if (mouth) paint[i] = kPaintWall | kPaintWall << 4;
     }
     next = 0;
-    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughPit) PaintedPits(w, l, vram, tiles1, tiles2);
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughPit) PaintedPits(w, l, vram, tiles1, tiles2); else if (l->kind == kRoughCut) Dug(w, room, l);
     return any && cliffs;
 }
 

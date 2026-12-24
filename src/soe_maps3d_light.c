@@ -6,6 +6,7 @@
  * through the characters' silhouettes. How narrowly a ray clears an edge makes the shadow's edge soft.
  */
 #include "soe_maps3d_light.h"
+#include "soe_maps3d_props.h"
 #include "soe_maps3d_lava.h"
 #include "soe_maps3d_water.h"
 
@@ -129,6 +130,7 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
             const int near = node + (k % 3 - 1) + (k / 3 - 1) * w->nodes_w, at = near >= 0 && near < w->nodes_w * w->nodes_h && w->cover[near];
             if (at && w->high[near] + (float)((k / 3 - 1) * kM3dNode) > h) h = w->high[near] + (float)((k / 3 - 1) * kM3dNode);
         }
+        if (e->kind == kEmitFlame) M3dPropsFlame(x, y, &h);
         /* A fire in a bowl or a ring of stones shines over its rim. */
         const int still = e->kind == kEmitStill, low = h < w->level[node] + 20, sign = still && !low && !w->cover[node];   /* on the wall itself */
         /* A flame hangs in front of its wall; a liquid shines from its surface. */
@@ -498,7 +500,7 @@ static void Rays(int band, int bands, void *data)
                 const float clear = Sees(k, WayOf(-dx, -dz), sqrtf(dx * dx + dz * dz) * d, -dy * d, skin);
                 ARRIVES(s0, clear > 0 ? clear * PastCasters(l, p, id, a->carrier, dx, dy, dz, d) : 0, a->r, a->g, a->b)
                 if (clear <= 0) continue;
-                if (water) {
+                if (water && a->id != kCaveLamp) {
                     /* A mirror does not fade with the distance as a matt floor does, only where the light's reach ends. */
                     const float back = l->power * fminf(1, fade * 1.6f) * clear * Glint(across, down, dx, dy, dz);
                     lit[3] += back * a->r, lit[4] += back * a->g, lit[5] += back * a->b;

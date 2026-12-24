@@ -22,6 +22,10 @@ void M3dPropsStand(M3dWorld *w);
  * lies under it). A gourd's painted shadow stays on the ground: kM3dPropShadow. */
 enum { kM3dPropShadow = 4 };
 int M3dPropsDot(int cell, int x, int y, int *fill);
+/* Is this dot of the room one of a great round column of the halls? *under: the dot of the ground behind it. */
+int M3dPropsColumn(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, int x, int y, int over, int *under);
+/* A flame drawn there that hangs on such a column: how high. */
+int M3dPropsFlame(float x, float row, float *h);
 /* What stands in this cell is painted on BG2 too: the ground of the cell to its right goes on below it. */
 int M3dPropsBare(int cell);
 /* Their bodies; `texture` holds the dots taken out, at their place in the room. */

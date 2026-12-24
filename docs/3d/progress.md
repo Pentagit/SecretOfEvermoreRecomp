@@ -16,7 +16,7 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Terraces: levels, ramps, equally tall cliffs, walkways and pipes one passes under | `0x07` `0x25` `0x3B` `0x3D` `0x3F` `0x59` `0x5B` `0x65` `0x67` `0x69` | [terraces](../renderer/terraces.md) |
 | A giant one walks through, tar as a liquid | `0x67` | [giants](../renderer/giants.md) |
 | Gourds, raptor bushes, crystals, flowers, mushrooms and fire pits stand on their own, in every room | works | [props](../renderer/props.md) |
-| Painted people flat like the Boy; statues, buttresses and trees from flat pieces | people in every room; the rest in `0x08` | [panels](../renderer/panels.md) |
+| Painted people flat like the Boy; statues, buttresses and trees from flat pieces; temples and mazes from exact blocks | people in every room; the rest in `0x08` `0x1C` `0x1D`; blocks in `0x2B` `0x55` `0x56` `0x57` | [panels](../renderer/panels.md) |
 | Halls of act 2 stamped into stone | `0x24` `0x29` `0x2D` | [halls](../renderer/halls.md) |
 | Smoke over fire pits and hearths, simulated | works | [smoke](../renderer/smoke.md) |
 | Living water: waves, mirror images, shores | works where water is described | [water](../renderer/water.md) |
@@ -32,13 +32,12 @@ the bug of `0x67`. **Left of them:** short dark lines beside the doors of the ho
 the camera; neither the shape tables nor the light of `a6dd5a9` cause them. Thin slits in the paving beside a house's left wall were not found again.
 
 Next is the tester's list, [bugs.md](bugs.md): 66 rooms tested, it goes on at `0x3C`. Largest cause: blocked ground gets its height tile by tile from its
-paint (15 16 36 44 62 63 65 68). Where a room has cliffs, lines for terraces cure it, as in `0x07` and `0x69`; next for that are the pits of `0x2F` (62, they
-rise as hills) and `0x27`, and the wooden bridge and the clock tower of `0x39` (68 69). Second cause: a tall thing (pillar, statue, column) gets several heights
+paint (15 16 36 44 62 63 65 68). Where a room has cliffs, lines for terraces cure it, as in `0x07` and `0x69`; next for that are the wooden bridge and the clock tower of `0x39` (68 69). Second cause: a tall thing (pillar, statue, column) gets several heights
 on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera still moves at frame 130: use `--frame 300` in `0x37`, 420 in the east of `0x2D`.
 
 ## Next, in this order
 
-**Asked by the owner on 2026-12-24, still open:** a root bank among ferns that bulges too much (room not found yet: one of `0x38` `0x41` `0x5B` `0x5C` `0x25` `0x26` `0x36`); the legs of the bug in `0x67`, and who walks beneath them still pops up at times; the mouth of the arch in
+**Asked by the owner on 2026-12-24, still open:** the halls inside the temple (`0x24` `0x28` `0x29` `0x2A` `0x2C` `0x2D`) as plain cuboids like its outside, which also holds the bugs 86 and 88 to 95 (the chasms are done); a root bank among ferns that bulges too much (room not found yet: one of `0x38` `0x41` `0x5B` `0x5C` `0x25` `0x26` `0x36`); the legs of the bug in `0x67`, and who walks beneath them still pops up at times; the mouth of the arch in
 `0x59` at 700,250; upright sides also in `0x5B` `0x69` `0x07` `0x25`. Then the suspicious [height maps](heights/README.md): `0x06` `0x0D` `0x19` `0x1D` `0x28` `0x69` `0x76`.
 
 1. The next batches by how many tiles they explain: `6f 17 79`, then `5d 07 64`. With them 40 rooms cover 90 % of all cells of the game.
@@ -71,6 +70,7 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 | `0x20` the forest clearing | ✅ | ✅ | – | |
 | `0x23` the dark cellar | ✅ | ✅ | – | |
 | `0x25` the village | ✅ | – | 4 4 4 | its huts are bodies; second round; 73 cells where the ground still differs from the picture; terraces |
+| `0x2B` the temple of act 2, outside | – | ✅ | – | exact blocks |
 | `0x2C` | ✅ | – | 4 4 4 | the rock at the east wall takes pieces of the hall's rim along |
 | `0x31` the street of the first scene | ✅ | ✅ | – | by hand after the owner's notes: awnings at 45°, leaning roofs, dormers, the cinema; the window beside an awning's corner bends a little |
 | `0x32` the same street later | ✅ | ✅ | – | by hand: fence, heap, meters, hydrant, dustbins; the cinema glows |
@@ -85,7 +85,7 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 | `0x4D` the palace | ✅ | ✅ | – | the town below the terrace is a painting on the wall; dark frame around the throne in `2d` |
 | `0x51` a hut | ✅ | – | – | described for the light only |
 | `0x52` the volcano's top | ✅ | ✅ | – | the peaks throw square shadows on the sky and the mist |
-| `0x55` `0x56` inside the pyramid | ✅ | ✅ | – | inner walls are trapezoids of one height; small dark nibs at their foot |
+| `0x55` `0x56` `0x57` inside the pyramid | ✅ | ✅ | – | exact blocks, closed at the back; `0x57` by its whole map |
 | `0x58` the pyramid's hall | ✅ | ✅ | – | |
 | `0x5A` ledge over the river | ✅ | ✅ | – | |
 | `0x5C` | ✅ | – | 5 4 4 | |
@@ -137,6 +137,7 @@ Faults of one room are in the table. These show in many:
 | | "Volcano and bare rock" | Tunnels, ramps and pipes in `0x3B` `0x3D`; pits of lava as lamps; upright rock in `0x59` `0x67`; the walkways of `0x65`; the bushes of `0x5C`; soft shadows; height maps of every room |
 | | "Ghost shadows" | Lamps shine beneath crowns, walkways and through ribs, no combs beside slopes; even reeds in `0x66`, even rock in `0x5B`; lilies float in the water |
 | | "Panels and halls" | People as flat cards in every room; buttresses, statue and trees of `0x08` as [panels](../renderer/panels.md); `0x24` `0x29` `0x2D` cut into stone ([halls](../renderer/halls.md)); house sides without holes |
+| | "Exact pieces" | The maze, the temple's outside and the arena from exact flat pieces with backs ([panels](../renderer/panels.md)); the ravine `0x4F`, dug holes in `0x2F`; urns, tiny pyramids, tufts; who wades stands in the water; the teleporter glows, a lamp lights the Oglin tunnel; the chasms and the great columns of the halls |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

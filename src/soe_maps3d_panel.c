@@ -10,13 +10,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { kMaxPanels = 256, kMaxCorners = 128, kPieces = 512 };
+enum { kMaxPanels = 512, kMaxCorners = 128, kPieces = 512 };
+enum { kColumn = 100 };          /* a bow above it: a column, round from side to side only */
 #define kSpan 16.0f              /* no edge is longer: the camera's depth bends a long one */
 
 static M3dPanel s_panel[kMaxPanels];
 static int16_t s_corner[kPieces][2];      /* outlines found here, not described */
 static int s_panels, s_corners;
-static uint8_t *s_dot;           /* per dot of the room: 1 BG1's, 2 BG2's belongs to a panel, 4 to an animal or a person */
+static uint8_t *s_dot;           /* per dot of the room: 1 BG1's, 2 BG2's belongs to a panel, 4 to an animal or a person, 8 both to a plane */
 static size_t s_dots;
 
 static int Inside(const M3dPanel *p, float x, float y)
@@ -95,7 +96,7 @@ void M3dPanelsFind(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1)
         Bounds(&s_panel[n], b);
         for (int y = b[1] > 0 ? b[1] : 0; y < b[3] && y < w->h; y++)
             for (int x = b[0] > 0 ? b[0] : 0; x < b[2] && x < w->w; x++)
-                if (Inside(&s_panel[n], (float)x + 0.5f, (float)y + 0.5f)) s_dot[(size_t)y * (size_t)w->w + (size_t)x] |= (uint8_t)(s_panel[n].layers | (s_panel[n].alive ? 4 : 0));
+                if (Inside(&s_panel[n], (float)x + 0.5f, (float)y + 0.5f)) s_dot[(size_t)y * (size_t)w->w + (size_t)x] |= (uint8_t)(s_panel[n].plane ? 8 : s_panel[n].layers | (s_panel[n].alive ? 4 : 0));
     }
 }
 
@@ -104,11 +105,25 @@ int M3dPanelDot(const M3dWorld *w, int x, int y, int over)
     return s_panels && s_dot[(size_t)y * (size_t)w->w + (size_t)x] & (over ? 1 : 2);
 }
 
+int M3dPlaneDot(const M3dWorld *w, int x, int y) { return s_panels && s_dot[(size_t)y * (size_t)w->w + (size_t)x] & 8; }
+
+int M3dPanelsPlane(void)
+{
+    int planes = 0;
+    for (int n = 0; n < s_panels; n++) planes += s_panel[n].plane;
+    return planes;
+}
+
 int M3dPanelUnder(const M3dWorld *w, int x, int y, const uint16_t *vram, uint32_t tiles1)
 {
     static const int kBeside[8][2] = { { 16, 0 }, { -16, 0 }, { 32, 0 }, { -32, 0 }, { 0, 16 }, { 0, -16 }, { 48, 0 }, { -48, 0 } };
     const int node = y / kM3dNode * w->nodes_w + x / kM3dNode;
     if (!w->described || !(s_dot[(size_t)y * (size_t)w->w + (size_t)x] & 4) || isnan(w->said[1][node]) || w->high[node] < w->low[node] + 8) return 0;
+    /* A sheet that stands where the card does, or nearer, would cover it. */
+    for (int n = 0; n < s_panels; n++) {
+        const M3dPanel *p = &s_panel[n];
+        if (p->alive && Inside(p, (float)x + 0.5f, (float)y + 0.5f) && w->high[node] > p->at[2] + ((float)x - p->at[0]) * p->up[0] + ((float)y - p->at[1]) * p->up[1] - 8) return 0;
+    }
     for (int k = 0; k < 8; k++) {
         const int at = x + kBeside[k][0], row = y + kBeside[k][1], n = row / kM3dNode * w->nodes_w + at / kM3dNode;
         if (at < 0 || row < 0 || at >= w->w || row >= w->h || s_dot[(size_t)row * (size_t)w->w + (size_t)at] || fabsf(w->high[n] - w->high[node]) > 24) continue;
@@ -124,7 +139,7 @@ static M3dVertex On(const M3dPanel *p, const int box[4], float x, float y)
     float h = p->at[2] + (x - p->at[0]) * p->up[0] + (y - p->at[1]) * p->up[1];
     if (p->bow) {
         const float dx = (2 * x - (float)(box[0] + box[2])) / (float)(box[2] - box[0]), dy = (2 * y - (float)(box[1] + box[3])) / (float)(box[3] - box[1]);
-        h += p->bow * sqrtf(fmaxf(0, 1 - dx * dx - dy * dy));
+        h += p->bow > kColumn ? (float)(p->bow - kColumn) * sqrtf(fmaxf(0, 1 - dx * dx)) : (float)p->bow * sqrtf(fmaxf(0, 1 - dx * dx - dy * dy));
     }
     return (M3dVertex){ x, h, y + h, x, y, 1 };
 }
@@ -170,13 +185,39 @@ static void Cut(M3dModel *m, const M3dPanel *p, const int box[4])
     }
 }
 
-void M3dPanelsModel(const M3dWorld *w, M3dModel *m, int texture)
+void M3dPanelsModel(const M3dWorld *w, M3dModel *m, int texture, int plane)
 {
     if (!s_panels) return;
     M3dBeginMesh(m, texture, 0);
     for (int n = 0; n < s_panels; n++) {
         int b[4];
+        if (s_panel[n].plane != plane) continue;
         Bounds(&s_panel[n], b);
         if (b[0] < w->x + w->view_w && b[2] > w->x && b[1] < w->y + w->view_h && b[3] > w->y) Cut(m, &s_panel[n], b);
+    }
+}
+
+void M3dBacksModel(const M3dWorld *w, M3dModel *m, int texture, float tall)
+{
+    float v[6];
+    if (w->flat || !w->face.n || !s_panels) return;
+    M3dBeginMesh(m, texture, 0);
+    for (int next = 0, kind; (kind = M3dShapeBack(w->room, &next, v)) != 0;) {
+        if (kind == 2) {
+            const float n = ceilf(fabsf(v[3] - v[1]) / kSpan);
+            for (int i = 0; i < (int)n; i++) {
+                const float a = (float)i / n, b = (float)(i + 1) / n, y0 = v[1] + (v[3] - v[1]) * a, y1 = v[1] + (v[3] - v[1]) * b, h0 = v[2] + (v[4] - v[2]) * a, h1 = v[2] + (v[4] - v[2]) * b;
+                M3dQuad(m, (M3dVertex){ v[0], h0, y0 + h0, fmodf(y0, 64), tall - v[5], 0.7f }, (M3dVertex){ v[0], h1, y1 + h1, fmodf(y0, 64) + y1 - y0, tall - v[5], 0.7f },
+                        (M3dVertex){ v[0], h1 - v[5], y1 + h1, fmodf(y0, 64) + y1 - y0, tall, 0.7f }, (M3dVertex){ v[0], h0 - v[5], y0 + h0, fmodf(y0, 64), tall, 0.7f });
+            }
+            continue;
+        }
+        if (v[0] >= (float)(w->x + w->view_w) || v[1] <= (float)w->x || v[2] >= (float)(w->y + w->view_h) || v[2] + v[3] <= (float)w->y) continue;
+        for (float x = v[0]; x < v[1]; x += kSpan)
+            for (float e = v[4]; e < v[3]; e += kSpan) {
+                const float x1 = fminf(x + kSpan, v[1]), e1 = fminf(e + kSpan, v[3]), z = v[2] + v[3], u = fmodf(x, 64), u1 = u + x1 - x;
+                M3dQuad(m, (M3dVertex){ x, e1, z, u, tall - e1, 0.7f }, (M3dVertex){ x1, e1, z, u1, tall - e1, 0.7f },
+                        (M3dVertex){ x1, e, z, u1, tall - e, 0.7f }, (M3dVertex){ x, e, z, u, tall - e, 0.7f });
+            }
     }
 }

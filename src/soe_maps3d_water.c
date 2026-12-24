@@ -213,6 +213,15 @@ void M3dWaterTouch(const M3dWorld *w, int who, float x, float row)
     s.wader[who].x = x, s.wader[who].y = row, s.wader[who].known = in;
 }
 
+float M3dWaterWade(const M3dWorld *w, float x, float row, int sure)
+{
+    enum { kWade = 9 };          /* to the knees */
+    const int px = (int)x, py = (int)row;
+    if (!s.any || px < 0 || py < 0 || px >= s.w || py >= s.h || s.w != w->w || s.h != w->h || !s.pool[py * s.w + px]) return 0;
+    const int node = (py / kM3dNode) * w->nodes_w + px / kM3dNode;
+    return (w->cover[node] && w->high[node] > w->low[node] + 2) || !(sure || M3dWorldStands(w, px, py)) ? 0 : kWade;
+}
+
 /* The slope of a fall's dots says nothing about where they hit: anywhere in the cell's middle does. */
 static void Falls(void)
 {
@@ -422,12 +431,15 @@ static uint32_t Figure(int x, int y, float gx, float gy)
 {
     const M3dFigures *f = s_figures;
     const int i = y * s.w + x, sunk = s.sunk[i];
-    if (!f || (s.shore[i] && y - s.shore[i] < sunk)) return 0;
+    if (!f) return 0;
+    const int hidden = s.shore[i] && y - s.shore[i] < sunk;
     for (int k = 0; k < f->count; k++) {
         const M3dFigure *q = &f->figure[k];
-        const float below = (float)y - q->feet - 2 * (float)sunk;       /* how high above the feet the dot is */
+        /* How high above the feet the dot is. Who stands in the water has it at the knees, not below a rim: what is under it has no mirror picture. */
+        const float below = (float)y - q->feet + (q->wades > 0 ? q->wades : -2 * (float)sunk);
+        if (q->wades > 0 ? below < q->wades : hidden) continue;
         if (below < -12 || below > (float)(q->y1 - q->y0) + 24) continue;
-        const float reach = 14 + 0.6f * fmaxf(0, below) + (float)sunk;
+        const float reach = 14 + 0.6f * fmaxf(0, below) + (q->wades > 0 ? 0 : (float)sunk);
         const int sx = x + (int)floorf(gx * reach + 0.5f) - f->scroll_x, sy = (int)floorf(q->feet - below - gy * reach) - f->scroll_y;
         if (sx < q->x0 || sx > q->x1 || sy < q->y0 || sy > q->y1 || (float)(sy + f->scroll_y) >= q->feet) continue;
         const int o = sy * 256 + sx;

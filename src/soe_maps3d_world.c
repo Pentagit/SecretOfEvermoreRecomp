@@ -698,7 +698,8 @@ static void Known(M3dWorld *w, uint8_t *hangs, int terraces)
     const int gw = w->nodes_w, gh = w->nodes_h;
     for (int i = 0; i < gw * gh; i++) {
         const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2), row = (y & 3) * kM3dNode + kM3dNode / 2;
-        const M3dTile *one = w->cover[i] ? w->tile1[cell] : NULL, *two = w->tile2[cell];
+        const int lifted = w->described && w->meant[i] & 4 && !isnan(w->said[0][i]);      /* BG2's paint is a wall's or a roof's: the ground below it is said */
+        const M3dTile *one = w->cover[i] ? w->tile1[cell] : NULL, *two = lifted ? NULL : w->tile2[cell];
         /* A thing blocks the way here, not the terrain: under it the ground goes on level. */
         if (((one && one->stands != kStays) || (two && two->stands != kStays)) && (w->ground[i] == kM3dThing || w->ground[i] == kM3dFoliage)
             && !(w->described && !isnan(w->said[0][i]))) w->low[i] = w->level[i];
@@ -1329,8 +1330,10 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     for (int i = 0; w->pits && i < gw * gh; i++) if (w->pit[i]) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
     for (int i = 0; i < cw * w->cells_h; i++) w->roofed[i] = w->tile1[i] && w->tile1[i]->stands == kHangs && !Leafy(vram, tiles1, w->bg1[i], cgram);
     M3dStone(w, room, vram, tiles1, tiles2, cgram, hangs);
+    M3dRavine(w, room, vram, tiles1, tiles2, hangs);
     w->halls = 0;
     M3dHalls(w, room, hangs);
+    M3dGaps(w, room, hangs);
     FindFace(w, room);
     if (w->described) FindTints(w, vram, tiles1, tiles2, cgram), FindFront(w);
     M3dLavaBehind(w);
@@ -1471,6 +1474,14 @@ static float WallDepth(const M3dWorld *w, int gx, int gy)
 static float Depth(const M3dWorld *w, int gx, int gy, int k)
 {
     if (w->pits == 2) {
+        const int right = gx + (k == 1 || k == 2), below = gy + (k >= 2);
+        const float dug = M3dDug(w, gx, gy, right * kM3dNode, below * kM3dNode);
+        /* At the rim the hole hangs together with the ground beside it. */
+        for (int n = 0; n < 4 && dug >= 0 && dug <= 6; n++) {
+            const int nx = right - (n & 1), ny = below - (n >> 1);
+            if (nx >= 0 && ny >= 0 && nx < w->nodes_w && ny < w->nodes_h && !w->pit[ny * w->nodes_w + nx]) return 0;
+        }
+        if (dug >= 0) return dug;
         const int to = gx + (k == 1 || k == 2 ? 1 : -1), row = gy + (k >= 2);
         const float mine = WallDepth(w, gx, row), next = to >= 0 && to < w->nodes_w && w->pit[gy * w->nodes_w + to] ? WallDepth(w, to, row) : mine;
         return fabsf(mine - next) <= kPitStep ? (mine + next) / 2 : mine;
@@ -2086,6 +2097,27 @@ static int BelowRoof(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, i
     return 0;
 }
 
+/* A few dots at the foot of a wall that neither layer paints: black specks in the game, holes in 3D. The nearest dot of a layer that has some on both sides. */
+static int Speck(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int x, int y)
+{
+    enum { kFar = 10 };
+    int best = 0, near = kFar;
+    for (int k = 0; k < 2; k++) {
+        int far[2] = { kFar, kFar }, dot[2] = { 0, 0 };
+        for (int s = 0; s < 2; s++)
+            for (int d = 1; d < kFar && !dot[s]; d++) {
+                const int px = x + (k ? 0 : s ? d : -d), py = y + (k ? s ? d : -d : 0), cell = (py >> 4) * w->cells_w + (px >> 4);
+                if (px < 0 || py < 0 || px >= w->w || py >= w->h) break;
+                dot[s] = M3dWorldDot(vram, tiles2, w->bg2[cell], px & 15, py & 15) & 0x7F;
+                if (!dot[s]) dot[s] = M3dWorldDot(vram, tiles1, w->bg1[cell], px & 15, py & 15) & 0x7F;
+                far[s] = d;
+            }
+        if (!dot[0] || !dot[1]) continue;
+        for (int s = 0; s < 2; s++) if (far[s] < near) near = far[s], best = dot[s];
+    }
+    return best;
+}
+
 static void Paint(int band, int bands, void *data)
 {
     const Painting *p = data;
@@ -2098,7 +2130,7 @@ static void Paint(int band, int bands, void *data)
     const uint8_t *b = c->brightness;
 #define ARGB(v) (0xFF000000u | (uint32_t)b[(v) & 31] << 16 | (uint32_t)b[(v) >> 5 & 31] << 8 | b[(v) >> 10 & 31])
     for (int i = 0; i < 128; i++) colour[i] = ARGB(c->cgram[i]);
-    const int math = c->cgadsub & 3;
+    const int math = c->cgadsub & 3, planes = m->textures > 5;
     /* Someone under a window's light or a polished floor is seen through it. */
     const int through1 = (c->cgadsub & 1) && (c->sub & 0x10), through2 = M3dGlows(c, 0x10);
     for (int y = w->view_h * band / bands; y < w->view_h * (band + 1) / bands; y++) {
@@ -2113,6 +2145,7 @@ static void Paint(int band, int bands, void *data)
         for (int x = 0; x < w->view_w; x++) {
             const int rx = x + w->x, one = w->veil || (w->shade && !w->flat && w->shadows && ((line1[x] & 0x7F) == w->shade || (M3dWorldShade(w, line1[x] & 0x7F) && M3dWorldAt(w, w->high, (float)rx, (float)ry) < 1))) ? 0 : line1[x] & 0x7F;
             int two = line2[x] & 0x7F;
+            if (planes && !one && !two && !w->flat) two = Speck(w, vram, tiles1, tiles2, rx, ry);
             const int over = one && (!two || line1[x] >= 0x80 || line2[x] < 0x80);
             const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;
             uint32_t ground = colour[two];
@@ -2138,7 +2171,13 @@ static void Paint(int band, int bands, void *data)
             }
             /* What stands on its own (soe_maps3d_props.c) goes to a sheet of its own. */
             m->texture[3].argb[o] = 0;
+            if (planes) m->texture[5].argb[o] = 0;
             int fill = -1;
+            if (M3dPropsColumn(w, vram, tiles2, rx, ry, over != 0, &fill)) {
+                m->texture[3].argb[o] = M3dAs(over ? cover : ground, kM3dIsThing);
+                m->texture[0].argb[o] = M3dAs(colour[fill], roof2), m->texture[1].argb[o] = 0;
+                continue;
+            }
             const int cell = (ry >> 4) * w->cells_w + (rx >> 4), prop = M3dPropsDot(cell, rx, ry, &fill);
             if (prop == kM3dPropShadow && over) { m->texture[0].argb[o] = M3dAs(cover, kM3dIsGround), m->texture[1].argb[o] = 0; continue; }
             if (prop && prop != kM3dPropShadow && M3dPropsBare(cell)) {
@@ -2149,7 +2188,8 @@ static void Paint(int band, int bands, void *data)
             }
             if (prop == 1 && over) {
                 m->texture[3].argb[o] = M3dAs(cover, kM3dIsThing);
-                m->texture[0].argb[o] = M3dAs(two ? ground : 0xFF000000u, roof2), m->texture[1].argb[o] = 0;
+                m->texture[0].argb[o] = M3dAs(two ? ground : 0xFF000000u, roof2);
+                m->texture[1].argb[o] = fill < 0 ? 0 : M3dAs(colour[M3dWorldDot(vram, tiles1, w->bg1[cell], fill & 15, fill >> 4)], roof1);
                 continue;
             }
             if (prop == 2 && (!over || w->apart)) {
@@ -2163,18 +2203,24 @@ static void Paint(int band, int bands, void *data)
             else if (over && !w->flat && !w->apart && w->tile1[cell] && w->tile1[cell]->stands == kHangs) ground = 0xFF000000u | (cover >> 1 & 0x7F7F7F) + (cover >> 2 & 0x3F3F3F);
             /* Under the rim of a pit the picture has bones nobody was meant to see. */
             if (over && w->pits == 2 && !w->flat && w->pit[ry / kM3dNode * w->nodes_w + rx / kM3dNode]) ground = 0xFF000000u | (ground >> 3 & 0x1F1F1F);
-            const int lifted = Lifted(w, rx, ry);
+            /* A wall that is a plane: all its paint goes there, also what a statue before it hides. */
+            const int plane = planes && M3dPlaneDot(w, rx, ry), card = (over || plane) && M3dPanelDot(w, rx, ry, over), lifted = planes ? plane : Lifted(w, rx, ry);
+            if (planes) {
+                const uint32_t paint = over && !card ? M3dAs(cover, roof1) : two ? M3dAs(ground, roof2) : 0;
+                m->texture[5].argb[o] = plane ? paint : 0;
+            }
             if (lifted && !over) cover = ground;
             if (lifted || Shaded(w, rx, ry)) ground = colour[Bare(w, vram, tiles2, rx, ry)];
             m->texture[0].argb[o] = M3dAs(w->view ? Tinted(w, w->ground, w->low, rx, ry, ground) : ground, lifted ? kM3dIsGround : roof2);
             /* The black round a floor lies on the ground and hides nobody: as a roof it would cut people off a little above their feet. */
             const int node = (ry / kM3dNode) * w->nodes_w + rx / kM3dNode, black = over && !(cover & 0xF0F0F0) && w->high[node] < w->low[node] + 4;
-            if ((over || lifted) && M3dPanelDot(w, rx, ry, over)) {
+            if (planes ? card : (over || lifted) && M3dPanelDot(w, rx, ry, over)) {
                 m->texture[3].argb[o] = M3dAs(w->view ? Tinted(w, w->over, w->high, rx, ry, cover) : cover, kM3dIsThing);
-                const int under = over && !w->flat ? M3dPanelUnder(w, rx, ry, vram, tiles1) : 0;
+                const int under = over && !plane && !w->flat ? M3dPanelUnder(w, rx, ry, vram, tiles1) : 0;
                 m->texture[1].argb[o] = under ? M3dAs(colour[under], roof1) : 0;
                 continue;
             }
+            if (plane) { m->texture[1].argb[o] = 0; continue; }
             m->texture[1].argb[o] = !over && !lifted ? 0 : M3dAs(w->view && !w->apart ? Tinted(w, w->over, w->high, rx, ry, cover) : cover, black ? kM3dIsGround : over ? roof1 : roof2);
         }
     }
@@ -2220,18 +2266,21 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     if (y1 > w->h) y1 = w->h;
     if (x1 <= x0 || y1 <= y0) return 0;
     w->x = x0, w->y = y0, w->view_w = x1 - x0, w->view_h = y1 - y0;
-    if (m->textures != 5 || m->texture[4].w != w->h + kFaceTall || m->texture[0].w != w->view_w || m->texture[0].h != w->view_h) {
+    const int textures = M3dPanelsPlane() ? 6 : 5;
+    if (m->textures != textures || m->texture[4].w != w->h + kFaceTall || m->texture[0].w != w->view_w || m->texture[0].h != w->view_h) {
         M3dFreeModel(m);
         M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
         M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
         M3dAddTexture(m, 0, 0, kM3dHutTexture, kM3dHutSize);
         M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
         M3dAddTexture(m, 0, 0, w->h + kFaceTall, kFaceTall);
+        if (textures > 5) M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
         if (m->failed) { M3dFreeModel(m); return 0; }
     }
     PaintFace(w, &m->texture[4], vram, tiles1, tiles2, c);
     if (w->huts) PaintHut(w, &m->texture[2], vram, tiles1, tiles2, c);
     m->texture[0].x = m->texture[1].x = m->texture[3].x = x0, m->texture[0].y = m->texture[1].y = m->texture[3].y = y0;
+    if (textures > 5) m->texture[5].x = x0, m->texture[5].y = y0;
     Painting p = { w, m, vram, tiles1, tiles2, c };
     M3dPropsLook(vram, tiles2);
     M3dParallel(Paint, &p);
@@ -2249,7 +2298,8 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     M3dHallSides(w, m, 4, kFaceTall), M3dHallGaps(w, m, 4, (float)(w->h + kFaceTall) - 0.5f);
     Below(w, m, 0);
     M3dPropsModel(w, m, 3);
-    M3dPanelsModel(w, m, 3);
+    if (textures > 5) M3dPanelsModel(w, m, 5, 1), M3dBacksModel(w, m, 4, kFaceTall);
+    M3dPanelsModel(w, m, 3, 0);
     for (int n = 0; !w->flat && n < w->huts; n++)
         if (w->hut[n].x < x1 && w->hut[n].x + kM3dHutSize > x0 && w->hut[n].y < y1 && w->hut[n].y + kM3dHutSize > y0)
             M3dHut(m, 2, (float)w->hut[n].x, (float)w->hut[n].y, w->hut[n].ground, 0, 0, kM3dHutSize + 8);

@@ -29,14 +29,18 @@ export interface Shape extends Area {
     h?: number; foot?: Point[]; base?: number; height?: number; top?: number; peak?: Point; a?: [number, number, number]; b?: [number, number, number];
     stand?: boolean;             /** a top someone stands on in a scene, where nobody can walk */
     lift?: boolean;              /** a wall, roof or rim painted on BG2: the game lets the ground go on behind and under it */
+    sides?: number;              /** a plank that slopes to the south (`planes`): its two upright sides, so high */
+    thick?: number;              /** a floor that is a slab in the air (`planes`): its northern side reaches down so far, not to the ground */
     deep?: number; ridge?: number; lid?: boolean;   /** a wall that is the front of a block: how deep, how high at its back, whether its top is unpainted */
     layers?: '1' | '2';          /** only what this layer draws lies so: a passage on BG2 behind a wall on BG1. The tool's model has one height per dot: BG1's */
 }
 /** rest 'form': what no thing covers belongs to a form of shape.json (a bush, a heap), so its tiles say nothing about ground elsewhere. */
 export interface ThingsFile { room: string; things: Thing[]; fills?: Fill[]; rest?: 'form'; notes?: string[] }
-/** A piece of the drawing on a plane of its own: an upright card (foot, base) or a slope from `a` to `b` (each x, y, height). */
-export interface Panel { id: string; layers?: '1' | '2' | '12'; at?: Rect; poly?: Point[]; repeat?: Point[]; foot?: number; base?: number; a?: [number, number, number]; b?: [number, number, number]; bow?: number }
-export interface ShapeFile { room: string; shapes: Shape[]; things?: Thing[]; panels?: Panel[]; notes?: string[] }
+/** `bow`: a cushion. `round`: an upright column, so much nearer in its middle than at its sides, whose foot is said.
+ *  A piece of the drawing on a plane of its own: an upright card (foot, base) or a slope from `a` to `b` (each x, y, height). */
+export interface Panel { id: string; layers?: '1' | '2' | '12'; at?: Rect; poly?: Point[]; repeat?: Point[]; foot?: number; base?: number; a?: [number, number, number]; b?: [number, number, number]; bow?: number; round?: number }
+/** planes: every lifted wall, ramp and floor is drawn as a flat piece of its own, and what stands before them as a card. */
+export interface ShapeFile { room: string; planes?: boolean; shapes: Shape[]; things?: Thing[]; panels?: Panel[]; notes?: string[] }
 export interface Placed { thing: Thing; dx: number; dy: number; mask: number[]; hidden: number[]; foot: number; base: number }   // hidden: its BG2 dots behind another thing on BG1
 export interface Model {
     plate: Uint8Array; ground: Float32Array;      /** the room without its things */

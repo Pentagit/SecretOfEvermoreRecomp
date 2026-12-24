@@ -17,3 +17,17 @@ camera's depth bends them) with the drawing as texture.
 | A seller's card starts at the counter's top | the feet are hidden, so the lowest row seen lies there |
 | A tree is two flat pieces, crown a little nearer than the trunk | the owner's "pseudo 3D": they shift against each other as the camera moves |
 | `bow` bends a panel towards the viewer, level across its foot | round pillars and bellies of statues |
+| `round` is a column: upright, its middle nearer by that much, the foot said for its sides | a bowed panel leans like a cushion; a pillar must stand on its socket |
+| Where the old sheet is level with a card or nearer, nothing is painted there | it covered the card: painted people had a hole in the middle |
+
+## Rooms of exact pieces
+
+**Why.** A temple is a pile of blocks. On the net its stairs waved, its slabs drooped at the edge and its back was open. With `"planes": true` in
+`shape.json` every raised `wall`, `ramp` and `floor` of the room is an exact flat piece, drawn from a sheet of its own; the bent sheets leave those dots out.
+Rooms: `0x2B` `0x55` `0x56` `0x57`.
+
+- **Backs.** Behind a raised floor or a wall nothing was drawn. The game never shows it, the camera of the 3D view does: each gets an upright back
+  with the paint of a front (`kBackOn`).
+- **`thick`** on a floor: a slab in the air. Its back reaches down that far only, or a balcony becomes a wall.
+- **`sides`** on a ramp: the two upright faces beside it, for stairs that stand free (`kSideOn`).
+- Order matters less than cover: ground that no shape names stays a guess, so the first `floor` spans the whole map.

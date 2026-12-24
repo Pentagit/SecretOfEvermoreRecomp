@@ -19,6 +19,8 @@ The game has no lights, only bright pixels. Each frame the tracker collects them
 | Window | BG1 cells behind BG2 that are there only to be added by colour math: daylight on a wall. Only indoors: outdoors the sun does that. More than two in a room are none unless they lie 160 px or more apart (a room with nine huts): there BG1 is added for something else | the cluster | seen: the hut's window |
 | Weapon | the green dots of the Boy's sprite while one of the act 4 weapons is equipped (`$235F` = `$08` `$10` `$18`). They shine themselves too | one | seen: sword, axe, spear |
 | Aura | the Boy's or the Dog's palette, against the one they had while nothing worked on them: what got brighter is the glow's colour. Not the flash that says "rested" (`$0B4D` Boy, `$0B4F` Dog): a sign to the player, no light | the character | seen: a blue spell; Defend's orange outline |
+| Teleporter | bright sprite dots of the *stand-in*, a character without a body on which scripts play effects (record 25 of the character table, entity `+$60`): orange while the disc wakes, blue as it carries someone off | the entity | seen: the disc of `0x64` |
+| Cave lamp | BG1 is darkness with a hole round the Boy (`0x4B`): the hole goes, he carries a warm lamp that reaches a little further. It stays for the room once seen, since the layer repeats every 512 px. Without rays the game's own darkness is drawn. It leaves no glint on water: straight above it that was a white blot | one | seen |
 | Effect | while a spell plays: clusters of bright sprite dots that belong to nobody, matched to the nearest light of the frame before | given on first sight | seen: two spells |
 
 A light is `{ id, kind, x, y, z, vx, vy, vz, r, g, b, radius }` (`M3dLight`), in room pixels and pixels a frame. Colour and

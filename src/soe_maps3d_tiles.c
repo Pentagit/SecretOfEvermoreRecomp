@@ -35,10 +35,12 @@ const M3dRough *M3dRoughOf(int room, int *next)
 
 /* ---- the space of a room ---------------------------------------------------------------------- */
 
-enum { kFloorAt, kPoolAt, kWallOn, kRampAlong, kBankUp, kDomeOver, kConeOver, kEmpty, kThingOn, kPanelOn };
+enum { kFloorAt, kPoolAt, kWallOn, kRampAlong, kBankUp, kDomeOver, kConeOver, kEmpty, kThingOn, kPanelOn, kPlaneOn, kBackOn, kSideOn };
 
 /* One entry of a shape.json. `v`: floor, pool: height; wall: base, height; ramp: x, y, height of both ends; bank: height;
- * dome and cone: x and y of the peak, base, top; an upright thing: base, the row of its foot, how high it is; a panel: as a ramp, and in `feet` how far it bows.
+ * dome and cone: x and y of the peak, base, top; an upright thing: base, the row of its foot, how high it is; a panel: as a ramp, and in `feet` how far it bows; a plane: the same, for
+ * the room's own walls and rims; a back: two columns, a row, the height there and that at its foot; a side: a column, two
+ * rows with their heights, how far it reaches down.
  * `layers`: 1 BG1, 2 BG2, 4 a tree's crown, 8 painted on BG2 but no ground, 16 an animal or a person, 32 a roof someone stands on. A wall's further numbers: how deep the block behind it
  * is, how high at its back, 1 for a top nobody painted. */
 typedef struct Described { uint8_t room, kind, layers; uint16_t area, areas, foot, feet; float v[6]; } Described;
@@ -130,7 +132,7 @@ int M3dShapeRoom(M3dWorld *w, int room)
     int any = 0;
     for (size_t k = 0; k < sizeof kDescribed / sizeof *kDescribed; k++) {
         const Described *d = &kDescribed[k];
-        if (d->room != room || d->kind == kBankUp || d->kind == kPanelOn) continue;      /* a bank is what the general rule makes anyway */
+        if (d->room != room || d->kind == kBankUp || d->kind >= kPanelOn) continue;      /* a bank is what the general rule makes anyway */
         if (!any) for (int i = 0; i < n; i++) w->said[0][i] = w->said[1][i] = NAN, w->meant[i] = 0, w->beside[i] = 0;
         any = 1;
         int box[4];
@@ -217,8 +219,8 @@ int M3dShapePanel(int room, int *next, M3dPanel *p)
     for (size_t k = (size_t)*next; k < sizeof kDescribed / sizeof *kDescribed; k++) {
         const Described *d = &kDescribed[k];
         const int alive = d->kind == kThingOn && d->layers & 16;
-        if (d->room != room || !(alive || d->kind == kPanelOn)) continue;
-        *p = (M3dPanel){ .layers = d->layers & 3, .points = d->areas, .point = kPoints + d->area * 2, .bow = alive ? 0 : d->feet, .alive = alive };
+        if (d->room != room || !(alive || d->kind == kPanelOn || d->kind == kPlaneOn)) continue;
+        *p = (M3dPanel){ .layers = d->layers & 3, .points = d->areas, .point = kPoints + d->area * 2, .bow = alive ? 0 : d->feet, .alive = alive, .plane = d->kind == kPlaneOn };
         if (alive) p->at[1] = d->v[1], p->at[2] = d->v[0], p->up[1] = -1;
         else {
             const float dx = d->v[3] - d->v[0], dy = d->v[4] - d->v[1], n = (d->v[5] - d->v[2]) / (dx * dx + dy * dy);
@@ -226,6 +228,17 @@ int M3dShapePanel(int room, int *next, M3dPanel *p)
         }
         *next = (int)k + 1;
         return 1;
+    }
+    return 0;
+}
+
+int M3dShapeBack(int room, int *next, float v[6])
+{
+    for (size_t k = (size_t)*next; k < sizeof kDescribed / sizeof *kDescribed; k++) {
+        if (kDescribed[k].room != room || kDescribed[k].kind < kBackOn) continue;
+        for (int i = 0; i < 6; i++) v[i] = kDescribed[k].v[i];
+        *next = (int)k + 1;
+        return kDescribed[k].kind - kBackOn + 1;
     }
     return 0;
 }

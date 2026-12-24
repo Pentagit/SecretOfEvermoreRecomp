@@ -57,6 +57,9 @@ own. A line whose last number `colours` is set (bit 0: palette 0) speaks only of
 | `kRoughLow` with more than 0, in a room without cliffs | a pit with upright edges, so deep: the lava pools of `0x3C`, full to 4 pixels below the rim |
 
 | `kRoughPit` | a pit so deep whose northern wall is painted, in any room: BG2 has the wall and the floor in these colours, BG1 the rim over them. The wall stands on the rim's line, column by column (`WallDepth`); its western and eastern sides get the same paint (`PitWalls`). Whether a side is needed is asked where the ground lies above that piece of floor, one pit's depth further north in the drawing: asked in the same row, diagonal rims grew spikes |
+| `kRoughCut` | a hole someone dug: an outline turned by 45 degrees between its northern and its southern corner, so deep, with walls of 90° (`M3dDug`). `0x2F` |
+| `kRoughEdge` | a piece of the rim of a ravine, from west to east. South of it the wall falls one pixel per row into the dark, at most so deep; on our side of the dark the ground is level again (`M3dRavine`). `0x4F` |
+| `kRoughGap` | the same where the depth is painted nearly black and no colour tells its end: rectangles from north to south, each going on from what lies north of it. The wall falls at most so deep; 0 is a ledge down there (`M3dGaps`). `0x24` `0x29` `0x2D` |
 
 All other colours are wall: upright from the ground south of it, up to the rock above it. `M3dPaints` reads the colours, `M3dPaintSheets` makes the heights.
 Such a room has edges of 90°: its sheets are cut where neighbours differ by more than 10 pixels, the rock gets dark sides (`Sides`), and the ground goes

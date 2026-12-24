@@ -12,6 +12,7 @@ import type { Model, Point, Rect, Shape, ShapeFile, Thing, ThingsFile } from './
 
 const ROOT = resolve(import.meta.dirname, '../../..'), OUT = join(ROOT, 'out/renderer/rooms'), TARGET = join(ROOT, 'src/soe_maps3d_shapes.inc');
 const KIND: Record<Shape['kind'], string> = { floor: 'kFloorAt', liquid: 'kPoolAt', wall: 'kWallOn', ramp: 'kRampAlong', bank: 'kBankUp', dome: 'kDomeOver', cone: 'kConeOver', void: 'kEmpty' };
+const kColumn = 100;     // as in src/soe_maps3d_panel.c
 const points: number[] = [], lines: string[] = [];
 const decoder = openDecoder();
 let rooms = 0, unmatched = 0;
@@ -52,6 +53,42 @@ function shades(r: Room, m: Model, said: Thing[]): void {
 }
 const number = (n: number): string => String(Math.round(n * 10) / 10);
 
+/** Every lifted wall, ramp and floor on the plane it is said to have, and an upright back where a raised floor ends in the north with
+ *  nothing raised behind it: nobody painted that side. */
+function planes(id: string, file: ShapeFile): void {
+    const room = `0x${id.toUpperCase()}`, raised = file.shapes.filter(s => s.lift && ['wall', 'ramp', 'floor'].includes(s.kind));
+    const outline = (s: Shape): Point[] => s.poly ?? (s.at ? corners(s.at) : [...s.foot!, ...[...s.foot!].reverse().map(([x, y]): Point => [x, y - s.height!])]);
+    const heights = (s: Shape): number[] => s.kind === 'floor' ? [0, 0, s.h ?? 0, 0, 100, s.h ?? 0]
+        : s.kind === 'ramp' ? [...s.a!, ...s.b!] : [0, s.foot![0][1], s.base ?? 0, 0, s.foot![0][1] - 100, (s.base ?? 0) + 100];
+    for (const s of raised) {
+        const [a, an] = put(outline(s));
+        lines.push(`{ ${room}, kPlaneOn, 3, ${a}, ${an}, 0, 0, { ${heights(s).map(number).join(', ')} } },`);
+        if (!s.sides || !s.at) continue;
+        const v = heights(s), [x, y, w, h] = s.at, high = (row: number): number => v[2] + (v[5] - v[2]) * (row - v[1]) / (v[4] - v[1]);
+        for (const side of [x, x + w]) lines.push(`{ ${room}, kSideOn, 3, 0, 0, 0, 0, { ${[side, y, high(y), y + h, high(y + h), s.sides].map(number).join(', ')} } },`);
+    }
+    const inside = (p: Point[], x: number, y: number): boolean => {
+        let within = false;
+        for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) within = !within;
+        return within;
+    };
+    const height = (x: number, y: number): number => {
+        const s = raised.findLast(q => inside(outline(q), x, y));
+        if (!s) return 0;
+        const v = heights(s), dx = v[3] - v[0], dy = v[4] - v[1];
+        return v[2] + (v[5] - v[2]) * ((x - v[0]) * dx + (y - v[1]) * dy) / (dx * dx + dy * dy);
+    };
+    for (const s of raised.filter(q => q.kind === 'floor' && q.at && q.h! > 2)) {
+        const [x0, y0, w] = s.at!;
+        for (let x = x0, from = -1, low = 0; x <= x0 + w; x += 4) {
+            // A step in the picture's row is one in height only: what is painted right above lies behind, and its foot is where it stands.
+            const above = x < x0 + w ? height(x + 2, y0 - 1.5) : NaN, open = x < x0 + w && y0 > 0 && above < s.h! - 4 && height(x + 2, y0 + 2) > s.h! - 1;
+            if (from >= 0 && (!open || above !== low)) { lines.push(`{ ${room}, kBackOn, 3, 0, 0, 0, 0, { ${[from, x, y0, s.h!, s.thick ? s.h! - s.thick : low].map(number).join(', ')}, 0 } },`); from = -1; }
+            if (open && from < 0) from = x, low = above;
+        }
+    }
+}
+
 for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'shape.json'))).sort()) {
     const file = JSON.parse(readFileSync(join(OUT, id, 'shape.json'), 'utf8')) as ShapeFile;
     rooms++;
@@ -65,10 +102,11 @@ for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'shape.jso
         const [a, an] = put(area), [l, ln] = put(line);
         lines.push(`{ 0x${id.toUpperCase()}, ${KIND[s.kind]}, ${(s.layers === '1' ? 1 : s.layers === '2' ? 2 : 3) + (s.lift ? 8 : 0) + (s.stand ? 32 : 0)}, ${a}, ${an}, ${l}, ${ln}, { ${v.map(number).join(', ')} } },`);
     }
+    if (file.planes) planes(id, file);
     for (const p of file.panels ?? []) for (const [dx, dy] of [[0, 0], ...(p.repeat ?? [])]) {
         const [a, an] = put((p.poly ?? corners(p.at!)).map(([x, y]) => [x + dx, y + dy])), foot = p.foot ?? 0, base = p.base ?? 0;
         const [from, to] = p.a && p.b ? [p.a, p.b] : [[0, foot, base], [0, foot - 100, base + 100]];
-        lines.push(`{ 0x${id.toUpperCase()}, kPanelOn, ${p.layers === '2' ? 2 : p.layers === '12' ? 3 : 1}, ${a}, ${an}, 0, ${p.bow ?? 0}, { ${[from[0] + dx, from[1] + dy, from[2], to[0] + dx, to[1] + dy, to[2]].map(number).join(', ')} } },`);
+        lines.push(`{ 0x${id.toUpperCase()}, kPanelOn, ${p.layers === '2' ? 2 : p.layers === '12' ? 3 : 1}, ${a}, ${an}, 0, ${p.round ? kColumn + p.round : p.bow ?? 0}, { ${[from[0] + dx, from[1] + dy, from[2], to[0] + dx, to[1] + dy, to[2]].map(number).join(', ')} } },`);
     }
     if (!existsSync(join(OUT, id, 'things.json'))) continue;
     const r = loadRoom(decoder, parseInt(id, 16)), things = JSON.parse(readFileSync(join(OUT, id, 'things.json'), 'utf8')) as ThingsFile, m = buildModel(r, things, file);

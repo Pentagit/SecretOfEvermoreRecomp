@@ -49,11 +49,14 @@ void M3dShapeStands(struct M3dWorld *w, int room);        /* the roofs a scene p
 int M3dShapeAlive(int room, float x, float y);      /* an animal or a person is painted at this map pixel */
 int M3dShapeBlock(int room, int *next, M3dBlock *b);
 /* A piece of the drawing on a plane of its own: its outline (x, y), a place (x, y, height), what the height gains per pixel, how far it bows. */
-typedef struct M3dPanel { int layers, points; const int16_t *point; float at[3], up[2]; int bow, alive; } M3dPanel;
+typedef struct M3dPanel { int layers, points; const int16_t *point; float at[3], up[2]; int bow, alive, plane; } M3dPanel;
 int M3dHalls(struct M3dWorld *w, int room, uint8_t *hangs);      /* once the heights are found: rooms stamped into stone. 0: this is none */
 void M3dHallSides(const struct M3dWorld *w, M3dModel *m, int texture, float tall);      /* the stone's upright sides, of the paint of a front */
 void M3dHallGaps(const struct M3dWorld *w, M3dModel *m, int texture, float dark);      /* dark: a column of the texture */
 int M3dShapePanel(int room, int *next, M3dPanel *p);
+/* What nobody painted. 1: a raised floor's side to the north: two columns, a row, the height, the foot's height. 2: a sloping plank's side: a column,
+ * a row, the height, another row, the height, how far it reaches down. 0: no more. */
+int M3dShapeBack(int room, int *next, float v[6]);
 
 /* What a room nobody described is like, by rectangles (soe_maps3d_rough.inc): walls this high; what one cannot walk on lies this far
  * below the floor it touches, or level and only so much lower; a front that stands upright on y1; the game's flat picture;
@@ -72,11 +75,13 @@ int M3dShapePanel(int room, int *next, M3dPanel *p);
  * A pipe that crosses under another: from both ends of its longer side it sinks by so much towards the middle, where the other one runs level.
  * Who is on the collision plane `colours` walks this high here, whatever rock lies over them; on a ramp only where one passes beneath it.
  * A pit so deep, of these colours: its northern wall is painted, the others stand upright too.
+ * A hole dug so deep, its edges turned by 45 degrees: its northern and its southern corner. A piece of the rim of a ravine, from west to east.
+ * A piece of a chasm between two floors: from its upper edge the wall falls, by so much at most; 0: it goes on level, a ledge down there.
  * Rooms stamped into a block of stone, so deep (soe_maps3d_hall.c).
  * `colours`: the line speaks only of cells painted with these palettes, bit 0 the first; 0: of all. */
 enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks, kRoughFlat,
        kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest, kRoughRampNorthEast,
-       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit, kRoughHall,
+       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit, kRoughHall, kRoughCut, kRoughEdge, kRoughGap,
        kRoughStone, kRoughGiant, kRoughShell, kRoughLeg, kRoughLimb };      /* soe_maps3d_body.c */
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; uint8_t colours; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
@@ -183,6 +188,9 @@ void M3dGrassBumps(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t 
 void M3dClassify(M3dWorld *w, const uint8_t *liquid, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
 int M3dGiant(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *hangs);      /* soe_maps3d_body.c */
 void M3dStoneRims(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
+float M3dDug(const M3dWorld *w, int gx, int gy, int x, int y);
+void M3dGaps(M3dWorld *w, int room, uint8_t *hangs);
+void M3dRavine(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, uint8_t *hangs);
 int M3dStone(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *hangs);      /* soe_maps3d_stone.c */
 const M3dRough *M3dRampAt(int room, int x, int y);      /* the ramp a node lies on, or NULL */
 void M3dClassifyCover(M3dWorld *w, const uint8_t *hangs);

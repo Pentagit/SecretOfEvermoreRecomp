@@ -77,6 +77,8 @@ More fields, for the game (the model pictures of the tools ignore them):
 | `deep` | wall | the wall is the front of a block this deep: the game adds its sides from the front's own dots |
 | `ridge` | wall with `deep` | the block's height in the middle of its depth, for a house under a roof |
 | `lid: true` | wall with `deep` | the block has a level top |
+| `thick` | floor, in a room with `planes` | a slab in the air this thick: its back ends there |
+| `sides` | ramp with `at`, in a room with `planes` | the height of its two upright side faces, for stairs that stand free |
 | `stand: true` | floor | a scene puts someone up here where nobody can walk (the arena's gatehouses) |
 
 `layers` `"1"` or `"2"` limits a shape to what that layer draws. `"1"` also beats what a tile's own entry says (a gate's repeated bars).
@@ -90,7 +92,11 @@ makes steps: buttresses, statues in several parts, a tree's crown before its tru
 | `at` or `poly` | the outline in the drawing; `repeat` puts copies elsewhere |
 | `foot`, `base` | upright: the row it stands on and the height there |
 | `a`, `b` | instead: two points `[x, y, h]`, the plane leans from one to the other |
-| `bow` | pixels it bends towards the viewer in the middle |
+| `bow` | pixels it bends towards the viewer in the middle, like a cushion |
+| `round` | instead: an upright column, its middle this much nearer; `foot` is that of its sides |
+
+`"planes": true` beside `"room"` makes every raised (`lift`) wall, ramp and floor an exact flat piece with a back, for temples and mazes of blocks
+([panels.md](../renderer/panels.md), *Rooms of exact pieces*).
 
 `things` in this file replace things of the same `id`, or add some: for a height the modeller knows better.
 

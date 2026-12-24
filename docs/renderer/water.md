@@ -51,6 +51,7 @@ run along at that speed and go round corners. Two patterns take turns, each for 
 | Light on the bed | brighter under a crest, darker under a trough: the curve of the waves is a lens |
 | Mirror | the art north of the shore, upside down. The slope moves it, by more the further away the thing stands, and a slope away from us shows more of it: so ripples tear it apart |
 | People | the frame's sprites, upside down from their feet; from a rim, twice its height further down. Only who stands north of the water or over it: we look north |
+| Waders | who stands in water stands 9 px deep in it: legs under water are dim and in its colour, the mirror image begins at the waterline, no shadow falls on it. They go in and come out step by step (`M3dWaterWade`, `Wade`) |
 | Flanks | lit from the upper left, as the game's pictures are |
 
 ## 4. Light on it

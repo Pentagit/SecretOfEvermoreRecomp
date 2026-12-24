@@ -253,7 +253,7 @@ An entry:
 - **Likely cause:** the fence's posts are cut out with the tile behind them and nothing is filled in
 
 ### 42. Statues of the hedge garden smear into streaks  (A)
-- **Where:** `0x19` at 442,497 (stand at 608,556, 400,624), 806,525 (stand at 752,424), 880,560 (stand at 992,564); `0x29` statue at 544,919 (stand at 472,916): leans away as a crooked slab; `0x2B` statues at 401,314 (stand at 252,324, 528,180) and 645,314 (stand at 872,320, 528,180): head and vase lie beside the body; the upper pair on the landing is good; `0x2D` statue at 320,1310 (stand at 228,1340): head left of the plinth, the body one slanting sheet; `0x37` statues at 200,935, 240,935 and 823,1325 (stand at 272,824 from frame 300 on, 744,1340): crooked, their feet melt into the planks
+- **Where:** `0x19` at 442,497 (stand at 608,556, 400,624), 806,525 (stand at 752,424), 880,560 (stand at 992,564); `0x29` statue at 544,919 (stand at 472,916): leans away as a crooked slab; `0x2B` statues at 401,314 (stand at 252,324, 528,180) and 645,314 (stand at 872,320, 528,180): head and vase lie beside the body; the upper pair on the landing is good; `0x2D` statue at 320,1310 (stand at 228,1340): head left of the plinth, the body one slanting sheet; `0x37` statues at 200,935, 240,935 and 823,1325 (stand at 272,824 from frame 300 on, 744,1340): crooked, their feet melt into the planks; since the halls `0x2D` 1376,1230 (stand at 1464,1312): black pieces bite into head and wings; `0x29` 544,790 (stand at 472,916): the wings lie in a heap on the plinth
 - **2D shows / 3D shows:** white and dark figures on stepped plinths / head and shoulders are pulled towards the edge of the screen, from the south only a sheaf of lines is left; plinth steps wave
 - **Proof:** sheets 19-a-p, 19-a-p-2
 - **Likely cause:** the statue leans back over many tiles as one sheet. It should stand upright on a block, as the owner wants statues
@@ -324,12 +324,6 @@ An entry:
 - **Proof:** sheet 1c-a-p-2
 - **Likely cause:** height by rule from the length of the painted wall top
 
-### 54. The great round columns with flames split and lose their round top  (A)
-- **Where:** `0x29` 336,845, 209,845, 465,845 (stand at 340,740), 463,643 and 208,643 (stand at 480,548, 176,544); `0x2A` 112,620 (stand at 200,516), 911,620 (stand at 816,504); `0x2C` 108,375 and 236,375 (stand at 132,260, 192,368), 112,209 and 240,209 (stand at 252,216, 68,156): the top is round here, but the lit shaft stands a step in front of it; `0x2D` 576,910, 448,990, 704,990, 576,1100 (stand at 560,1060, 680,936): the shaft splits into two boards and the flames lie across it; the floor beside it is dragged into streaks
-- **2D shows / 3D shows:** a round shaft with a round black top, two flames / a square black top with a flap at one side, shaft broken at the flames; towards the screen's edge only yellow sails remain and the floor beside them is dragged into streaks
-- **Proof:** sheets 29-a-p, 29-a-p-2, 2a-a-p
-- **Likely cause:** thick foreground pillar (bugs 33, 44) with the flames on the same sheet; one description of a round column would mend both rooms
-
 ### 55. A great fire bowl lights nothing  (B)
 - **Where:** `0x2A` at 509,322 (stand at 540,312, 480,164)
 - **2D shows / 3D shows:** the floor round the fire is lit / the floor stays black, darker than in 2D, while small torches in other rooms light whole walls
@@ -371,12 +365,6 @@ An entry:
 - **2D shows / 3D shows:** floor up to the rock's outline / a stair of squares between floor and outline; in 0x2E some with yellow dots that belong to nothing
 - **Proof:** light off: still there; sheets 2e-o, 3m-o; the lower layer alone in the room's picture has exactly these tiles there
 - **Likely cause:** the rim on BG1 is lifted and moves away from the cells it covers in 2D. Lower tiles that the rim hides should take the floor's drawing
-
-### 62. Shallow pits with bones become hills  (A)
-- **Where:** `0x2F` all nine: 250,420, 420,400, 160,480, 330,490, 490,450, 235,560, 395,550 (stand at 312,400, 236,568, 192,372)
-- **2D shows / 3D shows:** hollows dug into the sand, the dark side is the far wall / mounds up to 64 px high that throw shadows, the skulls lie on their slopes
-- **Proof:** the heights file has 0 at the edge and 30 to 64 inside; sheets 2f-a, 2f-c; with light off (2f-o) they look like pits again until one walks past
-- **Likely cause:** general rule: blocked ground is raised by its dark paint. These cells should lie at the ground's height or below it
 
 ### 63. Pots of one drawing: beside rock they are pulled flat and long  (B)
 - **Where:** `0x30` green pots at 755,128, 768,160 (stand at 656,188), 34,218, 545,218 (stand at 140,188, 656,188), 254,620, 34,665 (stand at 120,636), 160,140 (stand at 140,188: torn in two), 735,600 (stand at 908,624); the one at 80,540 is good
@@ -448,10 +436,65 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** sheet c2; shape, not light: the ground there lies far below its neighbours (`low` under the floor's level)
 - **Likely cause:** single cells that belong to no level keep the ground's height
 
+### 86. Black squares in the floor where the heads of columns or statues stand in the front row  (A)
+- **Where:** `0x24` beside the capitals at 408,440, 470,440 (stand at 420,420), 780,455 (stand at 844,504), 816,838 (stand at 800,800); `0x2D` 208 to 240,920 to 945 (stand at 180,872), under the statues' heads at 1160,1320 and 1224,1320 (stand at 1300,1304), beside 368,1370 and 528,1370 (stand at 504,1352)
+- **2D shows / 3D shows:** the floor runs on round the head / the head is drawn a little aside and leaves a black square, up to two tiles wide, that looks like a shaft one falls into
+- **Proof:** light off: still there; grid: floor (blue) all round, no line in the square; sheets 24-sx, 24-ox, 24-g, 2d-r2x, 2d-gx
+- **Likely cause:** the head is lifted to the height of the stone, the cell it covers in 2D is black on the lower layer and nobody fills it with floor
+
+### 88. A column's foot stands beside its shaft  (B)
+- **Where:** `0x24` 792,1110 to 1170 (stand at 852,1140): the foot is about 20 px left of the shaft, inside the wall; `0x2D` 192,1370 (stand at 228,1340): a black slit between shaft and foot
+- **2D shows / 3D shows:** one column / two pieces
+- **Proof:** light off: still there; grid: foot and shaft are separate patches; sheets 24-z, 24-ox, 24-g, 2d-r2x
+- **Likely cause:** foot and shaft get their height from different cells: the foot is on the floor's sheet, the shaft on the stone's front
+
+### 89. The signpost at the chasm is broken, a black wedge lies beside it  (B)
+- **Where:** `0x24` 984,780, the wedge at 1000,790 to 830 (stand at 800,800)
+- **2D shows / 3D shows:** three signs on one upright post before plain floor / two signs side by side with splinters between them, a hole down to the wall
+- **Proof:** light off: still there; grid: the signs are red wall pulled over a step; sheets 24-z, 24-ox, 24-g
+- **Likely cause:** the hall begins at row 784 and cuts through the post: its upper part follows the general rule, its lower the hall's. One card would do
+
+### 90. Black wedges along the foot and in the corners of side walls  (B)
+- **Where:** `0x24` 640,820 (stand at 672,900), 1008,1260 (stand at 852,1392), 336,350 (stand at 420,420); `0x2D` the whole eastern wall 1504,1220 to 1370 (stand at 1464,1312), 96,1290 to 1400 (stand at 228,1340), 176,420 (stand at 208,392); `0x29` 112,320 (stand at 212,276), 608,480 (stand at 480,548)
+- **2D shows / 3D shows:** wall meets floor / a black triangle opens between them, in the east of `0x2D` as wide as a person; the dog stands half in it
+- **Proof:** light off: still there; grid: no line inside; sheets 24-r3, 2d-r2x, 2d-gx, 29-ox
+- **Likely cause:** the wall's side starts one cell beside the floor's end, or leans while the floor's edge is straight. The gap is never drawn
+
+### 91. A balustrade and the back of a statue's niche fall into upright boards  (B)
+- **Where:** `0x2D` niche 912 to 960,980 to 1090 (stand at 908,960), balustrade across the stairs 816 to 896,464 to 576 (stand at 928,440)
+- **2D shows / 3D shows:** the statue in a narrow niche; a row of balusters under one rail / two thin dark boards that stick out in front of the block, the statue torn between them; three separate rows one behind the other: pieces of rail, feet on the floor, dark slabs
+- **Proof:** grid: yellow and green patches (things) before the block, each on a plane of its own; sheets 2d-r1x, 2d-gx
+- **Likely cause:** each cell stands where its own lowest row is. From 944,1132 the niche looks right, only its top and back do not belong together
+
+### 92. Long black spikes stand before the southern walls  (B)
+- **Where:** `0x2D` at 368 and 528,1210 to 1330 (stand at 504,1352, 328,1300, 700,1432)
+- **2D shows / 3D shows:** nothing / thin black lines from the column's foot across its shaft up to the top of the screen, they turn with the camera
+- **Proof:** in three views; grid: the line begins at the foot of the column; sheets 2d-r1x, 2d-z, 2d-hx, 2d-gx
+- **Likely cause:** one node beside the column's foot is as high as the stone, the sheet between it and its neighbours is a needle
+
+### 93. Plates in the floor stand up as boxes or curl  (B)
+- **Where:** `0x29` 256,300 and 416,300 (stand at 332,376, 416,224); `0x24` 816,588 (stand at 844,504); from 736,620 and in `0x29` from 212,276 they look nearly flat
+- **2D shows / 3D shows:** a carved plate that lies in the floor before the chasm / a box with the parapet's teeth on it, a black patch behind it on the parapet; in `0x24` a sheet bent like a bowl
+- **Proof:** light off: still there, box and patch; grid: yellow (a thing) before blue floor; sheets 29-r2x, 29-ox, 29-g, 24-sx
+- **Likely cause:** the plate is on BG1 and counts as a thing that stands. It belongs to the floor
+
+### 94. Teeth and torn seams along walls that face sideways  (B)
+- **Where:** `0x29` everything north of 288: beside the gate 288 to 304 and 368 to 384,0 to 90, columns at 120 and 552,20 to 110, the front of the landing 288 to 384,140 to 176 (stand at 176,104, 484,84, 330,200); slightly, as black zigzag lines beside columns, `0x24` 400 and 440,360 to 420 (stand at 420,420), 712 to 730,500 to 560 (stand at 736,620)
+- **2D shows / 3D shows:** straight edges / every row of tiles is a tooth of its own, black between them; the landing bends like a bow
+- **Proof:** light off: still there; sheets 29-r2x, 29-ox, 24-z
+- **Likely cause:** `0x29`: these rows lie outside the hall's line (it starts at 288), so blocked ground rises row by row. `0x24`: front and side of a column do not share their corner
+
+### 95. Hidden passages that run north to south cannot be seen into  (B)
+- **Where:** `0x2D` 1632 to 1648,1040 to 1440 (stand at 1640,1200), 1040 to 1056,1040 to 1310 (stand at 1048,1150)
+- **2D shows / 3D shows:** black, the way is found by walking / the Boy is seen whole, but he seems to stand on top of the stone: no floor, no sides, his lamp lights nothing. The passages that run west to east are good: 1300,1304, 700,1432, and in `0x24` 104,1290 to 264,1450
+- **Proof:** grid: only grey stone round the Boy, at 1048 a line of floor one node wide; sheets 2d-hx, 2d-g2x
+- **Likely cause:** 16 px wide and 104 deep, seen at a slant: the near side covers the floor. Lower stone beside such a passage would show it
+
 ## Repaired
 
 | Bug | Commit |
 |---|---|
+| 96. Painted people with a hole in the middle (`0x08` `0x0A`); 62. shallow pits that became hills (`0x2F`); 87. the chasms of `0x24` `0x29` `0x2D`; 54. the great round columns, in `0x29` `0x2A` `0x2C` `0x2D` | the one of 2026-12-24, "Exact pieces" |
 | 73. Tree crowns as boards; 75. combs beside slopes; 76. walkways and 77. ribs as solid blocks for the lamps | the one of 2026-12-24, "Ghost shadows" |
 | 74. The strip beside the gutters of `0x3D`; 83. its ribbed crust | the one of 2026-12-24, "Ghost shadows" |
 | 80. Rock under leaves, 81. the bank of roots, 2. the row of teeth in the south-east, all `0x5B`; 82. the reeds of `0x66`; 78. the slab in `0x07` | the one of 2026-12-24, "Ghost shadows" |
@@ -484,9 +527,9 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 | `0x03` | 2026-12-23 23:44 | bug 23; lawn and gate not seen (the state's camera stands still) |
 | `0x04` | 2026-12-23 23:44 | bugs 11 12 15 17 27 |
 | `0x06` | 2026-12-23 23:44 | bugs 13 17 25 26; the steps at 816,840 wave a little; again with lamps, 2026-12-24 volcano: bug 73 |
-| `0x08` | 2026-12-23 23:44 | bugs 13 28 29; squares and canals good |
+| `0x08` | 2026-12-23 23:44 | bugs 13 28 29; squares and canals good; again with panels, 2026-12-24 11:49: bugs 96 28 |
 | `0x09` | 2026-12-23 23:44 | clean; one view, the scene holds the camera |
-| `0x0A` | 2026-12-23 23:44 | bugs 30 31 |
+| `0x0A` | 2026-12-23 23:44 | bugs 30 31; again with panels, 2026-12-24 11:49: bug 96 |
 | `0x0B` | 2026-12-23 23:44 | bug 41; else very good |
 | `0x0C` | 2026-12-23 23:44 | bug 32 |
 | `0x0D` | 2026-12-23 23:44 | bugs 33 34; one view (the scene holds the camera) |
@@ -507,11 +550,11 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 | `0x1C` | 2026-12-23 23:44 | bugs 13 49 53; fountains good |
 | `0x22` | 2026-12-23 23:44 | clean; dark as in 2D |
 | `0x23` | 2026-12-23 23:44 | bug 4; light on the walls very good |
-| `0x24` | 2026-12-23 23:44 | bug 44; first place was outside the drawn room |
+| `0x24` | 2026-12-23 23:44 | bug 44; first place was outside the drawn room; again as a hall, 2026-12-24 11:49: bugs 86 to 90 93 94; rooms, stairs, pillars and the hidden passage in the south-west good |
 | `0x26` | 2026-12-23 23:44 | clean; one view |
 | `0x27` | 2026-12-23 23:44 | bugs 15 44 58; the great skulls good |
 | `0x28` | 2026-12-23 23:44 | bug 44; the altar good |
-| `0x29` | 2026-12-23 23:44 | bugs 42 54 |
+| `0x29` | 2026-12-23 23:44 | bugs 42 54; again as a hall, 2026-12-24 11:49: bugs 42 54 87 90 93 94; south of 288 walls, steps and gate good |
 | `0x2A` | 2026-12-23 23:44 | bugs 36 54 55 |
 | `0x2B` | 2026-12-23 23:44 | bugs 13 42 49; the great stairs good |
 | `0x10` | 2026-12-23 23:44 | bug 56; one text box stays open in all views |
@@ -520,7 +563,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 | `0x20` | 2026-12-23 23:44 | bugs 57 58 |
 | `0x21` | 2026-12-23 23:44 | bug 57; the cave mouth shows a thin double rim |
 | `0x2C` | 2026-12-23 23:44 | bug 54 |
-| `0x2D` | 2026-12-24 e8bae4b | bugs 2 23 42 44 54; walls, torches and stairs good; the two eastern chambers seen from one place each, they need `--frame 420` |
+| `0x2D` | 2026-12-24 e8bae4b | bugs 2 23 42 44 54; walls, torches and stairs good; the two eastern chambers seen from one place each, they need `--frame 420`; again as a hall, 2026-12-24 11:49: bugs 42 54 86 87 88 90 91 92 95 |
 | `0x2E` | 2026-12-24 e8bae4b | bugs 59 60 61; the mask on the wall is good |
 | `0x2F` | 2026-12-24 e8bae4b | bugs 11 12 13 17 18 36 37 52 60 62 64; cliffs, bridges and awnings good |
 | `0x30` | 2026-12-24 e8bae4b | bugs 15 36 37 44 61 63; crates and gourds good |

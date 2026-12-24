@@ -66,7 +66,13 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Buttresses are smooth; a statue is split into segments; a tree's crown stands a little before its trunk | `panels` in [shape-language.md](shape-language.md) |
 | Rooms of act 2 are stamped into brick: stone up to the ceiling, 90° sides, mostly one depth, the hidden passage inside the wall | [halls.md](../renderer/halls.md) |
 | The makers' test map `0x15` is flat; its yellow marks shine | `Sparks` in [world §4](../renderer/world.md) |
-| The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |
+| The pyramid is a stepped pyramid with plateaus; its cracks are paint. The light yellow ground before it is flat; the tiny pyramids are real ones | `0x06`, [props.md](../renderer/props.md) |
+| The arena `0x1D` has a trench with burning fire round the fighting ground, no bump; its pillars are cylinders; the heads in the front rows are flat planes | `0x1D`, panels |
+| Pillars are bodies, what decorates them is a flat plane before them | `0x1C`, `0x2B`, panels |
+| Walls look alike from all sides | `0x0C` |
+| The ravine `0x4F` is deep and steep; the holes in `0x2F` are cuts of 90°; its dry grass stands up flat | [terraces.md](../renderer/terraces.md), [props.md](../renderer/props.md) |
+| The pyramid's maze `0x55` `0x56` `0x57`: straight blocks, closed at the back, all walls connected; the gallery is a plateau one tile deep with pillars on it; spikes stand on the walls; a sarcophagus is a cuboid; statues are flat planes on cuboid sockets, away from the wall; urns are round | *Rooms of exact pieces* in [panels.md](../renderer/panels.md) |
+| The temple `0x2B` is made of plain cuboids. The halls inside should be too: their columns and chasms are done, the rest is still open | the same |
 
 ## Light
 
@@ -87,6 +93,8 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | No blocky ghost shadows: soft edges, seen best with the Boy's lamp | `Soften`, the same |
 | Shadows fall right close to a light too: it burns where its flame is drawn | [light.md](../renderer/light.md) |
 | Outdoors: no light without a source, no rays on sand or water. Weather is clouds whose soft shadows drift over the ground | *Clouds* in [light.md](../renderer/light.md) |
+| The teleporter's animation glows | *Where the lights are* in [light.md](../renderer/light.md) |
+| The Oglin tunnel `0x4B` is lit by a real lamp, at least as far as the game's bright circle and a little more | the same |
 
 ## Water
 
@@ -97,6 +105,7 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | It mirrors characters and buildings, and ripples break the mirror image | [water.md](../renderer/water.md) |
 | Bugmuck's tar is a liquid too, though black and still | [giants.md](../renderer/giants.md) |
 | Light plays on it | [water.md](../renderer/water.md) |
+| Who stands in water stands a little below its surface, and the mirror image shows nothing of what is under water | [water.md](../renderer/water.md) |
 | In the pipes it rushes as fast as it carries the Boy | [water.md](../renderer/water.md), *A current streams* |
 
 ## How we work
