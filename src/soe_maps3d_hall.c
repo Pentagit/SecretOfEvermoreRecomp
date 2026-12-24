@@ -99,12 +99,31 @@ static int Proud(const M3dWorld *w, int x, int foot)
     return least == kCorner ? 0 : least;
 }
 
+/* The upper layer covers this cell, and one can walk below it. */
+static int Covered(const M3dWorld *w, int cell, int walk)
+{
+    const int at = cell / w->cells_w * 4 * w->nodes_w + cell % w->cells_w * 4;
+    for (int k = 0; k < 16; k++) { const int i = at + (k >> 2) * w->nodes_w + (k & 3); if (!w->cover[i] || !w->walk[i] != !walk) return 0; }
+    return 1;
+}
+
+/* A pillar's foot under a strip of the wall's top, with hidden floor on both sides: nobody sees it. As stone it was a tooth between two gaps. */
+static void HiddenFeet(M3dWorld *w)
+{
+    for (int c = 1; c + 1 < w->cells_w * w->cells_h; c++) {
+        if (c % w->cells_w == 0 || c % w->cells_w == w->cells_w - 1 || !Covered(w, c, 0) || !Covered(w, c - 1, 1) || !Covered(w, c + 1, 1)) continue;
+        const int at = c / w->cells_w * 4 * w->nodes_w + c % w->cells_w * 4;
+        for (int k = 0; k < 16; k++) { const int i = at + (k >> 2) * w->nodes_w + (k & 3); w->walk[i] = 1, w->level[i] = w->level[i - (k & 3) - 1], w->low[i] = w->low[i - (k & 3) - 1], w->high[i] = w->high[i - (k & 3) - 1]; }
+    }
+}
+
 int M3dHalls(M3dWorld *w, int room, uint8_t *hangs)
 {
     const int gw = w->nodes_w, gh = w->nodes_h, n = gw * gh;
     int next = 0, any = 0;
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= l->kind == kRoughHall;
     if (!any) return 0;
+    HiddenFeet(w);
     uint8_t *stone = calloc((size_t)n, 1);
     int16_t *depth = calloc((size_t)n, sizeof *depth);
     int *todo = malloc((size_t)n * sizeof *todo);

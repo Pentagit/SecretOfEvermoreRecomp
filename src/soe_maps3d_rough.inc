@@ -11,7 +11,6 @@
 { 0x17, kRoughDrop, 0, 0, 0, 0, 64 },
 { 0x18, kRoughTall, 0, 0, 0, 0, 176 },   /* the wall that is an insect */
 { 0x19, kRoughTall, 0, 0, 0, 0, 24 },   /* hedges */
-{ 0x1A, kRoughDrop, 0, 0, 0, 0, 120 },   /* stairs between pillars */
 { 0x21, kRoughTall, 0, 0, 0, 0, 144 },   /* the cliff beside the waterfall, */
 { 0x21, kRoughFace, 176, 0, 272, 144, 0 },   /* the waterfall */
 { 0x21, kRoughFace, 160, 96, 176, 144, 0 },
@@ -685,3 +684,5 @@
 { 0x74, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x77, kRoughHall, 0, 0, 0, 0, 112 },
 { 0x7A, kRoughHall, 0, 0, 0, 0, 72 },
+{ 0x28, kRoughHall, 0, 0, 0, 0, 112 },
+{ 0x28, kRoughFlat, 320, 1008, 880, 1088, 0 },   /* the pit of skulls */
