@@ -436,12 +436,13 @@ static void ReadRough(const M3dWorld *w, int room, Rough *r)
     r->any = 0;
     memset(r->kind, 0, (size_t)(w->nodes_w * w->nodes_h));
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
-        if (l->kind >= kRoughCliff || l->colours) continue;       /* colours: M3dPaints */
+        if (l->kind >= kRoughCliff || (l->colours && l->kind != kRoughFlat)) continue;       /* colours: M3dPaints */
         const int whole = !l->x1, x1 = whole ? w->w : l->x1, y1 = whole ? w->h : l->y1;
         r->any = 1;
         for (int y = l->y0 / kM3dNode; y < y1 / kM3dNode && y < w->nodes_h; y++)
             for (int x = l->x0 / kM3dNode; x < x1 / kM3dNode && x < w->nodes_w; x++) {
-                const int i = y * w->nodes_w + x;
+                const int i = y * w->nodes_w + x, cell = (y >> 2) * w->cells_w + (x >> 2);
+                if (l->colours && (!w->cover[i] || !(l->colours >> (w->bg1[cell] >> 10 & 7) & 1))) continue;
                 r->kind[i] = l->kind + 1, r->v[i] = l->kind == kRoughFace ? (float)(y1 - y * kM3dNode) : l->v;
             }
     }

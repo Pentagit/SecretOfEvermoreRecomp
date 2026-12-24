@@ -108,6 +108,7 @@ cheaper than a real description. Such a line never changes a room that has a sha
 |---|---|
 | `Tall` | walls go up to that many pixels instead of 96 |
 | `Drop` | what blocks the way is a hole: it falls that deep below the floor's edge |
+| `Flat` | level ground at that height, whatever blocks the way. With `colours`: only where BG1 has these palettes (the gutters of `0x79`, floors between the blocks of a `Hall`) |
 | `Low` | it lies that far below the floor: a swamp. With `colours`: only what has these palettes, a pit with upright edges ([terraces.md](terraces.md)) |
 | `Face` | the whole rectangle is one upright front, its foot at the lower edge: a street of houses, a sky |
 | `Hall` | rooms cut into one block of stone this deep: upright sides, hidden passages inside the wall ([halls.md](halls.md)) |

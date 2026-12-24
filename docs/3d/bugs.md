@@ -480,28 +480,16 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Likely cause:** the black corner before the pillars is as high as the wall and leans over them from the north
 
 ### 105. Gutters wind like snakes, black gaps open beside them  (A)
-- **Where:** `0x79` every gutter that runs north to south, e.g. 864,960 to 1080, 976,330 to 620, 1120,1240 to 1376 (stand at 1012,1000, 988,1400); `0x74` the channel 192 to 480,896 to 912 (stand at 352,900, empty copy): its northern rim is a row of saw teeth with black arches; `0x7A` 20 to 110,180 to 210 (stand at 136,124): the southern rim leaves the gutter and slants through the rock, a black square under it
+- **Where:** `0x74` the channel 192 to 480,896 to 912 (stand at 352,900, empty copy): its northern rim is a row of saw teeth with black arches; `0x7A` 20 to 110,180 to 210 (stand at 136,124): the southern rim leaves the gutter and slants through the rock, a black square under it
 - **2D shows / 3D shows:** straight gutters of even width, water level with the floor / the water bends sideways and up and down, one rim stands as high as a wall, between rim and water a black pit as wide as the gutter. One cannot see where to step in
 - **Proof:** light off: still there; grid: the rims are red wall of changing height; sheets 79, 74, g79
 - **Likely cause:** general rule: the rims are blocked ground and rise with their paint, the water between them stays low. `0x3D` has the line these need: level, rims a hand high
-
-### 106. The sewer walls bulge like sails, holes in them are pulled into black flags  (B)
-- **Where:** `0x79` corners at 432,130 and 700,130 (stand at 564,216), 1100,900 (stand at 1012,1000); the hole at 320,280 (stand at 180,376)
-- **2D shows / 3D shows:** square stone blocks with a flat top, a round hole / a wall that curves outwards; the hole runs out to the edge of the screen as a dark blue banner with a broken gutter end before it
-- **Proof:** light off: still there; sheet 79
-- **Likely cause:** general rule: top and front of a block are one sheet. The room is made of cuboids like the halls of act 2
 
 ### 107. Falling water breaks in the air  (B)
 - **Where:** `0x74` the jets at 470,250 to 330 (stand at 452,330), 104,200 to 290 (stand at 148,504), 240,740 to 800 (stand at 352,900); `0x7A` 115,170 to 230
 - **2D shows / 3D shows:** a straight jet from the spout down to the grating / the jet begins beside the spout, has a knee and a hole at half height
 - **Proof:** light off: still there; sheet 74
 - **Likely cause:** the jet lies on the rock behind it, tile by tile. It should be one upright card from spout to grating
-
-### 108. A tall wall with fans stands where the floor meets the acid  (A)
-- **Where:** `0x7E` 1040,250 to 460 (stand at 1100,300), 210,230 to 400 (stand at 200,250): also a piece of it in the middle of the acid, with black behind it
-- **2D shows / 3D shows:** the walkway ends at an edge, the acid lies beside it and one sees far over it / a metal wall as tall as the room hides the acid; from the west one cannot see the walkway
-- **Proof:** light off: still there; grid: no lines on it, it is a side that was only guessed; sheets 7e, 7e2
-- **Likely cause:** floor and acid are two floors apart from each other, and the gap between them is taken for a wall. An edge without a painted wall is a drop of a few pixels
 
 ### 109. The machine in the acid is black, its middle is missing  (B)
 - **Where:** `0x7E` all machines, 330,0 to 230, 590,0 to 230 (stand at 688,440, 400,440)
@@ -543,6 +531,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 | Bug | Commit |
 |---|---|
+| 105. The gutters and 106. the walls of `0x79`; 108. the lake of acid in `0x7E` | the one of 2026-12-24, "Sewer" |
 | 102. The battlements of `0x70`; 15. the roofs of the town below them | the one of 2026-12-24, "Battlements" |
 | 100. The free pillars of `0x71`, their torches and those of `0x72` | the one of 2026-12-24, "Free pillars" |
 | 97. Pennants and windows on the sides of halls (`0x6E` `0x71` `0x72`) | the one of 2026-12-24, "Bare stone" |

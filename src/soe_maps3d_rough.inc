@@ -312,6 +312,9 @@
 { 0x46, kRoughHall, 0, 0, 0, 0, 144 },
 { 0x47, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x7E, kRoughHall, 0, 0, 0, 0, 80 },
+{ 0x7E, kRoughLow, 192, 240, 960, 416, 10 },   /* the lake: no block of stone, a little below its edge */
+{ 0x79, kRoughHall, 0, 0, 0, 0, 48 },   /* sewer: blocks of stone, */
+{ 0x79, kRoughFlat, 0, 256, 0x700, 0x590, 0, 1 << 3 },   /* and gutters as floors between them */
 { 0x42, kRoughBeam, 336, 0, 368, 112, 0 },   /* lifting beams */
 { 0x42, kRoughBeam, 640, 0, 672, 112, 0 },
 { 0x42, kRoughBeam, 480, 352, 512, 480, 0 },
