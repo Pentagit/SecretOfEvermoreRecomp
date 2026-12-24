@@ -4,18 +4,9 @@
  * $8C:DCEC — script_op_3c_spawn (RTS)
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   script_op_3c_spawn ($8CDCEC) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  35 instructions (71 bytes)
- * - Compiled C ASM:   141 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   4.0x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      e872ffb201022b33
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+
+void sub_8CDD01_bind(soe_regs r);   /* $8C:DD01 */
 
 static void spawn_tail(soe_regs r)
 {
@@ -54,28 +45,38 @@ void script_op_c2_spawn_spawner_bind(soe_regs r)
     spawn_tail(r);
 }
 
-SOE_BIND(script_op_ba_spawn, 0x8CDCD9, RTS);
-void script_op_ba_spawn_bind(soe_regs r)
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(script_op_ba_spawn, 0x8CDCD9, RTS)
 {
     SOE_AT(0xDCD9);
-    uint16_t id = (uint16_t)(LONG8(((uint32_t)DP8(r, 0x84) << 16) | DP16(r, 0x82)) & 0x00FFu);
-    DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 1u);
-    r->x = (uint16_t)(id << 1);
-    DP16(r, 0x02) = ROM16(0x8EB55Au + r->x);
-    DP16(r, 0x08) = 0;
-    spawn_tail(r);
+    r->a = LONG16(SOE_DPPTR(r, 0x82u));
+    DP16(r, 0x82u)++;
+    r->x = (uint16_t)((r->a & 0x00FFu) << 1);
+    SOE_LOAD(0xDCE1, r->x);
+    r->a = ROM16(0x8EB55Au + r->x);
+    DP16(r, 0x02u) = r->a;
+    DP16(r, 0x08u) = 0u;
+    soe_nz16(r, r->a);
+    soe_carry(r, false);
+    sub_8CDD01_bind(soe_pass(r));
 }
 
-SOE_BIND(script_op_3c_spawn, 0x8CDCEC, RTS);
-void script_op_3c_spawn_bind(soe_regs r)
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(script_op_3c_spawn, 0x8CDCEC, RTS)
 {
     SOE_AT(0xDCEC);
-    uint16_t x = LONG16(((uint32_t)DP8(r, 0x84) << 16) | DP16(r, 0x82));
-    DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 2u);
-    r->x = x;
-    DP16(r, 0x02) = ROM16(0x8EB55Au + r->x);
-    uint16_t flags = LONG16(((uint32_t)DP8(r, 0x84) << 16) | DP16(r, 0x82));
-    DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 2u);
-    DP16(r, 0x08) = flags;
-    spawn_tail(r);
+    r->a = LONG16(SOE_DPPTR(r, 0x82u));
+    DP16(r, 0x82u)++;
+    DP16(r, 0x82u)++;
+    r->x = r->a;
+    SOE_LOAD(0xDCF2, r->x);
+    DP16(r, 0x02u) = ROM16(0x8EB55Au + r->x);
+    r->a = LONG16(SOE_DPPTR(r, 0x82u));
+    DP16(r, 0x82u)++;
+    DP16(r, 0x82u)++;
+    DP16(r, 0x08u) = r->a;
+    soe_nz16(r, DP16(r, 0x82u));
+    sub_8CDD01_bind(soe_pass(r));
 }

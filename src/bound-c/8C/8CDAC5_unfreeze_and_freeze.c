@@ -3,17 +3,6 @@
  * those names), RTS, 16-bit A, X, Y: script opcodes that hand a fixed party mask (1 = Boy, 2 = Dog) to the common routines.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   unfreeze_boy ($8CDAC5) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  24 instructions (59 bytes)
- * - Compiled C ASM:   88 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   3.7x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      bd2442ab35dbd530
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 
 #define BOY 0x0001u
@@ -24,18 +13,28 @@ void freeze_characters_bind(soe_regs r);                        /* $8C:DB31, A =
 
 static void who(soe_regs r, uint16_t mask) { r->a = mask; soe_nz16(r, mask); }
 
+SOE_ENTRY_DB(unfreeze_boy, 0x8CDADB)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(unfreeze_boy, 0x8CDAC5, RTS)
 {
     SOE_AT(0xDAC5);
-    who(r, BOY);
-    unfreeze_characters_bind(r);
+    r->a = 1u;
+    soe_nz16(r, r->a);
+    soe_call_rts(0x8CDADBu, r);   /* unfreeze_characters */
 }
 
+SOE_ENTRY_DB(unfreeze_boy_and_dog, 0x8CDADB)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(unfreeze_boy_and_dog, 0x8CDACF, RTS)
 {
     SOE_AT(0xDACF);
-    who(r, BOY | DOG);
-    unfreeze_characters_bind(r);
+    r->a = 3u;
+    soe_nz16(r, r->a);
+    soe_call_rts(0x8CDADBu, r);   /* unfreeze_characters */
 }
 
 SOE_BIND(freeze_boy, 0x8CDB1B, RTS)

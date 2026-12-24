@@ -7,17 +7,6 @@
  * last), from the 3-byte pointers at $8D:A0E3.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   ring_menu_draw_title_header_marker ($8DA099) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  11 instructions (29 bytes)
- * - Compiled C ASM:   141 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   12.8x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      575fec8564ca6676
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 
 #define DP_X          0x02
@@ -46,12 +35,19 @@ static void draw_at(soe_regs r, uint16_t attributes, uint16_t x, uint16_t y)
     direct_sprite_draw_oam_bind(r);
 }
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(ring_menu_draw_title_header_marker, 0x8DA099, RTL)
 {
     SOE_AT(0xA099);
-    DP16(r, DP_FRAME) = 0x3995;
-    DP16(r, DP_FRAME + 2) = SPRITE_BANK;
-    draw_at(r, 0x003A, 0x00C2, 0x000E);
+    DP16(r, 0x26u) = 0x3995u;
+    DP16(r, 0x28u) = 0x00CCu;
+    DP16(r, 0x06u) = 0x003Au;
+    DP16(r, 0x02u) = 0x00C2u;
+    DP16(r, 0x04u) = 0x000Eu;
+    r->a = 0x000Eu;
+    soe_nz16(r, r->a);
+    soe_call_rtl(0x809033u, r);   /* direct_sprite_draw_oam */
 }
 
 SOE_BIND(ring_menu_draw_cursor_arrow_prompt, 0x8DA0B6, RTL)
@@ -68,10 +64,17 @@ SOE_BIND(ring_menu_draw_cursor_arrow_prompt, 0x8DA0B6, RTL)
     draw_at(r, 0x003A, 0x00EA, 0x0088);
 }
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(alchemy_target_cursor_draw, 0x8DB1B5, RTL)
 {
     SOE_AT(0xB1B5);
-    DP16(r, DP_FRAME) = 0x39B4;
-    DP16(r, DP_FRAME + 2) = SPRITE_BANK;
-    draw_at(r, 0x0036, 0x00A0, 0x000E);
+    DP16(r, 0x26u) = 0x39B4u;
+    DP16(r, 0x28u) = 0x00CCu;
+    DP16(r, 0x06u) = 0x0036u;
+    DP16(r, 0x02u) = 0x00A0u;
+    DP16(r, 0x04u) = 0x000Eu;
+    r->a = 0x000Eu;
+    soe_nz16(r, r->a);
+    soe_call_rtl(0x809033u, r);   /* direct_sprite_draw_oam */
 }

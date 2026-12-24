@@ -5,7 +5,7 @@ One section per release, newest first; the release page shows it. `VERSION` name
 ## 0.1.1
 
 - **Download, choose your ROM, play.** The new small pack is about 4 MB and builds nothing: no build tools, no 5 GB, no 20 minutes. It runs
-  the game's code from your ROM, about two thirds of it as our own C and the rest in an interpreter. In the recorded runs
+  the game's code from your ROM, about four fifths of it as our own C and the rest in an interpreter. In the recorded runs
   compared so far it plays exactly as the native build does.
 - The pack that builds the native game on your machine is now called `selfbuild`. It is the faster of the two.
 - **3D maps now cover the whole world, with ray-traced light.** Torches, lava, shots and spells shine and throw shadows. Shapes are

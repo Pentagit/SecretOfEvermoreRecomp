@@ -4,22 +4,10 @@
  * Calling convention: RTL
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   waypoint_set_target_coordinates ($8FA7AA) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  57 instructions (122 bytes)
- * - Compiled C ASM:   239 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   4.2x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      b24a32c6ba1cb110
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_dp.h"
 #include "soe_ram.h"
 
-SOE_BIND(waypoint_set_target_coordinates, 0x8FA7AA, RTL);
 void companion_waypoint_history_poll_bind(soe_regs r);
 
 /**
@@ -27,27 +15,28 @@ void companion_waypoint_history_poll_bind(soe_regs r);
  * $4E (both pixel coordinates and 16px tile coordinates), clears $3C16,x, and
  * tail-jumps to the proximity evaluation helper ($8F:A723).
  */
-void waypoint_set_target_coordinates_bind(soe_regs r) {
+SOE_ENTRY_DB(waypoint_set_target_coordinates, 0x8FA723)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(waypoint_set_target_coordinates, 0x8FA7AA, RTL)
+{
+    bool kept;
+
     SOE_AT(0xA7AA);
-    uint16_t slot
- = DP16(r, DP_CHILD_RECORD);
-    uint16_t px_x = DP16(r, 0x46u);
-    uint16_t px_y = DP16(r, 0x48u);
-
-    r->x = slot;
-    ABS16(r, (uint16_t)(slot + COMPANION_WAYPOINT_TARGET_X_ADDR)) = px_x;
-    ABS16(r, (uint16_t)(slot + COMPANION_WAYPOINT_16_COORDS_ADDR)) = (uint16_t)(px_x >> 4);
-    ABS16(r, (uint16_t)(slot + COMPANION_WAYPOINT_TARGET_Y_ADDR)) = px_y;
-
-    uint16_t shifted_y = (uint16_t)(px_y >> 4);
-    ABS8(r, (uint16_t)(slot + 0x3BFAu)) = (uint8_t)shifted_y;
-    uint8_t z_val = DP8(r, 0x44u);
-    ABS8(r, (uint16_t)(slot + 0x3BFBu)) = z_val;
-
-    r->a = (uint16_t)((shifted_y & 0xFF00u) | z_val);
-    ABS16(r, (uint16_t)(slot + 0x3C16u)) = 0u;
-    r->p &= (uint8_t)~(SOE_M | SOE_X);
-    soe_nz8(r, z_val);
-
-    companion_waypoint_history_poll_bind(r);    /* JMP $A723: a tail into that routine's C (marks in its file) */
+    r->a = DP16(r, 0x46u);
+    r->x = DP16(r, 0x4Eu);
+    ABSI16(r, COMPANION_WAYPOINT_TARGET_X_ADDR, r->x) = r->a;
+    ABSI16(r, COMPANION_WAYPOINT_16_COORDS_ADDR, r->x) = r->a >> 4;
+    r->a = DP16(r, 0x48u);
+    ABSI16(r, COMPANION_WAYPOINT_TARGET_Y_ADDR, r->x) = r->a;
+    kept = ((r->a >> 3) & 1u) != 0;
+    r->a = r->a >> 4;
+    ABSI8(r, COMPANION_WAYPOINT_16_COORDS_ADDR + 1u, r->x) = SOE_A8(r);
+    soe_set_a8(r, DP8(r, 0x44u));
+    ABSI8(r, COMPANION_WAYPOINT_16_COORDS_ADDR + 2u, r->x) = SOE_A8(r);
+    ABSI16(r, ACTOR_PARENT_LINKS_ADDR + 2u, r->x) = 0u;
+    soe_nz8(r, SOE_A8(r));
+    soe_carry(r, kept);
+    companion_waypoint_history_poll_bind(soe_pass(r));
 }

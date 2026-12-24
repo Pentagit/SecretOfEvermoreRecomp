@@ -5,67 +5,63 @@
  * from [$8B],Y and applying metatile mutations via $90:A739.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   cuttable_grass_drain_pending_swaps ($90A6EF) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  34 instructions (74 bytes)
- * - Compiled C ASM:   458 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   13.5x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      a3a520d210993d4d
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
+void cuttable_grass_apply_metatile_mutation_bind(soe_regs r);   /* $90:A739 */
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(cuttable_grass_drain_pending_swaps, 0x90A6EF, RTL)
 {
+    uint16_t saved_x;
+
     SOE_AT(0xA6EF);
-    r->x = ABS16(r, 0x0FD0);
-    r->a = 0x0004;
-    DP16(r, 0x42) = 0x0004;
+    r->x = ABS16(r, GRASS_BATCH_CURSOR_ADDR);
+    DP16(r, 0x42u) = 4u;
+    r->a = 4u;
+    soe_nz16(r, r->a);
     do {
-        SOE_AT(0xA6F7);
-        r->y = ABSI16(r, 0x0FD2, r->x);
-        soe_nz16(r, r->y);
+        SOE_AT_LOOP(0xA6F7, r);
+        r->y = ABSI16(r, GRASS_SWAP_QUEUE_ADDR, r->x);
+        SOE_LOAD(0xA6F7, r->y);
         if (r->y != 0) {
             SOE_AT(0xA6FC);
-            r->a = LONG16(SOE_DPPTR(r, 0x8B) + r->y);
-            soe_nz16(r, r->a);
+            r->a = LONG16(SOE_DPPTR(r, 0x8Bu) + r->y);
             if (r->a == 0) {
                 SOE_AT(0xA734);
-                ABSI16(r, 0x0FD2, r->x) = 0;
+                ABSI16(r, GRASS_SWAP_QUEUE_ADDR, r->x) = 0u;
             } else {
                 SOE_AT(0xA700);
-                DP16(r, 0x02) = r->a;
-                r->y = (uint16_t)(r->y + 2);
-                r->a = r->y;
-                ABSI16(r, 0x0FD2, r->x) = r->a;
-                r->a = ABSI16(r, 0x1002, r->x);
-                DP16(r, 0x04) = r->a;
-                r->a = (uint16_t)(ABSI16(r, 0x1032, r->x) & 0x00FF);
-                DP16(r, 0x46) = r->a;
-                r->a = (uint16_t)(ABSI16(r, 0x1032 + 1, r->x) & 0x00FF);
+                DP16(r, 0x02u) = r->a;
+                r->y += 2u;
+                ABSI16(r, GRASS_SWAP_QUEUE_ADDR, r->x) = r->y;
+                DP16(r, 0x04u) = ABSI16(r, GRASS_SWAP_TILEMAP_OFFSETS_ADDR, r->x);
+                DP16(r, 0x46u) = ABSI16(r, GRASS_SWAP_PACKED_COORDS_ADDR, r->x) & 0x00FFu;
+                r->a = ABSI16(r, GRASS_SWAP_PACKED_COORDS_ADDR + 1u, r->x) & 0x00FFu;
+                DP16(r, 0x48u) = r->a;
+                saved_x = r->x;
+                SOE_PUSH(0xA71D, saved_x);
                 soe_nz16(r, r->a);
-                DP16(r, 0x48) = r->a;
-                uint16_t saved_x = r->x;
-                SOE_PUSH(0xA71D, saved_x);      /* PHX: the ROM's own PLX pulls it when the call yields */
-                soe_call_rts(0x90A739, r);
+                cuttable_grass_apply_metatile_mutation_bind(soe_pass(r));
                 r->x = saved_x;
             }
         }
         SOE_AT(0xA722);
-        r->x = (uint16_t)(r->x + 2);
-        DP16(r, 0x42) = (uint16_t)(DP16(r, 0x42) - 1);
-        soe_nz16(r, DP16(r, 0x42));
-    } while (DP16(r, 0x42) != 0);
+        DP16(r, 0x42u)--;
+        r->x += 2u;
+        soe_nz16(r, DP16(r, 0x42u));
+    } while (DP16(r, 0x42u) != 0);
     SOE_AT(0xA728);
-    soe_cmp16(r, r->x, 0x0030);
-    if (r->x == 0x0030) {
-        SOE_AT(0xA72D);
-        r->x = 0x0000;
-        soe_nz16(r, 0x0000);
+    soe_cmp16(r, r->x, 0x0030u);
+    if (r->x != 0x0030u) {
+        SOE_AT(0xA730);
+        ABS16(r, GRASS_BATCH_CURSOR_ADDR) = r->x;
+        return;
     }
+    SOE_AT(0xA72D);
+    r->x = 0u;
+    soe_nz16(r, r->x);
     SOE_AT(0xA730);
-    ABS16(r, 0x0FD0) = r->x;
+    ABS16(r, GRASS_BATCH_CURSOR_ADDR) = r->x;
 }

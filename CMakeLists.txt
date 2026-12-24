@@ -65,6 +65,7 @@ add_executable(SecretOfEvermoreSNESRecomp
     src/soe_frame_driver.c
     src/soe_ppu_fixes.c
     src/soe_mesen_rules.c
+    src/soe_bind_check.c
     src/soe_state_capture.c
     src/soe_bindings.c
     src/soe_cost.c

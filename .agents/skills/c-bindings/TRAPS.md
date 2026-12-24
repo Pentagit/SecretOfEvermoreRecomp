@@ -20,6 +20,11 @@ Reached from [SKILL.md](SKILL.md). Three groups: the C aborts or is written wron
 - A push the walk cannot know, open across a `soe_call_*`, crashes: when the callee yields, the ROM pulls
   the bytes the walk never wrote (grass, `$90:A71D`). Check every PHA/PHX/PHY that is open across a call.
 
+- A hand-written C is right where somebody looked. The check with random states found dozens of hand-written bodies that were off where no recording goes: a
+  `while` for the asm's `do`, `RAM16` for an operand that follows DB, a flag nobody read on 01 or 02. Their bodies are drafts now.
+- `SOE_AT` behind a loop when its last pass read through a direct-page pointer: the walk prices that read at the next mark, and by then the caller may
+  have moved the pointer on (`$80:B157`).
+
 ## A row does not run as C
 
 - "Used" means the C ran: `run-stats.mts --stats` counts "N in C (M across a refresh stop)", both are runs. A row can be
@@ -36,6 +41,10 @@ Reached from [SKILL.md](SKILL.md). Three groups: the C aborts or is written wron
   bounds in the exact replays afterwards ("PAST ITS BOUND": measure mode may have seen only short paths).
 
 ## A replay parts
+
+- The C is right in `bind-check` and the replay parts all the same: it is what lies around the C. A halt the C ran across (HDMA), a bound too small ("PAST
+  ITS BOUND": the NMI comes late by what the C ran over), an interrupt. Log every row entry with its clock in both runs from shortly before the frame on
+  (`SOE_HLE_LOG=2 SOE_HLE_LOG_FROM=<frame>`, without C: `SOE_HLE_ONLY=none`): the first entry with another clock follows the culprit.
 
 - First: `node tools/compare/probes/bindings-part.mts <rom> <replay> none <row>` names the NMI and the bytes in a minute.
 - A desync with only stack bytes below S different is timing (or a push named wrongly): diff `SOE_HLE_LOG=2` (every row entry, master clock) without

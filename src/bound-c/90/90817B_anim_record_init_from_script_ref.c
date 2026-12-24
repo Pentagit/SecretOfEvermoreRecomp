@@ -11,64 +11,21 @@
  * Leaves A = (D & 0xFF00) | 1, N=0, Z=0.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   anim_record_init_from_script_ref ($90817B) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  12 instructions (31 bytes)
- * - Compiled C ASM:   200 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   16.7x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      4d3d13bcea2b83b5
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(anim_record_init_from_script_ref, 0x90817B, RTL)
 {
-    uint16_t x = r->x;
-    uint16_t y = r->y;
-    uint16_t word;
-    uint8_t byte;
-
     SOE_AT(0x817B);
-    word = ROM16(0xC40000UL + x);
-    r->a = word;
-    soe_nz16(r, word);
-
-    SOE_AT(0x817F);
-    ABSI16(r, 0x0003u, y) = word;
-
-    SOE_AT(0x8182);
-    ABSI16(r, 0x0000u, y) = word;
-
-    SOE_AT(0x8185);
+    r->a = ROM16(0xC40000u + r->x);
+    ABSI16(r, 0x0003u, r->y) = r->a;
+    ABSI16(r, DIRECT_PAGE_BLOCK_ADDR, r->y) = r->a;
+    ABSI16(r, 0x000Eu, r->y) = r->d;
     r->a = r->d;
-    soe_nz16(r, r->d);
-
-    SOE_AT(0x8186);
-    ABSI16(r, 0x000Eu, y) = r->d;
-
-    SOE_AT(0x8189);
-    r->p |= SOE_M;
-
-    SOE_AT(0x818B);
-    byte = ROM8(0xC40002UL + x);
-    soe_set_a8(r, byte);
-    soe_nz8(r, byte);
-
-    SOE_AT(0x818F);
-    ABSI8(r, 0x0002u, y) = byte;
-
-    SOE_AT(0x8192);
-    soe_set_a8(r, 0x01);
-    soe_nz8(r, 0x01);
-
-    SOE_AT(0x8194);
-    ABSI8(r, 0x0005u, y) = 0x01;
-
-    SOE_AT(0x8197);
-    r->p &= ~SOE_M;
+    ABSI8(r, 0x0002u, r->y) = ROM8(0xC40002u + r->x);
+    ABSI8(r, 0x0005u, r->y) = 1u;
+    soe_set_a8(r, 1u);
+    soe_nz8(r, SOE_A8(r));
 }
-

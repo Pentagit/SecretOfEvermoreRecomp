@@ -13,88 +13,53 @@
  * Leaves A = 1, X = $40, N Z from restored DB.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   oam_finalize_and_blank_unused ($808FEE) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  33 instructions (68 bytes)
- * - Compiled C ASM:   334 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   10.1x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      a8affe61b23464d6
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
+SOE_OWN_DB(oam_finalize_and_blank_unused)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(oam_finalize_and_blank_unused, 0x808FEE, RTL)
 {
-    uint8_t entry_db = r->db;
-    uint16_t d3 = DP16(r, 0xD3);
-    uint16_t high_water = ABS16(r, OAM_HIGH_WATER_MARK_ADDR);
+    uint8_t caller_db;
 
     SOE_AT(0x8FEE);
-    r->db = 0x7E;
-    r->x = d3;
-    soe_cmp16(r, d3, high_water);
-
-    if (d3 < high_water) {
+    caller_db = r->db;
+    r->db = 0x7Eu;
+    r->x = DP16(r, 0xD3u);
+    soe_cmp16(r, r->x, RAM16(OAM_HIGH_WATER_MARK_ADDR));
+    if (r->x < RAM16(OAM_HIGH_WATER_MARK_ADDR)) {
         SOE_AT(0x8FFB);
-        r->x = high_water;
-        r->a = 0xE0E0;
-        soe_nz16(r, 0xE0E0);
+        r->a = 0xE0E0u;
+        r->x = RAM16(OAM_HIGH_WATER_MARK_ADDR);
+        soe_nz16(r, r->a);
         do {
-            SOE_AT(0x9001);
-            r->x = (uint16_t)(r->x - 2);
-            ABS16(r, (uint16_t)(LOW_OAM_TABLE_BUF_ADDR + r->x)) = 0xE0E0;
-
-            SOE_AT(0x9006);
-            r->x = (uint16_t)(r->x - 2);
-            ABS16(r, (uint16_t)(LOW_OAM_TABLE_BUF_ADDR + r->x)) = 0xE0E0;
-
-            SOE_AT(0x900B);
-            soe_cmp16(r, r->x, d3);
-        } while (r->x != d3);
+            SOE_AT_LOOP(0x9001, r);
+            r->x -= 2u;
+            RAM16(LOW_OAM_TABLE_BUF_ADDR + r->x) = r->a;
+            r->x -= 2u;
+            RAM16(LOW_OAM_TABLE_BUF_ADDR + r->x) = r->a;
+            soe_cmp16(r, r->x, DP16(r, 0xD3u));
+        } while (r->x != DP16(r, 0xD3u));
     }
-
     SOE_AT(0x900F);
-    ABS16(r, OAM_HIGH_WATER_MARK_ADDR) = r->x;
-
-    SOE_AT(0x9012);
+    RAM16(OAM_HIGH_WATER_MARK_ADDR) = r->x;
     r->p |= SOE_X;
-    r->y &= 0x00FF;
-
-    SOE_AT(0x9014);
-    r->x = DP8(r, 0xCB);
-    soe_nz8(r, (uint8_t)r->x);
-    ABS16(r, (uint16_t)(BG_TILEMAP_DMA_DEST_ADDR + r->x)) = 0;
-
-    SOE_AT(0x9019);
-    r->x = DP8(r, 0xCD);
-    soe_nz8(r, (uint8_t)r->x);
-    ABS16(r, (uint16_t)(VRAM_TILE_DMA_QUEUE_ADDR + r->x)) = 0;
-
-    SOE_AT(0x901E);
-    DP16(r, 0xD3) = 0;
-
-    SOE_AT(0x9020);
-    r->a = 0x01FF;
-    soe_nz16(r, 0x01FF);
-    DP16(r, 0xD5) = 0x01FF;
-
-    SOE_AT(0x9025);
-    r->x = 0x0040;
-    soe_nz8(r, 0x40);
-    DP8(r, 0xD7) = 0x40;
-
-    SOE_AT(0x9029);
-    r->p &= ~(SOE_M | SOE_X);
-
-    SOE_AT(0x902B);
-    r->a = 0x0001;
-    soe_nz16(r, 0x0001);
-    DP16(r, 0xD9) = 0x0001;
-
-    r->db = entry_db;
-    soe_nz8(r, entry_db);
+    r->x = DP8(r, 0xCBu);
+    SOE_LOAD(0x9014, r->x);
+    RAM16(BG_TILEMAP_DMA_DEST_ADDR + r->x) = 0u;
+    r->x = DP8(r, 0xCDu);
+    SOE_LOAD(0x9019, r->x);
+    RAM16(VRAM_TILE_DMA_QUEUE_ADDR + r->x) = 0u;
+    DP16(r, 0xD3u) = 0u;
+    DP16(r, 0xD5u) = 0x01FFu;
+    DP8(r, 0xD7u) = 0x40u;
+    r->p &= (uint8_t)~SOE_X;
+    DP16(r, 0xD9u) = 1u;
+    r->db = caller_db;
+    r->a = 1u;
+    r->x = 0x40u;
+    r->y &= 0x00FFu;
+    soe_nz8(r, caller_db);
 }

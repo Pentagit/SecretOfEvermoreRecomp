@@ -6,6 +6,7 @@
  *   SOE_STATE_CAPTURE=<file>       routine entries, one bus address in hex per line ("8CA74C")
  *   SOE_STATE_CAPTURE_OUT=<dir>    one <addr>.raw per entry that ran, and counts.txt with every entry's count
  *   SOE_STATE_CAPTURE_MAX=<n>      states kept per entry (default 16)
+ *   SOE_STATE_CAPTURE_FROM=<n>     nothing before the run's n-th frame (the state in which a replay parts)
  *
  * Kept: the first FIRST entries, then each one whose count is a power of two or 1.5 times one, so late states count too. A
  * record is a 24-byte header (little endian: NMI u32, PC u32, A X Y S D u16, DB P u8, zero u32) and the 128 KB of WRAM.
@@ -38,6 +39,9 @@ static void write_counts(void) {
     fclose(f);
 }
 
+extern int snes_frame_counter;
+static int s_from;
+
 bool soe_state_capture_init(void) {
     const char *list = getenv("SOE_STATE_CAPTURE"), *max = getenv("SOE_STATE_CAPTURE_MAX");
     s_dir = getenv("SOE_STATE_CAPTURE_OUT");
@@ -45,6 +49,8 @@ bool soe_state_capture_init(void) {
     FILE *f = fopen(list, "r");
     if (!f) { fprintf(stderr, "soe_state_capture: cannot read %s\n", list); return false; }
     if (max) s_max = (uint32_t)strtoul(max, NULL, 10);
+    const char *from = getenv("SOE_STATE_CAPTURE_FROM");
+    if (from) s_from = atoi(from);
     s_index = calloc(0x1000000u, sizeof *s_index);
     s_entry = calloc(0x4000u, sizeof *s_entry);
     unsigned pc;
@@ -66,7 +72,7 @@ static bool wanted(uint32_t count, uint32_t kept) {
 
 void soe_state_capture(uint32_t pc24) {
     const uint32_t i = s_index[pc24 & 0xFFFFFFu];
-    if (!i) return;
+    if (!i || snes_frame_counter < s_from) return;
     const uint32_t count = ++s_entry[i - 1].count;
     if (!wanted(count, s_entry[i - 1].kept)) return;
     s_entry[i - 1].kept++;

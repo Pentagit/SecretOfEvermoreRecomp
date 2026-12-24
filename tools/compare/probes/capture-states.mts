@@ -2,9 +2,10 @@
 // routines the no-input reference of g1.mts never runs. The replay must be in sync with MesenCE, or the states are not the
 // game's. Needs the interpreter-only build (docs/small-pack.md): compiled code would pass an entry unseen.
 //
-//   node tools/compare/probes/capture-states.mts <rom> <replay.mmo> --entries <file> --out <dir> [--exe path] [--max N] [--to N]
+//   node tools/compare/probes/capture-states.mts <rom> <replay.mmo> --entries <file> --out <dir> [--exe path] [--max N] [--from N] [--to N]
 //
 //   --entries   one bus address in hex per line; --out: G1's folder, <everscript>/out/c-to-rom/states
+//   --from      nothing before that frame: the entry state with which a replay parts (then probes/bind-check.mts on it)
 // Writes <addr>-<replay>.bin per routine that ran (never committed: game memory) and prints how often each ran.
 import { existsSync, mkdirSync, mkdtempSync, openSync, readSync, closeSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,17 +17,17 @@ import { REPO } from '../paths.mts';
 const HEADER = 24, WRAM = 0x20000, RECORD = HEADER + WRAM;
 const args = process.argv.slice(2);
 const opt = (name: string) => { const i = args.indexOf('--' + name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
-const entries = opt('entries'), outDir = opt('out'), max = opt('max') ?? '16', toArg = opt('to');
+const entries = opt('entries'), outDir = opt('out'), max = opt('max') ?? '16', toArg = opt('to'), from = opt('from');
 const exe = resolve(opt('exe') ?? join(REPO, 'out/build-small/SecretOfEvermoreSNESRecomp'));
 const [rom, replay] = args;
 if (!rom || !replay || !entries || !outDir) {
-    console.error('usage: capture-states.mts <rom> <replay> --entries <file> --out <dir> [--exe path] [--max N] [--to N]'); process.exit(2);
+    console.error('usage: capture-states.mts <rom> <replay> --entries <file> --out <dir> [--exe path] [--max N] [--from N] [--to N]'); process.exit(2);
 }
 if (!existsSync(exe)) { console.error(`no ${exe}: build the small pack first (docs/small-pack.md)`); process.exit(1); }
 
 const raw = mkdtempSync(join(tmpdir(), 'soe-states-'));
 const env = { SOE_STATE_CAPTURE: resolve(entries), SOE_STATE_CAPTURE_OUT: raw, SOE_STATE_CAPTURE_MAX: max,
-    SNESRECOMP_WLOG_STATE: '1' };   // the interpreter then keeps g_cpu at the registers before each instruction
+    ...(from ? { SOE_STATE_CAPTURE_FROM: from } : {}), SNESRECOMP_WLOG_STATE: '1' };   // the interpreter then keeps g_cpu at the registers before each instruction
 Object.assign(process.env, env);
 const to = toArg ? +toArg : readReplay(replay).count;
 await runRecomp({ exe, rom: resolve(rom), to, regions: ['wram'], stride: 1_000_000, replay, atNmi: true }, () => {}).done;

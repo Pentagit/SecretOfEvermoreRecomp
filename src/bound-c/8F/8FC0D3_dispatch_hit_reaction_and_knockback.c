@@ -7,103 +7,64 @@
  * clamps damage to 999 ($03E7), and accumulates into target pending damage buffer +$76,Y.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   dispatch_hit_reaction_and_knockback ($8FC0D3) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  30 instructions (78 bytes)
- * - Compiled C ASM:   457 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   15.2x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      499c90a71633bb04
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(dispatch_hit_reaction_and_knockback, 0x8FC0D3, RTL)
 {
-    uint16_t a;
-
     SOE_AT(0xC0D3);
-    RAM16(0x0EA0) = r->a;
-
-    SOE_AT(0xC0D6);
-    a = ABSI16(r, 0x0010, r->y);
-    r->a = a;
-    soe_nz16(r, a);
-
-    SOE_AT(0xC0D9);
-    soe_bit_imm(r, a, 0x4000);
-    if (!(r->p & SOE_Z)) {
-        goto exit_zero;
+    ABS16(r, DAMAGE_RESULT_REG_ADDR) = r->a;
+    r->a = ABSI16(r, 0x0010u, r->y);
+    r->p = (uint8_t)((r->p & ~SOE_N) | ((int16_t)r->a < 0 ? SOE_N : 0));
+    soe_bit_imm(r, r->a, 0x4000u);
+    if ((r->a & 0x4000u) != 0) {
+        SOE_AT(0xC11D);
+        ABS16(r, DAMAGE_RESULT_REG_ADDR) = 0u;
+        return;
     }
-
     SOE_AT(0xC0DE);
-    a = ABSI16(r, 0x0014, r->y);
-    r->a = a;
-    soe_nz16(r, a);
-
-    SOE_AT(0xC0E1);
-    soe_bit_imm(r, a, 0x010D);
-    if (!(r->p & SOE_Z)) {
-        goto exit_zero;
+    r->a = ABSI16(r, 0x0014u, r->y);
+    r->p = (uint8_t)((r->p & ~SOE_N) | ((int16_t)r->a < 0 ? SOE_N : 0));
+    soe_bit_imm(r, r->a, 0x010Du);
+    if ((r->a & 0x010Du) != 0) {
+        SOE_AT(0xC11D);
+        ABS16(r, DAMAGE_RESULT_REG_ADDR) = 0u;
+        return;
     }
-
     SOE_AT(0xC0E6);
-    soe_bit_imm(r, a, 0x0002);
-    if (!(r->p & SOE_Z)) {
-        SOE_AT(0xC0EB);
-        a = (uint16_t)(ABSI16(r, 0x0012, r->y) | 0x0080);
-        ABSI16(r, 0x0012, r->y) = a;
-        r->a = a;
-        soe_nz16(r, a);
-        goto exit_zero;
-    }
-
-    SOE_AT(0xC0F6);
-    a = (uint16_t)(ABSI16(r, 0x0012, r->y) | 0x0438);
-    ABSI16(r, 0x0012, r->y) = a;
-    r->a = a;
-    soe_nz16(r, a);
-
-    SOE_AT(0xC0FF);
-    soe_bit_imm(r, a, 0x2000);
-    if (!(r->p & SOE_Z)) {
-        uint16_t dmg;
-        SOE_AT(0xC104);
-        dmg = RAM16(0x0EA0);
-        soe_carry(r, (dmg & 1) != 0);
-        dmg = (uint16_t)(dmg >> 1);
-        RAM16(0x0EA0) = dmg;
-        soe_nz16(r, dmg);
-    }
-
-    SOE_AT(0xC107);
-    a = RAM16(0x0EA0);
-    r->a = a;
-    soe_nz16(r, a);
-
-    SOE_AT(0xC10A);
-    soe_cmp16(r, a, 0x03E8);
-    if (r->p & SOE_C) {
+    if ((r->a & 2u) == 0) {
+        SOE_AT(0xC0F6);
+        r->a = ABSI16(r, 0x0012u, r->y) | 0x0438u;
+        ABSI16(r, 0x0012u, r->y) = r->a;
+        if ((r->a & 0x2000u) != 0) {
+            SOE_AT(0xC104);
+            ABS16(r, DAMAGE_RESULT_REG_ADDR) >>= 1;
+        }
+        SOE_AT(0xC107);
+        r->a = ABS16(r, DAMAGE_RESULT_REG_ADDR);
+        if (r->a < 0x03E8u) {
+            SOE_AT(0xC112);
+            ABS16(r, DAMAGE_RESULT_REG_ADDR) = r->a;
+            soe_carry(r, false);
+            r->a = soe_adc16(r, r->a, ABSI16(r, 0x0076u, r->y));
+            ABSI16(r, 0x0076u, r->y) = r->a;
+            return;
+        }
         SOE_AT(0xC10F);
-        a = 0x03E7;
-        r->a = a;
-        soe_nz16(r, a);
+        r->a = 0x03E7u;
+        SOE_AT(0xC112);
+        ABS16(r, DAMAGE_RESULT_REG_ADDR) = r->a;
+        soe_carry(r, false);
+        r->a = soe_adc16(r, r->a, ABSI16(r, 0x0076u, r->y));
+        ABSI16(r, 0x0076u, r->y) = r->a;
+        return;
     }
-
-    SOE_AT(0xC112);
-    RAM16(0x0EA0) = a;
-
-    SOE_AT(0xC115);
-    soe_carry(r, false);
-    a = soe_adc16(r, a, ABSI16(r, 0x0076, r->y));
-    ABSI16(r, 0x0076, r->y) = a;
-    r->a = a;
-    return;
-
-exit_zero:
+    SOE_AT(0xC0EB);
+    r->a = ABSI16(r, 0x0012u, r->y) | 0x0080u;
+    ABSI16(r, 0x0012u, r->y) = r->a;
+    soe_nz16(r, r->a);
     SOE_AT(0xC11D);
-    RAM16(0x0EA0) = 0;
+    ABS16(r, DAMAGE_RESULT_REG_ADDR) = 0u;
 }
-

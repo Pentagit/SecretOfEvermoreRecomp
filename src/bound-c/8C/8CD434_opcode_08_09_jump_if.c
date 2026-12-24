@@ -4,18 +4,9 @@
  * $8C:D474 — script_op_09_jump_if_false (RTS)
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   script_op_09_jump_if_false ($8CD474) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  34 instructions (64 bytes)
- * - Compiled C ASM:   60 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   1.8x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      295862ae863ab2f1
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+
+void script_jump_relative_bind(soe_regs r);   /* $8C:D434 */
 
 static void script_jump_rel16(soe_regs r)
 {
@@ -56,20 +47,24 @@ static void script_jump_rel16(soe_regs r)
     r->p |= SOE_C;
 }
 
-SOE_BIND(script_op_08_jump_if_true, 0x8CD465, RTS);
-void script_op_08_jump_if_true_bind(soe_regs r)
+SOE_ENTRY_DB(script_op_08_jump_if_true, 0x8CEA43)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(script_op_08_jump_if_true, 0x8CD465, RTS)
 {
     SOE_AT(0xD465);
-    soe_call_rtl(0x8CEA43u, r);
-    if (r->a == 0) {
+    soe_call_rtl(0x8CEA43u, r);   /* script_eval_expression */
+    if (r->p & SOE_Z) {
         SOE_AT(0xD46E);
-        uint16_t pc = (uint16_t)(DP16(r, 0x82) + 2u);
-        DP16(r, 0x82) = pc;
-        soe_nz16(r, pc);
-        r->p |= SOE_C;
+        DP16(r, 0x82u)++;
+        DP16(r, 0x82u)++;
+        soe_nz16(r, DP16(r, 0x82u));
+        soe_carry(r, true);
         return;
     }
-    script_jump_rel16(r);
+    SOE_AT(0xD46B);
+    script_jump_relative_bind(soe_pass(r));
 }
 
 SOE_BIND(script_op_09_jump_if_false, 0x8CD474, RTS);

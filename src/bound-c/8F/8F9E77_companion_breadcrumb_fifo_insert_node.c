@@ -7,49 +7,46 @@
  * after a move.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   companion_breadcrumb_fifo_insert_node ($8F9E77) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  26 instructions (44 bytes)
- * - Compiled C ASM:   189 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   7.3x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      d16fa4bb8ba9b972
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
 #ifndef SOE_OPTIMIZE
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(companion_breadcrumb_fifo_insert_node, 0x8F9E77, RTL)
 {
-    SOE_AT(0x9E77);
-    uint16_t x = DP16(r, 0x4E);
-    uint16_t old = ABSI16(r, 0x3BFF, x);
-    uint16_t n;
+    uint16_t saved_a;
+    uint16_t saved_y;
 
-    SOE_PUSH(0x9E7C, old);                                   /* PHA */
-    r->x = x;
+    SOE_AT(0x9E77);
+    r->x = DP16(r, 0x4Eu);
+    r->a = ABSI16(r, BREADCRUMB_QUEUE_TAIL_ADDR, r->x);
+    saved_a = r->a;
+    SOE_PUSH(0x9E7C, saved_a);
+    ABSI16(r, BREADCRUMB_QUEUE_TAIL_ADDR, r->x) = (uint16_t)(r->a + 3u);
+    saved_y = r->y;
     soe_carry(r, false);
-    ABSI16(r, 0x3BFF, x) = soe_adc16(r, old, 0x0003);
-    soe_carry(r, false);
-    n = soe_sbc16(r, old, r->y);                             /* PHY / CLC / SBC $01,s */
-    if (!(n & 0x8000)) {
-        uint16_t src;
-        SOE_PUSH(0x9E86, n);                                 /* STA $01,s: the PHY's slot ends holding n */
-        soe_carry(r, false);
-        src = (uint16_t)(soe_adc16(r, old, 0x3BC9) - 1);     /* ADC / DEC A: carry from the ADC */
-        r->x = src;
-        r->y = soe_adc16(r, src, 0x0003);
-        r->a = n;
-        soe_mvp(r, 0x7E, 0x7E);
-    } else {
+    r->a = soe_sbc16(r, saved_a, saved_y);
+    if (r->p & SOE_N) {
         SOE_AT(0x9EA0);
+        r->a = saved_a;
+        soe_nz16(r, r->a);
+        return;
     }
-    r->a = old;
-                                              /* PLA */
-    soe_nz16(r, old);
+    SOE_AT(0x9E8C);
+    saved_y = r->a;
+    SOE_PUSH(0x9E8C, saved_y);
+    soe_carry(r, false);
+    r->a = soe_adc16(r, saved_a, 0x3BC9u);
+    r->a--;
+    r->x = r->a;
+    r->a = soe_adc16(r, r->a, 3u);
+    r->y = r->a;
+    r->a = saved_y;
+    soe_mvp(r, 0x7Eu, 0x7Eu);
+    r->a = saved_a;
+    soe_nz16(r, r->a);
 }
 
 #else /* SOE_OPTIMIZE: a faster variant of the same behaviour (G1-checked); the code above is the documentation */

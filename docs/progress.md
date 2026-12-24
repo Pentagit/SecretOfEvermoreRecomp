@@ -20,7 +20,7 @@ it. It is a judgement from the measurements on this page and the sources named; 
 |---|---|---|---|
 | **WRAM sync** (identical to MesenCE, clock for clock) | **9/10** | Replays 01 and 02 (and the local i05, i06, i07) identical at every NMI in WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, S-DSP state and the picture (below) | The sample stream is not compared; since 2026-12-22 it holds on plain upstream main with our glue |
 | **100 % native** (nothing in the interpreter) | **9/10** | 99.88 % of replay 01 and 99.87 % of 02 compiled or C ([Shares](#shares-most-recent)) | 74 interpreter-only variants, the first instruction of bound routines, block moves; on plain upstream main without our PRs 41.6 % ([research/bound-c-on-main.md](research/bound-c-on-main.md)); PRs 9-12 open as #401-#404 ([pr/README.md](pr/README.md)) |
-| **100 % C** (every routine as readable reconstructed C) | **3/10** | All 321 of everscript-vscode's C bindings bound (19 hand-written helpers, 302 generated from its manifest), 22.2 % of the 1,448 recorded running; 299 of the 302 generated rows run as C on 01, 02 and the local i05-i07, all in sync; 90 proven with a caught mutation (6.2 %); a binding is one line ([c-port.md](c-port.md), [todo/readable-c.md](todo/readable-c.md)) | 3 rows no replay enters (`sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3`); ~75 rows hand over to the ROM at their first call (refresh-stop deadline); `bindings-proof.mts mutate` for the new rows; the other 1,127 routines |
+| **100 % C** (every routine as readable reconstructed C) | **6/10** | Every one of the 1,448 recorded routines is bound to C or a piece of a bound one, but for the first five instructions after power-on; in sync on 01, 02, 03 and 04; each row's C also checked by itself against the ROM's code from recorded and random states ([testing.md](testing.md)); 80.9 % of 01's instructions run as C | **Readable:** 828 of the 1,144 bound routines are generated from the asm, exact and unpolished (everscript-vscode `docs/recomp/c-strategy.md` §2). C hands over to the ROM code when an interrupt comes inside a call; a mutation run per new row; the native build with the new rows ([c-port.md](c-port.md)) |
 | **The whole game proven** | **6/10** | `04-complete-run`, 311,006 NMIs (about 86 minutes) from power-on, identical to MesenCE to its end (2026-12-22) | Milestone checks, a full-game recording checked by events, one synced replay per act ([roadmap.md](roadmap.md) §3) |
 | **Tests and CI** | **6/10** | Every push to `develop`: the ROM-free tests and the packs of four systems on GitHub ([releasing.md](releasing.md)). Locally `ctest`: tool tests, reset, save state, replays 01 and 02 against stored MesenCE runs | The replays cannot run in CI (no ROM); native against interpreted and the runtime tripwires not yet standing checks ([roadmap.md](roadmap.md) §4) |
 | **Upstream** (our framework changes in snesrecomp) | **6/10** | PRs 1, 2, 6 and 7 merged; 3 obsolete; 9, 10, 11, 12 and the PR 5 fix open as #401-#405 (2026-12-05) | Reviews; close #281 and #283 in favour of #405 and #401 |
@@ -44,12 +44,13 @@ walked instructions), with every binding of `recomp/bindings.txt` on.
 | `01-no-inputs-1-loop` | 126.8 M | **65.09 %** | 34.76 % | 0.150 % | **99.85 %** | 2026-12-23, `develop`, 348 bound (12 new generic rows); plain upstream main `7ef57e08` |
 | `02-new-game-to-flowers` | 351.0 M | **62.80 %** | 37.04 % | 0.167 % | **99.83 %** | 2026-12-23, `develop`, 348 bound (12 new generic rows) |
 
-On branch `c-bindings` (2026-12-24, 435 bound), measured on the small pack, which has no compiled code: C **69.89 %** of 01 and **68.25 %**
-of 02. The native build of that branch is not made yet (its seeds need `npm run recomp`, a full import and a regen), so the
+On branch `c-bindings` (2026-12-24, 1,128 generic rows beside the hand-written helpers), measured on the small pack, which has no compiled code: C **80.91 %** of 01 and
+**77.57 %** of 02. The native build of that branch is not made yet (its seeds need `npm run recomp`, a full import and a regen), so the
 compiled and native columns above are `develop`'s.
 
-Routines: **435** of the 1,448 recorded running are bound to C (**30.0 %**; 19 hand-written helpers and 416 generic rows), **132** of them proven (**9.1 %**: C ran, both
-replays in sync, mutation caught); 398 of the 416 generic rows run as C on 01, 02, 03 or 04. Per routine in [progress-internal.md](progress-internal.md), "Bound C".
+Routines: all **1,448** recorded running are bound to C or part of a bound routine, but for five instructions of `reset_handler`; **707** of the 1,128 generic rows ran
+as C on 01, 02, 03 or 04, **1,094** were compared with the ROM's code by themselves. **132** are proven the old way (**9.1 %**: C ran, both replays in sync, mutation
+caught); the new rows have no mutation run. Per routine in [progress-internal.md](progress-internal.md), "Bound C".
 
 The C share flatters: most of it is the two NMI waits (`wait_for_nmi`, `field_spare_time_loop`), loops that spin until the
 NMI ([research/bound-c-on-main.md](research/bound-c-on-main.md)). Without them it is not measured yet (metric M2 of
@@ -59,6 +60,7 @@ History (replay 01):
 
 | Date | C | Native | Bound / proven | What changed |
 |---|---|---|---|---|
+| 2026-12-24 | 80.91 % (small pack) | not measured | 1,128 rows / 132 | every recorded routine: 712 new rows, most of the C generated by everscript-vscode's `draft.mts`; the menus' rows under DB `$80`; the interrupt handlers; the routines behind the mods' hooks |
 | 2026-12-24 | 69.89 % (small pack) | not measured | 435 / 132 | 83 routines in two batches (the scripted Mode 7 flight, text and LZSS decoders, menus, script VM, effects, palettes), the four parked rows, and three faults of the helper, one of which cut every long C loop at its first DRAM refresh (+3.7 points) |
 | 2026-12-23 | 65.09 % | 99.85 % | 348 / 105 | 12 new generic rows (particles, child reposition, ambient/screen effects, tilemap H-scroll, H-blank window, 8-bit angle multiply, script wake timer, frustum cull, palette reload, spell reflection, HDMA interpolate, target lock); 4 renamed |
 | 2026-12-22 | 64.87 % | 99.86 % | 336 / 99 | moved to plain upstream main `7ef57e08` |

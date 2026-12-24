@@ -192,7 +192,7 @@ path ran often, and a corrupted C path (`SOE_HLE_MUTATE=1`) is caught.
 | `$8F:A963` `elevation_vector_shear_step` | 15,991 / 506 | not measured | to 8592 and 23756 | not run |
 | `$8F:A97D` `elevation_manhattan_distance_eval` | 12,473 / 425 | not measured | to 8592 and 23756 | not run |
 | `$8F:A999` `elevation_compass_direction_resolve` | 7,378 / 237 | not measured | to 8592 and 23756 | not run |
-| `$90:8124` `anim_start_record` | 0 / 20,505 | not measured | to 8592 and 23756 | its helper never runs the C (combat-RNG hook only) |
+| `$90:8124` `anim_start_record` | 0 / 20,505 | not measured | to 8592 and 23756 | the combat-RNG hook; since 2026-12-24 the generic row behind it runs the C |
 
 Measured 2026-11-03 and, for the last seven rows, 2026-11-04/2026-11-05 (`run-stats.mts --stats`, `compare.mts --backend mesen,recomp --verbose`). `A` is dead after those two, so their control corrupts a WRAM result instead; `init_entity_pool` also leaves the bytes its `PHB` and `PEA` wrote below S, which G1 does not check and the replays do. The C path runs only
 when the routine ends before the next stop that is not a DRAM refresh, with no IRQ possible (96 % of calls). The rest
@@ -397,6 +397,44 @@ The 12 that never do:
 | parked (`bound=999999`) | `spc700_ipl_stream_uploader`, `apu_wait_ready_timeout` (01: 360 and 420; the latter's carry fixed in 0.530.0, not re-tried), `sub_80B151`, `format_32bit_integer_to_decimal_ascii` (entered on 05-07: measure saw 238 clocks) |
 | longer than a frame between calls | `window_tilemap_buffer_init` (407,660 clocks of DMA loop before its first call) |
 | never entered on any replay | `sub_90D342`, `sub_8E9B16`, `anim_select_attack_tier3` (once on `04-complete-run`, which leaves the route) |
+
+### Every recorded routine in C (2026-12-24): 1,128 generic rows
+
+Branch `c-bindings` here and in everscript-vscode (its `docs/recomp/c-strategy.md` §2: the count, and why most of this C is generated). Each of the
+1,448 routines the game was recorded running is bound or a piece of a bound one, but for the first five instructions of `reset_handler`, which run in
+emulation mode. The routines behind a mod's helper (sleep, aggro, spawn, the field tick, the run step, the start of an animation) run as C too while
+the mod has nothing to say (`hook` in `recomp/bindings.txt`); with the widescreen mode's "whole room alive" on, the field tick and the spawner stay ROM code.
+
+Measured on the small pack (`-DSOE_INTERPRETER_ONLY=ON`), every row on:
+
+| Replay | Compared with | Result |
+|---|---|---|
+| 01, 02 (recorded, widescreen) | MesenCE's stored values, every 60th NMI | in sync to the end (8,592 and 23,756) |
+| 03 (75,966 NMIs, to Magmar) | this build with every generic row off (`SOE_HLE_ONLY=none`), every 60th NMI | in sync, 1,267 keys |
+| 04 (311,007 NMIs) | the same | in sync, 5,184 keys |
+
+03 and 04 say "the C does what the ROM code does here"; `develop` equals MesenCE itself on both ([progress.md](progress.md)). MesenCE's own run against this
+build is still to be done (no MesenCE on that machine), and so is the native build: `recomp/bank*.cfg` are unchanged, so the new `hle` lines need
+`npm run recomp`, a full import and `tools/regen.sh` first.
+
+**Each row by itself** (`tools/compare/probes/bind-check.mts`, [testing.md](testing.md)): the C against the ROM's code from up to 12 entry states and 7
+random variants of each, registers, WRAM, video memory and master clock.
+
+| | Equal | Of | What differs |
+|---|---:|---:|---|
+| States as recorded (714 rows from their own, the others from similar routines') | 10,021 | 10,036 | ten where the C did not come back in the check's time (music uploads that talk to the sound CPU, the reset), five where a borrowed state sends a script or a menu handler into garbage |
+| Random variants | 63,159 | 63,294 | garbage pointers: a decompressor that writes over its own input, a script that pops an empty stack |
+| Master clock of the equal ones | 73,115 | 73,174 | random variants whose pointer runs from one memory region into the next, or whose HDMA starts inside the routine |
+
+No row differs in a state recorded for it, the music rows' missing returns apart. 34 rows could not be compared: they wait for the sound CPU, never return (main loop, room loop), or no
+borrowed state gets them through.
+
+**On the replays:** 707 of the 1,128 rows ran as C on 01-04. 15 were entered there and never got the time before a stop: `field_hud_weapon_stamina_gauge_vram_dma_upload`, `apu_command_handshake`, `sub_8FC7C4`, `vram_high_byte_dma_stream_ch5`, `vram_dma_channel_5_upload_16kb`, `entity_move_step_west`, `enable_nmi_and_enter_frame_loop`, `vram_dma_upload_tile_plane_0`, `fade_audio_and_video_to_black_sync`, `upload_sound_driver_mirror_cc8000`, `target_list_builders`, `dialogue_glyph_decode_and_width_lookup`, `ring_menu_equip_item_and_confirm`, `palette_steal_slot_4_free_entities`, `alchemy_effect_spawn_child_particle`.
+406 rows no replay enters on its own (many run inside another row's C); the check has compared 386 of them. **Neither run nor compared:**
+20 rows: `mode7_flight_waypoint_path_step`, `upload_sound_driver_mirror_cc8000`, `pause_menu_window_init`, `sub_8CC16C`, `script_read_call_arguments`, `script_op_af_call_with_args`, `script_op_b0_call_global_with_args`, `script_op_b3_call_back_far_with_args`, `script_op_b4_start_thread_with_args`, `load_saved_game`, `save_menu_load_game_select_loop`, `shop_item_sale_price_and_balance_refresh`, `shop_ingredient_purchase_price_and_balance_refresh`, `entity_animation_sprite_direction_and_offset_init`, `animation_script_read_hitbox_offsets`, `alchemy_vfx_particle_orbital_motion_tick`, `spell_projectile_oam_sprite_render`, `indirect_action_vector_dispatch_with_lock`, `indirect_action_vector_dispatch_and_free`, `collision_tilemap_spatial_raycast_and_barrier_test`.
+
+"Ran as C" is not "ran to its end in C": a row that calls ROM code or another row hands over when the slice ends inside the call, and the ROM code
+finishes it. `per_frame_field_tick` starts as C in 95 % of the frames and never ends as C, because the frame's NMI comes inside it. A mutation run per row is not done.
 
 ### Two batches on real states, and the four parked rows (2026-12-24): 416 generic rows
 

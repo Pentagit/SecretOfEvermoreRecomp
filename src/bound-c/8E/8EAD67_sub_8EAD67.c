@@ -31,56 +31,55 @@
 #include "soe.h"
 #include "soe_ram.h"
 
+SOE_ENTRY_DB(ring_close, 0x90D020, 0x8CADE5)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(ring_close, 0x8EAD67, RTL)
 {
+    uint16_t pulled;
+
     SOE_AT(0xAD67);
-    RAM16(0x034B) = 0;
-
-    /* LDA $0B1F; TCS; PLY: back onto the stack saved when the ring menu opened, Y pulled from it; the RTL below
-     * returns to the menu's caller */
-    r->a = RAM16(0x0B1F);
-    soe_tcs(0x8EAD6D, r);
-    r->y = RAM16((uint16_t)(r->a + 1));
-
-    r->a = 0x8000u;
-    if (RAM16(0x05A9) & 0x8000u) {
-        RAM16(0x05A9) &= ~0x8000u;
-        r->x = RAM16(0x05A7);
-        r->a = r->y;
-        LONG16(0x7E0090UL + r->x) = r->a;
-    } else {
-        SOE_AT(0xAD7F);
+    ABS16(r, RING_MENU_DEPTH_ADDR) = 0u;
+    r->a = ABS16(r, RING_MENU_SAVED_STACK_PTR_ADDR);
+    soe_tcs(0x8EAD6Du, r);
+    pulled = soe_pull16(0x8EAD6Eu);
+    soe_bit_imm(r, ABS16(r, RING_MENU_STATUS_FLAGS_ADDR), 0x8000u);
+    ABS16(r, RING_MENU_STATUS_FLAGS_ADDR) &= (uint16_t)~0x8000u;
+    r->y = pulled;
+    if (!(r->p & SOE_Z)) {
+        SOE_AT(0xAD77);
+        r->x = ABS16(r, RING_MENU_CALLER_ACTOR_ADDR);
+        SOE_LOAD(0xAD77, r->x);
+        RAM16(0x0090u + r->x) = r->y;
     }
-
-    DP16(r, 0x02) = 0x0010u;
+    SOE_AT(0xAD7F);
+    DP16(r, 0x02u) = 0x0010u;
+    DP16(r, 0x04u) = 0x00E0u;
     r->a = 0x00E0u;
-    DP16(r, 0x04) = r->a;
-    soe_call_rtl(0x90D020, r);
-    soe_call_rtl(0x90CC69, r);
-
-    RAM16(0x143A) = 0;
-
-    r->y = 0x034Du;
-    soe_call_rtl(0x8CADE5, r);
-
-    r->a = 0x0001u;
-    if (RAM16(0x05AB) & 0x0001u) {
-        RAM16(0x05AB) &= ~0x0001u;
-        r->y = 0x03DDu;
-        soe_call_rtl(0x8CADE5, r);
-    } else {
-        SOE_AT(0xADAA);
-    }
-
-    /* LDA #$4000; TRB $0F84: A stays $4000, Z from the bit before it was cleared */
-    const bool was_set = (RAM16(0x0F84) & 0x4000u) != 0;
-    RAM16(0x0F84) &= ~0x4000u;
-    RAM16(0x0BFB) = 0;
-    RAM16(0x0BFD) = 0;
-    DP16(r, 0x95) = 0;
-    RAM16(0x05AB) = 0;
-
-    r->a = 0x4000u;
     soe_nz16(r, r->a);
-    if (!was_set) r->p |= SOE_Z;
+    soe_call_rtl(0x90D020u, r);   /* load_up_to_7_tile_families_from_map_palette */
+    soe_call_rtl(0x90CC69u, r);   /* entities_sync_palette_slots_and_refresh_chr */
+    ABS16(r, CAMERA_SECONDARY_ACTOR_PTR_ADDR) = 0u;
+    r->y = 0x034Du;
+    soe_nz16(r, r->y);
+    soe_call_rtl(0x8CADE5u, r);   /* cutscene_camera_zoom_and_dialog_anchor_step */
+    soe_bit_imm(r, ABS16(r, RING_MENU_CATEGORY_INDEX_ADDR), 1u);
+    ABS16(r, RING_MENU_CATEGORY_INDEX_ADDR) &= (uint16_t)~1u;
+    r->a = 1u;
+    if (!(r->p & SOE_Z)) {
+        SOE_AT(0xADA3);
+        r->y = 0x03DDu;
+        soe_nz16(r, r->y);
+        soe_call_rtl(0x8CADE5u, r);   /* cutscene_camera_zoom_and_dialog_anchor_step */
+    }
+    SOE_AT(0xADAA);
+    soe_bit_imm(r, ABS16(r, MAP_HEADER_FLAGS_ADDR), 0x4000u);
+    ABS16(r, MAP_HEADER_FLAGS_ADDR) &= (uint16_t)~0x4000u;
+    ABS16(r, MODE7_CAMERA_TARGET_OFFSET_X_ADDR) = 0u;
+    ABS16(r, MODE7_CAMERA_TARGET_OFFSET_Y_ADDR) = 0u;
+    DP16(r, 0x95u) = 0u;
+    ABS16(r, RING_MENU_CATEGORY_INDEX_ADDR) = 0u;
+    r->a = 0x4000u;
+    r->p = (uint8_t)((r->p & ~SOE_N) | ((int16_t)r->a < 0 ? SOE_N : 0));
 }

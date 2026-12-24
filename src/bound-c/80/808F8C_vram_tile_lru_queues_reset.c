@@ -6,62 +6,60 @@
  * zeroes direct page $CB..$D2, sets direct page $D8 to 0x96, and returns with 16-bit A/X/Y.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   vram_tile_lru_queues_reset ($808F8C) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  44 instructions (98 bytes)
- * - Compiled C ASM:   279 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   6.3x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      5dcc282335b30ba5
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
+SOE_OWN_DB(vram_tile_lru_queues_reset)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(vram_tile_lru_queues_reset, 0x808F8C, RTL)
 {
+    uint8_t caller_db;
+
     SOE_AT(0x8F8C);
-    DP16(r, 0xCB) = 0;
-    DP16(r, 0xCD) = 0;
-    DP16(r, 0xCF) = 0;
-    DP16(r, 0xD1) = 0;
-
-    uint8_t x = (uint8_t)r->x;
-    uint8_t y = RAM8(0x9726);
-    if (y != 0x81) {
-        x = RAM8(0x97A7);
-        RAM8(0x96A5 + x) = y;
-        RAM8(0x9727 + y) = x;
-        y = RAM8(0x97A8);
-        RAM8(0x96A5 + y) = 0x80;
-        RAM8(0x97A7) = y;
-    } else {
-        SOE_AT(0x8FB9);
+    caller_db = r->db;
+    r->db = 0x7Eu;
+    DP16(r, 0xCBu) = 0u;
+    DP16(r, 0xCDu) = 0u;
+    DP16(r, 0xCFu) = 0u;
+    DP16(r, 0xD1u) = 0u;
+    r->y = RAM8(TIER1_LRU_TAIL_NODE_ADDR);
+    SOE_LOAD(0x8F9C, r->y);
+    r->x &= 0x00FFu;
+    if (r->y != 0x81u) {
+        SOE_AT(0x8FA3);
+        r->x = RAM8(OBJ_TILE_LRU_NEXT_ADDR + 0x80u);
+        SOE_LOAD(0x8FA3, r->x);
+        RAM8(OBJ_TILE_LRU_PREV_ADDR + r->x) = (uint8_t)r->y;
+        RAM8(OBJ_TILE_LRU_NEXT_ADDR + r->y) = (uint8_t)r->x;
+        r->y = RAM8(OBJ_TILE_LRU_NEXT_ADDR + 0x81u);
+        SOE_LOAD(0x8FAE, r->y);
+        RAM8(OBJ_TILE_LRU_PREV_ADDR + r->y) = 0x80u;
+        RAM8(OBJ_TILE_LRU_NEXT_ADDR + 0x80u) = (uint8_t)r->y;
     }
-
-    uint8_t y2 = RAM8(0xAB79);
-    bool carry = (y2 >= 0x61);
-    if (y2 != 0x61) {
-        x = RAM8(0xABDA);
-        RAM8(0xAB18 + x) = y2;
-        RAM8(0xAB7A + y2) = x;
-        y2 = RAM8(0xABDB);
-        RAM8(0xAB18 + y2) = 0x60;
-        RAM8(0xABDA) = y2;
-    } else {
-        SOE_AT(0x8FD6);
+    SOE_AT(0x8FB9);
+    r->y = RAM8(VRAM_TILE_LRU_MOST_RECENT_ADDR);
+    SOE_LOAD(0x8FB9, r->y);
+    soe_cmp8(r, r->y, 0x61u);
+    if (r->y != 0x61u) {
+        SOE_AT(0x8FC0);
+        r->x = RAM8(LOW_OAM_ALIGN_PAD_ADDR);
+        SOE_LOAD(0x8FC0, r->x);
+        RAM8(VRAM_TILE_LRU_PREV_ADDR + r->x) = (uint8_t)r->y;
+        RAM8(VRAM_TILE_LRU_NEXT_ADDR + r->y) = (uint8_t)r->x;
+        r->y = RAM8(LOW_OAM_ALIGN_PAD_ADDR + 1u);
+        SOE_LOAD(0x8FCB, r->y);
+        RAM8(VRAM_TILE_LRU_PREV_ADDR + r->y) = 0x60u;
+        RAM8(LOW_OAM_ALIGN_PAD_ADDR) = (uint8_t)r->y;
     }
-
-    RAM8(0x9726) = 0x81;
-    RAM8(0x97A8) = 0x81;
-    RAM8(0xAB79) = 0x61;
-    RAM8(0xABDB) = 0x61;
-    DP8(r, 0xD8) = 0x96;
-
-    soe_set_a8(r, 0x96);
-    r->x = x;
-    r->y = y2;
-    r->p = (uint8_t)((r->p & ~(SOE_M | SOE_X | SOE_Z | SOE_C)) | SOE_N | (carry ? SOE_C : 0));
+    SOE_AT(0x8FD6);
+    RAM8(TIER1_LRU_TAIL_NODE_ADDR) = 0x81u;
+    RAM8(OBJ_TILE_LRU_NEXT_ADDR + 0x81u) = 0x81u;
+    RAM8(VRAM_TILE_LRU_MOST_RECENT_ADDR) = 0x61u;
+    RAM8(LOW_OAM_ALIGN_PAD_ADDR + 1u) = 0x61u;
+    DP8(r, 0xD8u) = 0x96u;
+    soe_set_a8(r, 0x96u);
+    r->db = caller_db;
+    soe_nz8(r, caller_db);
 }

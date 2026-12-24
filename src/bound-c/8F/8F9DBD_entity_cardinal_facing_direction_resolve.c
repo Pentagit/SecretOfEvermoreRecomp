@@ -6,115 +6,102 @@
  * Stores facing direction to +$22,y, and if distance < 16, stores distance to +$64,y.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   entity_cardinal_facing_direction_resolve ($8F9DBD) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  65 instructions (140 bytes)
- * - Compiled C ASM:   656 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   10.1x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      4fb15f6a4ac6fb50
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
+void sub_8F9E30_bind(soe_regs r);   /* $8F:9E30 */
+void sub_8F9E3B_bind(soe_regs r);   /* $8F:9E3B */
+
+SOE_ENTRY_DB(entity_cardinal_facing_direction_resolve, 0x8F9E30, 0x8F9E3B)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(entity_cardinal_facing_direction_resolve, 0x8F9DBD, RTS)
 {
     SOE_AT(0x9DBD);
-    uint16_t target_y = r->a;
-    uint16_t target_x = r->x;
-    uint16_t y = r->y;
-
-    int16_t dy = (int16_t)(target_y - ABSI16(r, 0x001C, y));
-    DP16(r, 0x14) = (uint16_t)dy;
-
-    int16_t dx = (int16_t)(target_x - ABSI16(r, 0x001A, y));
-    DP16(r, 0x12) = (uint16_t)dx;
-
-    uint16_t dist = 0;
-    uint16_t facing = 0;
-    bool carry = false;
-
-    if (dx > 0) {
-        if (dy > 0) {
-            facing = 6;
-            ABSI16(r, 0x0022, y) = facing;
-            carry = ((uint16_t)dx >= (uint16_t)dy);
-            dist = (uint16_t)dx < (uint16_t)dy ? (SOE_AT(0x9E3B), (uint16_t)dx) : (uint16_t)dy;
-        } else if (dy == 0) {
-            SOE_AT(0x9DD9);
-            facing = 4;
-            ABSI16(r, 0x0022, y) = facing;
-            carry = true;
-            dist = (uint16_t)dx;
-        } else {
-            SOE_AT(0x9DE3);
-            uint16_t abs_dy = (uint16_t)(-dy);
-            DP16(r, 0x14) = abs_dy;
-            facing = 2;
-            ABSI16(r, 0x0022, y) = facing;
-            carry = ((uint16_t)dx >= abs_dy);
-            dist = (uint16_t)dx < abs_dy ? (SOE_AT(0x9E3B), (uint16_t)dx) : abs_dy;
-        }
-    } else if (dx == 0) {
-        SOE_AT(0x9DEE);
-        if (dy > 0) {
-            facing = 8;
-            ABSI16(r, 0x0022, y) = facing;
-            carry = true;
-            dist = (uint16_t)dy;
-        } else if (dy == 0) {
-            SOE_AT(0x9E44);
-            uint16_t tdc = r->d;
-            ABSI16(r, 0x0064, y) = tdc;
-            r->a = tdc;
-            soe_nz16(r, tdc);
-            r->p |= SOE_C;
-            return;
-        } else {
-            SOE_AT(0x9DFE);
-            uint16_t abs_dy = (uint16_t)(-dy);
-            DP16(r, 0x14) = abs_dy;
-            facing = 0;
-            ABSI16(r, 0x0022, y) = facing;
-            carry = true;
-            dist = abs_dy;
-        }
-    } else {
+    DP16(r, 0x14u) = (uint16_t)(r->a - ABSI16(r, 0x001Cu, r->y));
+    soe_carry(r, true);
+    r->a = soe_sbc16(r, r->x, ABSI16(r, 0x001Au, r->y));
+    DP16(r, 0x12u) = r->a;
+    if (r->p & SOE_N) {
         SOE_AT(0x9E0C);
-        uint16_t abs_dx = (uint16_t)(-dx);
-        DP16(r, 0x12) = abs_dx;
-        if (dy > 0) {
-            facing = 10;
-            ABSI16(r, 0x0022, y) = facing;
-            carry = (abs_dx >= (uint16_t)dy);
-            dist = abs_dx < (uint16_t)dy ? (SOE_AT(0x9E3B), abs_dx) : (uint16_t)dy;
-        } else if (dy == 0) {
-            SOE_AT(0x9E1D);
-            facing = 12;
-            ABSI16(r, 0x0022, y) = facing;
-            carry = false;
-            dist = abs_dx;
-        } else {
+        DP16(r, 0x12u) = (uint16_t)((r->a - 1u) ^ 0xFFFFu);
+        r->a = DP16(r, 0x14u);
+        soe_nz16(r, r->a);
+        if ((int16_t)r->a < 0) {
             SOE_AT(0x9E27);
-            uint16_t abs_dy = (uint16_t)(-dy);
-            DP16(r, 0x14) = abs_dy;
-            facing = 14;
-            ABSI16(r, 0x0022, y) = facing;
-            carry = (abs_dx >= abs_dy);
-            dist = abs_dx < abs_dy ? (SOE_AT(0x9E3B), abs_dx) : abs_dy;
+            DP16(r, 0x14u) = (uint16_t)((r->a - 1u) ^ 0xFFFFu);
+            r->a = 0x000Eu;
+            soe_nz16(r, r->a);
+            sub_8F9E30_bind(soe_pass(r));
+            return;
         }
+        SOE_AT(0x9E16);
+        if (r->p & SOE_Z) {
+            SOE_AT(0x9E1D);
+            ABSI16(r, 0x0022u, r->y) = 0x000Cu;
+            r->a = DP16(r, 0x12u);
+            soe_nz16(r, r->a);
+            sub_8F9E3B_bind(soe_pass(r));
+            return;
+        }
+        SOE_AT(0x9E18);
+        r->a = 0x000Au;
+        soe_nz16(r, r->a);
+        sub_8F9E30_bind(soe_pass(r));
+        return;
     }
-
-    r->a = dist;
-    /* BIT imm (opcode 0x89) only affects Z; N/V are preserved, C is set by CMP or SBC */
-    bool z = (dist & 0xFFF0) == 0;
-    r->p = (uint8_t)((r->p & ~(SOE_N | SOE_Z | SOE_C)) | (dist & 0x8000 ? SOE_N : 0) | (z ? SOE_Z : 0) | (carry ? SOE_C : 0));
-    if (z) {
-        ABSI16(r, 0x0064, y) = dist;
-    } else {
-        SOE_AT(0x9E43);
+    SOE_AT(0x9DCC);
+    if (r->p & SOE_Z) {
+        SOE_AT(0x9DEE);
+        r->a = DP16(r, 0x14u);
+        soe_nz16(r, r->a);
+        if ((int16_t)r->a < 0) {
+            SOE_AT(0x9DFE);
+            DP16(r, 0x14u) = (uint16_t)((r->a - 1u) ^ 0xFFFFu);
+            ABSI16(r, 0x0022u, r->y) = r->d;
+            r->a = DP16(r, 0x14u);
+            soe_nz16(r, r->a);
+            sub_8F9E3B_bind(soe_pass(r));
+            return;
+        }
+        SOE_AT(0x9DF2);
+        if (r->p & SOE_Z) {
+            SOE_AT(0x9E44);
+            ABSI16(r, 0x0064u, r->y) = r->d;
+            r->a = r->d;
+            soe_nz16(r, r->a);
+            return;
+        }
+        SOE_AT(0x9DF4);
+        ABSI16(r, 0x0022u, r->y) = 8u;
+        r->a = DP16(r, 0x14u);
+        soe_nz16(r, r->a);
+        sub_8F9E3B_bind(soe_pass(r));
+        return;
     }
+    SOE_AT(0x9DCE);
+    r->a = DP16(r, 0x14u);
+    soe_nz16(r, r->a);
+    if ((int16_t)r->a < 0) {
+        SOE_AT(0x9DE3);
+        DP16(r, 0x14u) = (uint16_t)((r->a - 1u) ^ 0xFFFFu);
+        r->a = 2u;
+        soe_nz16(r, r->a);
+        sub_8F9E30_bind(soe_pass(r));
+        return;
+    }
+    SOE_AT(0x9DD2);
+    if (r->p & SOE_Z) {
+        SOE_AT(0x9DD9);
+        ABSI16(r, 0x0022u, r->y) = 4u;
+        r->a = DP16(r, 0x12u);
+        soe_nz16(r, r->a);
+        sub_8F9E3B_bind(soe_pass(r));
+        return;
+    }
+    SOE_AT(0x9DD4);
+    r->a = 6u;
+    soe_nz16(r, r->a);
+    sub_8F9E30_bind(soe_pass(r));
 }

@@ -2,18 +2,10 @@
  * Verification: Gate G1 (reference + fuzzed wram, regs, P).
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   sprite_palette_allocator ($90CD80) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  105 instructions (254 bytes)
- * - Compiled C ASM:   205 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   2.0x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      4f18fa30630a3e6b
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
+
+void palette_steal_slot_4_bind(soe_regs r);   /* $90:CE92 */
 
 static inline void set_nz16(soe_regs r, uint16_t v) {
     r->p = (uint8_t)((r->p & ~(SOE_FLAG_N | SOE_FLAG_Z)) |
@@ -29,81 +21,81 @@ static inline void cmp16(soe_regs r, uint16_t a, uint16_t b) {
                      ((d & 0x8000u) ? SOE_FLAG_N : 0));
 }
 
+SOE_ENTRY_DB(sprite_palette_allocator, 0x90CE20)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(sprite_palette_allocator, 0x90CD80, RTL)
 {
-    uint16_t v;
+    uint16_t saved_y;
+    uint16_t saved_a;
 
     SOE_AT(0xCD80);
-    r->x = 0x0008u;
-    v = soe_wram16(0x1278u + 0x0008u);
-    cmp16(r, r->a, v);
-    if (r->a == v) {
+    r->x = 8u;
+    soe_cmp16(r, r->a, ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, 8u));
+    if (r->a == ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, 8u)) {
         SOE_AT(0xCDA8);
         return;
     }
     SOE_AT(0xCD88);
-
     r->x = 0x000Au;
-    v = soe_wram16(0x1278u + 0x000Au);
-    cmp16(r, r->a, v);
-    if (r->a == v) {
+    soe_cmp16(r, r->a, ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, 0x000Au));
+    if (r->a == ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, 0x000Au)) {
         SOE_AT(0xCDA8);
         return;
     }
     SOE_AT(0xCD90);
-
-    r->x = 0x0000u;
-    v = soe_wram16(0x1278u + 0x0000u);
-    cmp16(r, r->a, v);
-    if (r->a == v) {
+    r->x = 0u;
+    soe_cmp16(r, r->a, ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, 0u));
+    if (r->a == ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, 0u)) {
         SOE_AT(0xCDA8);
         return;
     }
     SOE_AT(0xCD98);
-
-    r->x = 0x0002u;
-    v = soe_wram16(0x1278u + 0x0002u);
-    cmp16(r, r->a, v);
-    if (r->a == v) {
+    r->x = 2u;
+    soe_cmp16(r, r->a, ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, 2u));
+    if (r->a == ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, 2u)) {
         SOE_AT(0xCDA8);
         return;
     }
     SOE_AT(0xCDA0);
-
-    r->x = 0x0004u;
-    v = soe_wram16(0x1278u + 0x0004u);
-    cmp16(r, r->a, v);
-    if (r->a == v) return;
-
-    SOE_AT(0xCDA9);
-    uint16_t saved_y = r->y;
-    uint16_t saved_a = r->a;
-    soe_call_rom(0x90CE20, r);
-
-    if (soe_wram16(0x1280) == 0) {
+    r->x = 4u;
+    soe_cmp16(r, r->a, ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, 4u));
+    if (r->a != ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, 4u)) {
+        SOE_AT(0xCDA9);
+        saved_y = r->y;
+        SOE_PUSH(0xCDA9, saved_y);
+        saved_a = r->a;
+        SOE_PUSH(0xCDAA, saved_a);
+        soe_call_rtl(0x90CE20u, r);   /* oam_dynamic_sprite_palette_slot_release */
+        r->x = 8u;
+        if (ABS16(r, PALETTE_CYCLE_STEP_3_ADDR) != 0) {
+            SOE_AT(0xCDB7);
+            r->x = 0x000Au;
+            if (ABS16(r, PALETTE_CYCLE_STEP_4_ADDR) != 0) {
+                SOE_AT(0xCDBF);
+                r->x = 0u;
+                if (ABS16(r, SOUND_COMMAND_MAILBOX_ADDR) != 0) {
+                    SOE_AT(0xCDC7);
+                    r->x = 2u;
+                    if (ABS16(r, PALETTE_CYCLE_STEP_0_ADDR) != 0) {
+                        SOE_AT(0xCDD7);
+                        r->a = saved_a;
+                        r->y = saved_y;
+                        soe_nz16(r, r->y);
+                        palette_steal_slot_4_bind(soe_pass(r));
+                        return;
+                    }
+                }
+            }
+        }
         SOE_AT(0xCDCF);
-        r->x = 0x0008u;
-    } else if (SOE_AT(0xCDB7), soe_wram16(0x1282) == 0) {
-        SOE_AT(0xCDCF);
-        r->x = 0x000Au;
-    } else if (SOE_AT(0xCDBF), soe_wram16(0x1278) == 0) {
-        SOE_AT(0xCDCF);
-        r->x = 0x0000u;
-    } else if (SOE_AT(0xCDC7), soe_wram16(0x127A) == 0) {
-        r->x = 0x0002u;
-    } else {
-        SOE_AT(0xCDD7);
-        r->x = 0x0002u;
+        ABSI16(r, SOUND_COMMAND_MAILBOX_ADDR, r->x) = saved_a;
         r->a = saved_a;
         r->y = saved_y;
-        set_nz16(r, r->y);
-        soe_call_rom(0x90CE92, r);
+        soe_nz16(r, r->y);
+        soe_call_rtl(0x90CF3Au, r);   /* load_sprite_palette */
         return;
     }
-
-    r->a = saved_a;
-    r->y = saved_y;
-    set_nz16(r, r->y);
-    soe_wram16(0x1278u + r->x) = r->a;
-    soe_call_rom(0x90CF3A, r);
+    SOE_AT(0xCDA8);
 }

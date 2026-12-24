@@ -2,41 +2,53 @@
  * $90:CF3A — load_sprite_palette (RTL)
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   load_sprite_palette ($90CF3A) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  48 instructions (126 bytes)
- * - Compiled C ASM:   119 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   2.5x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      593e77c9e26f998c
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
-SOE_BIND(load_sprite_palette, 0x90CF3A, RTL);
-void load_sprite_palette_bind(soe_regs r)
+void sprite_tile_vram_dma_enqueue_bind(soe_regs r);   /* $90:CFB8 */
+
+SOE_OWN_DB(load_sprite_palette)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(load_sprite_palette, 0x90CF3A, RTL)
 {
-    uint8_t old_db = r->db;
+    uint8_t caller_db;
+    uint16_t saved_y;
+    uint16_t saved_x;
+    bool kept;
+
+    SOE_AT(0xCF3A);
+    caller_db = r->db;
     r->db = 0x90u;
-    uint16_t saved_y = r->y;
-    uint16_t saved_x = r->x;
-
+    saved_y = r->y;
+    saved_x = r->x;
     r->y = r->a;
-    r->x = (uint16_t)(saved_x << 4);
-    for (uint16_t i = 0; i < 15u; i++) {
-        uint16_t val = ROM16(0x900000u + (uint16_t)(r->y + 2u + (i << 1)));
-        RAM16((uint16_t)(0x6289u + r->x + (i << 1))) = val;
-        r->a = val;
-    }
-
+    SOE_LOAD(0xCF3F, r->y);
+    kept = ((r->x << 3) & 0x8000u) != 0;
+    r->x = (uint16_t)(r->x << 4);
+    SOE_LOAD(0xCF45, r->x);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + r->x) = LONG16(0x900002u + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 2u + r->x) = LONG16(0x900004u + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 4u + r->x) = LONG16(0x900006u + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 6u + r->x) = LONG16(0x900008u + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 8u + r->x) = LONG16(0x90000Au + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 0x0Au + r->x) = LONG16(0x90000Cu + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 0x0Cu + r->x) = LONG16(0x90000Eu + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 0x0Eu + r->x) = LONG16(0x900010u + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 0x10u + r->x) = LONG16(0x900012u + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 0x12u + r->x) = LONG16(0x900014u + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 0x14u + r->x) = LONG16(0x900016u + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 0x16u + r->x) = LONG16(0x900018u + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 0x18u + r->x) = LONG16(0x90001Au + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 0x1Au + r->x) = LONG16(0x90001Cu + r->y);
+    RAM16(SPRITE_ANIM_CHANNELS_ADDR + 0x1Cu + r->x) = LONG16(0x90001Eu + r->y);
     r->a = r->y;
     r->x = saved_x;
-    soe_call_rtl(0x90CFB8u, r);
-
+    soe_nz16(r, r->x);
+    soe_carry(r, kept);
+    sprite_tile_vram_dma_enqueue_bind(soe_pass(r));
+    r->db = caller_db;
     r->y = saved_y;
-    r->db = old_db;
-    soe_nz8(r, old_db);                /* PLB, the last instruction before the RTL, sets N and Z */
+    soe_nz8(r, caller_db);
 }
-

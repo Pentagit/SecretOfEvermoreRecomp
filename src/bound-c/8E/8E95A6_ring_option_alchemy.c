@@ -1,0 +1,61 @@
+/*
+ * $8E:95A6 ring_option_alchemy, RTL, 16-bit A, 16-bit X and Y.
+ * Options ring: Alchemy.
+ *
+ * What pressing the options ring's Alchemy item does. Fades out, $8D:C321 (init), $8D:C803 (loop), fades back: the
+ * alchemy screen.
+ *
+ * Drafted from the asm by tools/c-to-rom/draft.mts; the description is the knowledge entry's (confirmed).
+ */
+#include "soe.h"
+#include "soe_ram.h"
+
+void oam_finalize_and_blank_unused_bind(soe_regs r);   /* $80:8FEE */
+void field_screen_ppu_layers_and_hud_vram_init_bind(soe_regs r);   /* $8E:E08B */
+
+SOE_ENTRY_DB(ring_option_alchemy, 0x80858C, 0x8CB743, 0x8DC321, 0x8DC803, 0x8EE08B, 0x8CAB10, 0x8F87FE)
+
+SOE_BIND(ring_option_alchemy, 0x8E95A6, RTL)
+{
+    uint16_t pulled;
+
+    SOE_AT(0x95A6);
+    ABS16(r, RING_MENU_DEPTH_ADDR) = 0u;
+    r->a = ABS16(r, RING_MENU_SAVED_STACK_PTR_ADDR);
+    soe_tcs(0x8E95ACu, r);
+    pulled = soe_pull16(0x8E95ADu);
+    r->x = ABS16(r, RING_MENU_CALLER_ACTOR_ADDR);
+    SOE_LOAD(0x95AE, r->x);
+    RAM16(0x0090u + r->x) = pulled;
+    DP16(r, 0x02u) = 0x0010u;
+    DP16(r, 0x04u) = 0x00E0u;
+    r->a = 0x00E0u;
+    soe_nz16(r, r->a);
+    soe_call_rtl(0x8EE56Au, r);   /* menu_open_delay_frames_and_input_flush */
+    oam_finalize_and_blank_unused_bind(soe_pass(r));
+    soe_call_rtl(0x80858Cu, r);   /* wait_for_nmi */
+    soe_call_rtl(0x8CAF23u, r);   /* dialogue_window_flush_to_vram */
+    soe_call_rtl(0x8CB743u, r);   /* video_subsystem_hardware_registers_and_ppu_reset */
+    soe_call_rtl(0x8DC321u, r);   /* options_menu_controller_mapping_card_render */
+    ABS16(r, JOYPAD1_TRIGGERED_ADDR) = 0u;
+    ABS16(r, AUDIO_TARGET_VOLUME_ADDR) = 0x800Fu;
+    r->a = 0x800Fu;
+    soe_nz16(r, r->a);
+    soe_call_rtl(0x8DC803u, r);   /* options_menu_selection_loop */
+    soe_call_rtl(0x8EE56Au, r);   /* menu_open_delay_frames_and_input_flush */
+    oam_finalize_and_blank_unused_bind(soe_pass(r));
+    soe_call_rtl(0x80858Cu, r);   /* wait_for_nmi */
+    soe_call_rtl(0x8CAF23u, r);   /* dialogue_window_flush_to_vram */
+    field_screen_ppu_layers_and_hud_vram_init_bind(soe_pass(r));
+    soe_call_rtl(0x9092C7u, r);   /* ui_dialog_decompression_bootstrap */
+    soe_call_rtl(0x80858Cu, r);   /* wait_for_nmi */
+    soe_call_rtl(0x8CAB10u, r);   /* window_system_reset_and_buffers_clear */
+    ABS16(r, CAMERA_SECONDARY_ACTOR_PTR_ADDR) = 0u;
+    r->x = ABS16(r, ENTITY_PTR_BOY_ADDR);
+    soe_nz16(r, r->x);
+    soe_call_rtl(0x8F87FEu, r);   /* field_hud_meters_refresh_and_reactivate */
+    ABS16(r, JOYPAD1_TRIGGERED_ADDR) = 0u;
+    ABS16(r, AUDIO_TARGET_VOLUME_ADDR) = 0x800Fu;
+    r->a = 0x800Fu;
+    soe_nz16(r, r->a);
+}

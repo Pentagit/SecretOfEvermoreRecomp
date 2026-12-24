@@ -4,17 +4,6 @@
  * Calling convention: RTL
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   anim_select_attack_tier3 ($908317) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  67 instructions (162 bytes)
- * - Compiled C ASM:   276 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   4.1x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      48c9f506f481919b
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
@@ -24,7 +13,6 @@
 #define ANIM_MIRROR_FACING_BIT    0x4000u
 #define ANIM_FACING_SWAP_TABLE    0x90815Bu
 
-SOE_BIND(anim_select_attack_tier3, 0x908317, RTL);
 void entity_set_flag_0040_bind(soe_regs r);
 
 /**
@@ -33,47 +21,60 @@ void entity_set_flag_0040_bind(soe_regs r);
  * toggles mirrored facing if the animation record carries bit $4000, and
  * tail-jumps to entity_set_flag_0040 ($90:811B).
  */
-void anim_select_attack_tier3_bind(soe_regs r) {
+SOE_WRAM_DB(anim_select_attack_tier3)
+
+SOE_ENTRY_DB(anim_select_attack_tier3, 0x90811B)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(anim_select_attack_tier3, 0x908317, RTL)
+{
+    uint16_t before;
+
     SOE_AT(0x8317);
-    uint16_t anim_id = r->a;
     if (r->p & SOE_Z) {
         SOE_AT(0x8359);
         return;
     }
-
-    if (anim_id == AMMO_BASED_ATTACK_ANIM_ID) {
-        uint16_t ammo_idx = (uint16_t)((ABS16(r, AMMO_SELECTED_TYPE_ADDR) & 0x00FEu) >> 1);
-        r->x = ammo_idx;
-        uint8_t count = (uint8_t)ABS16(r, (uint16_t)(AMMO_THUNDER_BALL_ADDR + ammo_idx));
-        if (count == 0u) {
-            anim_id = UNARMED_FALLBACK_ANIM_ID;
-            soe_carry(r, true);
-        } else {
+    SOE_AT(0x8319);
+    soe_cmp16(r, r->a, 0x41CAu);
+    if (r->a == 0x41CAu) {
+        SOE_AT(0x831E);
+        r->a = ABS16(r, AMMO_SELECTED_TYPE_ADDR) & 0x00FEu;
+        before = r->a;
+        r->x = before >> 1;
+        SOE_LOAD(0x8325, r->x);
+        r->a = ABSI16(r, AMMO_THUNDER_BALL_ADDR, r->x) & 0x00FFu;
+        soe_carry(r, (before & 1u) != 0);
+        if (r->a != 0) {
             SOE_AT(0x8333);
-            ABS8(r, (uint16_t)(AMMO_THUNDER_BALL_ADDR + ammo_idx)) = (uint8_t)(count - 1u);
-            r->p &= (uint8_t)~(SOE_M | SOE_X);
-            soe_carry(r, true);
-            anim_id = AMMO_BASED_ATTACK_ANIM_ID;
+            ABSI8(r, AMMO_THUNDER_BALL_ADDR, r->x) = (uint8_t)(SOE_A8(r) - 1u);
+            soe_set_a8(r, (uint8_t)(SOE_A8(r) - 1u));
+            r->a = 0x41CAu;
+        } else {
+            SOE_AT(0x832E);
+            r->a = 0x3EEEu;
         }
-    } else {
-        SOE_AT(0x833E);
-        soe_carry(r, anim_id >= AMMO_BASED_ATTACK_ANIM_ID);
     }
-
-    r->x = anim_id;
-    uint16_t rec_hi = ROM16(ANIM_RECORD_ROM_BASE + anim_id + 2u);
-    r->a = rec_hi;
-    soe_bit_imm(r, rec_hi, ANIM_MIRROR_FACING_BIT);
-    if (rec_hi & ANIM_MIRROR_FACING_BIT) {
-        DP16(r, 0x12u) = anim_id;
-        uint16_t facing = ABS16(r, (uint16_t)(r->y + 0x0022u));
-        uint16_t flipped = ROM16(ANIM_FACING_SWAP_TABLE + facing);
-        ABS16(r, (uint16_t)(r->y + 0x0022u)) = flipped;
-        r->a = flipped;
-    } else {
+    SOE_AT(0x833E);
+    r->x = r->a;
+    SOE_LOAD(0x833E, r->x);
+    r->a = ROM16(0xC40002u + r->x);
+    r->p = (uint8_t)((r->p & ~SOE_N) | ((int16_t)r->a < 0 ? SOE_N : 0));
+    soe_bit_imm(r, r->a, 0x4000u);
+    if ((r->a & 0x4000u) == 0) {
         SOE_AT(0x8356);
+        entity_set_flag_0040_bind(soe_pass(r));
+        return;
     }
-
-    soe_nz16(r, r->a);
-    entity_set_flag_0040_bind(r);                  /* JMP $811B */
+    SOE_AT(0x8348);
+    DP16(r, 0x12u) = r->x;
+    r->x = ABSI16(r, 0x0022u, r->y);
+    SOE_LOAD(0x834A, r->x);
+    r->a = ROM16(0x90815Bu + r->x);
+    ABSI16(r, 0x0022u, r->y) = r->a;
+    r->x = DP16(r, 0x12u);
+    soe_nz16(r, r->x);
+    SOE_AT(0x8356);
+    entity_set_flag_0040_bind(soe_pass(r));
 }

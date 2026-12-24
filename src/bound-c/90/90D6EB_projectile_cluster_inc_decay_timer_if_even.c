@@ -4,61 +4,37 @@
  * Calling convention: RTS
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   projectile_cluster_inc_decay_timer_if_even ($90D6EB) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  32 instructions (63 bytes)
- * - Compiled C ASM:   359 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   11.2x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      97e44b1401176fc5
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
-SOE_BIND(projectile_cluster_inc_decay_timer_if_even, 0x90D6EB, RTS);
+void sub_90D6FB_bind(soe_regs r);   /* $90:D6FB */
 
-void projectile_cluster_inc_decay_timer_if_even_bind(soe_regs r) {
+
+SOE_ENTRY_DB(projectile_cluster_inc_decay_timer_if_even, 0x90D6FB)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(projectile_cluster_inc_decay_timer_if_even, 0x90D6EB, RTS)
+{
+    uint8_t before;
+
     SOE_AT(0xD6EB);
-    uint16_t frame_lo = ABS8(r, 0x0B19u);
-    if ((frame_lo & 1u) == 0u) {
-        SOE_AT(0xD6F3);
-        uint16_t x8 = (uint8_t)r->y;
-        ABSI8(r, 0x0ECFu, x8) = (uint8_t)(ABSI8(r, 0x0ECFu, x8) + 1u);
+    soe_set_a8(r, ABS8(r, FIELD_FRAME_COUNTER_ADDR));
+    before = SOE_A8(r);
+    r->x &= 0x00FFu;
+    r->y &= 0x00FFu;
+    soe_set_a8(r, before >> 1);
+    soe_nz8(r, SOE_A8(r));
+    soe_carry(r, (before & 1u) != 0);
+    if ((before & 1u) != 0) {
+        r->p |= SOE_M | SOE_X;
+        sub_90D6FB_bind(soe_pass(r));
+        return;
     }
-    SOE_AT(0xD6FB);
-    uint8_t saved_y = (uint8_t)r->y;
-    uint8_t x = (uint8_t)r->y;
-    uint8_t cnt = ABSI8(r, 0x0ECEu, x);
-    do {
-        SOE_AT(0xD700);
-        uint8_t vel = (uint8_t)(ABSI8(r, 0x0ED5u, x) - 1u);
-        ABSI8(r, 0x0ED5u, x) = vel;
-        uint8_t pos = (uint8_t)(vel + ABSI8(r, 0x0ED0u, x));
-        ABSI8(r, 0x0ED0u, x) = pos;
-        if (pos == 0u) {
-            uint8_t neg = (uint8_t)(0xF9u - vel);
-            if (neg & 0x80u) {
-                SOE_AT(0xD71A);
-                neg = 0x01u;
-            } else if (neg == 0u) {
-                SOE_AT(0xD718);
-                SOE_AT(0xD71A);
-                neg = 0x01u;
-            } else {
-                SOE_AT(0xD71C);
-            }
-            ABSI8(r, 0x0ED5u, x) = neg;
-        }
-        SOE_AT(0xD71F);
-
-        x = (uint8_t)(x + 1u);
-        cnt = (uint8_t)(cnt - 1u);
-    } while (cnt != 0u);
-    r->x = x;
-    r->y = saved_y;
-    r->p &= (uint8_t)~(SOE_M | SOE_X);
-    soe_call_rtl(0x90D749u, r);
-    soe_carry(r, false);
+    SOE_AT(0xD6F3);
+    ABSI8(r, PROJECTILE_ACTIVE_SLOT_0_ADDR + 7u, r->y)++;
+    r->x = r->y;
+    soe_nz8(r, ABSI8(r, PROJECTILE_ACTIVE_SLOT_0_ADDR + 7u, r->y));
+    r->p |= SOE_M | SOE_X;
+    sub_90D6FB_bind(soe_pass(r));
 }

@@ -6,17 +6,6 @@
  *   $91:9B5C alchemy_effect_slot_deactivate, RTS   the opcode that ends an effect: position 0, C = 0 (no next opcode now).
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   alchemy_effect_slot_set_timer ($91973E) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  9 instructions (18 bytes)
- * - Compiled C ASM:   219 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   24.3x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      66e2b52fda8744d3
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 
 #define SLOTS          0x3364u
@@ -26,31 +15,60 @@
 #define SLOT_POSITION  0x14u
 #define EFFECT_SCRIPTS 0x9180A6u
 
+SOE_OWN_DB(alchemy_effect_slot_set_timer)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(alchemy_effect_slot_set_timer, 0x91973E, RTL)
 {
+    uint8_t caller_db;
+
     SOE_AT(0x973E);
-    r->a = ROM16(EFFECT_SCRIPTS + r->x);
-    LONG16(0x7E0000u + SLOT_START + r->y) = r->a;           /* DB = $7E, its own */
-    LONG16(0x7E0000u + SLOT_POSITION + r->y) = r->a;
-    soe_nz8(r, r->db);                                      /* PLB: the caller's DB */
+    caller_db = r->db;
+    r->db = 0x7Eu;
+    r->a = ROM16(0x9180A6u + r->x);
+    RAM16(0x0012u + r->y) = r->a;
+    RAM16(0x0014u + r->y) = r->a;
+    r->db = caller_db;
+    soe_nz8(r, caller_db);
 }
 
+SOE_OWN_DB(alloc_anim_alchemy_slot)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(alloc_anim_alchemy_slot, 0x919759, RTL)
 {
+    uint8_t caller_db;
+
     SOE_AT(0x9759);
-    r->y = SLOTS;
+    caller_db = r->db;
+    r->db = 0x7Eu;
+    r->y = 0x3364u;
+    soe_nz16(r, r->y);
     for (;;) {
-        SOE_AT(0x9762);
-        r->a = RAM16(SLOT_POSITION + r->y);
-        if (r->a == 0) { SOE_AT(0x9775); break; }
+        SOE_AT_LOOP(0x9762, r);
+        r->a = RAM16(0x0014u + r->y);
+        if (r->a == 0) {
+            SOE_AT(0x9775);
+            r->db = caller_db;
+            soe_nz8(r, caller_db);
+            return;
+        }
         SOE_AT(0x9767);
         soe_carry(r, false);
-        r->a = soe_adc16(r, r->y, SLOT_BYTES);
+        r->a = soe_adc16(r, r->y, 0x0040u);
         r->y = r->a;
-        soe_cmp16(r, r->a, SLOTS_END);
-        if (!(r->p & SOE_N)) { SOE_AT(0x9772); r->y = 0; break; }
+        soe_cmp16(r, r->a, 0x3564u);
+        if ((int16_t)(r->a - 0x3564u) >= 0) {
+            break;
+        }
     }
-    soe_nz8(r, r->db);                                      /* PLB */
+    SOE_AT(0x9772);
+    r->y = 0u;
+    SOE_AT(0x9775);
+    r->db = caller_db;
+    soe_nz8(r, caller_db);
 }
 
 SOE_BIND(alchemy_effect_slot_deactivate, 0x919B5C, RTS)

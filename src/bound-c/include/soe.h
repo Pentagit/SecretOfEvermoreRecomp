@@ -77,7 +77,8 @@ void soe_push_value(uint16_t pc, uint16_t value);
  * #$30; LDX $96A5,y`) stops the walk unless the index is known. Give it before the next mark after the load, with
  * the value the C read at that point. At an ALU instruction (ORA AND EOR ADC SBC) it is the value A holds after it:
  * an index computed from a table (`ADC $97D5,x; TAY; LDA $0000,y`, Y in ROM) is otherwise priced at the base's region
- * (90/909561_entity_screen_tile_projection.c). Nothing in the ROM build.
+ * (90/909561_entity_screen_tile_projection.c). At a TAX or TAY it is the index itself, whatever A was computed from. Nothing in the
+ * ROM build.
  */
 #ifdef SOE_COST
 #define SOE_LOAD(pc, value) soe_push_value((pc), (uint16_t)(value))
@@ -112,8 +113,11 @@ extern const uint8_t *g_rom;         /* the ROM image (HiROM, file order) */
 #define RAM16(off)  (*(uint16_t SOE_FAR *)(0x7E0000UL + (uint32_t)(off)))
 #define RAMPTR(type, off) ((type SOE_FAR *)(0x7E0000UL + (uint32_t)(off)))
 #else
-#define RAM8(off)   (g_ram[(uint32_t)(off) & 0x1FFFF])
-#define RAM16(off)  (*(uint16_t *)&g_ram[(uint32_t)(off) & 0x1FFFF])
+uint8_t *soe_bus(uint32_t addr);
+/* An index can carry a WRAM base past $7F:FFFF, into bank $80 (a table at $7F:C800 with X >= $3800). */
+static inline uint8_t *soe_wram(uint32_t off) { return off - 0x20000u < 0x10000u ? soe_bus(0x7E0000u + off) : &g_ram[off & 0x1FFFF]; }
+#define RAM8(off)   (*soe_wram((uint32_t)(off)))
+#define RAM16(off)  (*(uint16_t *)soe_wram((uint32_t)(off)))
 #define RAMPTR(type, off) ((type *)&g_ram[(uint32_t)(off) & 0x1FFFF])
 #endif
 
@@ -127,10 +131,12 @@ extern const uint8_t *g_rom;         /* the ROM image (HiROM, file order) */
  * "table" whose bank is a system bank may be WRAM (physical_damage_into_pending_0x76: the defence of the target).
  * A function, so the address is evaluated once. */
 #define SOE_ROM_OFFSET(bus) ((uint32_t)(bus) & 0x3FFFFF)
+uint8_t *soe_bus(uint32_t addr);
 static inline uint8_t soe_bus_rom8(uint32_t bus) {
     const uint32_t bank = (bus >> 16) & 0xFF, off = bus & 0xFFFF;
     if (bank == 0x7E || bank == 0x7F) return g_ram[bus & 0x1FFFF];
     if (!(bank & 0x40) && off < 0x2000) return g_ram[off];
+    if (!(bank & 0x40) && off < 0x8000) return *soe_bus(bus);      /* save RAM; an I/O address stops the run (soe_bus) */
     return g_rom[SOE_ROM_OFFSET(bus)];
 }
 static inline uint16_t soe_bus_rom16(uint32_t bus) {
@@ -209,6 +215,21 @@ uint8_t *soe_bus(uint32_t addr);
 #define ABS16(r, a) (*(uint16_t *)soe_bus((uint32_t)(r)->db << 16 | (uint16_t)(a)))
 #endif
 
+/* An I/O register the asm names through DB (STA $4202) where the C cannot know DB: the register in a system bank, WRAM's $7E4202 when the
+ * routine was entered with DB $7E; a write to ROM does nothing. */
+static inline uint8_t soe_db_read8(soe_regs r, uint16_t a) { return r->db & 0x40 ? ABS8(r, a) : soe_io_read8(a); }
+static inline uint16_t soe_db_read16(soe_regs r, uint16_t a) { return r->db & 0x40 ? ABS16(r, a) : soe_io_read16(a); }
+static inline void soe_db_write8(soe_regs r, uint16_t a, uint8_t v)
+{
+    if (!(r->db & 0x40)) soe_io_write8(a, v);
+    else if ((r->db & 0xFE) == 0x7E) ABS8(r, a) = v;
+}
+static inline void soe_db_write16(soe_regs r, uint16_t a, uint16_t v)
+{
+    if (!(r->db & 0x40)) soe_io_write16(a, v);
+    else if ((r->db & 0xFE) == 0x7E) ABS16(r, a) = v;
+}
+
 /* Absolute indexed (LDA $0022,y): DB:base + index as a 24-bit sum, so it carries into the next bank
  * the way the CPU does. */
 #ifdef __CALYPSI_TARGET_65816__
@@ -283,6 +304,26 @@ static inline uint16_t soe_ror16(soe_regs r, uint16_t v) {
     soe_nz16(r, out);
     return out;
 }
+/* The same for an 8-bit value (8-bit accumulator or memory). */
+static inline uint8_t soe_rol8(soe_regs r, uint8_t v) {
+    uint8_t out = (uint8_t)(v << 1 | (r->p & SOE_C));
+    soe_carry(r, (v & 0x80) != 0);
+    soe_nz8(r, out);
+    return out;
+}
+static inline uint8_t soe_ror8(soe_regs r, uint8_t v) {
+    uint8_t out = (uint8_t)((v >> 1) | ((r->p & SOE_C) ? 0x80 : 0));
+    soe_carry(r, (v & 0x01) != 0);
+    soe_nz8(r, out);
+    return out;
+}
+/* BIT m: Z = no common bit of a and m; N and V are m's two top bits. */
+static inline void soe_bit16(soe_regs r, uint16_t a, uint16_t m) {
+    r->p = (uint8_t)((r->p & ~(SOE_N | SOE_V | SOE_Z)) | ((m >> 8) & (SOE_N | SOE_V)) | ((a & m) == 0 ? SOE_Z : 0));
+}
+static inline void soe_bit8(soe_regs r, uint8_t a, uint8_t m) {
+    r->p = (uint8_t)((r->p & ~(SOE_N | SOE_V | SOE_Z)) | (m & (SOE_N | SOE_V)) | ((a & m) == 0 ? SOE_Z : 0));
+}
 /* ADC (16-bit, binary mode): a + m + carry; sets N, V, Z, C. */
 static inline uint16_t soe_adc16(soe_regs r, uint16_t a, uint16_t m) {
     uint32_t sum = (uint32_t)a + m + (r->p & SOE_C);
@@ -294,6 +335,20 @@ static inline uint16_t soe_adc16(soe_regs r, uint16_t a, uint16_t m) {
 }
 
 /* SBC (16-bit, binary mode): a - m - !carry; sets N V Z C (C = no borrow). */
+/* ADC with the D flag set (SED): four decimal digits; N, V, Z and C as the 65816 leaves them. */
+static inline uint16_t soe_adc16_decimal(soe_regs r, uint16_t a, uint16_t m) {
+    uint32_t v = 0, c = r->p & SOE_C;
+    for (int s = 0; s < 16; s += 4) {
+        uint32_t d = ((a >> s) & 15u) + ((m >> s) & 15u) + c;
+        if (s == 12) r->p = (uint8_t)((r->p & ~SOE_V) | ((~(a ^ m) & (a ^ (v | d << 12)) & 0x8000u) ? SOE_V : 0));
+        c = d > 9u;
+        if (c) d += 6u;
+        v |= (d & 15u) << s;
+    }
+    soe_carry(r, c != 0);
+    soe_nz16(r, (uint16_t)v);
+    return (uint16_t)v;
+}
 static inline uint16_t soe_sbc16(soe_regs r, uint16_t a, uint16_t m) {
     return soe_adc16(r, a, (uint16_t)~m);
 }
@@ -331,6 +386,15 @@ void soe_stp(void);
  * finds bindings by this macro. */
 #define SOE_BIND(name, addr, ret) void name##_bind(soe_regs r)
 
+/* The routine sets DB itself before any operand that DB could move from WRAM to I/O (and gives the caller's back): its C needs no
+ * gate on the entry DB (tools/c-to-rom/manifest.mts). Behind the name: callees with such operands that still run under it. */
+#define SOE_OWN_DB(...)
+/* An operand under the entry DB names WRAM at $2000-$7FFF, which is there with DB $7E alone (open bus in a system bank). */
+#define SOE_WRAM_DB(name)
+/* A drafted C follows DB as the asm does; behind the name: the callees that run under the DB it was entered with (the recomp admits
+ * the row under a DB they take: tools/c-to-rom/manifest.mts). */
+#define SOE_ENTRY_DB(...)
+
 /* STA $4202 with both factors, then LDA $4216: the hardware multiplier. */
 #ifdef SOE_COST
 uint16_t soe_multiply(uint16_t factors);
@@ -344,6 +408,13 @@ static inline uint16_t soe_multiply(uint16_t factors) { IO16(0x4202) = factors; 
 void soe_call_rtl(uint32_t target, soe_regs r);
 void soe_call_rts(uint32_t target, soe_regs r);
 #define soe_call_rom(target, r) soe_call_rtl((target), (r))
+/* A call of bound C from C: `name_bind(soe_pass(r))`. The recomp's walk learns the registers the asm's JSR or JSL has there, so that a
+ * callee that pushes them (PHY at its entry) leaves the asm's bytes on the stack. */
+#ifdef SOE_COST
+soe_regs soe_pass(soe_regs r);
+#else
+#define soe_pass(r) (r)
+#endif
 
 /* soe_tcs(at, r): the asm's TCS at `at` (24-bit), S = r->a, onto a stack the routine did not enter on: it returns
  * through the frame saved there (ring_close: a ring menu's exit unwinds to the menu's caller). The recomp's walk moves
@@ -351,6 +422,20 @@ void soe_call_rts(uint32_t target, soe_regs r);
  * ROM build the ROM bytes from the TCS on finish the routine, with the record's registers (tools/c-to-rom/runtime.s),
  * so the C after it is the recomp's only. */
 void soe_tcs(uint32_t at, soe_regs r);
+void soe_txs(uint32_t at, soe_regs r);
+
+/* The asm's stack past what the routine itself pushed, for the recomp alone (its walk keeps the asm's S; the ROM build has no
+ * such stack, so a routine that uses these has no ROM build). `at` is the 24-bit address of the asm's instruction:
+ * soe_pull8/16: a PLA, PLX, PLY, PLB, PLD or PLP that pulls the caller's bytes, mostly its return address (the routine then
+ * returns to its caller's caller); soe_stack8/16: `n,s` that reads them; soe_s: TSC, TSX.
+ * soe_own_return: the return behind it goes through a frame no C call has: bytes the routine pushed (an RTS that jumps), or an
+ * RTL in a routine entered by JSR. The helper then gives that return to the ROM's own RTS or RTL. */
+uint8_t soe_pull8(uint32_t at);
+uint16_t soe_pull16(uint32_t at);
+uint8_t soe_stack8(uint32_t at);
+uint16_t soe_stack16(uint32_t at);
+uint16_t soe_s(uint32_t at);
+void soe_own_return(soe_regs r);
 
 /* Convenience aliases for reconstructed C routines */
 #define SOE_FLAG_N SOE_N
