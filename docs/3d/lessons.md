@@ -63,6 +63,9 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **The planes tell rims after all.** They do not say how high a floor lies, but bits 6 and 12 of the collision word say where one walks behind an edge
   ([terraces.md](../renderer/terraces.md)).
 - **Look at the animation list before searching a picture.** The mushroom and the face were in no map: the game draws them only for a part of the time.
+- **A height of 0 in the middle of a rock has a source: print it.** Three plausible rules were written for the pit of `0x07` before the values showed that it was
+  copied from the path behind the rim.
+- **Fill from the nearest, not from the north.** A fill in reading order carried one high rim down the whole room.
 - **A light on a corner counts only where the painter is told so.** Dark sides did nothing for a long time: `M3dDraw`'s `lit` was off for ordinary rooms.
 - **A straight cut through a person is a rule about their feet,** no thing that stands there: a roof on the floor hid all that is 12 pixels above them and lower.
 

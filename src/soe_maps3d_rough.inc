@@ -84,6 +84,48 @@
 { 0x59, kRoughLevel, 24, 360, 0, 0, 48 },
 { 0x59, kRoughLevel, 40, 380, 0, 0, 48 },
 { 0x59, kRoughLow, 432, 328, 536, 416, 0 },   /* rubble across the way out of the cave */
+{ 0x07, kRoughCliff, 0, 0, 0, 0, 48 },   /* sand on both banks of the river, rock and jungle above it */
+{ 0x07, kRoughLevel, 100, 304, 0, 0, 0 },
+{ 0x07, kRoughLevel, 464, 184, 0, 0, 0 },
+{ 0x07, kRoughLevel, 336, 0, 0, 0, 0 },   /* gaps of the path under the edge of the rock */
+{ 0x07, kRoughLevel, 368, 240, 0, 0, 0 },
+{ 0x07, kRoughLevel, 352, 272, 0, 0, 0 },
+{ 0x07, kRoughLevel, 464, 192, 0, 0, 0 },
+{ 0x07, kRoughLevel, 560, 160, 0, 0, 0 },
+{ 0x07, kRoughPost, 76, 28, 100, 112, 112 },   /* two posts and the rope between them */
+{ 0x07, kRoughPost, 428, 28, 452, 112, 112 },
+{ 0x07, kRoughPost, 100, 40, 336, 52, 112 },
+{ 0x07, kRoughPost, 360, 40, 428, 52, 112 },
+{ 0x07, kRoughPost, 336, 44, 360, 48, 112 },
+{ 0x07, kRoughFlat, 184, 0, 356, 56, 0 },   /* the river and the stones of its banks: no cliffs */
+{ 0x07, kRoughFlat, 160, 48, 336, 400, 0 },
+{ 0x07, kRoughFlat, 160, 400, 392, 416, 0 },
+{ 0x07, kRoughFlat, 160, 416, 440, 448, 0 },
+{ 0x07, kRoughFlat, 160, 448, 464, 512, 0 },
+{ 0x07, kRoughFlat, 192, 512, 448, 672, 0 },
+{ 0x07, kRoughFlat, 400, 536, 592, 672, 0 },
+{ 0x69, kRoughCliff, 0, 0, 0, 0, 48 },   /* a path that winds up a hill, and the temple on top in steps */
+{ 0x69, kRoughLevel, 400, 1100, 0, 0, 0 },
+{ 0x69, kRoughRamp, 224, 896, 256, 960, 48 },   /* the ladder */
+{ 0x69, kRoughRamp, 448, 900, 640, 1040, 48 },
+{ 0x69, kRoughRamp, 624, 690, 744, 780, 48 },
+{ 0x69, kRoughRamp, 160, 570, 288, 640, 48 },
+{ 0x69, kRoughLevel, 480, 650, 0, 0, 96 },
+{ 0x69, kRoughLevel, 300, 536, 0, 0, 144 },
+{ 0x69, kRoughLevel, 652, 1080, 0, 0, 0 },   /* the ground in the east, the clearings by the caves */
+{ 0x69, kRoughLevel, 836, 1052, 0, 0, 0 },
+{ 0x69, kRoughLevel, 68, 976, 0, 0, 0 },
+{ 0x69, kRoughLevel, 304, 1040, 0, 0, 0 },
+{ 0x69, kRoughLevel, 216, 740, 0, 0, 48 },
+{ 0x69, kRoughLevel, 388, 448, 0, 0, 192 },   /* the temple */
+{ 0x69, kRoughLevel, 624, 436, 0, 0, 192 },
+{ 0x69, kRoughLevel, 416, 304, 0, 0, 240 },
+{ 0x69, kRoughLevel, 688, 296, 0, 0, 240 },
+{ 0x69, kRoughLevel, 400, 240, 0, 0, 288 },
+{ 0x69, kRoughLevel, 688, 212, 0, 0, 288 },
+{ 0x69, kRoughLevel, 776, 208, 0, 0, 288 },
+{ 0x69, kRoughLevel, 480, 176, 0, 0, 336 },
+{ 0x69, kRoughLevel, 604, 88, 0, 0, 384 },
 /* How many of the room's kinds of cells are grass to be cut: they come first. */
 { 0x05, kRoughGrass, 0, 0, 0, 0, 9 },
 { 0x07, kRoughGrass, 0, 0, 0, 0, 7 },

@@ -18,14 +18,8 @@ An entry:
 
 ## Open
 
-### 1. Cliff sides that 2D never shows are filled with flat dark blocks, in rooms without terraces  (A)
-- **Where:** `0x07` at 540,480 to 590,520 (stand at 472,496) and 390,300; `0x69` at 200,620, 440,600, 560,720 (stand at 200,596, 624,720). Repaired in `0x59` and `0x67`
-- **2D shows / 3D shows:** a clean rock edge on sand / dark green-black bands as wide as a person, stepped by 8 px, along every edge that faces away, black patches on flat plateaus; they read as holes and shadows
-- **Proof:** light off: still there, so it is paint, not shadow
-- **Likely cause:** these rooms have no lines for terraces, and only terraces borrow a rock front for their sides (terraces.md, point 6)
-
 ### 2. Dark rectangles and bars lie on flat ground or rock  (B)
-- **Where:** `0x25` at 718,251, 685,205, 671,226, 738,245 (path north of the great flower bed), 553,360 (bar beside the palm), 440,320 (east of the hut); `0x36` at 265,286 (stone floor); `0x5B` at 473 to 700,112 (two long bars over rock and leaves), 730 to 800,530 to 560 (row of teeth on the south-eastern rock), 670,600 (wedge); `0x18` edges of the great web floor and the bridge south of it at 130,470 and 210,470 (stand at 148,428)
+- **Where:** `0x25` at 553,360 (bar beside the palm), 440,320 (east of the hut); `0x36` at 265,286 (stone floor); `0x5B` at 473 to 700,112 (two long bars over rock and leaves), 730 to 800,530 to 560 (row of teeth on the south-eastern rock), 670,600 (wedge); `0x18` edges of the great web floor and the bridge south of it at 130,470 and 210,470 (stand at 148,428); `0x2D` beside the tops of the wall pillars at 373,342, 532,402 and 620,407 (stand at 560,352); `0x3B` black slots at the plateau's foot, 828,615 (stand at 740,600; not checked with light off)
 - **2D shows / 3D shows:** plain ground / dark boxes with straight edges
 - **Proof:** light off: still there; sheets 25-o-p, 25-c, 36-a-p, 5b-b-p-2, 5b-a-p-2, z1
 - **Likely cause:** a single cell or row stands lower or higher than its neighbours, and the step's side is filled dark, as in bug 1
@@ -49,7 +43,7 @@ An entry:
 - **Likely cause:** what lies behind the taken-out hut is filled tile by tile
 
 ### 6. Standing flowers leave stripes above or behind them, some are only stripes  (B)
-- **Where:** `0x25` 705,250 (orange flower, only stripes left); `0x36` 170,350 and 120,340; `0x38` 487,745, 270,880; `0x5B` 437,408 (dark square behind the flower)
+- **Where:** `0x36` 170,350 and 120,340; `0x38` 487,745, 270,880; `0x5B` 437,408 (dark square behind the flower)
 - **2D shows / 3D shows:** flower in the leaves / upright purple or dark lines from the petals upwards
 - **Proof:** sheets z1, 25-c; same with light off
 - **Likely cause:** the bed under a cut-out flower is filled by pulling colours down from the row above, petal colours included
@@ -79,19 +73,19 @@ An entry:
 - **Likely cause:** the search for flames takes the moving yellow blossom for fire
 
 ### 11. Autumn trees lose their form: crowns smear into slanting streaks, trunks lie down  (A)
-- **Where:** `0x05` at 60,700, 430,640, 490,330, 640,640, 200,470 (stand at 392,800, 312,360, 212,604); `0x04` crowns in the east, 300,190 and 260,370 (stand at 280,324); `0x19` crowns at 650,110 and 470,120: strips of grass show through them (stand at 688,152)
+- **Where:** `0x05` at 60,700, 430,640, 490,330, 640,640, 200,470 (stand at 392,800, 312,360, 212,604); `0x04` crowns in the east, 300,190 and 260,370 (stand at 280,324); `0x19` crowns at 650,110 and 470,120: strips of grass show through them (stand at 688,152); `0x2F` all trees: 830,650, 900,650, 800,360, 900,450 (stand at 824,740, 832,576, 332,760): crowns fall into square blocks with sand in the gaps
 - **2D shows / 3D shows:** round crowns on upright trunks / long yellow streaks towards the camera's edge, trunks end in the leaves or lie flat
 - **Proof:** sheets 05-a-p, 05-a-p-2, z2
 - **Likely cause:** the crown is a sheet from the ground to its height within one tile; crown and trunk are no thing here
 
 ### 12. Grey see-through slabs hang beside tree crowns  (B)
-- **Where:** `0x05` at 400,636 and 350,650 (stand at 212,604, 460,536); `0x04` at 235,350, 290,360, 310,190 (sand and paving stones lifted among the leaves)
+- **Where:** `0x05` at 400,636 and 350,650 (stand at 212,604, 460,536); `0x04` at 235,350, 290,360, 310,190 (sand and paving stones lifted among the leaves); `0x2F` sand lifted over the crowns at 935,400, 879,778, 304,600, 470,770 (stand at 852,296, 824,740, 236,568, 332,760)
 - **2D shows / 3D shows:** sand / flat grey pieces with straight edges next to the crown
 - **Proof:** sheets 05-a-p, 05-a-p-2, z2
 - **Likely cause:** sand cells of the crown's outline were raised with it
 
 ### 13. One tuft of grass throws a shadow like a plank  (B)
-- **Where:** `0x05` at 300,300, 370,790, 235,370, 100,540 and wherever tufts stand; `0x07` by the banks at 60,280 and 400,560; `0x06` trees throw black planks 60 to 120 px long with corners, at 400,1130, 1200,880, 100,900, 60,960; `0x01` steps of 8 px under the swamp plants at 73,455; `0x08` the tree at 660,848: its round crown throws a four-cornered shadow; `0x1C` trees at 290,240 and 1010,150: a shadow with corners, wider than the crown; `0x2B` at 565,440 (stand at 524,408): the broken column's shadow lies on the sand in two loose pieces
+- **Where:** `0x05` at 300,300, 370,790, 235,370, 100,540 and wherever tufts stand; `0x07` by the banks at 60,280 and 400,560; `0x06` trees throw black planks 60 to 120 px long with corners, at 400,1130, 1200,880, 100,900, 60,960; `0x01` steps of 8 px under the swamp plants at 73,455; `0x08` the tree at 660,848: its round crown throws a four-cornered shadow; `0x1C` trees at 290,240 and 1010,150: a shadow with corners, wider than the crown; `0x2B` at 565,440 (stand at 524,408): the broken column's shadow lies on the sand in two loose pieces; `0x2F` bridges, cages, carts and every tuft: steps of 8 px, e.g. 530,470, 850,690 (stand at 632,668, 824,740); `0x35` the stool at 812,205 (stand at 900,192): its shadow has two bright bars
 - **2D shows / 3D shows:** a tuft without shadow / a dark parallelogram up to 50 px long, away from the tuft, with corners
 - **Proof:** sheets 05-a-p, z2
 - **Likely cause:** light: the whole tile is the obstacle, as tall as a wall, not the tuft's dots
@@ -103,37 +97,37 @@ An entry:
 - **Likely cause:** one tile of the bush keeps the ground's height, or is shaded by the tiles around it
 
 ### 15. Rock that one cannot walk on is torn into fans, spikes and slits  (B)
-- **Where:** `0x07` at 330,290, 500,210 to 590,230, 400,260 to 440,400 (stand at 440,176, 320,324); `0x05` at 310,190 (stand at 368,92); `0x69` at 130,650 (stand at 200,596); `0x67` at 180,230, 420,420, 580,500 (thorns); `0x04` upright streaks in the cliff at 190,60 and 270,60; `0x27` the rims of all pits: 330,300 to 400,250, 540,330 to 650,300 (stand at 188,504, 400,252, 536,644): cut into squares, brown splinters stand up from them; leaves at the west border become blades; `0x13` slope below the terrace at 279,191 and right of the pipe at 324,131 (stand at 168,196, 244,80, 200,300)
+- **Where:** `0x05` at 310,190 (stand at 368,92); `0x67` at 180,230, 420,420, 580,500 (thorns); `0x04` upright streaks in the cliff at 190,60 and 270,60; `0x27` the rims of all pits: 330,300 to 400,250, 540,330 to 650,300 (stand at 188,504, 400,252, 536,644): cut into squares, brown splinters stand up from them; leaves at the west border become blades; `0x13` slope below the terrace at 279,191 and right of the pipe at 324,131 (stand at 168,196, 244,80, 200,300); `0x30` rock at 372,318 (stand at 280,250): stretched, with black holes; `0x35` one black slit in the wall at 285,135 (stand at 200,212, 240,150)
 - **2D shows / 3D shows:** a rough rock face / stretched stones, black slits, thin spikes along the path
 - **Proof:** sheets 07-a-p, 07-a-p-2, 05-a-p-2, 69-a-p-2, 67-a-p-2
 - **Likely cause:** general rule: blocked ground gets its height tile by tile from the paint, and one sheet spans the steps. A line for cliffs as in 0x59 is missing
 
 ### 16. The rope over the river breaks at each bank  (B)
-- **Where:** `0x07` along y 48 (stand at 140,48)
+- **Where:** `0x37` nearly every rope and pole of the scaffold: 340,1260, 90,1260 (stand at 272,1196), 420,1420 (stand at 444,1472), 632,1200 (stand at 632,1084), 745,250 (stand at 668,272): kinks wherever a platform, a wall or the sky changes height
 - **2D shows / 3D shows:** one straight rope from post to post / a zigzag: down to the ground on the bank, up at the rock, level over the water; the post's white cap lies beside the post
 - **Proof:** sheets 07-a-p-2, z2
-- **Likely cause:** the rope is drawn on whatever ground is below it. It should hang at the height of the posts
+- **Likely cause:** the rope is drawn on whatever ground is below it. It should hang at the height of the posts: `kRoughPost` ([terraces.md](../renderer/terraces.md)) did that in `0x07`
 
 ### 17. Foreign pieces float in the river  (B)
-- **Where:** `0x07` a plain blue tile at 290,488 (stand at 108,500, 472,496); a strip with broken signs across the water at 230 to 290,30 (stand at 140,48); `0x04` a plain blue bar across the bay at 0,390 (stand at 52,292); `0x06` flat blue squares at 1187,822 and 710,900 where the river leaves the leaves
+- **Where:** `0x07` a plain blue tile at 290,488 (stand at 108,500, 472,496); a strip with broken signs across the water at 230 to 290,30 (stand at 140,48); `0x04` a plain blue bar across the bay at 0,390 (stand at 52,292); `0x06` flat blue squares at 1187,822 and 710,900 where the river leaves the leaves; `0x2F` a plain blue tile at the eastern shore, 710,255 (stand at 680,228)
 - **2D shows / 3D shows:** nothing / a flat square, and a dark blue band with garbled marks
 - **Proof:** sheets 07-a-p, z2
 - **Likely cause:** water: tiles of a moving picture that are not taken for water keep their flat drawing, or show a graphic the game has not loaded
 
 ### 18. The river stands still like a pond  (C)
-- **Where:** `0x07` whole river
+- **Where:** `0x07` whole river; `0x2F` whole river
 - **2D shows / 3D shows:** bright current down the middle, running south / round glints without direction
 - **Proof:** sheet 07-a-p against the room's picture; one frame only, movement not compared
 - **Likely cause:** the painted current is swallowed by the calm water. Compare the owner's rule for calm seas: this is a river
 
 ### 19. The bridge's rail bends and its stones hang in the air  (C)
-- **Where:** `0x07` at 200,490 and 440,490 (stand at 108,500, 472,496); `0x13` beams under the stone bridge at 161,86 (stand at 168,196, 116,92): straight timber looks like bent branches, the parapet curls up at its right end
+- **Where:** `0x13` beams under the stone bridge at 161,86 (stand at 168,196, 116,92): straight timber looks like bent branches, the parapet curls up at its right end
 - **2D shows / 3D shows:** straight rail, stones on the ground / rail curved up in the middle, dark crumbs in the air at the broken end
 - **Proof:** sheets 07-a-p, z2
 - **Likely cause:** rail and rubble are lifted tile by tile
 
 ### 20. Leaf edges on slopes are torn off as square green pieces  (A)
-- **Where:** `0x69` at 470,960 to 620,960, 340,1110, 250,1100, 420,1060, 580,960, 530,1010 (stand at 472,1040, 668,1068, 232,1084, 304,856); `0x13` grass at the terrace's edge at 279,170 (stand at 168,196)
+- **Where:** `0x13` grass at the terrace's edge at 279,170 (stand at 168,196)
 - **2D shows / 3D shows:** a soft green edge along the path's bank / square tiles of leaves lie apart on the path, the bank's thin outline cut off
 - **Proof:** sheets 69-a-p, 69-a-p-2
 - **Likely cause:** BG1's rim tiles stay at another height than the bank they belong to. The room has cliffs and no terrace lines yet
@@ -151,7 +145,7 @@ An entry:
 - **Likely cause:** light: the fire's shadow of the window sill or of a wall tile
 
 ### 23. The balcony's rail is pulled into a fan of lines  (B)
-- **Where:** `0x02` at 200,420 and 390,420, `0x03` at 75,420 and 260,420 (stand at 128,552 or let the camera rest on the front)
+- **Where:** `0x02` at 200,420 and 390,420, `0x03` at 75,420 and 260,420 (stand at 128,552 or let the camera rest on the front); `0x2D` stair rail at 980,1214 (stand at 944,1132): pulled out into a slanting board, and the wall of posts at 1500,1200 to 1500,1370 (stand at 1464,1312, frame 420): the stone between the posts leans over the floor like planks, sheet 2d-c
 - **2D shows / 3D shows:** a straight rail on both sides of the crouching statue / dark lines run together to a point
 - **Proof:** sheets 02-a-p, 03-a-p-2
 - **Likely cause:** the rail is drawn on the slanted sheet between balcony and front
@@ -193,13 +187,13 @@ An entry:
 - **Likely cause:** water: the mirrored strip under the wall and the free water have different brightness
 
 ### 31. Traders under awnings are nearly black  (C)
-- **Where:** `0x0A` all stalls, 330,340, 200,540, 640,900
+- **Where:** `0x0A` all stalls, 330,340, 200,540, 640,900; `0x3B` Boy, Dog and foes everywhere (stand at 408,332, 928,616): duller than in 2D in the middle of glowing lava
 - **2D shows / 3D shows:** traders are the brightest thing in the stall / faces hardly seen
 - **Proof:** sheets 0a-a-p, 0a-a-p-2
 - **Likely cause:** light: full shade of the awning on a person. A floor for people's brightness would keep them readable
 
 ### 32. Stacked barrels and crates lean and buckle  (C)
-- **Where:** `0x0C` barrels at the windows' wall (views from the inn's middle and right part)
+- **Where:** `0x0C` barrels at the windows' wall (views from the inn's middle and right part); `0x32` the two crates on top of the fence at 280,48 (stand at 132,160): only slanting streaks are left
 - **2D shows / 3D shows:** upright stacks / the topmost barrel leans off its stack, crates have bent edges
 - **Proof:** sheet 0c-a-p
 - **Likely cause:** the stack spans several heights and is drawn as one sheet over them
@@ -217,19 +211,19 @@ An entry:
 - **Likely cause:** the glow's tiles lie on two sheets
 
 ### 35. The tops of metal walls wave, stairs bend at one side  (B)
-- **Where:** `0x00` walls at 280,875 and 400,875 (stand at 448,812), stairs at 410,270 (stand at 344,188)
+- **Where:** `0x00` walls at 280,875 and 400,875 (stand at 448,812), stairs at 410,270 (stand at 344,188); `0x37` ladders at 300,1120 to 300,1240 (stand at 272,1196), 540,1130 (stand at 632,1084), 280,1700 (stand at 436,1728): every few steps bend up or down
 - **2D shows / 3D shows:** straight edges / the wall's upper edge goes up and down in arcs, the right end of each step drops into grey streaks
 - **Proof:** sheets 00-b-p, 00-b-p-2
 - **Likely cause:** general rule: each tile of the top takes its own height. All other rooms of the space station should be looked at for the same
 
 ### 36. Table tops and thrones buckle at their back edge  (B)
-- **Where:** `0x0E` table at 200 to 350,238, throne and rubble at 269,228, chairs in front at 215,300 (stand at 352,272, 152,304); `0x2A` balustrades at 340,330 and 690,330 (stand at 540,312): posts and rails swirl; the lintels at 330,440 and 700,440 buckle (stand at 200,516, 816,504)
+- **Where:** `0x0E` table at 200 to 350,238, throne and rubble at 269,228, chairs in front at 215,300 (stand at 352,272, 152,304); `0x2A` balustrades at 340,330 and 690,330 (stand at 540,312): posts and rails swirl; the lintels at 330,440 and 700,440 buckle (stand at 200,516, 816,504); `0x2F` benches at 320,465 and 224,592 (stand at 312,400, 236,568): the seat rises and falls under the bowls; `0x30` table tops at 975,520 and 975,580 swell like cushions, the counter at 770,520 waves (stand at 908,624)
 - **2D shows / 3D shows:** a straight table, a throne behind it / the far edge of the table rises in waves like cloth, the throne is doubled and slants, chair backs have kinks
 - **Proof:** sheet 0e-a-p
 - **Likely cause:** the table meets things behind it; each tile takes its own height and one sheet spans them. A table needs one flat lid
 
 ### 37. Floor candlesticks bend where the floor ends  (C)
-- **Where:** `0x0E` at 165,390, 200,390, 400,390 (stand at 300,392)
+- **Where:** `0x0E` at 165,390, 200,390, 400,390 (stand at 300,392); `0x2F` awning posts at 245,300 and 385,280 (stand at 312,400): kinks like twigs; `0x30` hammock post at 295,250 (stand at 280,250): upper half bent aside
 - **2D shows / 3D shows:** a straight stand / the foot is bent sideways onto the black wall
 - **Proof:** sheet 0e-a-p
 - **Likely cause:** the stand's lowest tile lies on the wall's top
@@ -259,7 +253,7 @@ An entry:
 - **Likely cause:** the fence's posts are cut out with the tile behind them and nothing is filled in
 
 ### 42. Statues of the hedge garden smear into streaks  (A)
-- **Where:** `0x19` at 442,497 (stand at 608,556, 400,624), 806,525 (stand at 752,424), 880,560 (stand at 992,564); `0x29` statue at 544,919 (stand at 472,916): leans away as a crooked slab; `0x2B` statues at 401,314 (stand at 252,324, 528,180) and 645,314 (stand at 872,320, 528,180): head and vase lie beside the body; the upper pair on the landing is good
+- **Where:** `0x19` at 442,497 (stand at 608,556, 400,624), 806,525 (stand at 752,424), 880,560 (stand at 992,564); `0x29` statue at 544,919 (stand at 472,916): leans away as a crooked slab; `0x2B` statues at 401,314 (stand at 252,324, 528,180) and 645,314 (stand at 872,320, 528,180): head and vase lie beside the body; the upper pair on the landing is good; `0x2D` statue at 320,1310 (stand at 228,1340): head left of the plinth, the body one slanting sheet; `0x37` statues at 200,935, 240,935 and 823,1325 (stand at 272,824 from frame 300 on, 744,1340): crooked, their feet melt into the planks
 - **2D shows / 3D shows:** white and dark figures on stepped plinths / head and shoulders are pulled towards the edge of the screen, from the south only a sheaf of lines is left; plinth steps wave
 - **Proof:** sheets 19-a-p, 19-a-p-2
 - **Likely cause:** the statue leans back over many tiles as one sheet. It should stand upright on a block, as the owner wants statues
@@ -271,7 +265,7 @@ An entry:
 - **Likely cause:** the slope of the steps goes along x while the rule builds rows along y; the platforms themselves are fine
 
 ### 44. Thick foreground pillars buckle and swell  (B)
-- **Where:** `0x1A` ochre pillar at 403,770 (stand at 504,844), pillars at 520,380 (stand at 676,428), 90,600 (stand at 240,484); `0x27` the stone needles at 262,140, 520,170 and 390,300 (stand at 400,252, 224,188): waist and bulge; `0x28` pillars on the stairs at 1223,1209 (stand at 1192,1176) and 1143,1209 (stand at 1180,1012): one half is a swirl of stone, the shaft leaves its capital; `0x24` wall corner at 851,1037 (stand at 892,992): the straight wall swells to a sail
+- **Where:** `0x1A` ochre pillar at 403,770 (stand at 504,844), pillars at 520,380 (stand at 676,428), 90,600 (stand at 240,484); `0x27` the stone needles at 262,140, 520,170 and 390,300 (stand at 400,252, 224,188): waist and bulge; `0x28` pillars on the stairs at 1223,1209 (stand at 1192,1176) and 1143,1209 (stand at 1180,1012): one half is a swirl of stone, the shaft leaves its capital; `0x24` wall corner at 851,1037 (stand at 892,992): the straight wall swells to a sail; `0x2D` green columns at 368,500, 416,500, 880,900, 928,900 (stand at 560,352, 908,960): a knee above the foot; their heads in the southern walls at 448,440, 528,440, 768,440, 368,1240, 528,1240 (stand at 560,352, 504,1352) are pulled into long planks; `0x30` walls beside the way out, 920,650, and at 725,560 (stand at 908,624) swell to boards; `0x37` pillars and gilded posts at 485,1740, 520,1740 (stand at 436,1728), 485,1590, 530,1590 (stand at 604,1580), 800,1330 (stand at 744,1340), the crate tower at 720,1070 (stand at 632,1084): bent, the masonry between them curves like a slide
 - **2D shows / 3D shows:** straight bundles / the shaft bends at each ring and stands on a bulge
 - **Proof:** sheets 1a-a-p, 1a-a-p-2
 - **Likely cause:** as bug 33: one pillar, many heights
@@ -319,7 +313,7 @@ An entry:
 - **Likely cause:** the upper layer's part of the statue has another depth than its lower part
 
 ### 52. Pebbles round a stump rise like wings, ghosts of shadows lie on the sand  (B)
-- **Where:** `0x1B` round 210,870 (stand at 144,968), 210,910 and 480,910 (stand at 380,964)
+- **Where:** `0x1B` round 210,870 (stand at 144,968), 210,910 and 480,910 (stand at 380,964); `0x2F` stones round the fire at 330,365 (stand at 312,400) stand up as little blocks
 - **2D shows / 3D shows:** scattered pebbles flat on the sand / they climb the air to both sides; grey smudges without an owner south of the stump
 - **Proof:** sheet 1b-a-p-2
 - **Likely cause:** pebbles belong to the stump's body and take its slope; they should lie on the floor. The smudges are its soft shadow
@@ -331,7 +325,7 @@ An entry:
 - **Likely cause:** height by rule from the length of the painted wall top
 
 ### 54. The great round columns with flames split and lose their round top  (A)
-- **Where:** `0x29` 336,845, 209,845, 465,845 (stand at 340,740), 463,643 and 208,643 (stand at 480,548, 176,544); `0x2A` 112,620 (stand at 200,516), 911,620 (stand at 816,504); `0x2C` 108,375 and 236,375 (stand at 132,260, 192,368), 112,209 and 240,209 (stand at 252,216, 68,156): the top is round here, but the lit shaft stands a step in front of it
+- **Where:** `0x29` 336,845, 209,845, 465,845 (stand at 340,740), 463,643 and 208,643 (stand at 480,548, 176,544); `0x2A` 112,620 (stand at 200,516), 911,620 (stand at 816,504); `0x2C` 108,375 and 236,375 (stand at 132,260, 192,368), 112,209 and 240,209 (stand at 252,216, 68,156): the top is round here, but the lit shaft stands a step in front of it; `0x2D` 576,910, 448,990, 704,990, 576,1100 (stand at 560,1060, 680,936): the shaft splits into two boards and the flames lie across it; the floor beside it is dragged into streaks
 - **2D shows / 3D shows:** a round shaft with a round black top, two flames / a square black top with a flap at one side, shaft broken at the flames; towards the screen's edge only yellow sails remain and the floor beside them is dragged into streaks
 - **Proof:** sheets 29-a-p, 29-a-p-2, 2a-a-p
 - **Likely cause:** thick foreground pillar (bugs 33, 44) with the flames on the same sheet; one description of a round column would mend both rooms
@@ -360,11 +354,90 @@ An entry:
 - **Proof:** sheets 20-a-p, 27-a-p-2
 - **Likely cause:** sprites in front of a slope; numbers should be drawn last, flat
 
+### 59. A pumpkin hides a person who stands in front of it  (A)
+- **Where:** `0x2E` at 224,128 (stand at 220,144)
+- **2D shows / 3D shows:** the whole Boy before the pumpkin / the pumpkin before the Boy, only hair and shoes are left
+- **Proof:** sheets 2e-a, 2e-2d (the game without the mod); light off: still there (2e-o); grid: he stands on blue floor
+- **Likely cause:** the round thing's foot lies at its lowest dot, 143, and it is as deep as it is wide: its front comes nearer than his feet. The southern half of its cells is free to walk on
+
+### 60. A fire bed cuts off its own light along a straight line  (B)
+- **Where:** `0x2E` embers at 96,120: dark from 128,135 to the south-east (stand at 108,152, 220,144); `0x2F` hearth at 332,330: light only to the south-west, square golden patches beside the ring (stand at 312,400, 192,372)
+- **2D shows / 3D shows:** even floor all round the fire / one wedge of light with a hard slanting edge, one or two lit squares in the dark beside the stones
+- **Proof:** light off: gone; sheets 2e-a, 2e-o, 2f-c, 2f-o
+- **Likely cause:** light: the ring's own cells stand in the way of the flame, which burns off the middle (grid: the cross is at the upper left of the bed). The owner wants it bright around a stove
+
+### 61. Black, brown and yellow squares look out from behind a cave's southern rim  (B)
+- **Where:** `0x2E` at 50,176, 83,196 (dark), 257,176, 222,200 (yellow) (stand at 108,152); `0x30` at 728,198, 703,215, 683,240, 565,245 (stand at 656,188), 236,649, 210,670 (stand at 120,636), 47,250, 74,273 (stand at 140,188)
+- **2D shows / 3D shows:** floor up to the rock's outline / a stair of squares between floor and outline; in 0x2E some with yellow dots that belong to nothing
+- **Proof:** light off: still there; sheets 2e-o, 3m-o; the lower layer alone in the room's picture has exactly these tiles there
+- **Likely cause:** the rim on BG1 is lifted and moves away from the cells it covers in 2D. Lower tiles that the rim hides should take the floor's drawing
+
+### 62. Shallow pits with bones become hills  (A)
+- **Where:** `0x2F` all nine: 250,420, 420,400, 160,480, 330,490, 490,450, 235,560, 395,550 (stand at 312,400, 236,568, 192,372)
+- **2D shows / 3D shows:** hollows dug into the sand, the dark side is the far wall / mounds up to 64 px high that throw shadows, the skulls lie on their slopes
+- **Proof:** the heights file has 0 at the edge and 30 to 64 inside; sheets 2f-a, 2f-c; with light off (2f-o) they look like pits again until one walks past
+- **Likely cause:** general rule: blocked ground is raised by its dark paint. These cells should lie at the ground's height or below it
+
+### 63. Pots of one drawing: beside rock they are pulled flat and long  (B)
+- **Where:** `0x30` green pots at 755,128, 768,160 (stand at 656,188), 34,218, 545,218 (stand at 140,188, 656,188), 254,620, 34,665 (stand at 120,636), 160,140 (stand at 140,188: torn in two), 735,600 (stand at 908,624); the one at 80,540 is good
+- **2D shows / 3D shows:** round pots, all alike / long slanting dishes, up to twice as wide as high
+- **Proof:** light off: still there; grid: the lines of the rock run through them; sheets 30-a, 3m-o, 3m-g
+- **Likely cause:** the green pot is painted on BG2 and not known as a thing, so it is ground that climbs with the rock. The brown pot beside it is known and stands well
+
+### 64. Rings spread in the river where nobody touches it  (C)
+- **Where:** `0x2F` at 602,488, 692,482, 640,411, 681,296 (stand at 632,540, 632,668, 468,376)
+- **2D shows / 3D shows:** steady current / rings like those of a falling stone, from both shores
+- **Proof:** frames 130 and 300, from three places; no entity stands within 60 px of them in WRAM; sheets 2f-c, 2f-b, 2f-a
+- **Likely cause:** water: a tile at the shore counts as a jet or as feet. Not found which
+
+### 65. The sky is a hilly country, with shadows of ropes and towers on it  (B)
+- **Where:** `0x37` everywhere beside the towers, e.g. 330,1150 to 360,1300 (stand at 272,1196), 620,1330 (stand at 744,1340), 750,230 (stand at 668,272)
+- **2D shows / 3D shows:** flat sky with small clouds / folds, hollows and dark bands; sharp shadows of poles and planks lie on the air
+- **Proof:** grid: the sky is one red sheet with waves; the heights file has 0 to -31 at 290 to 450,1090 to 1234; light off: folds and shadows gone, the ropes over it stay bent; sheets 37-a, 37-b, 37-g, 37-o
+- **Likely cause:** general rule: blocked ground gets a height from its paint. The sky needs one even level far below, or an upright wall behind, and should take no shadow
+
+### 66. Edges of plank platforms are torn into black splinters  (B)
+- **Where:** `0x37` at 216,1148, 301,1124 (stand at 272,1196), 843,1272, 560,1262 (stand at 744,1340), 700,650 (stand at 632,584), 290,500 (stand at 340,524)
+- **2D shows / 3D shows:** boards with frayed ends / a few boards of the edge fall down or stick out as black spikes, a square of sky beside them
+- **Proof:** light off: still there; sheets 37-c, 37-o
+- **Likely cause:** the edge's tiles lie on BG1 over sky or wall and span the platform's height and the ground below it, one sheet a tile, as in bug 20
+
+### 67. Tree tops at the foot of the towers are shredded, the sky looks through in squares  (B)
+- **Where:** `0x37` at 632,1779, 640,1760, 785,1860 (stand at 756,1804), 630,1790 (stand at 668,1740)
+- **2D shows / 3D shows:** a dark row of bushes / slanting shreds of leaves over the wall, pale squares between leaves and wood
+- **Proof:** light off: still there; grid: the leaves count as canopy (green) over red ground; sheets 37-b, 37-o, 37-g
+- **Likely cause:** leaves on BG1 are lifted and leave the cells they cover in 2D, where the lower layer has plain sky (compare bug 61)
+
+### 68. The wooden bridge buckles and its end climbs the tower  (A)
+- **Where:** `0x39` at 370 to 490,430 to 530 (stand at 424,492)
+- **2D shows / 3D shows:** a level bridge with straight rails to the tower's door / the planks swell in the middle and run up the tower's wall, the southern rail and its beams hang in waves, one cannot see the way in at 520,460
+- **Proof:** grid: the deck is blue as far as 480, the rails and beams are red with waves; light off: still there; sheets 39-a, 3n-o, 3n-g
+- **Likely cause:** general rule: rail, beams and tower are blocked ground of changing height, and one sheet joins them to the deck. The deck needs one level and an edge
+
+### 69. The clock tower's upper half is not drawn, the sky comes up to the camera in huge blocks  (A)
+- **Where:** `0x39` tower at 540,130 to 240 (stand at 540,200): only sky, and a black wedge; sky at 136,60 and 360,60; beside the tower at 505,200 to 340 (stand at 540,296) the sky is smeared over its flank in rays
+- **2D shows / 3D shows:** the tower with its clock before a sky with small clouds / plain blue planes, cloud dots 5 to 10 times as large as in 2D
+- **Proof:** the game without the mod (fl-39-136-60) shows small clouds at the same place; light off: still there; heights file: the sky climbs one for one to 372 at y 0, the tower is 128 higher, up to 340 at y 176, and the sky above the tower is lifted with it; sheets 39-a, 3b-c
+- **Likely cause:** sky and tower are one wall that grows with every row and passes the camera. The sky needs a fixed place behind everything. Not known whether the game ever moves the camera there; from the courtyard (200,500) all is good
+
+### 70. The doorway in the dark wall is a bright plank  (B)
+- **Where:** `0x3A` at 16 to 48,190 to 250 (stand at 56,164, 172,224)
+- **2D shows / 3D shows:** a passage as dark as the wall / a pale upright strip like a board that leans on the wall; it does not look like a way out
+- **Proof:** light off: the strip is as dark as its surroundings and reads as floor; grid: it is blue floor behind the raised wall; sheets 3a-a, 3n-o, 3n-g
+- **Likely cause:** light: the wall shades everything before it, but the floor of the passage beyond it lies open to the light from above
+
+### 71. Squares of another orange lie round small islands of crust  (B)
+- **Where:** `0x3B` at 1072,495, 1136,509, 1144,560, 1105,560 (stand at 1050,540), 655,490 (stand at 672,500), 690,840 (stand at 848,832)
+- **2D shows / 3D shows:** the same lava everywhere / a darker box with straight edges round each island and along the crust's border
+- **Proof:** light off: gone; sheets 3b-a, 3b-c, 3n-o
+- **Likely cause:** the lava's glow is laid on whole lava tiles only; tiles that hold lava and crust keep the painted orange. They need the glow dot by dot, as shores of water have it
+
 ## Repaired
 
 | Bug | Commit |
 |---|---|
 | 1. Dark slabs for cliff sides, in `0x59` and `0x67` | the one of 2026-12-24, "Cliff sides" |
+| 1. The same in `0x07` and `0x69`; 2. dark boxes north of the great flower bed in `0x25`; 6. its orange flower; 15. torn rock in `0x07` `0x69`; 16. the rope of `0x07`; 19. the bridge of `0x07`; 20. leaf edges in `0x69` | the one of 2026-12-24, "The temple on its hill" |
 | 30. Awnings show a second sheet beside themselves (`0x0A`) | the one of 2026-12-24, "The great bug" |
 
 ## Rooms tested
@@ -425,3 +498,15 @@ An entry:
 | `0x20` | 2026-12-23 23:44 | bugs 57 58 |
 | `0x21` | 2026-12-23 23:44 | bug 57; the cave mouth shows a thin double rim |
 | `0x2C` | 2026-12-23 23:44 | bug 54 |
+| `0x2D` | 2026-12-24 e8bae4b | bugs 2 23 42 44 54; walls, torches and stairs good; the two eastern chambers seen from one place each, they need `--frame 420` |
+| `0x2E` | 2026-12-24 e8bae4b | bugs 59 60 61; the mask on the wall is good |
+| `0x2F` | 2026-12-24 e8bae4b | bugs 11 12 13 17 18 36 37 52 60 62 64; cliffs, bridges and awnings good |
+| `0x30` | 2026-12-24 e8bae4b | bugs 15 36 37 44 61 63; crates and gourds good |
+| `0x31` | 2026-12-24 e8bae4b | clean but for the bent window beside the awning at 250,130, known in progress.md |
+| `0x32` | 2026-12-24 e8bae4b | bug 32; the scene holds the camera: the software shop and the street east of 350 not seen |
+| `0x33` | 2026-12-24 e8bae4b | clean, very good; one view |
+| `0x35` | 2026-12-24 e8bae4b | bugs 13 15 slightly; else very good, fire beds light all round |
+| `0x37` | 2026-12-24 e8bae4b | bugs 16 35 42 44 65 66 67; platforms themselves good; far places need `--frame 300`, the camera is still on its way at 130 |
+| `0x39` | 2026-12-24 e8bae4b | bugs 68 69; courtyard, walls and basin good |
+| `0x3A` | 2026-12-24 e8bae4b | bug 70; else good |
+| `0x3B` | 2026-12-24 e8bae4b | bugs 2 31 71; cliffs, crust and lava good; six of 24 places and three more seen |

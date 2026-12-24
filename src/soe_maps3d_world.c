@@ -994,6 +994,23 @@ static void Trodden(M3dWorld *w, const uint8_t *liquid, const uint16_t *cgram, c
         }
 }
 
+/* Between cliffs such a drawing is also the top of a rock: what is not joined to ground one really walks on (`real`) is no ground, or the rock
+ * gets a pit there. */
+static void OnlyReached(M3dWorld *w, const uint8_t *real)
+{
+    const int gw = w->nodes_w, n = gw * w->nodes_h;
+    uint8_t *seen = calloc((size_t)n, 1);
+    int *todo = malloc((size_t)n * sizeof *todo), end = 0;
+    for (int i = 0; seen && todo && i < n; i++) if (real[i] && w->walk[i]) seen[i] = 1, todo[end++] = i;
+    for (int k = 0; k < end; k++) {
+        const int i = todo[k], x = i % gw, near[4] = { x ? i - 1 : -1, x + 1 < gw ? i + 1 : -1, i - gw, i + gw < n ? i + gw : -1 };
+        for (int d = 0; d < 4; d++) if (near[d] >= 0 && w->walk[near[d]] && !seen[near[d]]) seen[near[d]] = 1, todo[end++] = near[d];
+    }
+    for (int i = 0; seen && todo && i < n; i++) w->walk[i] &= seen[i];
+    free(seen);
+    free(todo);
+}
+
 /* Which cell of the hut's drawing lies here, or -1. Every graphic is hashed once per measuring. */
 static int s_hut_known;
 static int HutPart(const M3dWorld *w, const uint16_t *vram, int layer, uint32_t tiles, int cell, int mirrored)
@@ -1196,7 +1213,9 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
             black += (c & 31) + (c >> 5 & 31) + (c >> 10 & 31) < 6;
         }
     w->sunny = w->outdoors && black * 12 < gw * gh;
+    if (cliff) memcpy(under, w->walk, (size_t)(gw * gh));
     Trodden(w, liquid, cgram, vram, tiles1, tiles2);
+    if (cliff) OnlyReached(w, under), memset(under, 0, (size_t)(gw * gh));
     /* Nobody walks here (a scene to look at): nothing says what is low, so nothing rises. */
     int stand = 0;
     for (int i = 0; i < gw * gh; i++) stand += w->walk[i];
@@ -1209,7 +1228,8 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     if (rough.any && rough.kind[0] == kRoughSky + 1) memset(w->level, 0, (size_t)(gw * gh) * sizeof *w->level);
     w->described = !w->apart && M3dShapeRoom(w, room);
     /* A swamp blocks the way and is no wall. Its floors keep the levels they have without it. */
-    for (int i = 0; i < gw * gh; i++) if ((rough.kind[i] == kRoughLow + 1 || rough.kind[i] == kRoughSparks + 1) && !w->walk[i]) w->walk[i] = sunk[i] = 1;
+    for (int i = 0; i < gw * gh; i++) if ((rough.kind[i] == kRoughLow + 1 || rough.kind[i] == kRoughSparks + 1 || rough.kind[i] == kRoughFlat + 1) && !w->walk[i]) w->walk[i] = sunk[i] = 1;
+    for (int i = 0; i < gw * gh; i++) if (rough.kind[i] == kRoughFlat + 1) w->level[i] = rough.v[i], rough.v[i] = 0;
     for (int i = 0; w->pits && i < gw * gh; i++) if (w->pit[i]) w->walk[i] = 1;
     GroundHuts(w, under);
     M3dClassify(w, liquid, vram, tiles1, tiles2, cgram);
@@ -1231,6 +1251,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     }
     else {
         Cover(w, front, rim, hangs, cliff);
+        for (int i = 0; i < gw * gh; i++) if (rough.kind[i] == kRoughFlat + 1) w->high[i] = w->low[i] = w->level[i], hangs[i] = 0;
         if (!w->described) M3dPieces(w, hangs, vram, tiles1, tiles2, !cliff);
         if (!w->described && !w->outdoors && !w->apart && !w->veil) StandOnFloor(w, laid, rim, hangs);
     }
@@ -1240,6 +1261,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     for (int i = 0; w->described && i < gw * gh; i++)
         if (!isnan(w->said[1][i])) w->high[i] = w->cover[i] ? w->said[1][i] : w->low[i], hangs[i] = 0;
     if (!w->apart) Known(w, hangs, cliff > 0);
+    M3dPosts(w, room, hangs);
     /* What goes on under a roof or under leaves (a trunk, a wall, a plant) never comes through them. */
     for (int i = 0; !w->apart && i < gw * gh; i++) if (w->cover[i] && (!w->described || !isnan(w->said[1][i])) && w->low[i] > w->high[i]) w->low[i] = w->high[i];
     for (int i = 0; i < gw * gh; i++) if (under[i] || front[i] || rough.kind[i] == kRoughSparks + 1) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
@@ -1509,7 +1531,7 @@ static int SetAside(const M3dWorld *w, const M3dVertex v[4])
     for (int k = 0; k < 4; k++) {
         M3dVertex *to = &s_side.v[s_side.n++];
         *to = v[k];
-        to->u = Fold(along ? v[k].v : v[k].u, (float)(w->h + kFaceTall)), to->v = fmaxf(0, kFaceTall - fabsf(v[k].y)), to->light = 0.8f;    /* there is no paint below 0 */
+        to->u = Fold(along ? v[k].v : v[k].u, (float)(w->h + kFaceTall)), to->v = kFaceTall - Fold(fabsf(v[k].y), kFaceTall), to->light = 0.8f;    /* higher up the paint comes back, mirrored */
     }
     return 1;
 }

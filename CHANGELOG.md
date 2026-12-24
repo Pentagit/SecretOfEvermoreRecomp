@@ -63,6 +63,8 @@ One section per release, newest first; the release page shows it. `VERSION` name
 - 3D maps, cliffs: the village lies on its hill, with ramps where steps are painted; the canyon and the jungle's edge have upright cliffs of one height
   instead of hills. Grass you can cut is flat ground with small tufts. Mushrooms and the face in the hole stand up. In the huts nobody is cut off at the dark edge.
 - Widescreen, *Whole room alive*: the arena in Nobilia and the volcano's top no longer crash.
+- 3D maps, the temple on its hill in the jungle: its steps, the path that winds up to it and the ladder are really that high now. The river with the broken
+  bridge has whole rocks, a straight bridge, and a rope that hangs between its posts. Rocks elsewhere lost their dark holes.
 - 3D maps: see-through floors and shades (the palace, the arena) look as in the game.
 - God mode: press Start in the field to take off in the Windwalker from anywhere. Hold B over a fire pit to land.
 - Not measured yet: the small pack's speed on slow machines, above all with widescreen and 3D maps.

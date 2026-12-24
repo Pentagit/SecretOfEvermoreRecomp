@@ -122,6 +122,8 @@ static int Green(const M3dWorld *w, const uint8_t *leaves, int node, int far)
     return 0;
 }
 
+static int Within(const int *list, int n, int what) { for (int k = 0; k < n; k++) if (list[k] == what) return 1; return 0; }
+
 /* `leaves` gets the cells of plants. */
 int M3dTerraces(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *leaves)
 {
@@ -149,7 +151,15 @@ int M3dTerraces(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, ui
             int green = 0;
             for (int k = 0; rimmed && size <= kPatch && !green && k < size; k++) green = Green(w, leaves, todo[k], 1);
             if (green) for (int k = 0; k < size; k++) seen[todo[k]] = 3;
-            else if (rimmed && size <= kPatch) for (int k = 0; k < size; k++) w->level[todo[k]] = tall;
+            else if (rimmed && size <= kPatch) {
+                /* One cliff above the next floor south of it. */
+                int s = i + gw;
+                while (s < n && (seen[s] != 1 || !w->walk[s] || Within(todo, size, s))) s += gw;
+                const float top = (s < n ? w->level[s] : 0) + tall;
+                for (int k = 0; k < size; k++) w->level[todo[k]] = top;
+            }
+            /* Weeds and stones in the middle of a slope: nobody gets there. */
+            else if (!rimmed && size <= kPatch) for (int k = 0; k < size; k++) w->walk[todo[k]] = 0;
         }
         for (int i = 0; i < n; i++) if (seen[i] == 3) seen[i] = 0;
         /* What no line reaches goes on from the lowest floor beside it: behind a rim one stands below. */
@@ -202,14 +212,17 @@ int M3dTerraceWalls(M3dWorld *w, float tall, const uint8_t *leaves)
         }
 #undef NEAR
 #undef HIDDEN
-        /* Far from every floor: as high as what lies beside it. */
-        for (int turn = 0; turn < 2; turn++)
-            for (int k = 0; k < n; k++) {
-                const int i = turn ? n - 1 - k : k, x = i % gw, a = turn ? (i + gw < n ? i + gw : -1) : i - gw, b = turn ? (x + 1 < gw ? i + 1 : -1) : x ? i - 1 : -1;
-                if (w->low[i] < kUnknown) continue;
-                const int by = a >= 0 && w->low[a] < kUnknown ? a : b >= 0 && w->low[b] < kUnknown ? b : -1;
-                if (by >= 0) w->low[i] = w->low[by], from[i] = from[by];
+        /* Far from every floor: as high as the nearest rock whose height is known, or a cliff above the floor that goes on behind its rim. */
+        int end = 0;
+        for (int i = 0; i < n; i++) if (w->low[i] < kUnknown) plant[end++] = i;
+        for (int k = 0; k < end; k++) {
+            const int by = plant[k], x = by % gw, near[4] = { x ? by - 1 : -1, x + 1 < gw ? by + 1 : -1, by - gw, by + gw < n ? by + gw : -1 };
+            for (int d = 0; d < 4; d++) {
+                const int i = near[d];
+                if (i < 0 || w->low[i] < kUnknown) continue;
+                w->low[i] = w->low[by] + (w->walk[by] ? tall : 0), from[i] = from[by], plant[end++] = i;
             }
+        }
         int plants = 0;
         for (int i = 0; i < n; i++) if (!w->walk[i] && LEAF(i)) plant[plants++] = i;
         for (int turn = 0; turn < 60; turn++) {
@@ -280,6 +293,22 @@ void M3dTerraceRims(M3dWorld *w, const uint8_t *leaves)
     }
     free(is);
     free(todo);
+}
+
+/* What BG1 draws in a line's rectangle stands upright on the row the line names, whatever ground lies behind it: a post before the leaves, the rope
+ * between two posts, which hangs level over bank and river. */
+void M3dPosts(M3dWorld *w, int room, uint8_t *hangs)
+{
+    int next = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
+        if (l->kind != kRoughPost || l->v / kM3dNode >= w->nodes_h) continue;
+        for (int y = l->y0 / kM3dNode; y < l->y1 / kM3dNode; y++)
+            for (int x = l->x0 / kM3dNode; x < l->x1 / kM3dNode && x < w->nodes_w; x++) {
+                const int i = y * w->nodes_w + x;
+                /* What is wider than tall is a rope: its shadow would be a wall's. */
+                if (w->cover[i]) w->high[i] = w->level[l->v / kM3dNode * w->nodes_w + x] + (float)(l->v - y * kM3dNode), hangs[i] = l->x1 - l->x0 > l->y1 - l->y0 ? kM3dSmall : kM3dFree;
+            }
+    }
 }
 
 /* ---- by colour: a volcano (docs/renderer/terraces.md) ---- */

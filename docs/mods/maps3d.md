@@ -149,3 +149,5 @@ Not checked: a real window (all runs were headless), a long dialogue, a longer f
 | 2026-12-24 | The same build: `lab.mts sync` | four of four in sync, with and without the mod |
 | 2026-12-24 | Rock on the sides of cliffs, whole pillars: `0x59` in 9 places, `0x67` in 6, by eye against the build before; `0x25` `0x5B` `0x3B` `0x3F` `0x07` `0x0A` for damage | good; `flat` in 8 rooms, 10 places 0.00 to 0.28 %; `sync` four of four |
 | 2026-12-24 | A room measured less often: frame 400 after loading (widescreen, dramatic, headless, two runs each, old and new in turn) | `0x67` 16.6 and 18.8 → 8.6 and 9.3 ms a frame, worst 92 and 106 → 10 and 11; `0x59` the same as before |
+| 2026-12-24 | Terraces in `0x07` and `0x69`, by eye in still pictures, about 12 places each; `0x25` and `0x59` in 9 against the build before; heights of `0x3B` `0x3F` compared by number | good, the last two identical; left over: see *Known faults* in [terraces.md](../renderer/terraces.md) |
+| 2026-12-24 | The same build: `flat` in 5 rooms, 7 places; `lab.mts sync`; time at frame 280 (widescreen, 3x, dramatic, one run) | 0.00 to 0.58 %; four of four in sync; `0x07` 14.3, `0x69` 11.6 ms a frame |

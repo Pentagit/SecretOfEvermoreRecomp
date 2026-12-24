@@ -52,19 +52,19 @@ int M3dShapeBlock(int room, int *next, M3dBlock *b);
 /* What a room nobody described is like, by rectangles (soe_maps3d_rough.inc): walls this high; what one cannot walk on lies this far
  * below the floor it touches, or level and only so much lower; a front that stands upright on y1; the game's flat picture;
  * sky or depth between platforms, a smooth sheet that hangs this far below them, and they all lie level;
- * all level, and what is bright in it gives light. Terraces (soe_maps3d_terrace.c): the room has them, and cliffs this tall; the floor at the point
+ * all level, and what is bright in it gives light; both layers level, this high. Terraces (soe_maps3d_terrace.c): the room has them, and cliffs this tall; the floor at the point
  * (x0, y0) lies this high; a painted ramp that climbs this much to the north, the east or the west,
  * or (NorthWest) from corner to corner; the room's first so many kinds of cells are
  * grass that can be cut; what has these colours is the top of a rock, as high as the cliffs; what has these
  * colours stands upright by itself, all of it with its foot in this row; pipes one walks on, round, their middle this high over the ground;
  * the part of such a thing in this rectangle has its foot in this row, and what lies between two such parts bends from one to the other.
- * the flat colour of this palette (v) on BG2 is tar.
+ * the flat colour of this palette (v) on BG2 is tar; what BG1 draws here stands upright on this row (Post).
  * A giant (soe_maps3d_body.c) painted with palette x0, among rocks painted with the palettes y0 (as bits) whose plateau lies this high; a part of its body,
  * domed so high; a hollow leg, its floor this high; a slanting limb that climbs so high from its western end to its eastern one.
  * `colours`: the line speaks only of cells painted with these palettes, bit 0 the first; 0: of all. */
-enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks,
+enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks, kRoughFlat,
        kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest,
-       kRoughPipe, kRoughFoot, kRoughTar,
+       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost,
        kRoughGiant, kRoughShell, kRoughLeg, kRoughLimb };      /* soe_maps3d_body.c */
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; uint8_t colours; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
@@ -153,6 +153,7 @@ int M3dGrassKinds(int room);
 int M3dTerraces(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *leaves);
 int M3dBehindRim(const M3dWorld *w, int node);
 int M3dTerraceWalls(M3dWorld *w, float tall, const uint8_t *leaves);
+void M3dPosts(M3dWorld *w, int room, uint8_t *hangs);
 void M3dTerraceRims(M3dWorld *w, const uint8_t *leaves);
 /* What a room's colours say (lines with `colours`): per node what BG2 paints, and in the high half what one sees: one of these. 0: no such lines. */
 enum { kPaintWall, kPaintGround, kPaintRock, kPaintThing, kPaintPipe };

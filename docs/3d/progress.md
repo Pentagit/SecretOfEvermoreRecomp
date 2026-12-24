@@ -1,6 +1,6 @@
 # 3D maps: progress
 
-The one page that says where the 3D work stands. What and why: [README.md](README.md). Updated with every batch; last on 2026-12-23.
+The one page that says where the 3D work stands. What and why: [README.md](README.md). Updated with every batch; last on 2026-12-24.
 
 **Goal:** Secret of Evermore looks as it always did, but its rooms have depth, light and water. The camera stays the game's own, characters
 stay flat sprites, and the game notices nothing of it. Imperfections are fine; a room that looks worse than in 2D is not.
@@ -13,7 +13,7 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Rooms described by agents and by hand | 36 of 127 tell their things, 28 of them their space too | below |
 | Light: flames, glowing and bubbling lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
 | Shadows of clouds outdoors | works | [light](../renderer/light.md) |
-| Terraces: levels, ramps, equally tall cliffs where the game has no stairs | `0x25` `0x59` `0x5B`; next `0x69` | [terraces](../renderer/terraces.md) |
+| Terraces: levels, ramps, equally tall cliffs where the game has no stairs | `0x07` `0x25` `0x59` `0x5B` `0x69` | [terraces](../renderer/terraces.md) |
 | A giant one walks through, tar as a liquid | `0x67` | [giants](../renderer/giants.md) |
 | Gourds, flowers, mushrooms and fire pits stand on their own, in every room | works | [props](../renderer/props.md) |
 | Smoke over fire pits and hearths, simulated | works | [smoke](../renderer/smoke.md) |
@@ -28,11 +28,10 @@ The owner's five notes of 2026-12-23 and those of 2026-12-24 are done: Magmar's 
 the bug of `0x67`. **Left of them:** short dark lines beside the doors of the houses in `0x0A` (around 700,480). They show only with light on, and not from every place of
 the camera; neither the shape tables nor the light of `a6dd5a9` cause them. Thin slits in the paving beside a house's left wall were not found again.
 
-Next is the tester's list, [bugs.md](bugs.md): the torn blocked rock (15) touches the most rooms, and the dark fill on cliff sides (1) is left in
-`0x07` and `0x69`, which have no lines for terraces yet: writing them may cure both. The volcano
-rooms `0x3B` to `0x3F` were left out of the test and need a run with a newly frozen program.
-The tester stopped after `0x2C` (54 rooms, 58 open bugs, 10 of them A); it goes on at `0x2D`. Second cause to repair: a tall thing (pillar,
-statue, column) gets several heights on one sheet and buckles (33 42 44 45 49 54).
+Next is the tester's list, [bugs.md](bugs.md): 66 rooms tested, it goes on at `0x3C`. Largest cause: blocked ground gets its height tile by tile from its
+paint (15 16 36 44 62 63 65 68). Where a room has cliffs, lines for terraces cure it, as in `0x07` and `0x69`; next for that are the pits of `0x2F` (62, they
+rise as hills) and `0x27`, and the wooden bridge and the clock tower of `0x39` (68 69). Second cause: a tall thing (pillar, statue, column) gets several heights
+on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera still moves at frame 130: use `--frame 300` in `0x37`, 420 in the east of `0x2D`.
 
 ## Next, in this order
 
@@ -97,7 +96,7 @@ Faults of one room are in the table. These show in many:
 - A room nobody described keeps its guess: a table is a block, curtains are wavy, a pit rises like a wall unless
   `src/soe_maps3d_rough.inc` names it ([world §4](../renderer/world.md)).
 - Seen while looking through all of them: very dark in `0x22` `0x47`, spiky pillars at the
-  southern edge of `0x64`, black pillar tops in `0x0F`, a hard edge of light and square cells by the fire of `0x2E`, torn rock in `0x69`, dark square cells in `0x36` and beside the logs of `0x65`, a torn gorge in `0x67`,
+  southern edge of `0x64`, black pillar tops in `0x0F`, a hard edge of light and square cells by the fire of `0x2E`, dark square cells in `0x36` and beside the logs of `0x65`, a torn gorge in `0x67`,
   a dark wedge at the right of `0x72`, a strip where waterfall and pool of `0x21` meet, furniture at the lower edge of `0x14`.
 - Walls of several storeys bulge at the sides: `0x6E`, and the right wall of `0x54`.
 - Shadows of tree crowns are hard triangles.
@@ -128,6 +127,7 @@ Faults of one room are in the table. These show in many:
 | | `a6dd5a9` | The volcano: upright rock and walls, level lava and crust, Magmar's cave, lava pits in `0x3C`, rushing water in the pipes; a persona that tests rooms, [bugs.md](bugs.md) |
 | 2026-12-24 | `6b8cc3f` | The great bug of Bugmuck as a sculpture ([giants](../renderer/giants.md)), tar, round pipes and Magmar, level counters and stone house sides |
 | | "Cliff sides" | Cliff sides get the paint of a real rock front ([terraces](../renderer/terraces.md)), pillars no longer sag, a room is measured far less often |
+| | "The temple on its hill" | Terraces in `0x07` and `0x69`; tops of rocks no longer have pits, which also cleared `0x25` and `0x59`; posts, rope and bridge straight |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 
