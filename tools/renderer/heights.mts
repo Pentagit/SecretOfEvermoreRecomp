@@ -123,9 +123,9 @@ ${rooms.map(({ room, m, bad }) => `| \`0x${room.toUpperCase()}\` | ${m.w * NODE}
 }
 
 /** What the mod works out for a room, or null when it draws nothing there by that frame. About one start in a hundred hangs before its first line: once more. */
-async function measure(room: string, frame: number): Promise<Heights | null> {
+export async function measure(room: string, frame: number): Promise<Heights | null> {
     const start = (): Promise<string> => run({ name: `heights-${room}`, state: join(STATES, `${room}.sav`), frame, timeout: 8000, script: `loadstate 0\nturbo on\nwait ${frame + 4}\nquit\n`,
-        env: { SOE_MAPS3D_SCALE: '1', SOE_MAPS3D_WATER: '0', SOE_MAPS3D_SMOKE: '0' } });
+        env: { SOE_MAPS3D_SCALE: '1', SOE_MAPS3D_WATER: '0', SOE_MAPS3D_SMOKE: '0', SOE_MAPS3D_EVERY: '10' } });
     const dir = await start().catch(e => { console.error(`${(e as Error).message}; once more`); return start(); }), file = join(dir, 'shot', `${frame}-heights.bin`);
     const m = existsSync(file) ? parse(readFileSync(file)) : null;
     rmSync(dir, { recursive: true, force: true });       // its copy of the program's data is large

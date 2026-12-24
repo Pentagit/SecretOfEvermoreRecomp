@@ -65,7 +65,7 @@ a frame, `present_frame` returns 0 and the host takes its normal path.
 Writes no guest state. Switches: `SOE_MAPS3D=0|1` (off, or on without the launcher),
 `SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_WATER=0|1`, `SOE_MAPS3D_CLOUDS=0|1`, `SOE_MAPS3D_SMOKE=0|1`, `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape|bones`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
 keys in a run without a keyboard), `SOE_MAPS3D_SCALE=1..4` (dots per game pixel), `SOE_MAPS3D_LOG=1` (builds,
-time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_SHOT=<dir>` with `SOE_MAPS3D_SHOT_FRAMES=<n,...>` (the game's picture, ours, the window's).
+time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_WHOLE=1` (the whole room as one model, slow: for `tools/renderer/survey.mts`), `SOE_MAPS3D_SHOT=<dir>` with `SOE_MAPS3D_SHOT_FRAMES=<n,...>` (the game's picture, ours, the window's).
 `2d` (or `flat`) with `SOE_MAPS3D_LIGHT=off` is the game's own projection, unlit: the check that nothing is misplaced.
 
 ## Known limits

@@ -401,6 +401,12 @@ static int GridIsShown(const uint16_t *bg1, const uint16_t *bg2, int cells_w, in
 
 static int Log(void) { const char *v = getenv("SOE_MAPS3D_LOG"); return v && atoi(v); }
 
+/* Measuring needs one picture in ten, not all: SOE_MAPS3D_EVERY=10 leaves the frames between to the game. What eases goes as far as it would have. */
+static int Every(void) { const char *v = getenv("SOE_MAPS3D_EVERY"); return v && atoi(v) > 1 ? atoi(v) : 1; }
+/* SOE_MAPS3D_WHOLE=1 builds the whole room at once, far too much to play with: one picture says how the net is all over it. */
+static int Whole(void) { const char *v = getenv("SOE_MAPS3D_WHOLE"); return v && atoi(v); }
+static float Ease(float part) { return Every() == 1 ? part : 1 - powf(1 - part, (float)Every()); }
+
 /* The hand-made model of the room as it is now; 0: there is none, or the room does not look as its profile says. */
 static int UpdateHandmade(void)
 {
@@ -466,8 +472,9 @@ static int UpdateModel(void)
     /* The camera sees further than the game's screen where the ground tilts away. */
     const int extra = (s_frame_w - 256) / 2, side = 80 + extra / 4;
     s_world.flat = Distance() <= 0, s_world.shadows = light && Light() != kLightOff;
+    const int all = Whole();
     if (!M3dWorldModel(&s_world, &s_world_model, s_now.vram, s_now.tiles1, s_now.tiles2, &s_now.colours,
-                       s_now.scroll_x - extra - side, s_now.scroll_y - 112, s_now.scroll_x + 256 + extra + side, s_now.scroll_y + kLines + 72)) return 0;
+                       all ? 0 : s_now.scroll_x - extra - side, all ? 0 : s_now.scroll_y - 112, all ? s_world.w : s_now.scroll_x + 256 + extra + side, all ? s_world.h : s_now.scroll_y + kLines + 72)) return 0;
     s_shown = &s_world_model;
     s_back = 0xFF000000u;
     return 1;
@@ -646,7 +653,7 @@ static void Wade(void)
         const Owner *o = &s_now.owners.o[i];
         const int here = i < s_now.owners.count && !o->shot && !o->z && Water() && s_shown == &s_world_model && Distance() > 0;
         const float to = here ? M3dWaterWade(&s_world, o->x, o->y, i < 2) : 0;
-        s_wades[i] = room != s_now.room || !here ? to : s_wades[i] + M3dClamp(to - s_wades[i], -1.5f, 1.5f);
+        s_wades[i] = room != s_now.room || !here ? to : s_wades[i] + M3dClamp(to - s_wades[i], -1.5f * (float)Every(), 1.5f * (float)Every());
     }
     room = s_now.room;
 }
@@ -1031,6 +1038,22 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
         }
 }
 
+/* How much of the Boy one sees, in dots of the game: what the game shows of him, what is left of him here, and how high he and the ground under
+ * him lie. tools/renderer/survey.mts reads it. */
+static void LogSeen(unsigned number, int w, int h)
+{
+    if (!Log() || number % 10 || !s_now.owners.count || s_shown != &s_world_model) return;
+    const Owner *o = &s_now.owners.o[0];
+    int game = 0, here = 0;
+    for (int sy = 0; sy < kLines; sy++) for (int sx = 0; sx < 256; sx++)
+        game += s_sprites.owner[sy][sx] == 1 && s_sprites.dot[sy][sx] && !s_glows[s_sprites.dot[sy][sx]] && SpriteColour(sx, sy);
+    for (size_t k = 0; k < (size_t)w * (size_t)h; k++) here += s_id[k] == 1;
+    const int gx = o->x / kM3dNode, gy = o->y / kM3dNode, in = gx >= 0 && gy >= 0 && gx < s_world.nodes_w && gy < s_world.nodes_h, i = in ? gy * s_world.nodes_w + gx : 0;
+    const float level = LevelOf(o) - s_wades[0], ground = s_world.cover[i] && fabsf(s_world.high[i] - level) < fabsf(s_world.low[i] - level) ? s_world.high[i] : s_world.low[i];      /* a bridge, or what goes on below it */
+    fprintf(stderr, "[maps3d] %u room $%02X boy at %d,%d on %.0f, ground %.0f: %d dots in the game, %d here\n", number, s_now.room, o->x, o->y, level,
+            ground, game, here / (s_drawn_scale * s_drawn_scale));
+}
+
 /* BG3's dots, which lie over everything: the finished picture has them already, with whatever the PPU did to them. */
 static void KeepWindows(const uint32_t *field, int hud_line, int w, int h)
 {
@@ -1119,9 +1142,54 @@ static float ViewLevel(void)
     const float bx = o->o[0].x - (float)s_now.scroll_x, by = o->o[0].y - (float)s_now.scroll_y;
     const int away = bx < -40 || bx > 296 || by < -40 || by > kLines + 60, cx = (s_now.scroll_x + 128) / kM3dNode, cy = (s_now.scroll_y + kLines / 2) / kM3dNode;
     const float to = away && cx >= 0 && cy >= 0 && cx < s_world.nodes_w && cy < s_world.nodes_h ? s_world.low[cy * s_world.nodes_w + cx] : LevelOf(&o->o[0]);
-    level = room == s_now.room ? level + (to - level) * (away ? 0.06f : 0.15f) : to;
+    level = room == s_now.room ? level + (to - level) * Ease(away ? 0.06f : 0.15f) : to;
     room = s_now.room;
     return level;
+}
+
+/* At the room's border the game's camera stops, and what is near the picture's edge is drawn larger: the Boy left the picture before he reached the
+ * exit. The view goes on with him, just so far that he is no nearer to the edge than the game shows him. Nothing new comes into view: there the
+ * 3D picture ends sooner than the game's. */
+static void Follow(M3dCamera *c)
+{
+    enum { kFoot = 98, kSide = 24, kGone = 24, kFade = 40 };      /* pixels: his foot below the middle; his body beside the edge; from the picture's edge on he counts less, and no more */
+    static float over_x, over_z;
+    static int room = -1;
+    const Owners *o = &s_now.owners;
+    float to_x = 0, to_z = 0;
+    if (c->distance > 0 && s_shown == &s_world_model && o->count) {
+        const float x = o->o[0].x - c->x, v = o->o[0].y - c->z, half = c->half_w / c->scale;
+        const float out = fmaxf(fmaxf(fabsf(x) - half, fabsf(v) - kLines / 2) - kGone, 0), counts = fmaxf(0, 1 - out / kFade);
+        const float seen = v * c->distance / (c->distance - fminf(v, c->distance / 2)), most = fmaxf(kFoot, v);
+        if (seen > most) to_z = (v - most * c->distance / (c->distance + most)) * counts;
+        const float s = c->distance / (c->distance - fminf(v - to_z, c->distance / 2)), edge = fmaxf(half - kSide, fabsf(x));
+        if (fabsf(x) * s > edge) to_x = (x - copysignf(edge / s, x)) * counts;
+    }
+    const float ease = room == s_now.room ? Ease(0.2f) : 1;
+    over_x += (to_x - over_x) * ease, over_z += (to_z - over_z) * ease;
+    room = s_now.room;
+    c->x += over_x, c->z += over_z;
+}
+
+/* While measuring: the holes of a picture, those that lie in the room, and where most of them are. */
+static void LogHoles(const M3dCamera *camera, int w, int h, int all)
+{
+    enum { kRim = 8, kPart = 32, kParts = 16 };
+    static int part[kParts * kParts];
+    const int dot = kPart * s_drawn_scale;
+    int inside = 0, best = 0;
+    memset(part, 0, sizeof part);
+    for (int y = 0; all && y < h; y++)
+        for (int x = 0; x < w; x++) {
+            if (s_depth[(size_t)y * (size_t)w + (size_t)x] < 1e8f) continue;
+            const float rx = ((float)x - camera->half_w) / camera->scale + camera->x, row = ((float)y - camera->half_h) / camera->scale + camera->z;
+            if (rx < kRim || row < kRim || rx >= (float)(s_world.w - kRim) || row >= (float)(s_world.h - kRim)) continue;
+            const int i = (y / dot < kParts ? y / dot : kParts - 1) * kParts + (x / dot < kParts ? x / dot : kParts - 1);
+            inside++;
+            if (++part[i] > part[best]) best = i;
+        }
+    fprintf(stderr, "[maps3d] holes: %d dots inside, %d in all, most near %.0f,%.0f\n", inside / (s_drawn_scale * s_drawn_scale), all,
+            (double)((float)(best % kParts * kPart + kPart / 2) - camera->half_w / camera->scale + camera->x), (double)((float)(best / kParts * kPart + kPart / 2) - camera->half_h / camera->scale + camera->z));
 }
 
 /* The lines of the model that is shown instead of its paint, under the characters. */
@@ -1142,13 +1210,15 @@ static void DrawBones(const M3dCamera *camera, int w, int h)
     if (Log() && told != stamp)
         fprintf(stderr, "[maps3d] room $%02X faults: %d dots see through, %d tears (first at %d,%d), %d jumps (worst %.0f px at %d,%d)\n", s_now.room, f->dots,
                 f->tears, f->tear_x, f->tear_row, f->jumps, (double)f->worst, f->x, f->row);
+    if (Every() > 1 && told != stamp) M3dBonesTell(stderr);
     told = stamp;
+    if (Every() > 1) LogHoles(camera, w, h, f->dots);
 }
 
 void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
 {
     DebugKeys(number);
-    if (!field || !s_now.ready) return;
+    if (!field || !s_now.ready || number % (unsigned)Every()) return;
     uint32_t *px = (uint32_t *)(void *)field;
     s_drawn_w = s_frame_w;
     s_drawn_scale = s_scale;
@@ -1163,8 +1233,9 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     Took(kTimeModel);
 
     const float distance = Distance();
-    const M3dCamera camera = { (float)(s_now.scroll_x + 128), (float)(s_now.scroll_y + kLines / 2), distance, (float)s_scale,
+    M3dCamera camera = { (float)(s_now.scroll_x + 128), (float)(s_now.scroll_y + kLines / 2), distance, (float)s_scale,
                                (float)w / 2, (float)h / 2, ViewLevel() };
+    Follow(&camera);
     M3dDraw(s_shown, &camera, distance > 0 && (s_shown == &s_model || s_world.terraces), s_back, s_window, s_depth, w, h);
     memset(s_id, kM3dRoom, (size_t)w * (size_t)h);
     const int bones = View() == kM3dBones, painted = !bones && s_world.view != kM3dShape;
@@ -1174,6 +1245,7 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     FindHole();
     if (s_lightable) FindLights();
     DrawSprites(&camera, w, h);
+    LogSeen(number, w, h);
     for (size_t i = 0; i < (size_t)w * (size_t)h; i++) s_window[i] |= 0xFF000000u;      /* from here on it is a picture */
     Took(kTimeSprites);
     if (s_lightable && painted) LightUp(&camera, w, h);

@@ -30,6 +30,7 @@ The model is 20,000 to 60,000 small triangles in sheets that know nothing of eac
 
 4. **Faults.** Everything of the net is asked, also what no camera sees yet (dashed): a hidden tear or jump shows as soon as one walks elsewhere.
    A wall that climbs a row per row of paint is no jump, however tall, nor is a side that was built on purpose with paint of its own.
+   An edge that lies below the sheet on both its sides is buried and no tear.
    `SOE_MAPS3D_LOG=1` (always on in the lab) says how many there are, how bad the worst is and where: `look <room> --view bones` prints that line.
 
 Drawing: the painted picture is made first, for its depth and for what hides whom, then its colours are thrown away and the lines are drawn against that depth.

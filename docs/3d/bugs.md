@@ -31,7 +31,7 @@ An entry:
 - **Likely cause:** canopy pulled over the terrace's step: crown and trunk take their height from different grounds
 
 ### 4. A person beside a cliff is cut to a thin strip  (A)
-- **Where:** `0x25` woman at 439,457 (stand at 252,508); `0x23` the Boy at 300,500 beside the block to his right: a strip of him is left; a foe at 111,460 (stand at 176,548)
+- **Where:** `0x25` woman at 439,457 (stand at 252,508); `0x23` the Boy at 300,500 beside the block to his right: a strip of him is left; a foe at 111,460 (stand at 176,548); `0x19` the Boy at 400,624 beside a hedge: half of him is left; `0x2A` the Boy at 576,548 beside a pillar
 - **2D shows / 3D shows:** the whole woman / a strip 4 px wide
 - **Proof:** seen at frames 130 and 134; sheets 25-b-p, 25-x-p. The Boy at 444 to 456,456 is whole when the camera is over him, so it needs the side view
 - **Likely cause:** the rising cliff cell she touches hides her from the west; her sprite should win against the cell she stands in
@@ -49,7 +49,7 @@ An entry:
 - **Likely cause:** the bed under a cut-out flower is filled by pulling colours down from the row above, petal colours included
 
 ### 7. Low leaves at the southern edge are pulled into long diagonal smears  (B)
-- **Where:** `0x36` 80,320 and 240,340 (stand at 184,256)
+- **Where:** `0x36` 80,320 and 240,340 (stand at 184,256); `0x36` 300 to 360,330 (stand at 184,356)
 - **2D shows / 3D shows:** separate leaves / leaf dots stretched three to five times, slanting
 - **Proof:** sheets 36-a-p, z1
 - **Likely cause:** the edge of the bed falls to the ground within one cell and one sheet spans it
@@ -289,7 +289,7 @@ An entry:
 - **Likely cause:** one sheet over several heights
 
 ### 57. The room ends in a dark seam and starts again behind it  (B)
-- **Where:** `0x21` at 256,130 to 256,240 (stand at 116,216, 260,248): a dark line through the lake; `0x20` at 421,185 (stand at 316,184): the path appears a second time; `0x60` a second grey wall stands west of the cellar, about -40,100 (stand at 168,160, 200,235); `0x01` a dark upright bar along the western and eastern border, 0 and 528,300 to 460 (stand at 38,366, 490,366); `0x07` eastern border 592,500 (stand at 584,530)
+- **Where:** `0x21` at 256,130 to 256,240 (stand at 116,216, 260,248): a dark line through the lake; `0x20` at 421,185 (stand at 316,184): the path appears a second time; `0x60` a second grey wall stands west of the cellar, about -40,100 (stand at 168,160, 200,235); `0x01` a dark upright bar along the western and eastern border, 0 and 528,300 to 460 (stand at 38,366, 490,366); `0x07` eastern border 592,500 (stand at 584,530); `0x22` 712,200: the wood of the next part ends in upright cut edges
 - **2D shows / 3D shows:** black / the lake goes on, but a dark band marks the border
 - **Proof:** sheets 21-a-p, 21-a-p-2, 20-a-p
 - **Likely cause:** water: its depth or shore is taken as an edge at the room's border
@@ -301,7 +301,7 @@ An entry:
 - **Likely cause:** sprites in front of a slope; numbers should be drawn last, flat
 
 ### 60. A fire bed cuts off its own light along a straight line  (B)
-- **Where:** `0x2E` embers at 96,120: dark from 128,135 to the south-east (stand at 108,152, 220,144); `0x2F` hearth at 332,330: light only to the south-west, square golden patches beside the ring (stand at 312,400, 192,372)
+- **Where:** `0x2E` embers at 96,120: dark from 128,135 to the south-east (stand at 108,152, 220,144); `0x2F` hearth at 332,330: light only to the south-west, square golden patches beside the ring (stand at 312,400, 192,372); `0x2E` a long shadow leaves the ember bed towards 200,200, nothing stands there that casts it (stand at 108,152)
 - **2D shows / 3D shows:** even floor all round the fire / one wedge of light with a hard slanting edge, one or two lit squares in the dark beside the stones
 - **Proof:** light off: gone; sheets 2e-a, 2e-o, 2f-c, 2f-o
 - **Likely cause:** light: the ring's own cells stand in the way of the flame, which burns off the middle (grid: the cross is at the upper left of the bed). The owner wants it bright around a stove
@@ -384,7 +384,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 ### 90. Black wedges along the foot and in the corners of side walls  (B)
 - **State:** mostly repaired on 2026-12-24 (`Edges`, sides at equal depth). Left: `0x2D` 1504,1312 and 96,1340, where stone lies south of a floor
-- **Where:** `0x24` 640,820 (stand at 672,900), 1008,1260 (stand at 852,1392), 336,350 (stand at 420,420); `0x2D` the whole eastern wall 1504,1220 to 1370 (stand at 1464,1312), 96,1290 to 1400 (stand at 228,1340), 176,420 (stand at 208,392); `0x29` 112,320 (stand at 212,276), 608,480 (stand at 480,548); `0x56` small black hole where walls meet, 545,260 (stand at 396,200); `0x0F` inside every archway of the northern and southern rooms, a black wedge beside the jamb (stand at 248,568, 772,584, 300,244)
+- **Where:** `0x24` 640,820 (stand at 672,900), 1008,1260 (stand at 852,1392), 336,350 (stand at 420,420); `0x2D` the whole eastern wall 1504,1220 to 1370 (stand at 1464,1312), 96,1290 to 1400 (stand at 228,1340), 176,420 (stand at 208,392); `0x29` 112,320 (stand at 212,276), 608,480 (stand at 480,548); `0x56` small black hole where walls meet, 545,260 (stand at 396,200); `0x0F` inside every archway of the northern and southern rooms, a black wedge beside the jamb (stand at 248,568, 772,584, 300,244); `0x2B` a black strip along the great eastern plinth 830,0 to 200 (stand at 988,144)
 - **2D shows / 3D shows:** wall meets floor / a black triangle opens between them, in the east of `0x2D` as wide as a person; the dog stands half in it
 - **Proof:** light off: still there; grid: no line inside; sheets 24-r3, 2d-r2x, 2d-gx, 29-ox
 - **Likely cause:** the wall's side starts one cell beside the floor's end, or leans while the floor's edge is straight. The gap is never drawn
@@ -444,7 +444,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Likely cause:** the black corner before the pillars is as high as the wall and leans over them from the north
 
 ### 107. Falling water breaks in the air  (B)
-- **Where:** `0x74` the jets at 470,250 to 330 (stand at 452,330), 104,200 to 290 (stand at 148,504), 240,740 to 800 (stand at 352,900); `0x7A` 115,170 to 230
+- **Where:** `0x74` the jets at 470,250 to 330 (stand at 452,330), 104,200 to 290 (stand at 148,504), 240,740 to 800 (stand at 352,900); `0x7A` 115,170 to 230; `0x3E` black corners under the short pipe, about 1468,300 and 1116,270 (stand at 1460,248, 1240,232)
 - **2D shows / 3D shows:** a straight jet from the spout down to the grating / the jet begins beside the spout, has a knee and a hole at half height
 - **Proof:** light off: still there; sheet 74
 - **Likely cause:** the jet lies on the rock behind it, tile by tile. It should be one upright card from spout to grating
@@ -559,7 +559,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Likely cause:** light: the floor above is no obstacle, only what rises from the ground is
 
 ### 133. At the last steps before the southern or northern border the Boy leaves the picture  (A)
-- **Where:** `0x08` southern exit 282,934 (nothing of him is seen); `0x0A` southern exit 422,1214 (only his hair); `0x01` 250,782 (only his cap); `0x05` northern exit 386,8 (only his legs). In 2D he is whole or shows down to the chest at all of them
+- **Where:** `0x08` southern exit 282,934 (nothing of him is seen); `0x0A` southern exit 422,1214 (only his hair); `0x01` 250,782 (only his cap); `0x05` northern exit 386,8 (only his legs). In 2D he is whole or shows down to the chest at all of them; `0x22` northern exit 442,8 (only his boots); `0x27` southern exit 402,766 (only his hair); `0x2B` 958,8 (his boots) and 554,526 (his hair); `0x34` southern exit 146,286 (only his hair); `0x35` southern exit 874,366 (only his hair)
 - **2D shows / 3D shows:** one sees where one goes until the door takes over / he is gone some 16 to 24 px before the exit
 - **Proof:** the same frame in 2D and 3D, lamp on and off, sheets 08-2, 0a-2, 01-2, 05-2
 - **Likely cause:** the game's camera stops at the border, and what is near the lower edge is drawn larger and moves out of the picture. The view would have to follow the last pixels at the border, as it does for heights
@@ -571,16 +571,58 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Likely cause:** water: the reflection or its brightness is worked out in strips. The owner wants a sea to be one surface
 
 ### 135. The side of a wall that stands north to south is pulled into streaks  (B)
-- **Where:** `0x0B` the sides of both porches, 388,52 to 388,300 and 988,76 to 988,300 (stand at 272,196, 1096,216): jumps of 104 and 112; `0x0C` northern partitions, 470,40 and 300,40 (stand at 424,344, 404,440)
+- **Where:** `0x0B` the sides of both porches, 388,52 to 388,300 and 988,76 to 988,300 (stand at 272,196, 1096,216): jumps of 104 and 112; `0x0C` northern partitions, 470,40 and 300,40 (stand at 424,344, 404,440); `0x1A` the chess floor of the storey above smeared down the wall at 520 to 600,560 to 760 (stand at 684,1064), all pillars (stand at 504,844); `0x39` the western walls, 4,348 (stand at 76,528)
 - **2D shows / 3D shows:** the side is not drawn / a few dots of the front's edge drawn out over the whole depth, pale stripes
 - **Proof:** skeleton: red fan over the whole side; lamp off: the same; sheets 0b, 0c-2
 - **Likely cause:** general rule: the side has no paint of its own and takes the last column of the front
 
 ### 136. The net is open where the front of a wall block meets its side or top  (B)
-- **Where:** `0x12` nearly every corner, 349 tears at once from 1140,940 (first 1040,644), 274 from 876,200, seen as thin black slits e.g. 336,480 (stand at 38,786); `0x00` pipes and wall ends, 457 tears and wedge-shaped holes beside the stairwells (stand at 256,996, 480,984, 536,216)
+- **Where:** `0x12` nearly every corner, 349 tears at once from 1140,940 (first 1040,644), 274 from 876,200, seen as thin black slits e.g. 336,480 (stand at 38,786); `0x00` pipes and wall ends, 457 tears and wedge-shaped holes beside the stairwells (stand at 256,996, 480,984, 536,216); `0x29` chasm and side walls, 3428 tears, a gap right across before the parapet at row 290 (stand at 416,224, 338,82); `0x24` nearly every pillar, 637 tears, holes at 1128,526 and 748,1208; `0x2A` foot of the southern gate (stand at 576,548); `0x2D` walls and pillars, 1043 tears, holes at 1672,510, 54,398, 1208,112; `0x42` every machine and the western wall, 764 tears, 1236 dots of holes from 196,464; `0x46` pipes and consoles, 1300 tears, holes in the western corner (stand at 120,112); `0x44` fences, pipes and the beam's frame, 1512 tears; `0x3D` rims and crossings of the pipes, 86 tears; `0x3F` crossings of the pipes, 100 to 260,370, the lava shines through (stand at 220,356); `0x45` stairs, a black gap across their head at 190,250 (stand at 152,208), 1024 tears; `0x47` side walls and the beam's frame, 684 tears; `0x43` consoles and pipes, 486 tears
 - **2D shows / 3D shows:** closed stone or metal / the front ends in the air; from beside one sees black or the floor behind through the corner
 - **Proof:** skeleton: thick magenta along the front's outer edges and tops, magenta wedges in `0x00`; lamp off: the same; sheets 12, 12-2, 00
 - **Likely cause:** blocks: the ground's sheet stops at the foot of the block and nothing joins it to the side that was added
+
+### 137. The white waterfall is gone  (B)
+- **Where:** `0x21` 192 to 272,0 to 88 (stand at 116,216, 260,248)
+- **2D shows / 3D shows:** a broad white fall drops into the lake / a blue wall without a fall, only a few ragged white squares are left along the rock
+- **Proof:** the same place in 2D and 3D, lamp on and off alike; sheet 21; skeleton: the wall itself is whole
+- **Likely cause:** water: the fall is taken for the lake's surface and gets the pond's paint
+
+### 138. A square piece of the dark leaves is missing  (C)
+- **Where:** `0x26` 140 to 172,230 to 262, beside the southern gourd (stand at 154,242): the dog is seen in it, cut at a straight line
+- **2D shows / 3D shows:** leaves close over both / a hole with the ground of the clearing in it
+- **Proof:** lamp on and off alike; sheet 26
+- **Likely cause:** the gourd takes the whole cells of leaves above it with it when it is lifted out
+
+### 139. The rim of every pit is open between floor and wall  (B)
+- **Where:** `0x27` all pits, 501 tears at once from 556,436 (first at 588,228); slits one sees through at the western sides, 107 dots from 636,340, black upright bars from 402,700 and 746,342; `0x2F` the southern rims of the dug holes, 189 tears (stand at 236,568, 488,528)
+- **2D shows / 3D shows:** the floor's edge runs into the wall / little gaps all along, black slits at the sides
+- **Proof:** skeleton: magenta along every rim; lamp off: the same; sheets 27, 27-2
+- **Likely cause:** pits: the wall follows a smoothed line, the floor's edge the cells; they do not share their points
+
+### 140. A deep slit lies in flat ground  (B)
+- **Where:** `0x36` 256,284 (stand at 184,356, 298,242): 72 px deep, about 8 px wide and 28 px long
+- **2D shows / 3D shows:** the trodden clay goes on evenly / a dark upright slot in it
+- **Proof:** skeleton: one red fan alone in the clearing; lamp on and off alike; sheets 36, 36-2
+- **Likely cause:** one cell of the clay is taken for something tall or blocked; a single cell inside flat ground should follow its neighbours
+
+### 141. Pale slits stand in the corners where wooden walls meet  (B)
+- **Where:** `0x3A` a tall wedge at 56,130 (stand at 172,224, 100,312), a thin white slit behind the well at 392,110 (stand at 344,256); `0x4C` jagged black slits, 90,120 and 270,170 (stand at 60,144, 288,200)
+- **2D shows / 3D shows:** dark timber up to the corner / a light grey upright wedge between the side wall and the back wall, as if a door stood open
+- **Proof:** lamp off: still there; skeleton: a red and yellow fan beside it (44 at 16,128); sheet 3a
+- **Likely cause:** the side wall leans over its own corner and shows the ground behind it, painted with the floor's stone
+
+### 142. Dark bands lie across flat sand from one side of the room to the other  (A)
+- **Where:** `0x2F` the whole field, one band about every 60 px from north to south (stand at 236,568, 488,528, 192,372, 460,692)
+- **2D shows / 3D shows:** one even sand / dark and light bars like the steps of a terrace. The Boy's lamp and the fire light only the light bars, so the ground looks stepped although it is level
+- **Proof:** heights.bin: level 0 all the way at x 500 and 820; lamp on and off alike; skeleton: nothing there; sheet 2f
+- **Likely cause:** light: the ground gets a slope or a shadow it does not have; not the model
+
+### 143. Splinters of lava hang at the rims of the rock, black gaps beside the rock walls  (B)
+- **Where:** `0x3B` 700 to 750,360 to 420 (stand at 576,536), 480,380 (stand at 656,300), a black gap in the western wall of the small pit 520,900 (stand at 584,916), black wedge at 660,960 (stand at 852,1012)
+- **2D shows / 3D shows:** the rock ends in a ragged edge above the lava / long orange spikes stand out of the edge into the rock's face, the side wall is open and black
+- **Proof:** skeleton: 1664 tears, 581 dots of holes inside from 852,1012; no lamp: the same; sheets 3b, 3b-2
+- **Likely cause:** plateaus: the wall's upper edge and the plateau's rim are cut in different steps, so the lava's sheet comes through
 
 ## Repaired
 

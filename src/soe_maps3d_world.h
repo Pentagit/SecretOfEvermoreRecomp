@@ -52,8 +52,18 @@ int M3dShapeBlock(int room, int *next, M3dBlock *b);
 typedef struct M3dPanel { int layers, points; const int16_t *point; float at[3], up[2]; int bow, alive, plane; } M3dPanel;
 int M3dHalls(struct M3dWorld *w, int room, uint8_t *hangs);      /* once the heights are found: rooms stamped into stone. 0: this is none */
 void M3dHallBehind(struct M3dWorld *w, const uint16_t *vram, uint32_t tiles1);      /* what a free pillar hides is floor (w->beside) */
-void M3dHallSides(const struct M3dWorld *w, M3dModel *m, int texture, float tall);      /* the stone's upright sides, of the paint of a front */
-void M3dHallGaps(const struct M3dWorld *w, M3dModel *m, int texture, float dark);      /* dark: a column of the texture */
+void M3dHallGaps(const struct M3dWorld *w, M3dModel *m, int texture);      /* texture: the ground's */
+/* The sides nobody painted, in the paint of a front of the same material (soe_maps3d_side.c): its texture, painted; then, per model, taken off the sheet one by one. */
+int M3dSideTexture(M3dModel *m);
+void M3dSidePaint(const struct M3dWorld *w, M3dModel *m, int texture, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c);
+void M3dSideBegin(void);
+int M3dSide(const struct M3dWorld *w, int gx, int gy, const M3dVertex v[4]);
+void M3dSideJoins(const struct M3dWorld *w);      /* in a hall: closes the net wherever two neighbours do not meet */
+void M3dSideEnd(M3dModel *m, int texture);
+int M3dHallFloor(const struct M3dWorld *w, int own, int first);      /* where the floor ends that goes on under the block south of it; -1: no floor */
+float M3dHallTop(const struct M3dWorld *w, int i);      /* the height of what one sees of a hall's block; else of the ground */
+float M3dHallCorner(const struct M3dWorld *w, const float *height, const uint8_t *only, int i, int cx, int cy);      /* a height at a corner of node i; NULL: the same */
+float M3dCornerOf(const struct M3dWorld *w, const float *height, const uint8_t *only, int gx, int gy, float mine, int edges);      /* soe_maps3d_world.c */
 int M3dShapePanel(int room, int *next, M3dPanel *p);
 /* What nobody painted. 1: a raised floor's side to the north: two columns, a row, the height, the foot's height. 2: a sloping plank's side: a column,
  * a row, the height, another row, the height, how far it reaches down. 0: no more. */
@@ -83,14 +93,14 @@ int M3dShapeBack(int room, int *next, float v[6]);
  * A part of a creature that stands upright on the foot of its lowest part, swollen by v towards us (soe_maps3d_boss.c); a grating so high over the
  * water that is painted with `colours`; a round opening in the ceiling with daylight over it: the place on the floor right below.
  * A pipe on BG1 in the colours of `colours`, straight or bent: round, cut out along its outline, its lowest row v above the ground.
- * Rooms stamped into a block of stone, so deep (soe_maps3d_hall.c).
+ * Rooms stamped into a block of stone, so deep (soe_maps3d_hall.c); where such a block shows best what its sides are made of (soe_maps3d_side.c).
  * A lamp, a display, a heater, a laser gate, while its dots are bright: its light reaches v pixels, 0 as usual; below 0: it shines upwards from the floor.
  * A lifting beam (soe_maps3d_beam.c): what is painted, down to its foot. A lake that glows as lava does (soe_maps3d_lava.c), but green.
  * A tree in the colours of `colours` (soe_maps3d_tree.c), crown and trunk, upright on y1; with v a wood, its rows so high.
  * `colours`: the line speaks only of cells painted with these palettes, bit 0 the first; 0: of all. */
 enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks, kRoughFlat,
        kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest, kRoughRampNorthEast,
-       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit, kRoughHall, kRoughCut, kRoughEdge, kRoughGap, kRoughWindow, kRoughBlock, kRoughCard, kRoughBody, kRoughGrate, kRoughWell, kRoughTube,
+       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit, kRoughHall, kRoughSide, kRoughCut, kRoughEdge, kRoughGap, kRoughWindow, kRoughBlock, kRoughCard, kRoughBody, kRoughGrate, kRoughWell, kRoughTube,
        kRoughStone, kRoughGiant, kRoughShell, kRoughLeg, kRoughLimb,
        kRoughShine, kRoughBeam, kRoughAcid, kRoughTree };      /* soe_maps3d_body.c */
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; uint8_t colours; } M3dRough;

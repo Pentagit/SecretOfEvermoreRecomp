@@ -36,6 +36,17 @@ Next is the tester's list, [bugs.md](bugs.md): 66 rooms tested, it goes on at `0
 paint (15 16 36 44 62 63 65 68). Where a room has cliffs, lines for terraces cure it, as in `0x07` and `0x69`. Second cause: a tall thing (pillar, statue, column) gets several heights
 on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera still moves at frame 130: use `--frame 300` in `0x37`, 420 in the east of `0x2D`.
 
+## Net of all rooms
+
+`node tools/renderer/survey.mts` measures the whole net of every room at once ([bones.md](../renderer/bones.md)). 2026-12-24, 123 rooms:
+
+| | Tears | Jumps | Cells with a jump of 24 px or more |
+|---|---|---|---|
+| before halls became closed bodies ([sides.md](../renderer/sides.md)) | 51,352 | 571,360 | 26,748 |
+| after, with 18 more rooms as halls | 7,435 | 170,927 | 12,884 |
+
+Left are tears in `0x59` `0x67` (no halls), and jumps where rock under open sky has no paint for its side: `0x48` `0x49` `0x67` `0x02` `0x69` `0x62` lead.
+
 ## Next, in this order
 
 The owner's thirteen notes of the second evening list of 2026-12-24 are done: boss, wood, slab, signs, hedges, pennants, windows, green torches, the castle's walls, stained glass, pipes, openings, table and
@@ -129,7 +140,57 @@ The numbers are those of the worst place looked at.
 | `0x0E` | 2026-12-24 | 10 | 0 | 0 | 2130, 118 (180,20) | 3 | 3 | 34 36 37: jumps of 118 above the western stairs (180,20), candlesticks lean, the lit black in the south shows steps |
 | `0x0F` | 2026-12-24 | 12 | 0 | 0 | 1779, 78 (172,-96) | 3 | 3 | 44 90 135: sides of the pillared walls jump by 64 (160,476; 676,520), black wedge in every archway where 2D shows the floor behind |
 | `0x10` | 2026-12-24 | 7 | 0 | 0 | 2240, 132 (132,236) | 3 | 3 | 56: western curtain in zigzags, its lower edge jumps; the text box stays open |
+| `0x11` | 2026-12-24 | 11 | 0 | 0 | 1700, 112 (112,496) | 3 | 3 | 37 44: only the hall can be seen (the scene holds the camera); red fans beside both flights (112,496), candlesticks bend, landings 14 off beside the stairs (132,464; 296,464) |
 | `0x12` | 2026-12-24 | 12 | 7 (153 at the rim) | 349 (1040,644) | 0, 0 | 2 | 3 | 136: the net is open at nearly every corner of a block, thin black slits there; a black band between pipe and southern wall |
+| `0x13` | 2026-12-24 | 8 | 0 | 0 | 2457, 75 (36,180) | 3 | 2 | 15 19 20: the bridge's beams bend and its stones curl into the air, rock in the east pulled into fans |
+| `0x14` | 2026-12-24 | 12 | 0 (1252 at the rim) | 0 | 5064, 108 (108,176) | 2 | 2 | 40 44: walls beside the throne stairs hang in folds, the globe is a smear with a red lid behind it (268,176), stairwell rims jump |
+| `0x15` | 2026-12-24 | 12 | 0 | 0 | 0, 0 | 5 | 5 | nothing |
+| `0x16` | 2026-12-24 | 12 | 6 (623 at the rim) | 0 | 6738, 88 (716,304) | 2 | 2 | 45 46: every rib of the web jumps by 60 to 88, ledges shredded, almost black |
+| `0x17` | 2026-12-24 | 12 | 0 (795 at the rim) | 0 | 6149, 101 (128,516) | 2 | 2 | 45: the front ledge is one red fan (101 at 128,516), all columns fray |
+| `0x18` | 2026-12-24 | 10 | 0 (4 at the rim) | 0 | 2562, 83 (16,176) | 3 | 3 | 2: the creature stands well; its wings and the dark ledges behind jump by 83 (16,176), dark squares in the web floor |
+| `0x19` | 2026-12-24 | 12 | 0 | 0 | 448, 72 (1196,464) | 3 | 3 | 4 11: hedges and chess board clean; the Boy beside a hedge is cut to a strip (400,624), underside of the western bridge and the eastern ruins torn (72) |
+| `0x1A` | 2026-12-24 | 12 | 219 (16737 at the rim) | 0 | 6414, 149 (388,960) | 2 | 2 | 43 44 135: floors and shafts of the upper storeys are pulled over the walls (149 at 388,960), whole columns are red fans |
+| `0x1B` | 2026-12-24 | 12 | 0 | 0 | 256, 48 (500,204) | 3 | 3 | 48 52: seven black bars beyond the western border, visible from 156,428 to 116,696; pebbles of every stump stand up like wings (35) |
+| `0x1C` | 2026-12-24 | 12 | 0 | 0 | 1455, 121 (1032,256) | 3 | 3 | 29 49: the northern gate jumps by 68 and its floor is 128 off (480 to 540,0), hidden behind the pillars; the lamp's light on the pool is cut at an upright line; capital at 911,202 fans out |
+| `0x1E` | 2026-12-24 | 7 | 0 | 0 | 1036, 68 (32,80) | 3 | 3 | 128: western and eastern side walls jump by 68 (32,80), the dresser rows there are smeared; candle light and the lamp's shadows good |
+| `0x20` | 2026-12-24 | 9 | 0 | 0 | 2007, 48 (388,0) | 3 | 4 | 57: the path runs in a trench, its rim jumps by 10 to 24 all round; the path starts again at 421,185; a foe's light and the lamp good |
+| `0x21` | 2026-12-24 | 8 | 0 | 0 | 851, 82 (208,272) | 3 | 2 | 57 137: the white waterfall of 2D is gone, only ragged squares are left of it; a dark line through the lake; rock jumps by 82 (208,272) |
+| `0x22` | 2026-12-24 | 12 | 160 (9632 at the rim) | 0 | 4022, 112 (624,288) | 3 | 3 | 133: trees and the grass along the paths stand well (jumps 25 to 61, the maze's wood); at the northern exit 442,8 only the Boy's boots are left in the picture; wood of the next part ends in upright cut edges (712,200). The black bars between the parts are in 2D too |
+| `0x23` | 2026-12-24 | 12 | 0 (1 at the rim) | 0 | 1279, 92 (48,240) | 3 | 3 | 4 51: jumps up to 92 beside the western cell (48,240) and 68 at the northern niches; the Boy at 300,500 is a thin strip; torch light very good |
+| `0x24` | 2026-12-24 | 12 | 800 (1065 at the rim) | 637 (624,992) | 147, 85 (1140,732) | 2 | 3 | 44 86 90 136: the net is torn along nearly every pillar and block (637 tears), 800 dots of holes inside at 1128,526; black wedges beside blocks (440,1110); light good |
+| `0x25` | 2026-12-24 | 12 | 0 | 0 | 790, 53 (636,596) | 3 | 3 | 3 12: palm crowns bent over and smeared (red spikes, 53 at 636,596); the ground beside the terrace edge 24 to 28 off (384,384; 636,512); fires and the lamp's shadows good |
+| `0x26` | 2026-12-24 | 5 | 0 | 0 | 1620, 33 (292,36) | 3 | 3 | 138: a square piece of the leaves is missing beside the southern gourd, the dog is cut there (170,250); rims of the gourds jump a little |
+| `0x27` | 2026-12-24 | 12 | 107 (584 at the rim) | 501 (588,228) | 7221, 87 (164,732) | 2 | 3 | 51 133 139: the rim of every pit is a tear (501), slits beside their western sides up to 107 dots (636,340); the leaves along the northern border are pulled into fans of 72; southern exit 402,766 hides the Boy |
+| `0x29` | 2026-12-24 | 12 | 914 (8347 at the rim) | 3428 (108,0) | 802, 56 (108,-96) | 2 | 3 | 92 136: the chasm's sides and both side walls are open (3428 tears, 914 dots of holes inside from 338,82, a black gap across the whole hall before the parapet at 290); lamps' niches bend; halls in the south good |
+| `0x2A` | 2026-12-24 | 12 | 18 (124 at the rim) | 0 | 1540, 108 (444,492) | 2 | 3 | 4 40: holes in the net at the foot of the southern gate (576,548, 18 dots); walls round the middle room jump by 108 (444,492; 796,492), partly hidden; the Boy behind a pillar at 576,548 is a strip, 2D shows him whole; fire bowls and columns very good |
+| `0x2B` | 2026-12-24 | 12 | 0 | 0 | 1358, 174 (156,-96) | 3 | 3 | 7 15 90 133: sheets of leaves at the western and eastern borders jump by 82 (1108,496), a black strip stands beside the great plinth (828,-96 to 200); at the northern and southern exits the Boy leaves the picture |
+| `0x2C` | 2026-12-24 | 9 | 0 | 0 | 683, 26 (48,80) | 3 | 4 | great columns and their light very good; the side walls' edges jump by 26 (48,80) |
+| `0x2D` | 2026-12-24 | 12 | 326 (615 at the rim) | 1043 (48,160) | 100, 52 (1684,508) | 2 | 3 | 90 92 94 136: walls and pillars torn at nearly every corner (1043 tears), holes at 1672,510, 54,398 and 1208,112; light in the halls good |
+| `0x2E` | 2026-12-24 | 8 | 0 | 0 | 4015, 73 (16,108) | 3 | 2 | 15 60: brown boards are pulled out of the western wall and black teeth lie along the southern rim (73 at 16,108); a long shadow right of the ember bed has no thing that casts it |
+| `0x2F` | 2026-12-24 | 12 | 27 (47 at the rim) | 187 (428,388) | 862, 50 (608,48) | 2 | 2 | 139 142 18 52: dark bands lie across the whole flat sand, light and lamp are cut by them (236,568); the southern rim of every dug hole is torn (189), 27 dots of holes; the river's rings |
+| `0x31` | 2026-12-24 | 12 | 178 (11424 at the rim) | 0 | 557, 107 (152,0) | 3 | 4 | house sides jump by 71 to 107 (956,0; 152,0), a bright torn stripe between the last house and the cinema (670,60); the cinema and the fronts very good |
+| `0x33` | 2026-12-24 | 5 | 0 | 0 | 854, 32 (308,20) | 3 | 4 | the hut and clearing are clean; only the dark leaves at the north-eastern corner jump by 32 (308,20) |
+| `0x34` | 2026-12-24 | 8 | 0 | 0 | 0, 0 | 5 | 4 | 133: a clean room, the light from the window very good; at the southern exit (146,286) only the Boy's hair is in the picture |
+| `0x35` | 2026-12-24 | 12 | 0 | 0 | 1530, 64 (400,48) | 3 | 4 | 15 133: rock walls' ends and tops jump by up to 64 (400,48), black teeth in the wall at 524,292; fires, gourds and lamp very good; at the southern exits only the Boy's hair is seen |
+| `0x36` | 2026-12-24 | 7 | 0 | 0 | 1177, 72 (256,284) | 3 | 3 | 6 7 140: a deep slit in the flat clay (256,284: 72), leaves at the south-eastern border smeared, stripes under the flowers; the lamp's shadow of the well good |
+| `0x37` | 2026-12-24 | 12 | 0 | 0 | 1347, 78 (128,1776) | 3 | 2 | 65 66 67: ropes, posts and plank rims are red fans up to 78 (128,1776; 216,1152), black splinters across the platforms, the sky in squares; the sky has shadows |
+| `0x38` | 2026-12-24 | 12 | 13 (4821 at the rim) | 0 | 773, 35 (1020,255) | 3 | 4 | leaves along the borders jump by 34 (736,1180), 13 dots of holes in the leaves at the western rim (42,706); paths, flowers and gourds good |
+| `0x39` | 2026-12-24 | 12 | 0 (1757 at the rim) | 0 | 1226, 96 (4,348) | 3 | 3 | 135 40: the western walls are pulled into purple streaks (96 at 4,348), the floor beside the wooden bridge is 40 to 50 off (512,448; 528,468); the yard, the well and the tower good |
+| `0x3A` | 2026-12-24 | 10 | 0 | 0 | 1182, 44 (16,128) | 3 | 3 | 15 141: the wooden side walls are pulled sideways and jump by 44 (16,128), a pale upright wedge stands in the north-western corner (56,130), a white slit behind the well (392,110) |
+| `0x3B` | 2026-12-24 | 12 | 581 (776 at the rim) | 1664 (432,320) | 101, 80 (348,-96) | 2 | 2 | 143: the walls of all plateaus are open (1664 tears, 581 dots of holes inside from 852,1012), orange splinters and black gaps along the rims (720,390; 520,900), the ground beside the plateaus 48 off in places (928,56; 636,256) |
+| `0x3D` | 2026-12-24 | 8 | 15 (330 at the rim) | 86 (464,392) | 1939, 47 (1120,68) | 2 | 3 | 136: small tears in the pipes' rims and crossings (86 from 516,668), 15 dots of holes; pipes, water and the lamp in the water good; the current carries the Boy, five places seen |
+| `0x3E` | 2026-12-24 | 12 | 0 | 0 | 2303, 47 (568,56) | 3 | 3 | 107 113: rock walls' ends jump by 47 (568,56; 152,4), the floor along the northern wall 18 to 21 off (724,48; 1500,240), black corners behind the pipe's fall (about 1468,300 and 1116,270) |
+| `0x3F` | 2026-12-24 | 10 | 240 (442 at the rim) | 1103 (112,4) | 123, 184 (176,-64) | 2 | 3 | 136: the crossings of the pipes are open, orange slits between them at 100 to 260,370 (stand at 220,356), 240 dots of holes inside, 1103 tears; Magmar, the lava and the grid stand well |
+| `0x40` | 2026-12-24 | 10 | 0 (2 at the rim) | 0 | 920, 62 (92,460) | 3 | 2 | 15 17 64: rock south of the lake is pulled into fans of 62 (92,460), pieces of rock and water lie flat on the slopes (about 277,480), a dark blue bar across the water (about 370,350); reflections and the lamp on the water very good |
+| `0x42` | 2026-12-24 | 12 | 1236 (1580 at the rim) | 764 (80,64) | 784, 32 (-92,172) | 2 | 2 | 115 136: 1236 dots of holes inside from 196,464, black boards and wedges beside every machine, 764 tears; the light of the coils good |
+| `0x43` | 2026-12-24 | 10 | 149 (438 at the rim) | 486 (448,0) | 196, 48 (772,124) | 2 | 3 | 115 136: consoles and pipes torn (486 tears), 149 dots of holes, black boards beside the consoles (300,220); the beam, screens and lamp very good |
+| `0x44` | 2026-12-24 | 12 | 108 | 1512 (16,352) | 834, 72 (256,656) | 2 | 2 | 94 115 118: fences and pipes torn (1512 tears), the southern grating stands up as fans of 72 (256,656), the Boy vanishes behind the tree's box at 328,688; the beam of light good |
+| `0x45` | 2026-12-24 | 12 | 740 (1553 at the rim) | 1024 (48,44) | 490, 48 (-92,172) | 2 | 2 | 94 136: a black gap lies right across the head of the stairs (190,250; seen from 152,208), 740 dots of holes, stair rails torn (1024 tears), black wedges beside walls |
+| `0x46` | 2026-12-24 | 12 | 260 (478 at the rim) | 1300 (448,448) | 0, 0 | 2 | 3 | 136: the scene holds the camera, one view: every pipe and console torn (1300 tears), 260 dots of holes in the corners; light and screens good |
+| `0x47` | 2026-12-24 | 12 | 53 (347 at the rim) | 684 (432,64) | 0, 0 | 2 | 3 | 94 136: side walls and the frame of the beam torn (684 tears), 53 dots of holes in the corners, dark as in 2D; seats and the lamp's shadows good |
+| `0x48` | 2026-12-24 | 12 | 16 (882 at the rim) | 0 | 5919, 128 (1072,1192) | 2 | 2 | 117: decks, arms and tubes of the walkers are red fans of 104 (240,768) to 128 (1072,1192), a grey tube is pulled out like a board at 700,130; 16 dots of holes at the eastern rim |
+| `0x4C` | 2026-12-24 | 11 | 0 | 0 | 2051, 94 (348,4) | 3 | 3 | 15 141: the wooden side walls of both corners have jagged black slits where they meet the wall (90,120; 270,170), the arch behind the gate jumps by 72 to 94 (148,32); statues, guards and light very good |
+| `0x4E` | 2026-12-24 | 12 | 0 | 0 | 1953, 94 (-60,1596) | 4 | 4 | 94: walls, buttresses, pennants and light very good; the walls' feet show small teeth and jump by up to 20 |
 
 ## Known faults
 

@@ -17,6 +17,7 @@
 #include "soe_maps3d_bones.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -199,6 +200,23 @@ static int Goes(const M3dModel *m, Point p, Point normal, int own)
     return 0;
 }
 
+/* Does any surface pass through p, whichever way it lies? The side of a wall meets its front between two of the front's corners. */
+static int Joined(const M3dModel *m, Point p, int own)
+{
+    const int *box = s.box_room.at;
+    const Entry *entry = s.entry_room.at;
+    for (int k = 0; box && k < 4; k++)
+        for (int at = box[BoxOf((int)floorf((p.x + (k & 1 ? 0.5f : -0.5f)) / kBox), (int)floorf((p.z - p.y + (k & 2 ? 0.5f : -0.5f)) / kBox))]; at >= 0; at = entry[at].next) {
+            if (entry[at].tri == own) continue;
+            const Point a = At(&m->vertex[entry[at].tri]), u = Less(At(&m->vertex[entry[at].tri + 1]), a), v = Less(At(&m->vertex[entry[at].tri + 2]), a), n = Cross(u, v), to = Less(p, a);
+            const float area = Length(n);
+            if (area < 0.01f || fabsf(Dot3(to, n)) / area > 1) continue;
+            const float s1 = Dot3(Cross(to, v), n) / (area * area), s2 = Dot3(Cross(u, to), n) / (area * area), slack = 0.05f;
+            if (s1 >= -slack && s2 >= -slack && s1 + s2 <= 1 + slack) return 1;
+        }
+    return 0;
+}
+
 /* What the surface of a triangle is taken for. */
 static int SurfaceOf(const M3dModel *m, const M3dWorld *w, int k)
 {
@@ -259,6 +277,22 @@ static void FindFolds(const M3dModel *m, const M3dWorld *w)
 
 /* ---- faults ----------------------------------------------------------------------------------- */
 
+/* Does the ground sheet itself lie over this place, higher up? Then nobody looks there: it is inside the rock. */
+static int Buried(const M3dWorld *w, float x, float y, float z)
+{
+    enum { kOver = 2 };
+    const int gx = (int)floorf(x / kM3dNode);
+    if (gx < 0 || gx >= w->nodes_w) return 0;
+    for (int gy = (int)floorf((z - y) / kM3dNode); gy >= 0; gy--) {
+        if (gy >= w->nodes_h) continue;
+        const int i = gy * w->nodes_w + gx;
+        const float h = w->halls ? M3dHallTop(w, i) : w->low[i], at = (float)(gy * kM3dNode) + h;
+        if (h > y + kOver && at <= z + 0.5f && at + kM3dNode >= z - 0.5f) return 1;
+        if (z - (float)(gy * kM3dNode) > 400) return 0;      /* nothing is that high */
+    }
+    return 0;
+}
+
 /* The ground is painted everywhere, so its net has no end inside the room. */
 static int Torn(const M3dModel *m, const M3dWorld *w, const Edge *e, int sheet)
 {
@@ -271,10 +305,13 @@ static int Torn(const M3dModel *m, const M3dWorld *w, const Edge *e, int sheet)
     const Point a = s.point[e->a], b = s.point[e->b];
     const float x = (a.x + b.x) / 2, row = (a.z - a.y + b.z - b.y) / 2;
     if (x < left + 1 || x > right - 1 || row < top + 1 || row > bottom - 1) return 0;
+    const float ax = a.x == b.x ? 1 : 0, mx = x, my = (a.y + b.y) / 2, mz = (a.z + b.z) / 2;
+    if (Buried(w, mx - ax, my, mz - (1 - ax)) && Buried(w, mx + ax, my, mz + (1 - ax))) return 0;
     float side;
     const Point to = Away(e, e->tri[0], &side), p = At(v), n = Cross(Less(At(v + 1), p), Less(At(v + 2), p));
     const float size = Length(n);
-    return !Goes(m, (Point){ (a.x + b.x) / 2 - 1.5f * to.x, (a.y + b.y) / 2 - 1.5f * to.y, (a.z + b.z) / 2 - 1.5f * to.z }, (Point){ n.x / size, n.y / size, n.z / size }, e->tri[0]);
+    return !Joined(m, (Point){ (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2 }, e->tri[0]) &&
+           !Goes(m, (Point){ (a.x + b.x) / 2 - 1.5f * to.x, (a.y + b.y) / 2 - 1.5f * to.y, (a.z + b.z) / 2 - 1.5f * to.z }, (Point){ n.x / size, n.y / size, n.z / size }, e->tri[0]);
 }
 
 /* How many pixels of height an edge jumps with hardly any paint to cover them; 0: it does not. */
@@ -312,6 +349,28 @@ static void Faults(const M3dModel *m, const M3dWorld *w)
 }
 
 const M3dFaults *M3dBonesFaults(void) { return &s.faults; }
+
+/* Every fault of the net by the cell it lies in, for tools/renderer/survey.mts: `<column>,<row>:<tears>/<jumps>/<highest>`. */
+void M3dBonesTell(FILE *to)
+{
+    enum { kSide = 256, kOff = 64 };         /* cells; what lies past the border has negative ones */
+    typedef struct Cell { uint16_t tears, jumps, worst; } Cell;
+    static Cell cell[kSide][kSide];
+    memset(cell, 0, sizeof cell);
+    for (int i = 0; i < s.lines; i++) {
+        const Line *l = &s.line[i];
+        if (l->kind != kLineTear && l->kind != kLineJump) continue;
+        const int x = (int)floorf((l->a.x + l->b.x) / 2 / kCell) + kOff, y = (int)floorf((l->a.z - l->a.y + l->b.z - l->b.y) / 2 / kCell) + kOff;
+        if (x < 0 || y < 0 || x >= kSide || y >= kSide) continue;
+        Cell *c = &cell[y][x];
+        if (l->kind == kLineTear) c->tears++;
+        else c->jumps++, c->worst = (uint16_t)(l->strong > c->worst ? l->strong : c->worst);
+    }
+    fputs("[maps3d] net", to);
+    for (int y = 0; y < kSide; y++)
+        for (int x = 0; x < kSide; x++) if (cell[y][x].tears || cell[y][x].jumps) fprintf(to, " %d,%d:%d/%d/%d", x - kOff, y - kOff, cell[y][x].tears, cell[y][x].jumps, cell[y][x].worst);
+    fputc('\n', to);
+}
 
 /* ---- chains ----------------------------------------------------------------------------------- */
 

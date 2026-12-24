@@ -38,6 +38,7 @@ Never write a room number into the C code to repair one room. The only two rooms
 | `src/soe_maps3d_props.c` | gourds, flowers, mushrooms, fire pits: drawings taken off the sheets | [props.md](../../../docs/renderer/props.md) |
 | `src/soe_maps3d_panel.c` | flat pieces on a plane of their own: people, buttresses, statues, trees | [panels.md](../../../docs/renderer/panels.md) |
 | `src/soe_maps3d_hall.c` | rooms stamped into one block of stone | [halls.md](../../../docs/renderer/halls.md) |
+| `src/soe_maps3d_side.c` | the sides nobody painted: closes a block's net, paint round the corner, `Side` lines | [sides.md](../../../docs/renderer/sides.md) |
 | `src/soe_maps3d_bones.c` | the skeleton view, for debugging: the edges of the shape without its paint | [bones.md](../../../docs/renderer/bones.md) |
 | `src/soe_maps3d_smoke.c` | smoke over the fires | [smoke.md](../../../docs/renderer/smoke.md) |
 | `src/soe_maps3d_water.c` | waves, mirror, bed | [water.md](../../../docs/renderer/water.md) |
@@ -59,7 +60,8 @@ node tools/renderer/lab.mts look 06 06@400,960 57 --out before  # one sheet of s
 node tools/renderer/lab.mts look 06@400,960 --view shape        # the heights as bodies; --view grid: the cells; --view bones: only the edges, holes and jumps marked
 ```
 
-1. Take the picture **before** the change, from the place where the fault was seen.
+1. Take the picture **before** the change, from the place where the fault was seen. A shared rule changes many rooms: first
+   `node tools/renderer/survey.mts --save before.json` (tears and jumps of every room in 40 seconds), after it `--against before.json`.
 2. A room nobody described and the general rule gets wrong (a pit, a swamp, a taller hall): a line in `src/soe_maps3d_rough.inc`
    ([world §4](../../../docs/renderer/world.md)), never a room number in C.
 3. Change, `build`, `look` with another `--out`, compare by eye. Look at two or three other rooms as well: a shared rule changes them all.

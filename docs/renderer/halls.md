@@ -5,7 +5,8 @@ are missing, with upright sides and all nearly equally deep. The drawing shows o
 nothing about a height, so the general rule made slopes and lost the hidden passages.
 
 A line `Hall` in `src/soe_maps3d_rough.inc` names the area and the depth. Rooms: `0x24` (64 px), `0x29` and `0x2D` (104 px); the castle of act 3 `0x6E` `0x71` `0x72`, its cellars `0x73`, its houses `0x7D`, the sewer `0x79` and the pipe maze `0x12` (gutters and pipes are floors by `Flat` with colours; nothing that hangs down from the wall lifts them); the station of act 4
-`0x00` `0x42` to `0x47` `0x54` `0x7E`. One line made these rooms upright that were cloths before. Code: `src/soe_maps3d_hall.c`.
+`0x00` `0x42` to `0x47` `0x54` `0x7E`. Since 2026-12-24 also the caves, castles, towers and huts `0x0E` `0x10` `0x14` `0x2E` `0x30` `0x4A` `0x4B` `0x51` `0x5D` `0x5E` `0x5F` `0x60` `0x63` `0x64` `0x6F` `0x74` `0x77` `0x7A`.
+One line made these rooms upright that were cloths before. **Not for** `0x07` `0x1A` `0x25` `0x33` `0x35` `0x36` `0x59` `0x65` `0x68` `0x6B` `0x75`: there black is an abyss, or the wall is rock under open sky. Code: `src/soe_maps3d_hall.c`.
 
 | Rule | Reason |
 |---|---|
@@ -13,10 +14,10 @@ A line `Hall` in `src/soe_maps3d_rough.inc` names the area and the depth. Rooms:
 | The edge of the map counts as black | a wall that runs along it has none beside it, and leaned |
 | Top and front stand on the same floor, the one before the wall | where the floor behind lies higher, the top jutted out over its own front, and each column got a side: saw teeth |
 | A wall that runs north to south is painted as a thin line: that is the edge of the top (`Edges`) | taken for a wall that faces us it stood far in the south and left a black wedge |
-| Sides are compared at equal depth, not at equal rows of the picture | a raised row lies further south than its picture |
+| The block is a closed body, each column a profile over the depth ([sides.md](sides.md)) | sides compared row by row left slits and saw teeth |
+| A small thing before a wall (up to 16 nodes wide, 8 deep: a bed, a pot, a chest) stays on the floor and does not move the wall above it (`Proud`), in a corner of the room too | the painted column goes up from its foot, so a slab of wall with half a window stood forward over every bed |
 | A machine with a display or heater in it (`Shine`) is one upright piece on one foot, whichever layer has its parts and however wide (`Machines`) | its screens were torn in two |
 | What moves in or beside such a machine is no pool (`Machine` in `src/soe_maps3d_world.c`) | fans and pictures move, and moving things of that size were taken for water one can walk on |
-| Its sides are upright faces with the paint of the best wall that faces us; dark where there is none | the game never drew them |
 | A floor of fewer than 80 nodes is none | flames move, so their tile was taken for floor and cut holes into the stone |
 | A pillar is one piece on one foot | several heights on one sheet buckle |
 | A hidden passage is a floor like any other | one walks inside the wall, between two upright sides |
@@ -30,4 +31,4 @@ paints what BG1 hides wholly, and no open floor of the room has, like the neares
 and up to three cells from open floor gets that floor. A head on the ground's own layer hangs at the wall's top: a piece of floor is laid below it. A head whose foot row is
 stone stands on the block's edge: it is a pillar seen from behind.
 
-**The paint of the sides** comes from the room's best wall (`FindFace`): the largest run of columns on which nothing hangs. Coloured or moving dots, `Card` and `Window` lines count as hung up.
+**The paint of the sides:** [sides.md](sides.md).

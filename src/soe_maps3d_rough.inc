@@ -636,3 +636,26 @@
 { 0x54, kRoughHall, 0, 0, 0, 0, 72 },
 { 0x44, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x00, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x45, kRoughSide, 304, 544, 384, 640, 0 },   /* metal, not the planks of the throne */
+{ 0x4C, kRoughSide, 72, 40, 104, 104, 0 },   /* the masonry beside the gate: the sides of the walls along the court */
+{ 0x51, kRoughSide, 180, 60, 228, 108, 0 },   /* bare rock, without the crystal */
+{ 0x2D, kRoughSide, 1456, 1084, 1520, 1148, 0 },   /* dark masonry, not the green of the pillars */
+/* Black between and round the rooms is stone here too; the depth is that of the tallest wall that faces us. */
+{ 0x0E, kRoughHall, 0, 0, 0, 0, 160 },
+{ 0x10, kRoughHall, 0, 0, 0, 0, 176 },
+{ 0x14, kRoughHall, 0, 0, 0, 0, 144 },
+{ 0x2E, kRoughHall, 0, 0, 0, 0, 128 },
+{ 0x30, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x4A, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x4B, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x51, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x5D, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x5E, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x5F, kRoughHall, 0, 0, 0, 0, 64 },
+{ 0x60, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x63, kRoughHall, 0, 0, 0, 0, 64 },
+{ 0x64, kRoughHall, 0, 0, 0, 0, 128 },
+{ 0x6F, kRoughHall, 0, 0, 0, 0, 160 },
+{ 0x74, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x77, kRoughHall, 0, 0, 0, 0, 112 },
+{ 0x7A, kRoughHall, 0, 0, 0, 0, 72 },
