@@ -22,3 +22,8 @@ A line `Hall` in `src/soe_maps3d_rough.inc` names the area and the depth. Rooms:
 | A hidden passage is a floor like any other | one walks inside the wall, between two upright sides |
 | The chasms between the halls are pieces of `Gap` ([terraces.md](terraces.md)), laid after the stone | no colour says where they end |
 | South of a floor the ground goes on dark (`M3dHallGaps`) | otherwise one looks through a slit into nothing |
+
+**Behind a free pillar** BG2 often holds the wall it was copied from. The game never shows it; in 3D the pillar's top leans away and it would lie on the floor. `M3dHallBehind`
+paints what BG1 hides wholly, and no open floor of the room has, like the nearest open floor (`beside`, as in described rooms).
+
+**The paint of the sides** comes from the room's best wall (`FindFace`): the largest run of columns on which nothing hangs. Coloured or moving dots, `Card` and `Window` lines count as hung up.

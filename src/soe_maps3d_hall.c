@@ -204,3 +204,44 @@ void M3dHallGaps(const M3dWorld *w, M3dModel *m, int texture, float dark)
             M3dQuad(m, (M3dVertex){ x0, h, z0, dark, 1, 1 }, (M3dVertex){ x1, h, z0, dark, 1, 1 }, (M3dVertex){ x1, h, z1, dark, 1, 1 }, (M3dVertex){ x0, h, z1, dark, 1, 1 });
         }
 }
+
+static int Hides(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, int cell)
+{
+    for (int k = 0; k < 256; k++) if (!M3dWorldDot(vram, tiles1, w->bg1[cell], k & 15, k >> 4)) return 0;
+    return 1;
+}
+
+/* Behind a free pillar the artist left the wall it was copied from: the game never shows it, but in 3D the pillar's top leans away and it lies on the
+ * floor. What BG1 hides wholly and nobody sees on an open floor anywhere in the room is painted like the nearest open floor. Below the pillar itself it
+ * stays behind the pillar. */
+void M3dHallBehind(M3dWorld *w, const uint16_t *vram, uint32_t tiles1)
+{
+    enum { kFar = 8 /* cells */, kWords = 0x2000, kOften = 4 /* cells: fewer, and it is a doorway's */ };
+    static const int kWay[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+    const int cw = w->cells_w, ch = w->cells_h, gw = w->nodes_w;
+    uint8_t *floor = calloc((size_t)(cw * ch), 1), seen[kWords] = { 0 };
+    for (int c = 0; floor && c < cw * ch; c++) {
+        const int n = c / cw * 4 * gw + c % cw * 4;
+        int open = !w->moving[c];
+        for (int k = 0; k < 16 && open; k++) { const int i = n + (k >> 2) * gw + (k & 3); open = w->walk[i] && !w->cover[i]; }
+        uint8_t *often = &seen[w->bg2[c] & (kWords - 1)];
+        if (open) floor[c] = 1, *often = (uint8_t)(*often + (*often < kOften));
+    }
+    for (int c = 0; floor && c < cw * ch; c++) {
+        const int n = c / cw * 4 * gw + c % cw * 4, word = w->bg2[c] & (kWords - 1);
+        if (!w->cover[n + gw + 1] || w->moving[c] || seen[word] >= kOften || !Hides(w, vram, tiles1, c)) continue;
+        int to = -1;
+        for (int d = 1; d <= kFar && to < 0; d++)
+            for (int k = 0; k < 4 && to < 0; k++) {
+                const int x = c % cw + d * kWay[k][0], y = c / cw + d * kWay[k][1];
+                if (x >= 0 && y >= 0 && x < cw && y < ch && floor[y * cw + x] && seen[w->bg2[y * cw + x] & (kWords - 1)] >= kOften) to = y * cw + x;
+            }
+        for (int k = 0; k < 16; k++) {
+            const int i = n + (k >> 2) * gw + (k & 3);
+            if (w->high[i] < w->low[i] + kStep && w->walk[i]) continue;
+            if (!w->walk[i]) w->low[i] = fminf(w->low[i], w->high[i] - 1);
+            else if (to >= 0) w->meant[i] |= 16, w->beside[i] = ((to / cw - c / cw) * gw + to % cw - c % cw) * 4;
+        }
+    }
+    free(floor);
+}

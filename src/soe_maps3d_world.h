@@ -51,6 +51,7 @@ int M3dShapeBlock(int room, int *next, M3dBlock *b);
 /* A piece of the drawing on a plane of its own: its outline (x, y), a place (x, y, height), what the height gains per pixel, how far it bows. */
 typedef struct M3dPanel { int layers, points; const int16_t *point; float at[3], up[2]; int bow, alive, plane; } M3dPanel;
 int M3dHalls(struct M3dWorld *w, int room, uint8_t *hangs);      /* once the heights are found: rooms stamped into stone. 0: this is none */
+void M3dHallBehind(struct M3dWorld *w, const uint16_t *vram, uint32_t tiles1);      /* what a free pillar hides is floor (w->beside) */
 void M3dHallSides(const struct M3dWorld *w, M3dModel *m, int texture, float tall);      /* the stone's upright sides, of the paint of a front */
 void M3dHallGaps(const struct M3dWorld *w, M3dModel *m, int texture, float dark);      /* dark: a column of the texture */
 int M3dShapePanel(int room, int *next, M3dPanel *p);

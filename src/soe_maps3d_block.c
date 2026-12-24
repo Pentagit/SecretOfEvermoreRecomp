@@ -132,6 +132,8 @@ int M3dBlockDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         *under = two;
         return 1;
     }
+    /* Something on BG2 before a carpet that BG1 paints once more: the flame of a torch at a free pillar. */
+    if (card && !card->sign && !card->tube && !card->wall && card->h > 0 && two && card->colours >> (two >> 4) & 1) { *under = one ? one : two; return 1; }
     if (card && !card->sign && one && (!card->colours || card->colours >> (one >> 4) & 1)) {
         /* The artist left out of BG2 what a thing hides: the tile beside it has it, if it has something on BG1 at all. */
         for (int k = 0; k < 4; k++) {

@@ -35,7 +35,7 @@ the canopy, so what lies there is painted as dark leaves. Not in the flat pictur
 
 **Named by a line of the room** ([world.md](world.md) §4), because no graphic tells it: a `Block` is a cuboid with the drawing on its top and front (the slab before the bridge in `0x1F`, the
 table of `0x0E`; one walks on the slab). A `Card` is an upright cutout (chairs, bowls on the table). With the number -1 it hangs three pixels before the wall it is painted on, and the stone beside it goes on behind it: the flags of act 3's castles, the displays of `0x45`.
-The suits of armour there are plain cards. A `Tube` is a pipe (`0x14`, the walls of `0x46`; 48 pixels wide it is one of the giant ones, `0x75`): cut out along its outline and swollen with the
+The suits of armour there are plain cards. A number above 0 lifts it: that many rows south of its lower edge stands what carries it (the torches at the free pillars of `0x71`: holder on BG1, flame on BG2, each named by its palette). A `Tube` is a pipe (`0x14`, the walls of `0x46`; 48 pixels wide it is one of the giant ones, `0x75`): cut out along its outline and swollen with the
 distance to that outline, as a circle is, so a bend is as round as a straight piece. All three keep each dot where the game paints it, seen from straight above: what comes towards
 us rises by as much.
 

@@ -447,6 +447,18 @@
 { 0x6E, kRoughCard, 176, 128, 208, 176, 0 },
 { 0x6E, kRoughCard, 304, 752, 336, 800, 0 },
 { 0x6E, kRoughCard, 384, 752, 416, 800, 0 },
+{ 0x71, kRoughCard, 688, 1424, 704, 1456, 56, 1 << 4 | 1 << 5 },   /* torches at the two free pillars, holder and flame */
+{ 0x71, kRoughCard, 736, 1424, 752, 1456, 56, 1 << 4 | 1 << 5 },
+{ 0x71, kRoughCard, 816, 1424, 832, 1456, 56, 1 << 4 | 1 << 5 },
+{ 0x71, kRoughCard, 864, 1424, 880, 1456, 56, 1 << 4 | 1 << 5 },
+{ 0x72, kRoughCard, 288, 304, 304, 336, 104, 1 << 3 | 1 << 4 },   /* and at the pillars of the two corridors */
+{ 0x72, kRoughCard, 368, 304, 384, 336, 104, 1 << 3 | 1 << 4 },
+{ 0x72, kRoughCard, 592, 304, 608, 336, 104, 1 << 3 | 1 << 4 },
+{ 0x72, kRoughCard, 672, 304, 688, 336, 104, 1 << 3 | 1 << 4 },
+{ 0x72, kRoughCard, 288, 576, 304, 608, 104, 1 << 3 | 1 << 4 },
+{ 0x72, kRoughCard, 368, 576, 384, 608, 104, 1 << 3 | 1 << 4 },
+{ 0x72, kRoughCard, 592, 576, 608, 608, 104, 1 << 3 | 1 << 4 },
+{ 0x72, kRoughCard, 672, 576, 688, 608, 104, 1 << 3 | 1 << 4 },
 { 0x71, kRoughCard, 704, 288, 736, 336, 0 },   /* suits of armour */
 { 0x71, kRoughCard, 1376, 288, 1408, 336, 0 },
 { 0x71, kRoughCard, 432, 688, 464, 736, 0 },

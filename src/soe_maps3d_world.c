@@ -1385,6 +1385,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     if (w->halls) HungUp(w, room);
     FindFace(w, room, w->halls);
     if (w->halls && !w->face.n) FindFace(w, room, 0);
+    if (w->halls && !w->described) M3dHallBehind(w, vram, tiles1);
     if (w->described) FindFront(w);
     M3dLavaBehind(w);
     M3dGrassBumps(w, vram, tiles1, tiles2, cgram);
@@ -1944,7 +1945,7 @@ static void Border(const M3dWorld *w, M3dModel *m, int texture, const float *hei
 
 static int Lifted(const M3dWorld *w, int x, int y) { return w->described && w->meant[(y / kM3dNode) * w->nodes_w + x / kM3dNode] & 4; }
 
-static int Shaded(const M3dWorld *w, int x, int y) { return w->described && w->shadows && w->meant[(y / kM3dNode) * w->nodes_w + x / kM3dNode] & 16; }
+static int Shaded(const M3dWorld *w, int x, int y) { return (w->described ? w->shadows : w->halls) && w->meant[(y / kM3dNode) * w->nodes_w + x / kM3dNode] & 16; }
 
 /* BG2's dot of the bare ground that belongs here. */
 static int Bare(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, int x, int y)
@@ -2300,6 +2301,7 @@ static void Paint(int band, int bands, void *data)
                 m->texture[3].argb[o] = M3dAs(ground, kM3dIsThing);
                 ground = colour[M3dWorldDot(vram, tiles2, w->bg2[cell], fill & 15, fill >> 4)];
             }
+            if (over && !two && w->halls && !w->flat && w->moving[cell]) ground = cover;      /* round a torch's flame BG2 is empty, the floor is on BG1 */
             if (over && w->smoke) { const int bare = M3dPitDot(w, cell, rx, ry, one); if (bare != one) cover = colour[bare]; }
             /* The artist hid things under the leaves that hang over the room: halves of bushes, bare edges. With depth one looks a little
              * under the leaves, and finds more leaves. */
