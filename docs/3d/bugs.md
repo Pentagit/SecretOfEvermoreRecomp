@@ -240,12 +240,6 @@ An entry:
 - **Proof:** sheet 0b-a-p-2
 - **Likely cause:** the fence's posts are cut out with the tile behind them and nothing is filled in
 
-### 42. Statues of the hedge garden smear into streaks  (A)
-- **Where:** `0x19` at 442,497 (stand at 608,556, 400,624), 806,525 (stand at 752,424), 880,560 (stand at 992,564); `0x29` statue at 544,919 (stand at 472,916): leans away as a crooked slab; `0x2B` statues at 401,314 (stand at 252,324, 528,180) and 645,314 (stand at 872,320, 528,180): head and vase lie beside the body; the upper pair on the landing is good; `0x2D` statue at 320,1310 (stand at 228,1340): head left of the plinth, the body one slanting sheet; `0x37` statues at 200,935, 240,935 and 823,1325 (stand at 272,824 from frame 300 on, 744,1340): crooked, their feet melt into the planks; since the halls `0x2D` 1376,1230 (stand at 1464,1312): black pieces bite into head and wings; `0x29` 544,790 (stand at 472,916): the wings lie in a heap on the plinth; `0x7B` gargoyles before the southern wall 170 and 260,670 (stand at 308,592): only black wings, no face; the ones at 660 and 1070,240 are very good
-- **2D shows / 3D shows:** white and dark figures on stepped plinths / head and shoulders are pulled towards the edge of the screen, from the south only a sheaf of lines is left; plinth steps wave
-- **Proof:** sheets 19-a-p, 19-a-p-2
-- **Likely cause:** the statue leans back over many tiles as one sheet. It should stand upright on a block, as the owner wants statues
-
 ### 44. Thick foreground pillars buckle and swell  (B)
 - **Where:** `0x1A` ochre pillar at 403,770 (stand at 504,844), pillars at 520,380 (stand at 676,428), 90,600 (stand at 240,484); `0x27` the stone needles at 262,140, 520,170 and 390,300 (stand at 400,252, 224,188): waist and bulge; `0x28` pillars on the stairs at 1223,1209 (stand at 1192,1176) and 1143,1209 (stand at 1180,1012): one half is a swirl of stone, the shaft leaves its capital; `0x24` wall corner at 851,1037 (stand at 892,992): the straight wall swells to a sail; `0x2D` green columns at 368,500, 416,500, 880,900, 928,900 (stand at 560,352, 908,960): a knee above the foot; their heads in the southern walls at 448,440, 528,440, 768,440, 368,1240, 528,1240 (stand at 560,352, 504,1352) are pulled into long planks; `0x30` walls beside the way out, 920,650, and at 725,560 (stand at 908,624) swell to boards; `0x37` pillars and gilded posts at 485,1740, 520,1740 (stand at 436,1728), 485,1590, 530,1590 (stand at 604,1580), 800,1330 (stand at 744,1340), the crate tower at 720,1070 (stand at 632,1084): bent, the masonry between them curves like a slide; `0x6E` the great pillar in the hall 336 to 400,680 to 790 (stand at 380,810): torn into four pieces, holes between them; `0x74` wooden columns 180 to 300,60 to 230 and 400 to 470,100 to 200 (stand at 350,150), 80 to 140,560 to 700 (stand at 100,560): melt and curve outwards; `0x77` bundles of columns at 40 and 440,100 to 330; `0x4A` the pipes along both side walls, 0 to 60 and 270 to 320,180 to 430 (stand at 160,264, 272,252): swell into round shields, the lower corners at 30,400 are stretched; `0x5E` pillars beside the side stairs, 40,390 and 310,390 (stand at 172,472), and beside the carpet 70,190 (stand at 160,216)
 - **2D shows / 3D shows:** straight bundles / the shaft bends at each ring and stands on a bulge
@@ -603,6 +597,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 | Bug | Commit |
 |---|---|
+| 42. Statues in `0x19` `0x29` `0x2B` `0x2D` `0x37` smear into streaks. Left over: a slim bright edge beside the lower plinths of `0x2B` | the one of 2026-12-24, "Statues" |
 | 126. and 127. The market yard `0x62`: walls, wagons, stage | the one of 2026-12-24, "Market yard" |
 | 121. The old town `0x4E`: walls, slabs, bridges and pennants (the slanting parapets of `0x7B` and `0x7C` are still torn: bug 23) | the one of 2026-12-24, "Old town" |
 | 39. The pipes of `0x12`: one walks inside them, between blocks of stone | the one of 2026-12-24, "Pipe maze" |

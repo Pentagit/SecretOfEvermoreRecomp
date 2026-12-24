@@ -132,6 +132,17 @@ int M3dBlockDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         *under = two;
         return 1;
     }
+    if (card && !card->sign && !card->tube && !card->wall && card->h > 0 && one && card->colours >> (one >> 4) & 1) {
+        /* A statue on its plinth: behind it the artist put filler, the ground goes on as beside it. */
+        *under = two;
+        for (int k = 1; k < 10; k++) {
+            const int at = x + (k & 1 ? -16 : 16) * ((k + 1) / 2);
+            if (at < 0 || at >= w->w || CardAt(at, y)) continue;
+            const int dot = M3dWorldDot(vram, tiles2, w->bg2[row + (at >> 4)], at, y);
+            if (dot) { *under = dot; break; }
+        }
+        return 1;
+    }
     /* Something on BG2 before a carpet that BG1 paints once more: the flame of a torch at a free pillar. */
     if (card && !card->sign && !card->tube && !card->wall && card->h > 0 && two && card->colours >> (two >> 4) & 1) { *under = one ? one : two; return 1; }
     if (card && !card->sign && one && (!card->colours || card->colours >> (one >> 4) & 1)) {

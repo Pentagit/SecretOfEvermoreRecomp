@@ -283,6 +283,21 @@
 { 0x14, kRoughTube, 336, 448, 376, 480, 0, 1 << 1 },
 { 0x1F, kRoughBlock, 288, 208, 352, 288, -16 },   /* the pale slab before the bridge */
 { 0x0E, kRoughBlock, 192, 240, 352, 304, 16 },   /* the table, */
+{ 0x19, kRoughBlock, 400, 480, 480, 528, 24 },   /* two statues, each on its plinth */
+{ 0x19, kRoughCard, 408, 400, 468, 503, 24, 1 << 4 },
+{ 0x19, kRoughBlock, 720, 576, 800, 624, 24 },
+{ 0x19, kRoughCard, 732, 496, 788, 599, 24, 1 << 5 },
+{ 0x29, kRoughCard, 528, 768, 577, 844, 0, 1 << 1 },   /* two more, one behind the other */
+{ 0x29, kRoughCard, 528, 848, 577, 924, 0, 1 << 1 },
+{ 0x2B, kRoughBlock, 384, 272, 416, 320, 18 },   /* at the foot of the stairs */
+{ 0x2B, kRoughCard, 384, 224, 416, 276, 18, 1 << 4 },
+{ 0x2B, kRoughBlock, 640, 272, 672, 320, 18 },
+{ 0x2B, kRoughCard, 640, 224, 672, 276, 18, 1 << 4 },
+{ 0x2D, kRoughCard, 288, 1264, 306, 1328, 0, 1 << 6 | 1 << 7 },   /* a warrior beside the passage, */
+{ 0x2D, kRoughCard, 1360, 1200, 1392, 1264, 0, 1 << 3 },   /* a woman behind the balustrade */
+{ 0x37, kRoughCard, 176, 912, 208, 969, 0, 1 << 6 },   /* prisoners under the planks */
+{ 0x37, kRoughCard, 224, 912, 256, 969, 0, 1 << 6 },
+{ 0x37, kRoughCard, 800, 1296, 832, 1354, 0, 1 << 6 },
 { 0x0E, kRoughCard, 208, 288, 224, 319, 0 },   /* its chairs in the south, */
 { 0x0E, kRoughCard, 240, 288, 256, 319, 0 },
 { 0x0E, kRoughCard, 288, 288, 304, 319, 0 },
