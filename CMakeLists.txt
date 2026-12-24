@@ -83,7 +83,7 @@ add_executable(SecretOfEvermoreSNESRecomp
     src/soe_maps3d_interior.c
     src/soe_maps3d_outdoor.c
     src/soe_maps3d_profiles.c
-    src/soe_maps3d_tiles.c
+    src/soe_maps3d_tiles.c src/soe_maps3d_tree.c
     src/soe_maps3d_world.c
     src/soe_maps3d_class.c
     src/soe_maps3d_light.c

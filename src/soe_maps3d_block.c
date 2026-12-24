@@ -162,7 +162,7 @@ int M3dBlockDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
     return 0;
 }
 
-static void Shade(M3dWorld *w, int x0, int x1, float z0, float z1, float top)
+void M3dBlockShade(M3dWorld *w, int x0, int x1, float z0, float z1, float top)
 {
     for (int z = (int)floorf(z0 / kM3dNode); (float)(z * kM3dNode) < z1; z++)
         for (int x = x0 / kM3dNode; x < (x1 + kM3dNode - 1) / kM3dNode; x++) {
@@ -184,7 +184,7 @@ void M3dBlocksStand(M3dWorld *w)
                 const int i = y / kM3dNode * w->nodes_w + x / kM3dNode;
                 w->low[i] = w->high[i] = b->ground, w->level[i] = b->ground + (b->h < 0 && y < b->y1 - high ? (float)high : 0);
             }
-        Shade(w, b->x0, b->x1, (float)(b->y0 + high) + b->ground, (float)b->y1 + b->ground, b->ground + (float)high);
+        M3dBlockShade(w, b->x0, b->x1, (float)(b->y0 + high) + b->ground, (float)b->y1 + b->ground, b->ground + (float)high);
     }
     for (int n = 0; n < s_cards; n++) {
         Rect *c = &s_card[n];
@@ -217,7 +217,7 @@ void M3dBlocksStand(M3dWorld *w)
                 if (!OnTube(c, x, y)) continue;
                 w->low[i] = fminf(w->low[i], most), w->high[i] = fminf(w->high[i], most);
             }
-        Shade(w, c->x0 + 4, c->x1 - 4, foot - 4, foot, c->ground + (float)(c->h + c->y1 - c->y0) * 0.8f);
+        M3dBlockShade(w, c->x0 + 4, c->x1 - 4, foot - 4, foot, c->ground + (float)(c->h + c->y1 - c->y0) * 0.8f);
     }
 }
 

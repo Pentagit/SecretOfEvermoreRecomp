@@ -72,12 +72,6 @@ An entry:
 - **Proof:** the log names lights at 183,291 and 532,330 where only plants stand; sheets 67-a-p, 67-a-p-2
 - **Likely cause:** the search for flames takes the moving yellow blossom for fire
 
-### 11. Autumn trees lose their form: crowns smear into slanting streaks, trunks lie down  (A)
-- **Where:** `0x05` at 60,700, 430,640, 490,330, 640,640, 200,470 (stand at 392,800, 312,360, 212,604); `0x04` crowns in the east, 300,190 and 260,370 (stand at 280,324); `0x19` crowns at 650,110 and 470,120: strips of grass show through them (stand at 688,152); `0x2F` all trees: 830,650, 900,650, 800,360, 900,450 (stand at 824,740, 832,576, 332,760): crowns fall into square blocks with sand in the gaps; `0x76` nearly all crowns: 80 to 330,250 to 440, 320,300 (stand at 400,232, 136,352, 484,776), 300 to 520,900 to 1010 (stand at 388,1012); grass at the foot of the leaves is pulled into rays, e.g. 330,290; the chests at 84,330 and 316,1030 have a tail of smeared wood; trunk curled at 590,790; `0x5D` all four crowns 60,330, 260,330, 70,480, 260,480 (stand at 36,308, 150,300, 160,560): streaks of leaves, black splinters over the plant boxes at 60,400 and 260,400; `0x6B` crowns 40,100, 40,330, 230,80 (stand at 156,468, 176,244)
-- **2D shows / 3D shows:** round crowns on upright trunks / long yellow streaks towards the camera's edge, trunks end in the leaves or lie flat
-- **Proof:** sheets 05-a-p, 05-a-p-2, z2
-- **Likely cause:** the crown is a sheet from the ground to its height within one tile; crown and trunk are no thing here
-
 ### 12. Grey see-through slabs hang beside tree crowns  (B)
 - **Where:** `0x05` at 400,636 and 350,650 (stand at 212,604, 460,536); `0x04` at 235,350, 290,360, 310,190 (sand and paving stones lifted among the leaves); `0x2F` sand lifted over the crowns at 935,400, 879,778, 304,600, 470,770 (stand at 852,296, 824,740, 236,568, 332,760)
 - **2D shows / 3D shows:** sand / flat grey pieces with straight edges next to the crown
@@ -575,12 +569,6 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** light off: still there; sheet 60 (rows 5 to 7)
 - **Likely cause:** furniture that touches the wall gives the wall its own height. Straight wall lines, as repaired in other rooms, would hold it
 
-### 129. In the southern half of the well's garden everybody sinks into the ground up to the neck  (A)
-- **Where:** `0x6C` the whole width south of about y 350 (stand at 400,392, 330,430, 120,420); half sunk at 76,348; at 150,340 nothing yet
-- **2D shows / 3D shows:** the Boy stands on grass and stone / only his head looks out, the man at the well has no legs; beside it square pieces of grass and earth lie in the wrong place (60 to 160,360 to 440, 290,350)
-- **Proof:** light off: the same; grid: south of a straight line a second, yellow sheet lies over the blue floor from edge to edge; sheets 6c2, 64
-- **Likely cause:** the rectangle that lifts the well and its frame takes the whole ground with it, as a thing. It should hold only frame, stone ring and steps
-
 ### 130. The ship in the cave is bent: deck, rails, yard and cabin  (B)
 - **Where:** `0x68` deck 270 to 480,270 to 400 and cabin 300 to 420,230 to 330 (stand at 384,308, 368,250); yard 130 to 640,165 (stand at 368,168 and 140,172); stern 270 to 480,390 to 440
 - **2D shows / 3D shows:** straight planks, posts, a level beam / the deck curves up like a bowl, posts splay outwards, the cabin's front has rolled ends, the yard hangs in waves, chains lose their links, grey triangles stand beside the hull at 265,320 and 500,320
@@ -597,6 +585,8 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 | Bug | Commit |
 |---|---|
+| 11. Autumn trees and woods smear, in `0x04` `0x05` `0x19` `0x2F` `0x5D` `0x6B` `0x76`: `Tree` lines | the one of 2026-12-24, "Trees" |
+| 129. Everybody sinks to the neck in the south of `0x6C`: `not` of a canopy on BG2 was lost on the way to the table | the one of 2026-12-24, "Well garden" |
 | 42. Statues in `0x19` `0x29` `0x2B` `0x2D` `0x37` smear into streaks. Left over: a slim bright edge beside the lower plinths of `0x2B` | the one of 2026-12-24, "Statues" |
 | 126. and 127. The market yard `0x62`: walls, wagons, stage | the one of 2026-12-24, "Market yard" |
 | 121. The old town `0x4E`: walls, slabs, bridges and pennants (the slanting parapets of `0x7B` and `0x7C` are still torn: bug 23) | the one of 2026-12-24, "Old town" |

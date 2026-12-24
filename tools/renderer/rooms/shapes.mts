@@ -20,6 +20,23 @@ let rooms = 0, unmatched = 0;
 const clean: string[] = [];
 const corners = ([x, y, w, h]: Rect): Point[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 
+/** A rectangle without others, as rectangles: rows cut at every edge, equal neighbours joined. */
+function without(at: number[], not: number[][]): number[][] {
+    const [x0, y0, w, h] = at, cut = (from: number, to: number, of: number[]): number[] => [...new Set([from, to, ...of.filter(v => v > from && v < to)])].sort((a, b) => a - b);
+    const xs = cut(x0, x0 + w, not.flatMap(q => [q[0], q[0] + q[2]])), ys = cut(y0, y0 + h, not.flatMap(q => [q[1], q[1] + q[3]])), out: number[][] = [];
+    for (let j = 0; j + 1 < ys.length; j++) for (let i = 0; i + 1 < xs.length; i++) {
+        if (not.some(q => xs[i] >= q[0] && xs[i] < q[0] + q[2] && ys[j] >= q[1] && ys[j] < q[1] + q[3])) continue;
+        const last = out.at(-1);
+        if (last && last[1] === ys[j] && last[0] + last[2] === xs[i]) last[2] += xs[i + 1] - xs[i];
+        else out.push([xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j]]);
+    }
+    for (let k = out.length - 1; k > 0; k--) {
+        const above = out.findIndex(q => q[0] === out[k][0] && q[2] === out[k][2] && q[1] + q[3] === out[k][1]);
+        if (above >= 0) out[above][3] += out[k][3], out.splice(k, 1);
+    }
+    return out;
+}
+
 function put(p: Point[]): [number, number] {
     const first = points.length / 2;
     for (const [x, y] of p) points.push(Math.round(x), Math.round(y));
@@ -142,8 +159,13 @@ function describe(id: string, file: ShapeFile): void {
     for (const p of m.placed) {
         const t = p.thing;
         if (!p.mask.length || !['card', 'box', 'round', 'hang'].includes(t.form ?? '')) continue;
-        const [a, an] = put((t.poly ?? corners(t.at!)).map(([x, y]) => [x + p.dx, y + p.dy])), top = p.mask.reduce((low, i) => Math.min(low, i / r.w | 0), r.h);
-        lines.push(`{ 0x${id.toUpperCase()}, kThingOn, ${(t.layers === '1' ? 1 : t.layers === '2' ? 2 : 3) + (t.class === 'canopy' ? 4 : t.class === 'sprite' ? 16 : 0)}, ${a}, ${an}, 0, 0, { ${(t.form === 'hang' ? [p.base + (t.up ?? 44), 0, 1] : [p.base, p.foot, Math.max(1, p.foot - top - (t.form === 'box' ? t.deep ?? 0 : 0))]).map(number).join(', ')} } },`);
+        const top = p.mask.reduce((low, i) => Math.min(low, i / r.w | 0), r.h);
+        /* Leaves on BG2 fill their outline whatever the tiles are (layers 6 in soe_maps3d_tiles.c): what `not` leaves out is cut away here. */
+        const outlines = t.layers === '2' && t.class === 'canopy' && t.not && t.at ? without(t.at, t.not).map(corners) : [t.poly ?? corners(t.at!)];
+        for (const outline of outlines) {
+            const [a, an] = put(outline.map(([x, y]) => [x + p.dx, y + p.dy]));
+            lines.push(`{ 0x${id.toUpperCase()}, kThingOn, ${(t.layers === '1' ? 1 : t.layers === '2' ? 2 : 3) + (t.class === 'canopy' ? 4 : t.class === 'sprite' ? 16 : 0)}, ${a}, ${an}, 0, 0, { ${(t.form === 'hang' ? [p.base + (t.up ?? 44), 0, 1] : [p.base, p.foot, Math.max(1, p.foot - top - (t.form === 'box' ? t.deep ?? 0 : 0))]).map(number).join(', ')} } },`);
+        }
     }
 }
 const rows: string[] = [];

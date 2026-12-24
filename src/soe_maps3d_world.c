@@ -1308,6 +1308,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     M3dPropsFind(w, vram, tiles1, tiles2);
     M3dHedgesFind(w, vram, tiles1, tiles2);
     M3dBlocksFind(w, room, vram, tiles1, tiles2);
+    M3dTreesFind(w, room, vram, tiles1, tiles2);
     const float cliff = M3dCliffs(room);
     w->terraces = cliff > 0;
     int black = 0;
@@ -1324,7 +1325,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
             /* The plate a lifting beam lands on. */
             if (OnPlate(w, i)) w->walk[i] = 1;
             /* A gourd is no part of the room's sheets: the floor goes on at its foot. */
-            const int prop = M3dHedgeAt(cell) || M3dBlockNode(w, i) ? 2 : M3dPropsNode(w, i);
+            const int prop = M3dHedgeAt(cell) || M3dTreeAt(cell) || M3dBlockNode(w, i) ? 2 : M3dPropsNode(w, i);
             if (prop) w->cover[i] &= M3dHedgeBelow(cell), w->walk[i] |= prop == 2;
             const uint16_t c = cgram[drawn ? drawn : M3dWorldDot(vram, tiles2, w->bg2[cell], px, py)];
             black += (c & 31) + (c >> 5 & 31) + (c >> 10 & 31) < 6;
@@ -1413,6 +1414,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     M3dPropsStand(w);
     M3dHedgesStand(w);
     M3dBlocksStand(w);
+    M3dTreesStand(w);
     Around(w, w->top, w->near_top);
     M3dClassifyCover(w, hangs);
     M3dPanelsFind(w, room, vram, tiles1);
@@ -2290,6 +2292,11 @@ static void Paint(int band, int bands, void *data)
                 if (over && M3dHedgeBelow(cell)) m->texture[3].argb[o] = M3dAs(two ? colour[two] : colour[fill], kM3dIsThing), m->texture[1].argb[o] = M3dAs(cover, roof1);
                 continue;
             }
+            if (M3dTreeDot(w, vram, tiles2, rx, ry, one, two, &fill)) {
+                m->texture[3].argb[o] = M3dAs(over ? cover : ground, kM3dIsThing);
+                m->texture[0].argb[o] = M3dAs(colour[fill], kM3dIsThing), m->texture[1].argb[o] = 0;
+                continue;
+            }
             const int block = M3dBlockDot(w, vram, tiles1, tiles2, rx, ry, one, two, &fill);
             if (block) {
                 const uint32_t seen = over ? cover : ground;
@@ -2418,7 +2425,7 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     FaceSides(w, m, 4);
     M3dHallSides(w, m, 4, kFaceTall), M3dHallGaps(w, m, 4, (float)(w->h + kFaceTall) - 0.5f);
     Below(w, m, 0);
-    M3dPropsModel(w, m, 3), M3dHedgesModel(w, m), M3dBlocksModel(w, m);
+    M3dPropsModel(w, m, 3), M3dHedgesModel(w, m), M3dBlocksModel(w, m), M3dTreesModel(w, m);
     if (textures > 5) M3dPanelsModel(w, m, 5, 1), M3dBacksModel(w, m, 4, kFaceTall);
     M3dPanelsModel(w, m, 3, 0);
     for (int n = 0; !w->flat && n < w->huts; n++)
