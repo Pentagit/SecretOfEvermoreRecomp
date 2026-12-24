@@ -49,7 +49,7 @@ post, a grey spot in the middle of a path a bulge. The table lists what a progra
 | `0x24` | 1136×1600 | one | a bump in the ground of 94 at 328,280; a bump in the ground of 94 at 392,440; a bump in the ground of 94 at 456,440; a bump in the ground of 94 at 776,456; a post of 78 at 864,808; 20 more | ![24](24.png) |
 | `0x25` | 1008×928 | several | a post of 61 at 636,608; a post of 29 at 60,184 | ![25](25.png) |
 | `0x26` | 304×288 | one | a bump in the ground of 30 at 132,84; a bump in the ground of 30 at 152,84; a bump in the ground of 30 at 84,100; a bump in the ground of 30 at 104,100; a bump in the ground of 30 at 100,212; 1 more | ![26](26.png) |
-| `0x27` | 800×768 | one | a post of 64 at 452,400; a post of 96 at 260,424; a post of 89 at 132,344; a post of 44 at 64,176; a post of 44 at 64,592; 25 more | ![27](27.png) |
+| `0x27` | 800×768 | one | a post of 42 at 64,176; a post of 42 at 64,592; a post of 43 at 64,536; a bump in the ground of 14 at 680,468; a post of 42 at 100,84; 12 more | ![27](27.png) |
 | `0x28` | 1328×1312 | one | a post of 96 at 872,1024; a post of 60 at 836,1060; a post of 64 at 320,1032; a post of 62 at 656,720; a post of 62 at 668,720; 8 more | ![28](28.png) |
 | `0x29` | 672×1120 | several | a bump in the ground of 151 at 208,540; a bump in the ground of 151 at 464,540; a bump in the ground of 151 at 208,748; a bump in the ground of 151 at 336,748; a bump in the ground of 151 at 464,748; 16 more | ![29](29.png) |
 | `0x2A` | 1024×672 | one | a bump in the ground of 119 at 112,184; a bump in the ground of 119 at 912,184; a bump in the ground of 103 at 912,580; a bump in the ground of 103 at 112,580; a bump in the ground of 103 at 112,288; 27 more | ![2a](2a.png) |
@@ -71,7 +71,7 @@ post, a grey spot in the middle of a path a bulge. The table lists what a progra
 | `0x3A` | 448×352 | one | – | ![3a](3a.png) |
 | `0x3B` | 1280×1424 | several | – | ![3b](3b.png) |
 | `0x3C` | 2032×1536 | one | a post of 96 at 980,272; a post of 96 at 484,288; a post of 96 at 1188,752; a post of 96 at 596,1296; a post of 96 at 340,792; 27 more | ![3c](3c.png) |
-| `0x3D` | 1408×1200 | several | a post of 48 at 300,280; a post of 48 at 1020,752; a post of 48 at 204,256; a post of 48 at 1148,768; a post of 48 at 108,672; 26 more | ![3d](3d.png) |
+| `0x3D` | 1408×1200 | several | a post of 48 at 748,1176; a post of 48 at 428,360; a post of 48 at 176,668; a post of 48 at 80,780; a post of 48 at 640,892; 4 more | ![3d](3d.png) |
 | `0x3E` | 1600×384 | several | a post of 48 at 1304,148; a post of 56 at 16,112; a post of 56 at 512,128; a post of 56 at 1056,128; a post of 56 at 1548,164; 10 more | ![3e](3e.png) |
 | `0x3F` | 384×592 | several | – | ![3f](3f.png) |
 | `0x40` | 384×672 | one | a post of 41 at 284,264; a post of 41 at 216,184; a post of 26 at 252,532; a post of 22 at 132,260 | ![40](40.png) |
@@ -109,7 +109,7 @@ post, a grey spot in the middle of a path a bulge. The table lists what a progra
 | `0x63` | 752×320 | one | a post of 26 at 656,184 | ![63](63.png) |
 | `0x64` | 336×288 | one | a post of 64 at 116,120; a post of 60 at 276,144; a post of 32 at 244,144 | ![64](64.png) |
 | `0x65` | 1280×1584 | several | – | ![65](65.png) |
-| `0x66` | 768×608 | one | a post of 72 at 564,428; a post of 32 at 484,232; a post of 68 at 400,80; a post of 44 at 668,400; a post of 44 at 328,260; 30 more | ![66](66.png) |
+| `0x66` | 768×608 | one | a bump in the ground of 30 at 296,136; a post of 80 at 72,436; a post of 77 at 40,388; a post of 42 at 284,472; a bump in the ground of 14 at 80,100; 11 more | ![66](66.png) |
 | `0x67` | 1376×1168 | several | a post of 48 at 76,112; a post of 32 at 52,388; a post of 32 at 156,168; a post of 32 at 68,344; a post of 36 at 40,384; 33 more | ![67](67.png) |
 | `0x68` | 768×800 | one | a post of 82 at 440,128; a post of 82 at 448,128; a post of 72 at 284,280; a post of 72 at 448,284; a post of 96 at 668,196; 25 more | ![68](68.png) |
 | `0x69` | 864×1264 | several | a tower of 432 at 472,200; a tower of 227 at 380,460; a tower of 236 at 588,420; a tower of 233 at 592,456; a tower of 233 at 384,488; 2 more | ![69](69.png) |

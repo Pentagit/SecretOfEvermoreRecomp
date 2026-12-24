@@ -97,6 +97,13 @@ room's list of cell kinds, where those of the grass come first. Rooms: `0x05` `0
 4. A path that winds up a hill: add up the painted walls, 48 rows are one cliff. `0x69` has 0, 48, 96 and 144 for its path and 192 to 384 for the temple; where
    two steps meet in one wall it is painted twice as tall. Name every stretch of the path, not only the first.
 
+## Taken for rock, and is none
+
+- A rock's top is painted on both layers in the same palette. Earth under dark leaves is no such top (`M3dTerraceRims`).
+- The game's painted shade (`Shade`) has an edge of the two colours before its own. The near edge belongs to the metal, its wall begins there;
+  the far edge is shade (`M3dPaints`).
+- Ground that goes on behind something raised (`Under`) ends where the ground is painted again, or one row is stretched over it as ribs.
+
 ## Known faults
 
 - `0x59`: thin slivers at slanting edges; a wedge at the eastern rim, 640,840. `0x67`: a black sliver at 1200 to 1216,0 to 60.

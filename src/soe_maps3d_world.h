@@ -104,6 +104,7 @@ typedef struct M3dWorld {
     uint8_t *pit_over;           /* per node: what BG1 paints here lies in the pit too, it is no rim */
     int pits;                    /* there are any; 2: with a painted wall in the north (kRoughPit) */
     int thick;                   /* what is raised is only so thick, and the ground goes on below it; 0: it is massive */
+    int beneath;                 /* one can walk under what is raised (a line says on which plane): a lamp there shines on */
     int shade;                   /* BG1's dots of this colour are a painted shadow; 0: none */
     uint8_t *rim;                /* per node of a room of bare rock: 1 ground, 2 rock on BG1, 3 rock on BG2, 4 a wall: which floors go on (soe_maps3d_terrace.c) */
     uint8_t *edged;              /* per node of a room whose colours say its heights: 1 a wall, 2 what stands by itself, 3 a rock's top, 4 a pipe, 6 the empty corner beside its bend, 8 a giant's hide */
@@ -118,6 +119,7 @@ typedef struct M3dWorld {
     uint8_t *hutted;             /* per cell, 1 BG1 and 2 BG2: that is paint of a hut, no ground */
     int *hut_bare;               /* per cell: the cell whose ground is shown there instead */
     float *top;                  /* per 4x4 of the ground (x, z): how high something stands there; what stops a ray */
+    float *crown;                /* tops with air below them (a tree's crown beside its trunk): they keep the sun off, a lamp shines through beneath */
     float *top_down;             /* the same without the ledges: what stops light that falls southward from a higher place */
     float *near_top;             /* per cell: the highest top within 16 pixels of anywhere in it */
     int news, waited;            /* a graphic was seen to move since the last measuring; frames since then */
@@ -208,6 +210,8 @@ static inline int M3dWorldShines(const M3dWorld *w, float x, float row)
     /* Not lava under a pipe. */
     return w->tile2[c] && w->tile2[c]->shines && !(w->edges && w->cover[(int)row / kM3dNode * w->nodes_w + (int)x / kM3dNode]);
 }
+/* A dot of the shade the game paints (w->shade); its first and last two rows and columns have the two colours before it. */
+static inline int M3dWorldShade(const M3dWorld *w, int dot) { return w->shade && dot <= w->shade && dot >= w->shade - 2; }
 static inline float M3dWorldTop(const M3dWorld *w, float x, float z) { return M3dWorldAt(w, w->top, x, z); }
 
 #endif

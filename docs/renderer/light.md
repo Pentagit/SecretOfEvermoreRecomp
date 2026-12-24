@@ -36,6 +36,9 @@ One sample per game pixel, for the finished picture:
 2. Outdoors one ray goes to the sun (upper left, as the art is drawn; its direction is a value in `M3dLighting`, so it can move), dimmed by the clouds. One ray goes to each light in reach.
 3. The way to the light leads over the room's heights (`M3dWorld.top`: [world.md](world.md)); inside, walls have no top. How narrowly it clears
    an edge makes the shadow soft.
+   **What has air below it stops the sun, not a lamp** (`M3dWorld.crown`): a tree's crown beside its trunk (more than 24 px of air), wood one walks
+   beneath (a room with a `Plane` line and a `Rock` thickness), ribs that fill less than 0.6 of their outline. Of a crown only the trunk
+   stands in `top`. Where the ground rises towards the viewer, the rows between two nodes are filled; left empty they were combs of shadow.
 4. Characters are cards facing the light with their sprites' silhouette, so the Boy throws a shadow shaped like the Boy.
 5. **Whoever carries a light throws no shadow in it** (`carrier`).
 6. **Light goes down a ledge, not up.** A light remembers the floor it burns over (`floor`): what is no higher does not stop it. A ledge,

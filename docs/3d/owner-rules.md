@@ -58,8 +58,8 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Cracked grey rock in the volcano is a ramp, the brown beside it a steep wall | [terraces.md](../renderer/terraces.md), *By colour* |
 | One walks through the volcano's tunnels, not over them: the game says who is on which level | `kRoughPlane`, the same page |
 | The gutters of `0x3D` run straight and level; where two cross, the lower one dips a little and passes below | `kRoughDip`, the same page |
-| The bushes of the raptors (`0x5C`) are big round bushes; the big ferns pop out too, but make no huge bulge | open |
-| The crystals of `0x27` are huge bodies; its pits have 90° walls, and the spikes in them are only decoration | open |
+| The bushes of the raptors (`0x5C`) are big round bushes; the big ferns pop out too, but make no huge bulge | [props.md](../renderer/props.md) |
+| The crystals of `0x27` are huge bodies; its pits have 90° walls, and the spikes in them are only decoration | `kRoughPit`, [terraces.md](../renderer/terraces.md) |
 | Most of the overworld is flat: whatever sticks out of a room's height map is a cliff or a fault | [heights/](heights/README.md) |
 | The makers' test map `0x15` is flat; its yellow marks shine | `Sparks` in [world §4](../renderer/world.md) |
 | The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |

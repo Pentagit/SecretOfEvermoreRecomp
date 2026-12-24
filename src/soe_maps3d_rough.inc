@@ -33,7 +33,7 @@
 { 0x7B, kRoughTall, 0, 0, 0, 0, 120 },
 { 0x7C, kRoughTall, 0, 0, 0, 0, 120 },
 { 0x64, kRoughTall, 0, 0, 0, 0, 128 },   /* cave under a cliff */
-{ 0x66, kRoughLow, 290, 0, 768, 608, 6 },   /* swamp from here on */
+{ 0x66, kRoughFlat, 290, 0, 768, 608, 0 },   /* swamp from here on: grass and water are even, only reeds stand */
 { 0x67, kRoughLow, 0, 180, 1376, 1168, 0 },   /* the ground among the tar */
 { 0x67, kRoughTar, 0, 0, 0, 0, 1 },
 { 0x67, kRoughCliff, 0, 0, 0, 0, 48 },
@@ -63,6 +63,7 @@
 { 0x67, kRoughLeg, 1056, 368, 1312, 464, 48 },
 { 0x67, kRoughLeg, 1056, 448, 1312, 548, 48 },
 { 0x67, kRoughLeg, 1056, 544, 1312, 640, 48 },
+{ 0x67, kRoughPlane, 592, 330, 1376, 1168, 0, 2 },   /* who walks in the mud, also beneath the bug's legs */
 { 0x67, kRoughLimb, 592, 548, 736, 720, 48 },   /* the one leg that reaches the ground */
 { 0x68, kRoughTall, 0, 0, 0, 0, 128 },   /* ship before a cliff */
 { 0x6A, kRoughPicture, 0, 0, 0, 0, 0 },   /* a waterfall one falls down */
@@ -78,7 +79,8 @@
 { 0x5B, kRoughLevel, 620, 300, 0, 0, 0 },
 { 0x5B, kRoughRampEast, 624, 96, 704, 176, 48 },
 { 0x5B, kRoughRampWest, 500, 100, 600, 160, 48 },
-{ 0x5B, kRoughRampEast, 600, 576, 644, 656, 48 },
+{ 0x5B, kRoughFlat, 264, 200, 356, 256, 0 },   /* a bank of roots: painted low, nothing lies on top of it */
+{ 0x5B, kRoughFlat, 600, 496, 900, 768, 0 },   /* rock as even as the path beside it, also where nobody walks */
 { 0x59, kRoughCliff, 0, 0, 0, 0, 48 },   /* a canyon of sand between rocks one walks on */
 { 0x59, kRoughStone, 1 << 2, 1 << 1, 1, 1, 48 },
 { 0x59, kRoughLevel, 330, 540, 0, 0, 0 },
@@ -106,6 +108,7 @@
 { 0x07, kRoughLevel, 352, 272, 0, 0, 0 },
 { 0x07, kRoughLevel, 464, 192, 0, 0, 0 },
 { 0x07, kRoughLevel, 560, 160, 0, 0, 0 },
+{ 0x07, kRoughFlat, 336, 368, 352, 400, 0 },   /* sand beside the rock's corner */
 { 0x07, kRoughPost, 76, 28, 100, 112, 112 },   /* two posts and the rope between them */
 { 0x07, kRoughPost, 428, 28, 452, 112, 112 },
 { 0x07, kRoughPost, 100, 40, 336, 52, 112 },

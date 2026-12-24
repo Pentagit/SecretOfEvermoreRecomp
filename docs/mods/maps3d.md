@@ -157,3 +157,4 @@ Not checked: a real window (all runs were headless), a long dialogue, a longer f
 | 2026-12-24 | Soft shadows, time in `0x67` against the build before (widescreen, 3x, dramatic, frame 280, in turn; the owner's game ran beside it, so all values are high) | first 23 to 28 ms against 16.5 to 20; blurred only near shadows 13.0 and 18.9 against 16.0 and 15.7. Not yet measured on a quiet machine |
 | 2026-12-24 | Crystals and pits of `0x27`, by eye in 9 places, lamps on; `flat` there and in `0x3B` `0x3C` `0x5C` | good; 0.29 to 0.62 % in `0x27`, the others as before |
 | 2026-12-24 | Fern crowns in `0x5C` `0x38` `0x41`, by eye; `flat` there and in `0x25` | good; 0.00 to 0.26 % |
+| 2026-12-24 | Ghost shadows, reeds, even rock, lilies: `0x06` `0x25` `0x3C` `0x3D` `0x3E` `0x5B` `0x65` `0x66` `0x07` `0x2F` `0x04` `0x05` by eye in still pictures, lamps on; `flat` in 25 places of these and `0x0D` `0x27` `0x33` `0x38` `0x3B` `0x59` `0x67` | good; 0.00 to 0.56 % |

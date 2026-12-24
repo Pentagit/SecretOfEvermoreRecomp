@@ -19,7 +19,7 @@ An entry:
 ## Open
 
 ### 2. Dark rectangles and bars lie on flat ground or rock  (B)
-- **Where:** `0x25` at 553,360 (bar beside the palm), 440,320 (east of the hut); `0x36` at 265,286 (stone floor); `0x5B` at 473 to 700,112 (two long bars over rock and leaves), 730 to 800,530 to 560 (row of teeth on the south-eastern rock), 670,600 (wedge); `0x18` edges of the great web floor and the bridge south of it at 130,470 and 210,470 (stand at 148,428); `0x2D` beside the tops of the wall pillars at 373,342, 532,402 and 620,407 (stand at 560,352)
+- **Where:** `0x25` at 553,360 (bar beside the palm), 440,320 (east of the hut); `0x36` at 265,286 (stone floor; its hump is the column 256,272 to 284, one node wide and 96 high); `0x5B` at 473 to 700,112 (two long bars over rock and leaves), 730 to 800,530 to 560 (row of teeth on the south-eastern rock), 670,600 (wedge); `0x18` edges of the great web floor and the bridge south of it at 130,470 and 210,470 (stand at 148,428); `0x2D` beside the tops of the wall pillars at 373,342, 532,402 and 620,407 (stand at 560,352)
 - **2D shows / 3D shows:** plain ground / dark boxes with straight edges
 - **Proof:** light off: still there; sheets 25-o-p, 25-c, 36-a-p, 5b-b-p-2, 5b-a-p-2, z1
 - **Likely cause:** a single cell or row stands lower or higher than its neighbours, and the step's side is filled dark, as in bug 1
@@ -109,7 +109,7 @@ An entry:
 - **Likely cause:** the rope is drawn on whatever ground is below it. It should hang at the height of the posts: `kRoughPost` ([terraces.md](../renderer/terraces.md)) did that in `0x07`
 
 ### 17. Foreign pieces float in the river  (B)
-- **Where:** `0x07` a plain blue tile at 290,488 (stand at 108,500, 472,496); a strip with broken signs across the water at 230 to 290,30 (stand at 140,48); `0x04` a plain blue bar across the bay at 0,390 (stand at 52,292); `0x06` flat blue squares at 1187,822 and 710,900 where the river leaves the leaves; `0x2F` a plain blue tile at the eastern shore, 710,255 (stand at 680,228)
+- **Where:** `0x07` a strip with broken signs across the water at 230 to 290,30 (stand at 140,48); `0x04` a plain blue bar across the bay at 0,390 (stand at 52,292); `0x06` flat blue squares at 1187,822 and 710,900 where the river leaves the leaves; `0x2F` a plain blue tile at the eastern shore, 710,255 (stand at 680,228)
 - **2D shows / 3D shows:** nothing / a flat square, and a dark blue band with garbled marks
 - **Proof:** sheets 07-a-p, z2
 - **Likely cause:** water: tiles of a moving picture that are not taken for water keep their flat drawing, or show a graphic the game has not loaded
@@ -426,10 +426,36 @@ An entry:
 - **Proof:** light off: the strip is as dark as its surroundings and reads as floor; grid: it is blue floor behind the raised wall; sheets 3a-a, 3n-o, 3n-g
 - **Likely cause:** light: the wall shades everything before it, but the floor of the passage beyond it lies open to the light from above
 
+**How the ghost shadows below were found (73 to 81):** the same place drawn with the lamps on, with them off, and without light; the difference is the lamps' light alone
+(middle column of the sheets `s..` and `t..`), beside it the heights as the light sees them (`top`, right column). A *hump* is a spot of `top` that throws the shadow. Rows are picture
+rows at the height of the floor one stands on. The lamp hangs 20 above the floor: whatever is higher throws a shadow to the end of the light, whatever is lower a short one.
+
+### 78. An upright slab of sand or earth stands in the way, invisible until light falls on it  (B)
+- **Where, humps:** `0x69` at 612 to 625,656 to 720 (stand at 600,690): the ground falls from 96 to 48 along one line
+- **2D shows / 3D shows:** flat sand; an even ramp / a board of the ground's colour, 30 to 48 high, one side lit, the other black
+- **Proof:** with the light off the one in `0x07` is a hair line, the one in `0x69` still a brown post; sheets s07, c1, d1. Both stand among the *Known faults* of terraces.md; with the lamps they are the worst spots of their rooms
+- **Likely cause:** `0x07`: a corner of the rock's box covers sand. `0x69`: the ramp starts beside ground that is already 48 higher, without a painted cliff
+
+### 79. Rubble that lies flat becomes a wall  (B)
+- **Where, humps:** `0x07` the broken stones at the bridge's western end, 144 to 160,472 to 516 (10 to 25 high; stand at 200,480): all sand west of them is black; `0x05` four stones at 272 to 304,270 (54 high; stand at 290,350, 370,300): they rise on a black slit and throw a dark bar over the sand
+- **2D shows / 3D shows:** loose stones on the ground / a rail with the shadow of a house wall
+- **Proof:** lamps off: shadow gone, the slit in `0x05` stays; sheets t07, c4, d2
+- **Likely cause:** loose stones take the height of the bridge's deck, or in `0x05` of the wall behind them. They should lie on the floor (compare bug 52)
+
+### 85. Black, jagged holes in the temple's terraces  (B)
+- **Where:** `0x69` 325,372 and 455,375 (stand at 416,372), a hole with a slanting floor at 435,700 (stand at 600,690)
+- **2D shows / 3D shows:** the terrace's rim runs on, the cliff is whole / dark squares with corners bite into the rim, a pit opens in the cliff
+- **Proof:** sheet c2; shape, not light: the ground there lies far below its neighbours (`low` under the floor's level)
+- **Likely cause:** single cells that belong to no level keep the ground's height
+
 ## Repaired
 
 | Bug | Commit |
 |---|---|
+| 73. Tree crowns as boards; 75. combs beside slopes; 76. walkways and 77. ribs as solid blocks for the lamps | the one of 2026-12-24, "Ghost shadows" |
+| 74. The strip beside the gutters of `0x3D`; 83. its ribbed crust | the one of 2026-12-24, "Ghost shadows" |
+| 80. Rock under leaves, 81. the bank of roots, 2. the row of teeth in the south-east, all `0x5B`; 82. the reeds of `0x66`; 78. the slab in `0x07` | the one of 2026-12-24, "Ghost shadows" |
+| 84. Dark squares round water lilies (`0x65`); 17. the plain blue tile at 290,488 in `0x07` | the one of 2026-12-24, "Ghost shadows" |
 | 72. The swamp's banks torn, with black patches (`0x65`) | the one of 2026-12-24, "Volcano and bare rock" |
 | 2. Black slots at the plateau's foot in `0x3B`; 71. squares of another orange round islands of crust | the one of 2026-12-24, "Volcano and bare rock" |
 | 1. Dark slabs for cliff sides, in `0x59` and `0x67` | the one of 2026-12-24, "Cliff sides" |
@@ -440,15 +466,15 @@ An entry:
 
 | Room | Program of | Result |
 |---|---|---|
-| `0x25` | 2026-12-23 23:44 | bugs 2 3 4 5 6 8 |
+| `0x25` | 2026-12-23 23:44 | bugs 2 3 4 5 6 8; again with lamps, 2026-12-24 volcano: bug 73 |
 | `0x59` | 2026-12-23 23:44 | bug 1; the black wedge at 330,760 is known in terraces.md |
-| `0x5B` | 2026-12-23 23:44 | bugs 2 6; western jungle and beach clean |
-| `0x38` | 2026-12-23 23:44 | bug 6; else clean |
-| `0x36` | 2026-12-23 23:44 | bugs 2 6 7; well and floor good |
-| `0x41` | 2026-12-23 23:44 | bug 9 |
-| `0x05` | 2026-12-23 23:44 | bugs 11 12 13 14 15 |
-| `0x07` | 2026-12-23 23:44 | bugs 1 13 15 16 17 18 19 |
-| `0x69` | 2026-12-23 23:44 | bugs 1 15 20; the temple in the north not yet looked at |
+| `0x5B` | 2026-12-23 23:44 | bugs 2 6; western jungle and beach clean; again with lamps, 2026-12-24 volcano: bugs 2 75 80 81 |
+| `0x38` | 2026-12-23 23:44 | bug 6; else clean; again with lamps, 2026-12-24 volcano: no ghost shadows, heights even |
+| `0x36` | 2026-12-23 23:44 | bugs 2 6 7; well and floor good; again with lamps, 2026-12-24 volcano: only the slab of bug 2 |
+| `0x41` | 2026-12-23 23:44 | bug 9; again with lamps, 2026-12-24 volcano: no ghost shadows; gourds throw a rather wide one |
+| `0x05` | 2026-12-23 23:44 | bugs 11 12 13 14 15; again with lamps, 2026-12-24 volcano: bugs 13 75 79 |
+| `0x07` | 2026-12-23 23:44 | bugs 1 13 15 16 17 18 19; again with lamps, 2026-12-24 volcano: bugs 78 79 |
+| `0x69` | 2026-12-23 23:44 | bugs 1 15 20; the temple in the north not yet looked at; again with lamps, 2026-12-24 volcano: bugs 75 78 85 |
 | `0x67` | 2026-12-23 23:44 | bugs 1 10 15 |
 | `0x51` | 2026-12-23 23:44 | bugs 21 22; one hut of nine seen |
 | `0x34` | 2026-12-23 23:44 | clean |
@@ -457,7 +483,7 @@ An entry:
 | `0x02` | 2026-12-23 23:44 | bugs 23 24 |
 | `0x03` | 2026-12-23 23:44 | bug 23; lawn and gate not seen (the state's camera stands still) |
 | `0x04` | 2026-12-23 23:44 | bugs 11 12 15 17 27 |
-| `0x06` | 2026-12-23 23:44 | bugs 13 17 25 26; the steps at 816,840 wave a little |
+| `0x06` | 2026-12-23 23:44 | bugs 13 17 25 26; the steps at 816,840 wave a little; again with lamps, 2026-12-24 volcano: bug 73 |
 | `0x08` | 2026-12-23 23:44 | bugs 13 28 29; squares and canals good |
 | `0x09` | 2026-12-23 23:44 | clean; one view, the scene holds the camera |
 | `0x0A` | 2026-12-23 23:44 | bugs 30 31 |
@@ -474,7 +500,7 @@ An entry:
 | `0x18` | 2026-12-23 23:44 | bug 2 slightly; the creature's outer legs have kinks |
 | `0x19` | 2026-12-23 23:44 | bugs 11 42; hedges and chess board very good |
 | `0x1A` | 2026-12-23 23:44 | bugs 34 43 44 |
-| `0x1D` | 2026-12-23 23:44 | bug 47; one view (the scene holds the camera) |
+| `0x1D` | 2026-12-23 23:44 | bug 47; one view (the scene holds the camera); again with lamps, 2026-12-24 volcano: as before; no lamps can be seen, the scene holds the camera |
 | `0x1E` | 2026-12-23 23:44 | bug 51; light very good |
 | `0x1F` | 2026-12-23 23:44 | bug 50; one view (the scene holds the camera) |
 | `0x1B` | 2026-12-23 23:44 | bugs 48 52; dunes lie flat as painted |
@@ -489,7 +515,7 @@ An entry:
 | `0x2A` | 2026-12-23 23:44 | bugs 36 54 55 |
 | `0x2B` | 2026-12-23 23:44 | bugs 13 42 49; the great stairs good |
 | `0x10` | 2026-12-23 23:44 | bug 56; one text box stays open in all views |
-| `0x13` | 2026-12-23 23:44 | bugs 15 19 20 |
+| `0x13` | 2026-12-23 23:44 | bugs 15 19 20; again with lamps, 2026-12-24 volcano: bug 75, in the heights only |
 | `0x15` | 2026-12-23 23:44 | clean; only small lamps are lit, as in 2D |
 | `0x20` | 2026-12-23 23:44 | bugs 57 58 |
 | `0x21` | 2026-12-23 23:44 | bug 57; the cave mouth shows a thin double rim |
@@ -506,3 +532,10 @@ An entry:
 | `0x39` | 2026-12-24 e8bae4b | bugs 68 69; courtyard, walls and basin good |
 | `0x3A` | 2026-12-24 e8bae4b | bug 70; else good |
 | `0x3B` | 2026-12-24 e8bae4b | bugs 2 31 71; cliffs, crust and lava good; six of 24 places and three more seen |
+| `0x5C` | 2026-12-24 volcano | clean with lamps: bushes throw soft, plausible shadows; heights even. The bushes themselves are open in owner-rules.md |
+| `0x3C` | 2026-12-24 volcano | bug 77; pits, walls and tunnels good; four of 24 places, seen in an empty copy of the room (the state's scene holds the camera) |
+| `0x3D` | 2026-12-24 volcano | bugs 74 83; gutters straight and level, crossings good |
+| `0x3E` | 2026-12-24 volcano | bug 77; pipes, water and walls good; the state's scene moves the camera, the two eastern places not seen |
+| `0x3F` | 2026-12-24 volcano | no ghost shadow seen; the lava is too bright to judge the lamps on it; one bar in `top` along Magmar's arms, 84 to 316,184 (61 to 88 high), did no visible harm |
+| `0x65` | 2026-12-24 volcano | bugs 76 84; banks and walkways themselves good; three of its floors seen, 850,300 without the Boy |
+| `0x66` | 2026-12-24 volcano | bug 82; the western shore good |

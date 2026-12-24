@@ -103,7 +103,6 @@ Faults of one room are in the table. These show in many:
   southern edge of `0x64`, black pillar tops in `0x0F`, a hard edge of light and square cells by the fire of `0x2E`, dark square cells in `0x36`, a torn gorge in `0x67`,
   a dark wedge at the right of `0x72`, a strip where waterfall and pool of `0x21` meet, furniture at the lower edge of `0x14`.
 - Walls of several storeys bulge at the sides: `0x6E`, and the right wall of `0x54`.
-- Shadows of tree crowns are hard triangles.
 - The dark blob the game draws under people shows beside their real shadow.
 - Behind the pyramid's lowest rim (`0x06`) lies a strip of still water; only someone flying north of it sees it.
 
@@ -134,6 +133,7 @@ Faults of one room are in the table. These show in many:
 | | "The temple on its hill" | Terraces in `0x07` and `0x69`; tops of rocks no longer have pits, which also cleared `0x25` and `0x59`; posts, rope and bridge straight |
 | | "Boneyard" | Crystals and pits of `0x27`; the crowns of the great ferns |
 | | "Volcano and bare rock" | Tunnels, ramps and pipes in `0x3B` `0x3D`; pits of lava as lamps; upright rock in `0x59` `0x67`; the walkways of `0x65`; the bushes of `0x5C`; soft shadows; height maps of every room |
+| | "Ghost shadows" | Lamps shine beneath crowns, walkways and through ribs, no combs beside slopes; even reeds in `0x66`, even rock in `0x5B`; lilies float in the water |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

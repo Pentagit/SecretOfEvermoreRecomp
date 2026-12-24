@@ -59,7 +59,7 @@ static void Release(M3dWorld *w)
     free(w->bg1); free(w->bg2); free(w->collision); free(w->moving);
     free(w->level); free(w->ground); free(w->over);
     free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->pit_over); free(w->edged); free(w->relief); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
-    free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->near_top); free(w->rim);
+    free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->crown); free(w->near_top); free(w->rim);
     memset(w, 0, sizeof *w);
     w->room = -1;
 }
@@ -72,7 +72,7 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->cells_w = cw, w->cells_h = ch, w->w = cw * 16, w->h = ch * 16, w->nodes_w = cw * 4, w->nodes_h = ch * 4;
     w->bg1 = malloc(cells * 2), w->bg2 = malloc(cells * 2), w->collision = malloc(cells * 2), w->moving = calloc(cells, 1);
     w->walk = malloc(nodes), w->cover = malloc(nodes);
-    w->low = malloc(nodes * sizeof(float)), w->high = malloc(nodes * sizeof(float)), w->top = malloc(nodes * sizeof(float)), w->top_down = malloc(nodes * sizeof(float));
+    w->low = malloc(nodes * sizeof(float)), w->high = malloc(nodes * sizeof(float)), w->top = malloc(nodes * sizeof(float)), w->top_down = malloc(nodes * sizeof(float)), w->crown = calloc(nodes, sizeof(float));
     w->near_top = malloc(cells * sizeof(float));
     w->level = calloc(nodes, sizeof(float)), w->ground = calloc(nodes, 1), w->over = calloc(nodes, 1);
     w->tile1 = calloc(cells, sizeof *w->tile1), w->tile2 = calloc(cells, sizeof *w->tile2);
@@ -80,7 +80,7 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->meant = malloc(nodes), w->beside = calloc(nodes, sizeof *w->beside);
     w->pit = calloc(nodes, 1), w->pit_over = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
     w->rim = calloc(nodes, 1);
-    if (w->rim && w->pit && w->pit_over && w->edged && w->relief && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
+    if (w->rim && w->pit && w->pit_over && w->edged && w->relief && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->crown && w->near_top) return 1;
     Release(w);
     return 0;
 }
@@ -836,6 +836,7 @@ static void OccupyHuts(M3dWorld *w)
  * `body` marks the cells done here. */
 static void OccupyBodies(M3dWorld *w, uint8_t *body)
 {
+    static const float kFull = 0.6f;         /* of its rectangle; an oval fills 0.78 */
     enum { kWidest = 7, kTallest = 5 };      /* cells */
     const int cw = w->cells_w, cells = cw * w->cells_h, gw = w->nodes_w;
 #define BODY(C) (w->tile1[C] && w->tile1[C]->is == kM3dDecor && w->tile1[C]->stands == kStands)
@@ -854,12 +855,12 @@ static void OccupyBodies(M3dWorld *w, uint8_t *body)
         if (x1 - x0 >= kWidest || y1 - y0 >= kTallest) { for (int k = 0; k < end; k++) body[todo[k]] = 2; continue; }
         /* Its outline: per column how high, over all the front edge. */
         float high[kWidest * 4] = { 0 };
-        int left = 1 << 20, right = -1, top = 1 << 20, foot = -1;
+        int left = 1 << 20, right = -1, top = 1 << 20, foot = -1, filled = 0;
         for (int k = 0; k < end; k++)
             for (int n = 0; n < 16; n++) {
                 const int x = todo[k] % cw * 4 + (n & 3), y = todo[k] / cw * 4 + (n >> 2), i = y * gw + x;
                 if (!w->cover[i]) continue;
-                high[x - x0 * 4] = fmaxf(high[x - x0 * 4], w->high[i]);
+                filled++, high[x - x0 * 4] = fmaxf(high[x - x0 * 4], w->high[i]);
                 left = x < left ? x : left, right = x > right ? x : right, top = y < top ? y : top, foot = y > foot ? y : foot;
             }
         if (right < 0) continue;
@@ -867,11 +868,13 @@ static void OccupyBodies(M3dWorld *w, uint8_t *body)
         for (int x = left; x <= right; x++) tall = fmaxf(tall, high[x - x0 * 4]);
         const float level = w->level[(foot + 1 < w->nodes_h ? foot + 1 : foot) * gw + (left + right) / 2], rows = (float)((foot + 1 - top) * kM3dNode);
         const float rx = (float)((right + 1 - left) * kM3dNode) / 2, rz = M3dClamp((rows - (tall - level)) / 2, rx * 0.4f, rx), mx = (float)(left * kM3dNode) + rx, mz = (float)((foot + 1) * kM3dNode) + level - rz;
+        /* Ribs one looks through: a lamp shines through them, too. */
+        const int hollow = (float)filled < kFull * (float)((right + 1 - left) * (foot + 1 - top));
         for (int z = (int)(mz - rz) / kM3dNode; z <= (int)(mz + rz) / kM3dNode; z++)
             for (int x = left; x <= right; x++) {
                 if (z < 0 || z >= w->nodes_h) continue;
                 const float dx = ((float)(x * kM3dNode + 2) - mx) / rx, dz = ((float)(z * kM3dNode + 2) - mz) / rz, h = high[x - x0 * 4];
-                float *a = &w->top[z * gw + x], *b = &w->top_down[z * gw + x];
+                float *a = hollow ? &w->crown[z * gw + x] : &w->top[z * gw + x], *b = hollow ? a : &w->top_down[z * gw + x];
                 if (dx * dx + dz * dz > 1) continue;
                 *a = fmaxf(*a, h), *b = fmaxf(*b, h);
             }
@@ -882,12 +885,55 @@ static void OccupyBodies(M3dWorld *w, uint8_t *body)
     free(todo);
 }
 
+enum { kClimb = 16 };            /* pixels from one node to the next: more is a cliff */
+
+/* Cells nobody described that hold much of the water's own colours: a plain cell between waves, a plate of it on BG1, the water round a leaf that
+ * floats. In them each dot counts for itself: what has a colour of the water is water, the leaf stays. */
+static void PlainWater(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
+{
+    enum { kMuch = 64, kPlate = 200 /* dots of 256 */ };
+    const int cw = w->cells_w, cells = cw * w->cells_h;
+    int used[128] = { 0 }, all = 0;
+    uint8_t like[128] = { 0 };
+#define LAKE(C) (w->tile2[C] && w->tile2[C]->stands == kWater && w->tile2[C] != &kM3dShoreTile && w->tile2[C] != &kM3dTarTile)
+#define WATER(C) (w->tile2[C] && w->tile2[C]->stands == kWater && w->tile2[C] != &kM3dTarTile)
+    if (w->apart || w->tar) return;
+    for (int c = 0; c < cells; c++) for (int k = 0; LAKE(c) && k < 64; k++) used[M3dWorldDot(vram, tiles2, w->bg2[c], k % 8 * 2, k / 8 * 2)]++, all++;
+    for (int i = 0; i < 128; i++) for (int k = 0; (i & 15) && !like[i] && k < 128; k++) like[i] = used[k] * 100 > all && !((cgram[i] ^ cgram[k]) & 0x7FFF);
+    for (int more = 1; more;) {
+        more = 0;
+        for (int c = 0; c < cells; c++) {
+            const int x = c % cw, over = WATER(c);
+            if (over ? !Plain(w->tile1[c]) : !Plain(w->tile2[c])) continue;
+            if (!over && !((x && WATER(c - 1)) || (x + 1 < cw && WATER(c + 1)) || (c >= cw && WATER(c - cw)) || (c + cw < cells && WATER(c + cw)))) continue;
+            int much = 0;
+            for (int k = 0; k < 256; k++) much += like[M3dWorldDot(vram, over ? tiles1 : tiles2, (over ? w->bg1 : w->bg2)[c], k & 15, k >> 4)];
+            if (much < (over ? kPlate : kMuch)) continue;
+            for (int k = 0; k < 256; k++) { const int dot = M3dWorldDot(vram, over ? tiles1 : tiles2, (over ? w->bg1 : w->bg2)[c], k & 15, k >> 4); if (like[dot]) w->wet[dot] = 1; }
+            (over ? w->tile1 : w->tile2)[c] = &kM3dShoreTile, more = 1;
+        }
+    }
+#undef LAKE
+#undef WATER
+}
+
+/* A part of something upright under which there is air: the crown of a tree beside its trunk. */
+static int Overhangs(const M3dWorld *w, int i)
+{
+    enum { kAir = 24 };
+    const int gw = w->nodes_w, n = gw * w->nodes_h;
+    int foot = i;
+    while (foot + gw < n && w->cover[foot + gw] && fabsf(w->high[foot] - w->high[foot + gw] - kM3dNode) < 2) foot += gw;
+    return w->high[foot] - w->low[foot] > kAir;
+}
+
 static void Occupy(M3dWorld *w, const uint8_t *hangs, const uint8_t *ledge)
 {
     static uint8_t body[kMaxSide * kMaxSide];
     const int gw = w->nodes_w, gh = w->nodes_h;
     memset(w->top, 0, (size_t)(gw * gh) * sizeof *w->top);
     memset(w->top_down, 0, (size_t)(gw * gh) * sizeof *w->top_down);
+    memset(w->crown, 0, (size_t)(gw * gh) * sizeof *w->crown);
     w->tallest = 0;
     OccupyBodies(w, body);
     for (int y = 0; y < gh; y++)
@@ -903,10 +949,19 @@ static void Occupy(M3dWorld *w, const uint8_t *hangs, const uint8_t *ledge)
                 if (h > w->tallest) w->tallest = h;
                 if (h < 2 || (k && (!w->cover[i] || hangs[i] == kM3dHangs || hangs[i] == kM3dSmall))) continue;   /* a canopy with nothing under it lets light through */
                 const int z = y + (int)(h / kM3dNode);
+                if (k && ((w->outdoors && !w->edges && Overhangs(w, i)) || (w->beneath && w->thick && w->edged[i] == 3 && h > w->low[i] + kM3dNode))) { for (int r = z; r <= z + 1 && r < gh; r++) w->crown[r * gw + x] = fmaxf(w->crown[r * gw + x], h); continue; }
                 /* Going north a slope moves two rows a node: fill the row between. */
                 for (int r = z; r <= z + 1 && r < gh; r++) {
                     if (w->top[r * gw + x] < top) w->top[r * gw + x] = top;
                     if (!ledge[i] && w->top_down[r * gw + x] < top) w->top_down[r * gw + x] = top;
+                }
+                /* Where the ground rises towards us its rows lie apart: all that is between them is slope. Left empty, slopes were combs. */
+                const float behind = k || !y ? h : w->low[i - gw];
+                if (h - behind < 2 || h - behind > kClimb) continue;
+                for (int from = y - 1 + (int)(behind / kM3dNode), row = from + 1; row < z && row < gh; row++) {
+                    const float at = behind + (h - behind) * (float)(row - from) / (float)(z - from);
+                    if (w->top[row * gw + x] < at) w->top[row * gw + x] = at;
+                    if (!ledge[i] && w->top_down[row * gw + x] < at) w->top_down[row * gw + x] = at;
                 }
             }
         }
@@ -920,7 +975,7 @@ static void Around(const M3dWorld *w, const float *top, float *out)
         for (int cx = 0; cx < cw; cx++) {
             const int x1 = (cx + 2 < cw ? cx + 2 : cw) * 4, y1 = (cy + 2 < ch ? cy + 2 : ch) * 4;
             float most = 0;
-            for (int y = cy ? cy * 4 - 4 : 0; y < y1; y++) for (int x = cx ? cx * 4 - 4 : 0; x < x1; x++) if (top[y * w->nodes_w + x] > most) most = top[y * w->nodes_w + x];
+            for (int y = cy ? cy * 4 - 4 : 0; y < y1; y++) for (int x = cx ? cx * 4 - 4 : 0; x < x1; x++) most = fmaxf(most, fmaxf(top[y * w->nodes_w + x], w->crown[y * w->nodes_w + x]));
             out[cy * cw + cx] = most;
         }
 }
@@ -1285,7 +1340,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     M3dPropsStand(w);
     Around(w, w->top, w->near_top);
     M3dClassifyCover(w, hangs);
-    if (w->water) M3dWaterFind(w, vram, tiles1, tiles2);
+    if (w->water) PlainWater(w, vram, tiles1, tiles2, cgram), M3dWaterFind(w, vram, tiles1, tiles2);
     else M3dWaterForget();
     free(liquid);
     free(hangs);
@@ -1684,8 +1739,13 @@ static void Under(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVerte
 {
     const int gw = w->nodes_w, own = gy * gw + gx, south = own + gw;
     if (gy + 1 >= w->nodes_h || (w->edges == 2 ? w->edged[south] == 2 || w->edged[south] == 8 : !(w->edged[south] & 1 || w->edged[south] & 4))) return;
-    const float mine = height[own], far = w->high[south] - mine;
+    const float mine = height[own];
+    float far = w->high[south] - mine;
     if (far <= kEdge) return;
+    /* Where the ground is painted again south of it, it needs no copy. */
+    int again = 1;
+    while ((float)(again * kM3dNode) < far && gy + 1 + again < w->nodes_h && (w->edged[south + again * gw] != w->edged[own] || fabsf(w->high[south + again * gw] - mine) >= 1)) again++;
+    far = fminf(far, (float)(again * kM3dNode));
     int rows = 1;
     while (rows < gy && rows * kM3dNode < far && w->edged[own - rows * gw] == w->edged[own] && fabsf(height[own - rows * gw] - mine) < 1) rows++;
     M3dVertex a = v[3], b = v[2];
@@ -2028,7 +2088,7 @@ static void Paint(int band, int bands, void *data)
         if (band >= 0 && w->band[band].shift[1]) ShiftedLine(w, w->bg2, vram, tiles2, w->band[band].shift[1], ry, line2);
         else Line(w, w->bg2, vram, tiles2, w->x, ry, w->view_w, line2);
         for (int x = 0; x < w->view_w; x++) {
-            const int rx = x + w->x, one = w->veil || (w->shade && !w->flat && w->shadows && (line1[x] & 0x7F) == w->shade) ? 0 : line1[x] & 0x7F;
+            const int rx = x + w->x, one = w->veil || (w->shade && !w->flat && w->shadows && ((line1[x] & 0x7F) == w->shade || (M3dWorldShade(w, line1[x] & 0x7F) && M3dWorldAt(w, w->high, (float)rx, (float)ry) < 1))) ? 0 : line1[x] & 0x7F;
             int two = line2[x] & 0x7F;
             const int over = one && (!two || line1[x] >= 0x80 || line2[x] < 0x80);
             const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;

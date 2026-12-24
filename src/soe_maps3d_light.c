@@ -204,7 +204,7 @@ static float Clear(const M3dWorld *w, Point p, float dx, float dy, float dz, flo
             const float most = w->near_top[cz * w->cells_w + cx];
             if ((y + sinks - most + 1) * kSofter >= t + far4) { t += far4 - step; continue; }
         }
-        const float top = M3dWorldTop(w, p.x + dx * t, p.z + dz * t), over = y - top;
+        const float top = fmaxf(M3dWorldTop(w, p.x + dx * t, p.z + dz * t), M3dWorldAt(w, w->crown, p.x + dx * t, p.z + dz * t)), over = y - top;
         if (over < -1) return 0;
         const float o = (over + 1) * kSofter / t;
         if (o < open) open = o;

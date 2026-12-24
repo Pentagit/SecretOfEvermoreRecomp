@@ -277,7 +277,8 @@ void M3dTerraceRims(M3dWorld *w, const uint8_t *leaves)
     for (int i = 0; is && todo && i < n; i++) {
         const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2);
         if (!x || !y || x == gw - 1 || y == gh - 1) continue;
-        int all = w->walk[i] && M3dBehindRim(w, i) && !leaves[cell] && !(w->tile1[cell] && w->tile1[cell]->stands != kStays);
+        /* The same colours on both layers: earth under dark leaves is no copy of them. */
+        int all = w->walk[i] && M3dBehindRim(w, i) && !leaves[cell] && !((w->bg1[cell] ^ w->bg2[cell]) & 0x1C00) && !(w->tile1[cell] && w->tile1[cell]->stands != kStays);
         for (int k = 0; all && k < 9; k++) {
             const int cx = (x >> 2) + k % 3 - 1, cy = (y >> 2) + k / 3 - 1, a = i + (k / 3 - 1) * gw + k % 3 - 1;
             /* Leaves in the next cell: this is what hangs over the ground, not a rock. */
@@ -344,12 +345,14 @@ int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint
 {
     const int gw = w->nodes_w, n = gw * w->nodes_h, cliffs = M3dCliffs(room) > 0;
     int next = 0, any = 0;
-    memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), memset(w->pit_over, 0, (size_t)n), w->pits = w->pipes = w->shade = w->thick = 0;
-    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= l->kind != kRoughPlane && l->colours, w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick;
+    memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), memset(w->pit_over, 0, (size_t)n), w->pits = w->pipes = w->shade = w->thick = w->beneath = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= l->kind != kRoughPlane && l->colours, w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick, w->beneath |= l->kind == kRoughPlane;
     for (int i = 0; any && i < n; i++) {
         const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2), px = (x & 3) * 4, py = (y & 3) * 4;
+        /* The shade's near edge belongs to the metal that throws it: its wall begins there. At the far edge the last dot is one of the edge. */
+        const int last = M3dWorldDot(vram, tiles1, w->bg1[cell], px + 3, py + 3), far = last != w->shade && M3dWorldShade(w, last);
         int one = 0, two = 0;
-        for (int k = 0; k < 16; k++) { const int dot = M3dWorldDot(vram, tiles1, w->bg1[cell], px + (k & 3), py + (k >> 2)); one += dot && dot != w->shade, two += M3dWorldDot(vram, tiles2, w->bg2[cell], px + (k & 3), py + (k >> 2)) != 0; }
+        for (int k = 0; k < 16; k++) { const int dot = M3dWorldDot(vram, tiles1, w->bg1[cell], px + (k & 3), py + (k >> 2)); one += dot && dot != w->shade && !(far && M3dWorldShade(w, dot)), two += M3dWorldDot(vram, tiles2, w->bg2[cell], px + (k & 3), py + (k >> 2)) != 0; }
         const int under = two ? 1 << (w->bg2[cell] >> 10 & 7) : 0, seen = one ? 1 << (w->bg1[cell] >> 10 & 7) : under;
         next = 0;
         for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
