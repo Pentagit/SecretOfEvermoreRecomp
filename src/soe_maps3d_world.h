@@ -77,11 +77,16 @@ int M3dShapeBack(int room, int *next, float v[6]);
  * A pit so deep, of these colours: its northern wall is painted, the others stand upright too.
  * A hole dug so deep, its edges turned by 45 degrees: its northern and its southern corner. A piece of the rim of a ravine, from west to east.
  * A piece of a chasm between two floors: from its upper edge the wall falls, by so much at most; 0: it goes on level, a ledge down there.
+ * A window or an opening with daylight behind it: its panes. v: how far its light reaches, 0 as usual.
+ * A cuboid: the drawing of its top and, below that, its front, v rows high; below 0: people walk on it. A cutout that stands upright, its foot v above the ground.
+ * A part of a creature that stands upright on the foot of its lowest part, swollen by v towards us (soe_maps3d_boss.c); a grating so high over the
+ * water that is painted with `colours`; a round opening in the ceiling with daylight over it: the place on the floor right below.
+ * A pipe on BG1 in the colours of `colours`, straight or bent: round, cut out along its outline, its lowest row v above the ground.
  * Rooms stamped into a block of stone, so deep (soe_maps3d_hall.c).
  * `colours`: the line speaks only of cells painted with these palettes, bit 0 the first; 0: of all. */
 enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks, kRoughFlat,
        kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest, kRoughRampNorthEast,
-       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit, kRoughHall, kRoughCut, kRoughEdge, kRoughGap,
+       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit, kRoughHall, kRoughCut, kRoughEdge, kRoughGap, kRoughWindow, kRoughBlock, kRoughCard, kRoughBody, kRoughGrate, kRoughWell, kRoughTube,
        kRoughStone, kRoughGiant, kRoughShell, kRoughLeg, kRoughLimb };      /* soe_maps3d_body.c */
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; uint8_t colours; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
@@ -89,7 +94,7 @@ const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this r
 enum { kM3dArt, kM3dGrid, kM3dShape };
 
 /* A place in the room whose graphic keeps changing and has the colours of fire or magic. */
-enum { kEmitFlame, kEmitLiquid, kEmitStill, kEmitWindow, kEmitSpark };   /* still: a fire that is painted once and never moves */
+enum { kEmitFlame, kEmitLiquid, kEmitStill, kEmitWindow, kEmitSpark, kEmitPane, kEmitWell };   /* still: a fire that is painted once and never moves; pane, well: a window and an opening in the ceiling a room line names */
 typedef struct M3dEmitter { int id, x0, y0, x1, y1, kind; } M3dEmitter;   /* room pixels, exclusive */
 
 typedef struct M3dWorld {
@@ -122,10 +127,13 @@ typedef struct M3dWorld {
     uint8_t *rim;                /* per node of a room of bare rock: 1 ground, 2 rock on BG1, 3 rock on BG2, 4 a wall: which floors go on (soe_maps3d_terrace.c) */
     uint8_t *edged;              /* per node of a room whose colours say its heights: 1 a wall, 2 what stands by itself, 3 a rock's top, 4 a pipe, 6 the empty corner beside its bend, 8 a giant's hide */
     float *relief;               /* per node's upper left corner: how far a pipe or a thing is rounded there */
+    float *gloom;                /* per node's upper left corner, only where `wood`: how much light reaches it, 0 .. 1 */
+    int wood;                    /* this room is the dark wood (M3dWood) */
     int edges;                   /* it is one; 2: of bare rock (soe_maps3d_stone.c) */
     struct { int x, n, tall; int16_t foot[64]; } face;       /* in such a room: the columns of nodes where the largest wall shows its front, and the
                                   * row of its foot in each: what the sides nobody painted look like */
     uint8_t *tinted;             /* per node of a described room: a coloured detail, not a wall's plain stone */
+    int creature;                /* somebody rises from the water: behind its back the sheet is cut */
     int pipes;                   /* one walks on pipes there, over what BG2 paints below them */
     uint8_t *grass;              /* per cell: grass that can be cut, and is not */
     uint8_t *roofed;             /* per cell: a cloth or a thatch hangs there, no leaves: the ground below it is worth showing */
@@ -184,6 +192,10 @@ enum { kPaintWall, kPaintGround, kPaintRock, kPaintThing, kPaintPipe };
 int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, uint8_t *paint);
 void M3dPaintLevels(M3dWorld *w, int room, uint8_t *paint);      /* the floors' heights, instead of M3dTerraces */
 void M3dPaintSheets(M3dWorld *w, int room, const uint8_t *paint, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);      /* the heights of both layers, at the end */
+/* The dark wood: round trunks, and undergrowth with volume (soe_maps3d_wood.c). */
+void M3dWood(M3dWorld *w, const uint16_t *vram, uint32_t tiles2, const uint16_t *cgram);
+/* A creature in the water and the grating around it (soe_maps3d_boss.c). */
+void M3dBoss(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, const uint16_t *cgram, uint8_t *hangs);
 void M3dGrassBumps(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
 void M3dClassify(M3dWorld *w, const uint8_t *liquid, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
 int M3dGiant(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *hangs);      /* soe_maps3d_body.c */

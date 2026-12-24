@@ -95,17 +95,24 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
     const int reach = 96, x0 = scroll_x - extra - reach, x1 = scroll_x + 256 + extra + reach, y0 = scroll_y - reach, y1 = scroll_y + 224 + reach;
     for (int i = 0; i < w->emitters; i++) {
         const M3dEmitter *e = &w->emitter[i];
+        if (e->kind == kEmitWell) {
+            M3dLightSeen(0x80000 + e->id, kLightWell, (float)(e->x0 + e->x1) / 2, 0, (float)(e->y0 + e->y1) / 2, 1, 0.93f, 0.74f, 400);
+            M3dLightSize(0x80000 + e->id, 0, (float)(e->x1 - e->x0) / 2, 0);
+            continue;
+        }
         if (e->x1 <= x0 || e->x0 >= x1 || e->y1 <= y0 || e->y0 >= y1) continue;
         /* A lake of lava is one light, and a million dots: every fourth says the same. */
-        const int liquid = e->kind == kEmitLiquid, large = (e->x1 - e->x0) * (e->y1 - e->y0) > 96 * 96, step = liquid || large ? 4 : e->kind == kEmitWindow ? 2 : 1;
+        const int liquid = e->kind == kEmitLiquid, large = (e->x1 - e->x0) * (e->y1 - e->y0) > 96 * 96, window = e->kind == kEmitWindow || e->kind == kEmitPane, step = liquid || large ? 4 : window ? 2 : 1;
         if (e->kind == kEmitWindow && !added) continue;
-        float n = 0, hot = 0, sx = 0, sy = 0, xx = 0, yy = 0, r = 0, g = 0, b = 0;
+        float n = 0, hot = 0, cold = 0, sx = 0, sy = 0, xx = 0, yy = 0, r = 0, g = 0, b = 0;
         for (int y = e->y0; y < e->y1 && y < w->h; y += step)
             for (int x = e->x0; x < e->x1 && x < w->w; x += step) {
                 const int cell = (y >> 4) * w->cells_w + (x >> 4);
                 if (e->kind == kEmitFlame || liquid ? !w->moving[cell] : 0) continue;
                 int dot = w->apart ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y);
-                if (!dot) dot = M3dWorldDot(vram, tiles2, w->bg2[cell], x, y);
+                /* A torch burns on BG2, and the wall behind it is added to it from BG1. */
+                const int below = !dot || (added && e->kind == kEmitStill) ? M3dWorldDot(vram, tiles2, w->bg2[cell], x, y) : 0;
+                if (!dot || (below && (cgram[below] >> 5 & 31) > (cgram[dot] >> 5 & 31))) dot = below;
                 /* Outdoors only fire: a blue bird is no lamp. Inside a display or a teleporter shines in its own colour. */
                 float s = dot ? M3dShine(cgram[dot], w->outdoors || e->kind != kEmitFlame) : 0;
                 if (s > 0 && w->outdoors && e->kind != kEmitStill && (cgram[dot] >> 5 & 31) + 6 > (cgram[dot] & 31) && (cgram[dot] >> 10 & 31) > 6) s = 0;   /* pale sand is no fire */
@@ -113,7 +120,10 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
                 if (dot && e->kind == kEmitStill && s <= 0 && (cgram[dot] & 31) >= 12 && (cgram[dot] & 31) - (cgram[dot] >> 10 & 31) >= 8) s = 0.5f;
                 /* A lit sign or a globe is pale. */
                 if (dot && e->kind == kEmitStill && s <= 0 && (cgram[dot] & 31) + (cgram[dot] >> 5 & 31) >= 38) s = 0.4f;
-                if (e->kind == kEmitWindow) s = dot && dot < 128 ? (float)((cgram[dot] & 31) + (cgram[dot] >> 5 & 31)) / 62 : 0, s *= s;
+                /* Fire that burns green. */
+                if (dot && e->kind == kEmitStill && s <= 0 && (cgram[dot] >> 5 & 31) >= 14 && (cgram[dot] >> 5 & 31) >= (cgram[dot] & 31) + 5) s = 0.6f;
+                if (e->kind == kEmitFlame && dot) { const int red = cgram[dot] & 31, green = cgram[dot] >> 5 & 31, blue = cgram[dot] >> 10 & 31; cold += (green > blue ? green : blue) >= 17 && (green > blue ? green : blue) >= red + 6; }
+                if (window) s = dot && dot < 128 ? (float)((cgram[dot] & 31) + (cgram[dot] >> 5 & 31)) / 62 : 0, s *= s;
                 if (e->kind == kEmitSpark) s = dot && (cgram[dot] & 31) >= 9 && (cgram[dot] & 31) - (cgram[dot] >> 10 & 31) >= 5 ? 1 : 0;
                 hot += dot && (cgram[dot] & 31) >= 28 && (cgram[dot] >> 5 & 31) >= 27 && (cgram[dot] >> 10 & 31) >= 18;
                 if (s <= 0) continue;
@@ -122,12 +132,13 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
                 r += s * (float)(c & 31), g += s * (float)(c >> 5 & 31), b += s * (float)(c >> 10 & 31);
             }
         const float dots = n * (float)(step * step);
-        if (dots < (liquid ? 200 : e->kind == kEmitWindow ? 24 : 6)) continue;
+        if (dots < (liquid ? 200 : window ? 24 : 6)) continue;
+        if (w->outdoors && cold > n * 0.4f) continue;         /* red and yellow beside blue and green: pennants in the wind */
         const float x = sx / n, y = sy / n, k = liquid ? fminf(1, dots / 1600) * 0.55f : M3dClamp(sqrtf(dots / 90), 0.5f, 1.3f);
         const int node = ((int)y / kM3dNode) * w->nodes_w + (int)x / kM3dNode;
         float h = w->cover[node] && !w->apart ? w->high[node] : w->low[node];
         /* Between two flames one sees the wall behind them: the light is where they are, not there. */
-        for (int k = 0; k < 9 && e->kind != kEmitWindow && !w->apart && !w->described; k++) {
+        for (int k = 0; k < 9 && !window && !w->apart && !w->described; k++) {
             const int near = node + (k % 3 - 1) + (k / 3 - 1) * w->nodes_w, at = near >= 0 && near < w->nodes_w * w->nodes_h && w->cover[near];
             if (at && w->high[near] + (float)((k / 3 - 1) * kM3dNode) > h) h = w->high[near] + (float)((k / 3 - 1) * kM3dNode);
         }
@@ -135,7 +146,7 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
         /* A fire in a bowl or a ring of stones shines over its rim. */
         const int still = e->kind == kEmitStill, low = h < w->level[node] + 20, sign = still && !low && !w->cover[node];   /* on the wall itself */
         /* A flame hangs in front of its wall; a liquid shines from its surface. */
-        if (e->kind == kEmitWindow) {
+        if (window) {
             const float most = fmaxf(r, fmaxf(g, b)) / 1.05f;          /* the wall's texture dims it: only its hue counts */
             M3dLightSeen(0x80000 + e->id, kLightWindow, x, h, y + h, r / most, g / most, b / most, 190);
             M3dLightSize(0x80000 + e->id, 0, 1.6f * sqrtf(fmaxf(1, xx / n - x * x)), 1.3f * sqrtf(fmaxf(1, yy / n - y * y)));
@@ -375,6 +386,26 @@ static float Dust(const M3dLight *a, Point p)
     return 1 - expf(-sum * 0.085f);
 }
 
+/* Daylight that falls straight down through a round hole in the ceiling: how much of it is at a place, whatever its height. */
+static float Shaft(const M3dLight *a, float x, float z)
+{
+    const float dx = x - a->x, dz = z - a->z, d = sqrtf(dx * dx + dz * dz) / a->wide, s = M3dClamp((1.12f - d) / 0.34f, 0, 1);
+    return s * s * (3 - 2 * s);
+}
+
+/* The same in the damp air, on our way to a place. */
+static float Mist(const M3dLight *a, Point p)
+{
+    enum { kLooks = 12 };
+    if (fabsf(p.x - a->x) > a->wide * 1.2f) return 0;
+    float sum = 0;
+    for (int k = 0; k < kLooks; k++) {
+        const float s = 6 + 14 * (float)k;
+        sum += Shaft(a, p.x, p.z + s * 0.7071f) * (0.55f + 0.9f * Noise(p.x / 13 + 64, a->x / 16, 31));
+    }
+    return 1 - expf(-sum * 0.05f);
+}
+
 /* How much of the window a place sees, 0 to 1. The window is wide, so nothing throws a hard shadow in its light: what stands close to the place
  * covers all of it, what stands far away a part. Asked along the middle of the beam alone, every pot cut a black staircase into the floor. */
 static float SeesWindow(const M3dLighting *l, const M3dLight *a, Point from, Point p, int id, float t)
@@ -474,13 +505,23 @@ static void Rays(int band, int bands, void *data)
             }
             for (int k = 0; k < j->lights; k++) {
                 const M3dLight *a = &j->light[k];
+                if (a->kind == kLightWell) {
+                    const float mist = Mist(a, p) * l->power * 0.30f, at = Shaft(a, from.x, from.z);
+                    lit[3] += mist * a->r, lit[4] += mist * a->g, lit[5] += mist * a->b;
+                    if (at <= 0) continue;
+                    const float s = l->power * 1.9f * at * (0.18f + 0.82f * M3dClamp(nrm.y + 0.6f * nrm.z, 0, 1));
+                    ARRIVES(s, 1, a->r, a->g, a->b)
+                    continue;
+                }
                 if (a->kind == kLightWindow) {
-                    const float at = Beam(a, from.x, from.y, from.z), t = (from.z - a->z) / kBeamZ, dust = Dust(a, p) * l->power * 0.62f;
+                    const float at = Beam(a, from.x, from.y, from.z), t = (from.z - a->z) / kBeamZ;
+                    const int pane = id == kM3dRoom && fabsf(t) < 8 && fabsf(p.x - a->x) < a->wide * 1.25f && fabsf(p.y - a->y) < a->tall * (a->tall > 24 ? 1.5f : 1.05f), large = a->tall > 24;
+                    const float dust = Dust(a, p) * l->power * (pane && large ? 0.22f : 0.62f);        /* a tall window keeps its picture */
                     lit[3] += dust * a->r, lit[4] += dust * a->g, lit[5] += dust * a->b;
                     /* The panes themselves: the brightest thing in the room, with their drawing. */
-                    if (id == kM3dRoom && fabsf(t) < 8 && fabsf(p.x - a->x) < a->wide * 1.25f && fabsf(p.y - a->y) < a->tall * 1.05f) {
+                    if (pane) {
                         const uint32_t c = j->px[(size_t)(y * n + n / 2) * (size_t)j->w + (size_t)(x * n + n / 2)];
-                        const float own = M3dClamp(((float)((c >> 16 & 255) + (c >> 8 & 255)) / 2 - 110) / 50, 0, 1) * 1.6f;
+                        const float own = M3dClamp(((float)((c >> 16 & 255) + (c >> 8 & 255)) / 2 - 110) / 50, 0, 1) * (large ? 1.15f : 1.6f);
                         own_r = fmaxf(own_r, own), own_g = fmaxf(own_g, own), own_b = fmaxf(own_b, own);
                     }
                     if (at > 0 && t > 6) {

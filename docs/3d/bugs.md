@@ -217,7 +217,7 @@ An entry:
 - **Likely cause:** general rule: each tile of the top takes its own height. All other rooms of the space station should be looked at for the same
 
 ### 36. Table tops and thrones buckle at their back edge  (B)
-- **Where:** `0x0E` table at 200 to 350,238, throne and rubble at 269,228, chairs in front at 215,300 (stand at 352,272, 152,304); `0x2F` benches at 320,465 and 224,592 (stand at 312,400, 236,568): the seat rises and falls under the bowls; `0x30` table tops at 975,520 and 975,580 swell like cushions, the counter at 770,520 waves (stand at 908,624)
+- **Where:** `0x2F` benches at 320,465 and 224,592 (stand at 312,400, 236,568): the seat rises and falls under the bowls; `0x30` table tops at 975,520 and 975,580 swell like cushions, the counter at 770,520 waves (stand at 908,624)
 - **2D shows / 3D shows:** a straight table, a throne behind it / the far edge of the table rises in waves like cloth, the throne is doubled and slants, chair backs have kinks
 - **Proof:** sheet 0e-a-p
 - **Likely cause:** the table meets things behind it; each tile takes its own height and one sheet spans them. A table needs one flat lid
@@ -228,12 +228,6 @@ An entry:
 - **Proof:** sheet 0e-a-p
 - **Likely cause:** the stand's lowest tile lies on the wall's top
 
-### 38. The carpet climbs up beside pillars  (B)
-- **Where:** `0x0F` at 575,365, 470,365 and at every pillar (stand at 428,336, 684,336)
-- **2D shows / 3D shows:** the carpet's edge runs straight past the pillar / it is pulled down to the pillar's foot in a slanting rag, next to black slits; the black top has a nose at its left side
-- **Proof:** sheets 0f-a-p, 0f-a-p-2
-- **Likely cause:** the pillar's cells raise the floor's cells beside them; what is behind the pillar is not filled in
-
 ### 39. Rusty pipes and the walls beside them are torn apart  (A)
 - **Where:** `0x12` at 800,500 (stand at 716,552), 950,310 and 1100,300 (stand at 1156,216), 920,630 (stand at 1096,680); `0x12` 850,320, 730,380 (stand at 876,200), 1400,480 (stand at 1624,368), 390,1040 to 220,950 (stand at 140,912)
 - **2D shows / 3D shows:** round pipes of even width along the wall / the pipe jumps up and down, opens into black holes and becomes stripes; one cannot tell pipe, wall and passage apart
@@ -241,7 +235,7 @@ An entry:
 - **Likely cause:** general rule: pipes are blocked ground of changing height. They need one height along their length
 
 ### 40. Furniture in the foreground is crushed  (B)
-- **Where:** `0x14` desk, pipes and globe at the lower edge, 115,475 to 330,530 (stand at 348,400); `0x11` book shelves and bottle at the lower right
+- **Where:** `0x14` desk and globe (its pipes are repaired) at the lower edge, 115,475 to 330,530 (stand at 348,400); `0x11` book shelves and bottle at the lower right
 - **2D shows / 3D shows:** upright desk, shelves and round pipes / desks fold, the pipes break off, parts of shelves hang in the dark
 - **Proof:** sheets 14-a-p, 11-a-p; named in progress.md for 0x14
 - **Likely cause:** things before the southern wall take the wall's heights
@@ -300,12 +294,6 @@ An entry:
 - **Proof:** sheet 1c-a-p
 - **Likely cause:** top and side of the block share one sheet
 
-### 50. The gate's platform droops  (B)
-- **Where:** `0x1F` at 378,263 (stand at 128,280)
-- **2D shows / 3D shows:** a level stone platform before the bridge / its right half sinks and bends, the frame painted on it is lost, bridge rail swallowed
-- **Proof:** sheet 1f-a-p
-- **Likely cause:** platform and bridge have different heights and one sheet joins them. The platform's floor should be one level
-
 ### 51. Things at the edge of a dungeon room are doubled or broken  (C)
 - **Where:** `0x1E` the statue on the right seems to wear two hoods, the jar at the lower right corner is in pieces (stand at 168,212, 112,112)
 - **2D shows / 3D shows:** one hood, a whole jar / see left
@@ -324,11 +312,11 @@ An entry:
 - **Proof:** sheet 1c-a-p-2
 - **Likely cause:** height by rule from the length of the painted wall top
 
-### 56. Stained glass is dull and the curtains beside it are folded into zigzags  (B)
-- **Where:** `0x10` windows at 80 to 280,130 (stand at 204,160, 316,176); curtains at 22,150 and 367,150
-- **2D shows / 3D shows:** bright glass, straight hanging cloth / the glass is clearly darker than in 2D, the curtain's edge jumps in and out
+### 56. The curtains beside the stained glass are folded into zigzags  (B)
+- **Where:** `0x10` curtains at 22,150 and 367,150
+- **2D shows / 3D shows:** straight hanging cloth / its edge jumps in and out
 - **Proof:** sheet 10-a-p
-- **Likely cause:** light: coloured windows should shine by themselves. Curtain: one sheet over several heights
+- **Likely cause:** one sheet over several heights
 
 ### 57. The room ends in a dark seam and starts again behind it  (B)
 - **Where:** `0x21` at 256,130 to 256,240 (stand at 116,216, 260,248): a dark line through the lake; `0x20` at 421,185 (stand at 316,184): the path appears a second time
@@ -488,6 +476,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 | Bug | Commit |
 |---|---|
+| 38. The carpet of `0x0F`; 50. the platform of `0x1F`; 36. the table of `0x0E`; 40. the pipes of `0x14`; 56. dull stained glass in `0x10` | the one of 2026-12-24, "Castle, wood and well" |
 | 55. Great fire bowls that lit nothing; 36. balustrades and lintels of `0x2A` | the one of 2026-12-24, "Shrines" |
 | 96. Painted people with a hole in the middle (`0x08` `0x0A`); 62. shallow pits that became hills (`0x2F`); 87. the chasms of `0x24` `0x29` `0x2D`; 54. the great round columns, in `0x29` `0x2A` `0x2C` `0x2D` | the one of 2026-12-24, "Exact pieces" |
 | 73. Tree crowns as boards; 75. combs beside slopes; 76. walkways and 77. ribs as solid blocks for the lamps | the one of 2026-12-24, "Ghost shadows" |

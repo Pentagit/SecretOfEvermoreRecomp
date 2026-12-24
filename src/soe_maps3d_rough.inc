@@ -67,7 +67,13 @@
 { 0x67, kRoughLimb, 592, 548, 736, 720, 48 },   /* the one leg that reaches the ground */
 { 0x68, kRoughTall, 0, 0, 0, 0, 128 },   /* ship before a cliff */
 { 0x6A, kRoughPicture, 0, 0, 0, 0, 0 },   /* a waterfall one falls down */
-{ 0x6D, kRoughTall, 0, 0, 0, 0, 176 },   /* the waterfall behind the grating */
+{ 0x6D, kRoughTall, 0, 0, 0, 0, 176 },   /* the bottom of a well, */
+{ 0x6D, kRoughWell, 128, 276, 304, 452, 0 },   /* its mouth high above, */
+{ 0x6D, kRoughGrate, 0, 216, 416, 656, 12, 1 << 3 },   /* a grating over the water, */
+{ 0x6D, kRoughBody, 162, 320, 254, 378, 40, 1 << 1 },   /* and who lives there: the shell, */
+{ 0x6D, kRoughBody, 174, 368, 242, 412, 22, 1 << 1 },   /* the neck, */
+{ 0x6D, kRoughBody, 160, 394, 256, 442, 30, 1 << 1 },   /* the claws */
+{ 0x6D, kRoughBody, 188, 398, 228, 440, 40, 1 << 1 },   /* and the head */
 { 0x75, kRoughDrop, 130, 147, 355, 450, 96 },   /* the shaft beside the stairs */
 /* Terraces (docs/renderer/terraces.md). A level is a point of the floor; a ramp climbs from its low end to its high end. */
 { 0x25, kRoughCliff, 0, 0, 0, 0, 64 },   /* the village on its hill: the lowest ground, the middle, the right-hand fire, the upper huts */
@@ -251,3 +257,47 @@
 { 0x4F, kRoughEdge, 400, 62, 416, 62, 250 },
 { 0x4F, kRoughEdge, 416, 62, 432, 46, 250 },
 { 0x4F, kRoughEdge, 432, 46, 448, 44, 250 },
+{ 0x0E, kRoughWindow, 194, 66, 222, 160, 0 },   /* the hall's tall windows */
+{ 0x0E, kRoughWindow, 242, 48, 302, 160, 0 },
+{ 0x0E, kRoughWindow, 322, 66, 350, 160, 0 },
+{ 0x0F, kRoughWindow, 184, 18, 216, 52, 0 },   /* two in each of the small rooms in the north */
+{ 0x0F, kRoughWindow, 264, 18, 296, 52, 0 },
+{ 0x0F, kRoughWindow, 456, 18, 488, 52, 0 },
+{ 0x0F, kRoughWindow, 536, 18, 568, 52, 0 },
+{ 0x0F, kRoughWindow, 712, 18, 744, 52, 0 },
+{ 0x0F, kRoughWindow, 792, 18, 824, 52, 0 },
+{ 0x10, kRoughWindow, 80, 32, 111, 146, 0 },   /* stained glass */
+{ 0x10, kRoughWindow, 128, 32, 159, 146, 0 },
+{ 0x10, kRoughWindow, 176, 17, 208, 146, 0 },
+{ 0x10, kRoughWindow, 225, 32, 256, 146, 0 },
+{ 0x10, kRoughWindow, 273, 32, 304, 146, 0 },
+{ 0x14, kRoughWindow, 224, 22, 240, 80, 0 },   /* two openings above the stairs */
+{ 0x14, kRoughWindow, 272, 22, 288, 80, 0 },
+{ 0x14, kRoughTube, 208, 8, 224, 96, 2, 1 << 1 },   /* pipes: before the northern wall, */
+{ 0x14, kRoughTube, 240, 20, 256, 64, 34, 1 << 1 },
+{ 0x14, kRoughTube, 256, 36, 272, 80, 18, 1 << 1 },
+{ 0x14, kRoughTube, 288, 20, 304, 76, 22, 1 << 1 },
+{ 0x14, kRoughTube, 144, 112, 160, 188, 8, 1 << 1 },   /* at the sides, */
+{ 0x14, kRoughTube, 336, 112, 352, 224, 0, 1 << 1 },
+{ 0x14, kRoughTube, 352, 112, 368, 224, 0, 1 << 1 },
+{ 0x14, kRoughTube, 192, 320, 208, 400, 0, 1 << 1 },   /* beside the stairs, */
+{ 0x14, kRoughTube, 144, 368, 192, 400, 0, 1 << 1 },
+{ 0x14, kRoughTube, 136, 448, 176, 480, 0, 1 << 1 },   /* and below them */
+{ 0x14, kRoughTube, 336, 448, 376, 480, 0, 1 << 1 },
+{ 0x1F, kRoughBlock, 288, 208, 352, 288, -16 },   /* the pale slab before the bridge */
+{ 0x0E, kRoughBlock, 192, 240, 352, 304, 16 },   /* the table, */
+{ 0x0E, kRoughCard, 208, 288, 224, 319, 0 },   /* its chairs in the south, */
+{ 0x0E, kRoughCard, 240, 288, 256, 319, 0 },
+{ 0x0E, kRoughCard, 288, 288, 304, 319, 0 },
+{ 0x0E, kRoughCard, 320, 288, 336, 319, 0 },
+{ 0x0E, kRoughCard, 208, 224, 224, 240, 8 },   /* and in the north: the table hides their feet; */
+{ 0x0E, kRoughCard, 240, 224, 256, 240, 8 },
+{ 0x0E, kRoughCard, 288, 224, 304, 240, 8 },
+{ 0x0E, kRoughCard, 260, 210, 284, 240, 8 },   /* the throne; */
+{ 0x0E, kRoughCard, 208, 272, 224, 288, 16 },   /* what stands on it: a bowl, */
+{ 0x0E, kRoughCard, 288, 256, 303, 272, 16 },   /* bottles, */
+{ 0x0E, kRoughCard, 303, 256, 320, 272, 16 },   /* another bowl, */
+{ 0x0E, kRoughCard, 256, 256, 272, 272, 16 },   /* a stone */
+{ 0x0E, kRoughCard, 176, 176, 192, 207, 0 },   /* chairs at the wall */
+{ 0x0E, kRoughCard, 352, 176, 368, 207, 0 },
+{ 0x0E, kRoughCard, 368, 176, 384, 207, 0 },

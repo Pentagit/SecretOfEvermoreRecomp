@@ -112,6 +112,10 @@ cheaper than a real description. Such a line never changes a room that has a sha
 | `Hall` | rooms cut into one block of stone this deep: upright sides, hidden passages inside the wall ([halls.md](halls.md)) |
 | `Sky` | everything beyond the floors is far below, and floors have one level: towers drawn from the front |
 | `Sparks` | everything lies level, whatever blocks the way, and bright yellow marks shine: the makers' test map |
+| `Window` | panes with daylight behind them ([light.md](light.md)) |
+| `Well` | a round opening in the ceiling: the place on the floor right below it |
+| `Block` `Card` `Tube` | a cuboid, an upright cutout, a round pipe ([props.md](props.md)) |
+| `Body` `Grate` | a part of a creature that rises from the water, a grating level above it ([props.md](props.md)) |
 | `Picture` | left as the game draws it: no floor to stand a room on (a skyline, a waterfall) |
 
 `Giant`, `Shell`, `Leg`, `Limb` and `Tar` are in [giants.md](giants.md), those of a room with terraces in [terraces.md](terraces.md).

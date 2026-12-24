@@ -169,11 +169,12 @@ int M3dShapeRoom(M3dWorld *w, int room)
     }
     if (any) Beneath(w);
     for (size_t k = 0; any && k < sizeof kClean / sizeof *kClean; k++) {
-        const int c = kClean[k].cell, to = kClean[k].clean, x = c % w->cells_w * 4, y = c / w->cells_w * 4;
+        const int c = kClean[k].cell & 0x7FFF, hidden = kClean[k].cell >> 15, to = kClean[k].clean, x = c % w->cells_w * 4, y = c / w->cells_w * 4;
         if (kClean[k].room != room || c >= w->cells_w * w->cells_h || to >= w->cells_w * w->cells_h) continue;
         for (int i = 0; i < 16; i++) {
             const int node = (y + (i >> 2)) * w->nodes_w + x + (i & 3);
-            if (!(w->meant[node] & 4)) w->meant[node] |= 16, w->beside[node] = (to / w->cells_w * 4 - y) * w->nodes_w + to % w->cells_w * 4 - x;
+            if (!(w->meant[node] & 4) && !hidden) w->meant[node] |= 16, w->beside[node] = (to / w->cells_w * 4 - y) * w->nodes_w + to % w->cells_w * 4 - x;
+            else if (hidden && w->meant[node] & 4) w->beside[node] = (to / w->cells_w * 4 - y) * w->nodes_w + to % w->cells_w * 4 - x;      /* behind a wall */
         }
     }
     return any;

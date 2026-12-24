@@ -40,7 +40,7 @@ export interface ThingsFile { room: string; things: Thing[]; fills?: Fill[]; res
  *  A piece of the drawing on a plane of its own: an upright card (foot, base) or a slope from `a` to `b` (each x, y, height). */
 export interface Panel { id: string; layers?: '1' | '2' | '12'; at?: Rect; poly?: Point[]; repeat?: Point[]; foot?: number; base?: number; a?: [number, number, number]; b?: [number, number, number]; bow?: number; round?: number }
 /** planes: every lifted wall, ramp and floor is drawn as a flat piece of its own, and what stands before them as a card. */
-export interface ShapeFile { room: string; planes?: boolean; shapes: Shape[]; things?: Thing[]; panels?: Panel[]; notes?: string[] }
+export interface ShapeFile { room: string; planes?: boolean; clean?: { to: Rect; from: Point; behind?: boolean }[]; shapes: Shape[]; things?: Thing[]; panels?: Panel[]; notes?: string[] }
 export interface Placed { thing: Thing; dx: number; dy: number; mask: number[]; hidden: number[]; foot: number; base: number }   // hidden: its BG2 dots behind another thing on BG1
 export interface Model {
     plate: Uint8Array; ground: Float32Array;      /** the room without its things */

@@ -133,7 +133,7 @@ static void LightOn(const Plume *p, float up, float bright, float power, float o
     const float y = p->ground + up;
     out[0] = out[1] = out[2] = bright;
     for (int i = 0; i < n; i++) {
-        if (l[i].kind == kLightWindow) continue;
+        if (l[i].kind == kLightWindow || l[i].kind == kLightWell) continue;
         const float dx = l[i].x - p->x, dy = l[i].y - y, dz = l[i].z - p->z, d = sqrtf(dx * dx + dy * dy + dz * dz), near = 1 - d / l[i].radius;
         if (near <= 0) continue;
         const float k = power * near * near * 0.9f;

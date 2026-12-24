@@ -103,6 +103,11 @@ for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'shape.jso
         lines.push(`{ 0x${id.toUpperCase()}, ${KIND[s.kind]}, ${(s.layers === '1' ? 1 : s.layers === '2' ? 2 : 3) + (s.lift ? 8 : 0) + (s.stand ? 32 : 0)}, ${a}, ${an}, ${l}, ${ln}, { ${v.map(number).join(', ')} } },`);
     }
     if (file.planes) planes(id, file);
+    if (file.clean) {
+        const across = loadRoom(decoder, parseInt(id, 16)).cw;
+        for (const { to: [x, y, w, h], from, behind } of file.clean) for (let dy = 0; dy < h; dy += 16) for (let dx = 0; dx < w; dx += 16)
+            clean.push(`{ 0x${id.toUpperCase()}, ${((y + dy >> 4) * across + (x + dx >> 4)) + (behind ? 0x8000 : 0)}, ${behind ? (from[1] >> 4) * across + (from[0] >> 4) : (from[1] + dy >> 4) * across + (from[0] + dx >> 4)} },`);
+    }
     for (const p of file.panels ?? []) for (const [dx, dy] of [[0, 0], ...(p.repeat ?? [])]) {
         const [a, an] = put((p.poly ?? corners(p.at!)).map(([x, y]) => [x + dx, y + dy])), foot = p.foot ?? 0, base = p.base ?? 0;
         const [from, to] = p.a && p.b ? [p.a, p.b] : [[0, foot, base], [0, foot - 100, base + 100]];
@@ -128,7 +133,7 @@ ${rows.join('\n') || '0,'}
 static const Described kDescribed[] = {
 ${lines.join('\n') || '{ 0 },'}
 };
-/* room, a cell of BG2 with a painted shadow, a cell with the same floor and none */
+/* room, a cell of BG2 with a painted shadow, a cell with the same floor and none; + 0x8000: ground hidden behind a wall, and what it is */
 static const struct { uint8_t room; uint16_t cell, clean; } kClean[] = {
 ${clean.join('\n') || '{ 0 },'}
 };

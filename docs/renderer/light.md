@@ -15,8 +15,10 @@ The game has no lights, only bright pixels. Each frame the tracker collects them
 | Spark | the yellow marks of the makers' test map `0x15` (`Sparks` in [world §4](world.md)), one per 2x2 cells | the block | seen |
 | Shot | the projectile pool `$7E6387`, 8 slots of 44 bytes: position, height, sprite | the slot | seen: the Bazooka's shell, 8 px a frame |
 | Spell | the spell slots `$7E3564` (stride `$76`, active `+$14`, position `+$48`/`+$4A`) | the slot | **unproven**: no recording here ever made one |
-| Still fire | tiles someone described as shining ([tiles.md](../3d/tiles.md)): embers and hearths are painted once and never change. A candlestick shines at its top; one whose topmost tile is none that shines is out. A sign or a globe on a wall (the cinema's board) shines out over the pavement | the cluster | seen: the village's fire pit, the hut's hearth |
+| Still fire | tiles someone described as shining ([tiles.md](../3d/tiles.md)): embers and hearths are painted once and never change. A candlestick shines at its top; one whose topmost tile is none that shines is out. A sign or a globe on a wall (the cinema's board) shines out over the pavement. Green fire counts too (`0x0D` `0x0F`), also where BG1's wall is added over it. Outdoors a moving thing with as much blue and green as red is a pennant, no flame (`0x62`) | the cluster | seen: the village's fire pit, the hut's hearth |
 | Window | BG1 cells behind BG2 that are there only to be added by colour math: daylight on a wall. Only indoors: outdoors the sun does that. More than two in a room are none unless they lie 160 px or more apart (a room with nine huts): there BG1 is added for something else | the cluster | seen: the hut's window |
+| Window by name | a `Window` line of the room ([world.md](world.md) §4): the halls of `0x0E` `0x0F` `0x14`, the stained glass of `0x10`. Then what the rule above found there does not count | the line | seen |
+| Well | a `Well` line: a round opening in the ceiling (`0x6D`). Daylight falls straight down through it (`Shaft`), and shows in the damp air (`Mist`) | the line | seen |
 | Weapon | the green dots of the Boy's sprite while one of the act 4 weapons is equipped (`$235F` = `$08` `$10` `$18`). They shine themselves too | one | seen: sword, axe, spear |
 | Aura | the Boy's or the Dog's palette, against the one they had while nothing worked on them: what got brighter is the glow's colour. Not the flash that says "rested" (`$0B4D` Boy, `$0B4F` Dog): a sign to the player, no light | the character | seen: a blue spell; Defend's orange outline |
 | Teleporter | bright sprite dots of the *stand-in*, a character without a body on which scripts play effects (record 25 of the character table, entity `+$60`): orange while the disc wakes, blue as it carries someone off | the entity | seen: the disc of `0x64` |
@@ -64,7 +66,7 @@ its middle besides (`M3dLavaLamps`), so whoever stands beside it throws a shadow
 floor and whoever stands in it. Between us and the floor the beam itself shows, in streaks: 14 looks along the line of sight. The panes are the
 brightest thing in the room; the wall around them gets little. As a lamp before the wall it burned the wall white and left the floor dark.
 A pane is wide, so its shadows are soft: each spot looks at five places across it (`SeesWindow`) and is as bright as many of them it sees. Asked of the
-middle alone, furniture cut the patch on the floor into black blocks and stripes.
+middle alone, furniture cut the patch on the floor into black blocks and stripes. A tall window (more than 48 pixels) shines less by itself, or its picture is lost in white.
 
 **What shines is never darker than painted** (`M3dWorldShines`): embers, a sign. Only its bright dots, so letters stay readable.
 

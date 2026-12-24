@@ -17,6 +17,8 @@ The mod [3D maps](../mods/maps3d.md) takes them out of the sheets and lets them 
 | Flower | an upright cutout, as characters are: petals and the dark dots between them | leaves, filled in from the same tile |
 | Mushroom | an upright cutout. In the jungle it comes out of the grass, grows and goes back: the game redraws the tile, so each frame asks again which dots stand | grass |
 | The face that peeks out of a hole in a cliff, in `0x25` and `0x5B` | an upright cutout, only while it is there | the hole's dark |
+| Clipped hedge (`0x19` `0x76`) | a solid block with rounded shoulders, 1.7 times as high as drawn, or one would look over it (the owner's wish; seen flat it is as drawn). Its sides nobody drew are its own leaves, dark (`src/soe_maps3d_hedge.c`) | lawn; a tree's crown stays above it |
+| Signpost in the dark wood (`0x22`) | an upright cutout, 6 pixels thick (`src/soe_maps3d_block.c`) | leaves from the same tile |
 | Fire pit | the ring of stones is round and at most 7 pixels high | the soil around it is ground, not stone |
 
 **What is a petal?** The leaf tiles use the lower half of their palette for green, petals the upper half. That one question separates them in
@@ -31,7 +33,24 @@ of leaves rose like a wall of its own: the bulges and sails in the village and t
 **Leaves under a canopy.** BG2 often goes on below the leaves of BG1, with drawings nobody was meant to see. With depth one sees past the edge of
 the canopy, so what lies there is painted as dark leaves. Not in the flat picture, where nothing slides.
 
+**Named by a line of the room** ([world.md](world.md) §4), because no graphic tells it: a `Block` is a cuboid with the drawing on its top and front (the slab before the bridge in `0x1F`, the
+table of `0x0E`; one walks on the slab). A `Card` is an upright cutout (chairs, bowls on the table). A `Tube` is a pipe (`0x14`): cut out along its outline and swollen with the
+distance to that outline, as a circle is, so a bend is as round as a straight piece. All three keep each dot where the game paints it, seen from straight above: what comes towards
+us rises by as much.
+
+**The dark wood** (`0x1F` to `0x22`, `src/soe_maps3d_wood.c`; the bark's graphics say that a room is this wood). All of it is on BG2, trees and path alike, so it was one carpet. Trunks are half round and stand
+on their roots, the trees far behind are one upright row, and the undergrowth is a bank 28 pixels high with an upright southern edge;
+the meadow one walks on stays 3 pixels high, or the bank would look low. A bank and a trunk darken the ground around their feet (`Shade`): the drawing itself is so dark that height alone does not show.
+Bark that runs on for more than a screen's height has no foot (a tree cut off by a maze piece's edge): a round ridge, 36 pixels high. The palette tells bark from leaves (flowers have the bark's too, but one can walk on them), and in the leaves' palette the first six
+colours are undergrowth, the others the grass one walks on. In `0x1F` all of these share one palette: there only the bark's own graphics count.
+
+**Who lives in the well** (`0x6D`, `src/soe_maps3d_boss.c`). The boss is a drawing on BG1. It stands upright on its lowest row, and each of its parts (`Body`: shell, neck, claws, head) swells out by
+itself, bright paint a little more. Behind its back the sheet is cut. The `Grate` lies level, 12 pixels above the water, and who walks there walks on it.
+
 ## Known faults
+
+- Hedges: a few blades of grass between the leaves are the lawn's, not those painted there (1.6 to 1.7 % of the dots in `flat`).
+- `0x76`: the purple crowns that grow together into a wood still tear.
 
 - `0x36`: a small dark green rectangle at the right edge of the paved ground.
 - Other small plants are not in the list and stay on the sheets. A new one is a hash in `src/soe_maps3d_props.c` and a look at it in the game.

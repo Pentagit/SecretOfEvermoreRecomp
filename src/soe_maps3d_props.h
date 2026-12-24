@@ -34,6 +34,21 @@ void M3dPropsModel(const M3dWorld *w, M3dModel *m, int texture);
 void M3dGourd(M3dModel *m, float x, float y, float ground);
 int M3dIsGourd(uint32_t graphic);
 
+/* Clipped hedges are blocks (soe_maps3d_hedge.c): which cells, 0 for none; whether the dot shown is theirs, and the lawn below; their heights; their bodies. */
+void M3dHedgesFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);
+int M3dHedgeAt(int cell);
+int M3dHedgeBelow(int cell);
+int M3dHedgeDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int cell, int x, int y, int over, int *under);
+void M3dHedgesStand(M3dWorld *w);
+void M3dHedgesModel(const M3dWorld *w, M3dModel *m);
+
+/* Blocks and cutouts (soe_maps3d_block.c): a table, a slab, chairs, signs. */
+void M3dBlocksFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);
+int M3dBlockNode(const M3dWorld *w, int node);
+int M3dBlockDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int x, int y, int one, int two, int *under);
+void M3dBlocksStand(M3dWorld *w);
+void M3dBlocksModel(const M3dWorld *w, M3dModel *m);
+
 /* A fire that smokes: the middle of its embers. */
 typedef struct M3dHearth { int id; float x, row, ground, wide, strength; int burns; } M3dHearth;
 int M3dHearths(const M3dHearth **out);

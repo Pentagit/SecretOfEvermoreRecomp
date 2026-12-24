@@ -9,7 +9,7 @@
 
 enum { kM3dMaxLights = 24, kM3dMaxCasters = 48 };
 
-typedef enum { kLightFlame, kLightLiquid, kLightShot, kLightSpell, kLightEffect, kLightAura, kLightWindow } M3dLightKind;
+typedef enum { kLightFlame, kLightLiquid, kLightShot, kLightSpell, kLightEffect, kLightAura, kLightWindow, kLightWell } M3dLightKind;
 
 /* One light, in world pixels; velocity in pixels a frame. The same light keeps its id for as long as it burns. */
 typedef struct M3dLight {
@@ -21,7 +21,7 @@ typedef struct M3dLight {
     float radius;
     int carrier;                 /* the caster that carries it and throws no shadow in it; 0: nobody */
     float near;                  /* what stands closer than this is the fire's own bowl or ring and does not shade it */
-    float wide, tall;            /* a window: half its size. Its light is a beam into the room, not a ball */
+    float wide, tall;            /* a window: half its size. Its light is a beam into the room, not a ball. A well: `wide` is the radius of its mouth */
     float floor;                 /* what is no higher than the floor it burns over does not stop it: it shines down over an edge */
     float roof;                  /* how high the rock over it is, where someone carries it through a tunnel; 0: none */
 } M3dLight;

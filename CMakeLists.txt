@@ -91,6 +91,10 @@ add_executable(SecretOfEvermoreSNESRecomp
     src/soe_maps3d_body.c
     src/soe_maps3d_lava.c
     src/soe_maps3d_props.c
+    src/soe_maps3d_hedge.c
+    src/soe_maps3d_block.c
+    src/soe_maps3d_wood.c
+    src/soe_maps3d_boss.c
     src/soe_maps3d_panel.c
     src/soe_maps3d_smoke.c
     src/soe_maps3d_stone.c
@@ -105,7 +109,7 @@ add_executable(SecretOfEvermoreSNESRecomp
 # 3D maps draws every dot itself: worth optimising in the quick build too, which is -O1.
 if(NOT MSVC)
     set_source_files_properties(src/soe_maps3d.c src/soe_maps3d_scene.c src/soe_maps3d_raster.c src/soe_maps3d_world.c src/soe_maps3d_class.c
-        src/soe_maps3d_light.c src/soe_maps3d_water.c src/soe_maps3d_lava.c src/soe_maps3d_body.c src/soe_maps3d_props.c src/soe_maps3d_panel.c src/soe_maps3d_smoke.c src/soe_maps3d_stone.c src/soe_maps3d_hall.c src/soe_maps3d_terrace.c PROPERTIES COMPILE_OPTIONS "-O2;-fno-math-errno")
+        src/soe_maps3d_light.c src/soe_maps3d_water.c src/soe_maps3d_lava.c src/soe_maps3d_body.c src/soe_maps3d_props.c src/soe_maps3d_hedge.c src/soe_maps3d_block.c src/soe_maps3d_wood.c src/soe_maps3d_boss.c src/soe_maps3d_panel.c src/soe_maps3d_smoke.c src/soe_maps3d_stone.c src/soe_maps3d_hall.c src/soe_maps3d_terrace.c PROPERTIES COMPILE_OPTIONS "-O2;-fno-math-errno")
 endif()
 
 # Routines replaced with reconstructed C (src/soe_bindings.c, docs/game-rtl.md 4b). src/bound-c/ is an imported copy:

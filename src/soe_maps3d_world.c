@@ -59,7 +59,7 @@ static void Release(M3dWorld *w)
 {
     free(w->bg1); free(w->bg2); free(w->collision); free(w->moving);
     free(w->level); free(w->ground); free(w->over);
-    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->pit_over); free(w->edged); free(w->relief); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
+    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->pit_over); free(w->edged); free(w->relief); free(w->gloom); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
     free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->crown); free(w->near_top); free(w->rim);
     memset(w, 0, sizeof *w);
     w->room = -1;
@@ -79,9 +79,9 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->tile1 = calloc(cells, sizeof *w->tile1), w->tile2 = calloc(cells, sizeof *w->tile2);
     w->said[0] = malloc(nodes * sizeof(float)), w->said[1] = malloc(nodes * sizeof(float));
     w->meant = malloc(nodes), w->beside = calloc(nodes, sizeof *w->beside);
-    w->pit = calloc(nodes, 1), w->pit_over = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
+    w->pit = calloc(nodes, 1), w->pit_over = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->gloom = calloc(nodes, sizeof *w->gloom), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
     w->rim = calloc(nodes, 1);
-    if (w->rim && w->pit && w->pit_over && w->edged && w->relief && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->crown && w->near_top) return 1;
+    if (w->rim && w->pit && w->pit_over && w->edged && w->relief && w->gloom && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->crown && w->near_top) return 1;
     Release(w);
     return 0;
 }
@@ -1237,6 +1237,12 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
         const int before = w->emitters;
         FindStill(w, mark, kEmitWindow);
         if (w->emitters - before > kWindows && !Apart(w, before)) w->emitters = before;
+        int next = 0, named = 0;
+        for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
+            if ((l->kind != kRoughWindow && l->kind != kRoughWell) || w->emitters >= kM3dMaxEmitters) continue;
+            if (!named++) w->emitters = before;       /* somebody looked: what the rule found is not needed */
+            w->emitter[w->emitters++] = (M3dEmitter){ (l->y0 >> 4) * cw + (l->x0 >> 4), l->x0, l->y0, l->x1, l->y1, l->kind == kRoughWell ? kEmitWell : kEmitPane };
+        }
         if (rough.any && rough.kind[0] == kRoughSparks + 1) {
             w->emitters = 0;
             for (int y = 0; y < w->cells_h; y += 2) for (int x = 0; x < cw && w->emitters < kM3dMaxEmitters; x += 2)
@@ -1251,6 +1257,8 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
         free(mark);
     }
     M3dPropsFind(w, vram, tiles1, tiles2);
+    M3dHedgesFind(w, vram, tiles1, tiles2);
+    M3dBlocksFind(w, room, vram, tiles1, tiles2);
     const float cliff = M3dCliffs(room);
     w->terraces = cliff > 0;
     int black = 0;
@@ -1265,8 +1273,8 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
             if (w->grass[cell] || (cliff && drawn && w->collision[cell] & 0x40)) w->walk[i] = 1;       /* a rim one walks behind blocks only those on it */
             if (drawn ? OnFloor(w->tile1[cell], py) : OnFloor(w->tile2[cell], py)) w->walk[i] = 1;
             /* A gourd is no part of the room's sheets: the floor goes on at its foot. */
-            const int prop = M3dPropsNode(w, i);
-            if (prop) w->cover[i] = 0, w->walk[i] |= prop == 2;
+            const int prop = M3dHedgeAt(cell) || M3dBlockNode(w, i) ? 2 : M3dPropsNode(w, i);
+            if (prop) w->cover[i] &= M3dHedgeBelow(cell), w->walk[i] |= prop == 2;
             const uint16_t c = cgram[drawn ? drawn : M3dWorldDot(vram, tiles2, w->bg2[cell], px, py)];
             black += (c & 31) + (c >> 5 & 31) + (c >> 10 & 31) < 6;
         }
@@ -1338,12 +1346,16 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     if (w->described) FindTints(w, vram, tiles1, tiles2, cgram), FindFront(w);
     M3dLavaBehind(w);
     M3dGrassBumps(w, vram, tiles1, tiles2, cgram);
+    M3dWood(w, vram, tiles2, cgram);
+    M3dBoss(w, room, vram, tiles1, cgram, hangs);
     M3dPropsRings(w);
     M3dGiant(w, room, vram, tiles1, tiles2, cgram, hangs);
     FindLedges(w, ledge);
     Occupy(w, hangs, ledge);
     OccupyHuts(w);
     M3dPropsStand(w);
+    M3dHedgesStand(w);
+    M3dBlocksStand(w);
     Around(w, w->top, w->near_top);
     M3dClassifyCover(w, hangs);
     M3dPanelsFind(w, room, vram, tiles1);
@@ -1825,7 +1837,7 @@ static void Sheet(const M3dWorld *w, M3dModel *m, int texture, const float *heig
             for (int k = 0; k < 4; k++) {
                 const int cx = gx + (k == 1 || k == 2), cy = gy + (k >= 2);
                 const float px = (float)(cx * kM3dNode), py = (float)(cy * kM3dNode), h = CornerOf(w, all ? w->high : height, all ? NULL : only, cx, cy, height[gy * w->nodes_w + gx], hide ? 0 : w->edges | (w->halls && !w->flat));
-                v[k] = (M3dVertex){ px, h, py + h, px, py, 1 };
+                v[k] = (M3dVertex){ px, h, py + h, px, py, w->wood && !w->flat && cx < w->nodes_w && cy < w->nodes_h ? w->gloom[cy * w->nodes_w + cx] : 1 };
             }
             const int edged = w->edges && !hide && !w->flat && (all || fabsf(height[gy * w->nodes_w + gx] - w->high[gy * w->nodes_w + gx]) < 1) ? w->edged[gy * w->nodes_w + gx] : 0;
             if (edged == 2 || edged & 4) for (int k = 0; k < 4; k++) v[k].y = Rounded(w, gx + (k == 1 || k == 2), gy + (k >= 2), gy * w->nodes_w + gx), v[k].z = v[k].v + v[k].y;
@@ -1836,6 +1848,7 @@ static void Sheet(const M3dWorld *w, M3dModel *m, int texture, const float *heig
             const int pit = !w->flat && w->pits && w->pit[gy * w->nodes_w + gx] && (w->pits != 2 || !only || w->pit_over[gy * w->nodes_w + gx]);
             for (int k = 0; pit && k < 4; k++) v[k].y -= Depth(w, gx, gy, k), v[k].z = v[k].v + v[k].y;
             if (pit && !only) PitSides(w, m, gx, gy, v);
+            if (only && w->creature && !w->flat && v[0].y + v[1].y < v[2].y + v[3].y - 24) continue;
             /* The side of a house, seen from beside it: nobody drew it. Dark, so its stretched dots do not show. */
             if (w->described && fabsf(v[0].y - v[1].y) > 16 && fabsf(v[3].y - v[2].y) > 16) for (int k = 0; k < 4; k++) v[k].light = 0.45f;
             /* A cliff's side is no paint either: beside a rim it would be the sand of the floor below, stretched. */
@@ -2188,7 +2201,21 @@ static void Paint(int band, int bands, void *data)
                 m->texture[0].argb[o] = M3dAs(colour[fill], roof2), m->texture[1].argb[o] = 0;
                 continue;
             }
-            const int cell = (ry >> 4) * w->cells_w + (rx >> 4), prop = M3dPropsDot(cell, rx, ry, &fill);
+            const int cell = (ry >> 4) * w->cells_w + (rx >> 4);
+            if (M3dHedgeAt(cell)) {
+                m->texture[3].argb[o] = M3dHedgeDot(w, vram, tiles1, tiles2, cell, rx, ry, over != 0, &fill) ? M3dAs(over ? cover : ground, kM3dIsThing) : 0;
+                m->texture[0].argb[o] = M3dAs(colour[fill], roof2), m->texture[1].argb[o] = 0;
+                if (over && M3dHedgeBelow(cell)) m->texture[3].argb[o] = M3dAs(two ? colour[two] : colour[fill], kM3dIsThing), m->texture[1].argb[o] = M3dAs(cover, roof1);
+                continue;
+            }
+            const int block = M3dBlockDot(w, vram, tiles1, tiles2, rx, ry, one, two, &fill);
+            if (block) {
+                const uint32_t seen = over ? cover : ground;
+                m->texture[3].argb[o] = block == 1 ? M3dAs(seen, kM3dIsThing) : 0;
+                m->texture[0].argb[o] = M3dAs(block == 1 ? colour[fill] : seen, kM3dIsThing), m->texture[1].argb[o] = 0;
+                continue;
+            }
+            const int prop = M3dPropsDot(cell, rx, ry, &fill);
             if (prop == kM3dPropShadow && over) { m->texture[0].argb[o] = M3dAs(cover, kM3dIsGround), m->texture[1].argb[o] = 0; continue; }
             if (prop && prop != kM3dPropShadow && M3dPropsBare(cell)) {
                 const uint32_t bare = colour[M3dWorldDot(vram, tiles2, w->bg2[cell + 1], rx, ry)];
@@ -2308,7 +2335,7 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     FaceSides(w, m, 4);
     M3dHallSides(w, m, 4, kFaceTall), M3dHallGaps(w, m, 4, (float)(w->h + kFaceTall) - 0.5f);
     Below(w, m, 0);
-    M3dPropsModel(w, m, 3);
+    M3dPropsModel(w, m, 3), M3dHedgesModel(w, m), M3dBlocksModel(w, m);
     if (textures > 5) M3dPanelsModel(w, m, 5, 1), M3dBacksModel(w, m, 4, kFaceTall);
     M3dPanelsModel(w, m, 3, 0);
     for (int n = 0; !w->flat && n < w->huts; n++)

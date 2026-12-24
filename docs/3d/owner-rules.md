@@ -38,6 +38,11 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Pits and wells are perfect cylinders | one ellipse for both walls |
 | The street of the first scene (`0x31`, no collision): one front after the other, each with its own form. Awnings lean at 45°, the cinema has its sign, booth and doors | `0x31` `0x32` |
 | The mansion's front `0x02` (the four notes of 2026-12-23): a wall with taller posts at its end and the gate between, mirrored; stairs that go round the corner; the entrance level with posts and statues; the balcony one can walk on, a wall before it | `0x02`, taken over from `0x03` |
+| The boss of `0x6D` pops out and looks menacing, in several parts; the grating lies flat, clearly above the water; daylight falls through a hole as wide as the well | [props.md](../renderer/props.md) |
+| In the dark wood every tree is a body and the grass at the border has volume; signs are 3D | the same |
+| The hedges of the mazes are full cubes, rather higher than drawn: nobody may think one can walk through | the same |
+| A castle's wall is equally high all along, with the door carved into it (`0x0F`) | `poly` of a wall in [shape-language.md](shape-language.md) |
+| Pipes, tables and chairs are bodies, a slab is a cuboid | [props.md](../renderer/props.md) |
 | Gourds look like the drawing, in every room | [props.md](../renderer/props.md) |
 | Flowers stand up as flat cutouts over a green floor; leaves make no huge bulges | [props.md](../renderer/props.md) |
 | Mushrooms, and the face in the hole, stand up as flat cutouts too | [props.md](../renderer/props.md) |
@@ -84,6 +89,7 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | The green act 4 weapons shine; the flash at 100 % stamina does not | [light.md](../renderer/light.md) |
 | Painted shadows go, real ones take their place | `shade` in [tiles.md](tiles.md) |
 | A window is the brightest light in its room, with visible rays, and not white-hot itself | `Beam` in [light.md](../renderer/light.md) |
+| Stained glass and openings to the outside are lights with rays; green torches are lights; pennants are none | [light.md](../renderer/light.md) |
 | No weird shadows in a window's rays: soft, no blocks or stripes | `SeesWindow` in [light.md](../renderer/light.md) |
 | Fires smoke, as a simulation | [smoke.md](../renderer/smoke.md) |
 | Around a stove it is bright, not dark; no blocky shadows from a stump or at a hut's door | [light.md](../renderer/light.md) |
