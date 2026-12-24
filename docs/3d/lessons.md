@@ -35,6 +35,8 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **Never build while another run of the same lab goes on.** It copies a program that is half written ("Unknown system error -88") or measures two programs in one
   go. Long comparisons get a lab of their own: `SOE_LAB=compare`, `freeze`.
 
+- **Look once with the grid and the lamps on:** the owner plays that way. Whatever asks for `kM3dArt` vanishes under the grid; first the water
+  did, then all of the weather. Exclude the *Surfaces* and skeleton views instead.
 - **A comparison with oneself always passes.** The shot named `game` can hold our own picture when a frame is shown twice. Compare the frame
   dump of a run with the mod against one without. For the same reason a tool deletes old dumps first: a run that never started once "passed".
 - **A shape is asked only inside its box** (`Reach` in `src/soe_maps3d_tiles.c`). `0x06` has 80 x 82 cells and 60 shapes: asked

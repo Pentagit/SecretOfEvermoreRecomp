@@ -1,7 +1,7 @@
 # Weather and air
 
 What the sky does over a room, and what hangs, falls, flies and crawls in it. Options in the groups *Weather* and *Environment* of
-[3D maps](../mods/maps3d.md); all of it needs *Light*. Drawing only: the game knows nothing of it, and memory stays as without the mod.
+[3D maps](../mods/maps3d.md); all of it needs *Light*, and shows under the debug grid but not in the *Surfaces* and skeleton views. Drawing only: the game knows nothing of it, and memory stays as without the mod.
 The ideas and the look at every room came first: [research/weather-and-environment.md](../research/weather-and-environment.md).
 
 ## 1. Which room gets what

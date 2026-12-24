@@ -197,3 +197,5 @@ Not checked: a real window (all runs were headless), a long dialogue, a longer f
 | 2026-12-24 | Time per drawn frame, build before → this one with the default options, one after the other | `0x25` 11.9 → 13.6 ms, `0x07` 10.0 → 8.9, `0x22` 6.2 → 7.2, a storm in `0x7B` 8.9 → 10.1 |
 | 2026-12-24 | By eye: every weather and sun state and every environment effect of [weather.md](../renderer/weather.md), each in at least one room | as described there. Still pictures and short runs, not a long walk through the game |
 | 2026-12-24 | `lab.mts sync` with the final build: recordings 01 and 02, each plain and in widescreen with 3D | 4 of 4 stay in step |
+| 2026-12-24 | A saved selection from before the weather options (lamps and grid on, dramatic, widescreen), in an isolated copy: `0x1B` `0x25` `0x36` `0x5A` `0x7B` | loads, the new options have their defaults. The first build showed no weather while the grid was on, as the water once did: fixed |
+| 2026-12-24 | Frame time with that selection, build before and this one in turn, twice each, the machine busy with other work | `0x36` 14.5 → 17.0 ms; `0x25` and `0x4C` no difference beyond the noise (22 to 29 ms) |

@@ -924,8 +924,8 @@ static void LogLights(unsigned number)
 
 /* ---- weather and air ---------------------------------------------------------------------------- */
 
-/* Anything of it at all: it needs the light, and the heights of this room. */
-static int Airy(void) { return s_lightable && Light() != kLightOff && s_world.room == s_now.room && s_world.view == kM3dArt && View() != kM3dBones; }
+/* Anything of it at all: it needs the light, and the heights of this room. The grid's lines lie over the picture, so it belongs under them too. */
+static int Airy(void) { return s_lightable && Light() != kLightOff && s_world.room == s_now.room && View() != kM3dShape && View() != kM3dBones; }
 
 /* The sky a frame further, and what falls, flies and crawls under it; between the lights' begin and end, for some of it shines. */
 static void StepAir(const M3dCamera *camera)
