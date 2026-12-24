@@ -28,6 +28,8 @@ enum { kBank7F = 0x10000, kCellsW = 0x08EE, kCellsH = 0x08F0, kPriority = 0x2000
 #define kFront 96.0f             /* a wall seen from the south, where no line of soe_maps3d_rough.inc says more */
 #define kSteep 3.0f              /* pixels up per pixel, from any other side: built walls */
 #define kSlope 1.5f              /* rocks under the open sky; leaves rise 1 */
+#define kBank 0.45f              /* leaves that rise to the dark of a wood: any steeper, and their paint is pulled long */
+#define kWood 18.0f              /* how high they are there */
 #define kBed 0.2f                /* a bed of leaves: hardly at all, over kBedMost no more */
 #define kBedMost 10.0f
 #define kTallThing 48.0f         /* a known tile of a pillar, a wall, a tree */
@@ -763,10 +765,11 @@ static void Known(M3dWorld *w, uint8_t *hangs, int terraces)
 /* A cell of BG1 or BG2 whose dots are mostly leaves. */
 static int Leafy(const uint16_t *vram, uint32_t tiles, uint16_t word, const uint16_t *cgram)
 {
+    enum { kNight = 4 };
     int dots = 0, green = 0, petals = 0;
     for (int k = 0; k < 64; k++) {
         const int dot = M3dWorldDot(vram, tiles, word, k % 8 * 2 + (k >> 3 & 1), k / 8 * 2), c = cgram[dot], r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
-        const int leaf = dot && g + 1 >= r && g - b >= 3;
+        const int leaf = dot && ((g + 1 >= r && g - b >= 3) || (g <= kNight && g > r && g > b));      /* in the sun, or in the dark of the wood */
         dots += dot != 0, green += leaf, petals += !leaf && (dot & 15) >= 8;       /* a flower is among leaves */
     }
     return dots && (green + petals) * 10 >= dots * 7 && green * 5 >= dots;
@@ -831,6 +834,56 @@ static void Beds(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t ti
         }
     }
     free(bed), free(leafy), free(h), free(from);
+}
+
+/* A wood round a clearing: a bright band of leaves, and behind it the dark of the wood. It is one bank that rises from the edge of the open ground and
+ * is as high as the roof of leaves where the dark begins. Guessed cell by cell it was a hill with steps, up to 96 pixels, and its paint hung in blades. */
+static void Woods(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *hangs)
+{
+    enum { kFew = 24, kReach = 20 };        /* cells of dark leaves that are a wood; one node in so many over open floor, and BG1's leaves hang over people */
+    const float straight = kBank * kM3dNode, slanting = straight * 1.414f;
+    const int gw = w->nodes_w, gh = w->nodes_h, n = gw * gh, cw = w->cells_w;
+    uint8_t *is = calloc((size_t)n, 1), *leafy = calloc((size_t)(cw * w->cells_h), 1);       /* is: 1 leaves on BG2, 2 the dark of the wood, 4 leaves on BG1 */
+    float *edge = malloc((size_t)n * sizeof *edge), *dark = malloc((size_t)n * sizeof *dark);
+    int *todo = malloc((size_t)n * sizeof *todo), cells = 0;
+    if (is && leafy && edge && dark && todo) {
+        for (int c = 0; c < cw * w->cells_h; c++) {
+            leafy[c] = (uint8_t)(Leafy(vram, tiles1, w->bg1[c], cgram) | Leafy(vram, tiles2, w->bg2[c], cgram) << 1);
+            if (leafy[c] & 2 && w->tile2[c] && w->tile2[c]->stands == kHangs && w->tile2[c]->is == kM3dCanopy) leafy[c] |= 4, cells++;
+        }
+        for (int i = 0; cells >= kFew && i < n; i++) {
+            const int c = (i / gw >> 2) * cw + (i % gw >> 2);
+            if (leafy[c] & 2 && !w->walk[i] && !w->hutted[c] && !(w->tile2[c] && w->tile2[c]->stands >= kHangs && !(leafy[c] & 4))) is[i] = leafy[c] & 4 ? 3 : 1;
+            if (w->cover[i] && leafy[c] & 1) is[i] |= 4;
+            edge[i] = is[i] & 1 ? 1e6f : 0, dark[i] = is[i] & 2 ? 0 : 1e6f;
+        }
+#define NEAR(dx, dy, d) if (x + (dx) >= 0 && x + (dx) < gw && y + (dy) >= 0 && y + (dy) < gh) { const int k = (y + (dy)) * gw + x + (dx); edge[i] = fminf(edge[i], edge[k] + (d)); if (is[k] & 1) dark[i] = fminf(dark[i], dark[k] + (d)); }
+        for (int pass = 0; cells >= kFew && pass < 2; pass++) {
+            for (int y = 0; y < gh; y++) for (int x = 0; x < gw; x++) { const int i = y * gw + x; if (is[i] & 1) { NEAR(-1, 0, straight) NEAR(0, -1, straight) NEAR(-1, -1, slanting) NEAR(1, -1, slanting) } }
+            for (int y = gh - 1; y >= 0; y--) for (int x = gw - 1; x >= 0; x--) { const int i = y * gw + x; if (is[i] & 1) { NEAR(1, 0, straight) NEAR(0, 1, straight) NEAR(1, 1, slanting) NEAR(-1, 1, slanting) } }
+        }
+#undef NEAR
+        for (int i = 0; cells >= kFew && i < n; i++) {
+            if (!(is[i] & 1) || dark[i] > kWood) continue;
+            const float bank = w->level[i] + fminf(kWood - dark[i], edge[i]);
+            w->low[i] = is[i] & 2 ? bank : fmaxf(bank, w->low[i]);
+            if (!w->cover[i]) w->high[i] = w->low[i];
+        }
+        /* The leaves of BG1 lie on the bank, a drawing at a time, unless it hangs over open floor: that is a crown one walks under. */
+        for (int s = 0; cells >= kFew && s < n; s++) {
+            if (!(is[s] & 4) || is[s] & 8) continue;
+            int end = 1, over = 0, wood = 0;
+            todo[0] = s, is[s] |= 8;
+            for (int at = 0; at < end; at++) {
+                const int i = todo[at], x = i % gw, near[4] = { x ? i - 1 : -1, x + 1 < gw ? i + 1 : -1, i - gw, i + gw };
+                over += w->walk[i], wood += (is[i] & 1) && dark[i] <= kWood;
+                for (int d = 0; d < 4; d++) if (near[d] >= 0 && near[d] < n && (is[near[d]] & 12) == 4) is[near[d]] |= 8, todo[end++] = near[d];
+            }
+            if (over * kReach > end || !wood) continue;
+            for (int at = 0; at < end; at++) w->high[todo[at]] = w->low[todo[at]], hangs[todo[at]] = 0;
+        }
+    }
+    free(is), free(leafy), free(edge), free(dark), free(todo);
 }
 
 /* Terrain that drops to the south: a short blocked band between two floors, or its lower half where the map says so. Seen
@@ -1386,6 +1439,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     for (int i = 0; !w->apart && i < gw * gh; i++) if (w->cover[i] && (!w->described || !isnan(w->said[1][i])) && w->low[i] > w->high[i]) w->low[i] = w->high[i];
     for (int i = 0; i < gw * gh; i++) if (under[i] || front[i] || rough.kind[i] == kRoughSparks + 1) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
     if ((w->outdoors || M3dPropsFlowers()) && !w->veil) Beds(w, vram, tiles1, tiles2, cgram, hangs, cliff ? leaves : NULL);
+    if (w->outdoors && !w->veil && !w->apart && !w->described && !cliff) Woods(w, vram, tiles1, tiles2, cgram, hangs);
     if (painted) M3dPaintSheets(w, room, paint, vram, tiles1, tiles2, cgram), memset(hangs, 0, (size_t)(gw * gh));
     else if (cliff) M3dTerraceRims(w, leaves);
     for (int i = 0; w->pits && i < gw * gh; i++) if (w->pit[i]) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
