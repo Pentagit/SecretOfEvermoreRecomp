@@ -63,7 +63,7 @@ static void Spread(const float *in, float *out, int lines, int len, int next, in
 static int InPit(const M3dWorld *w, int cell)
 {
     int n = 0;
-    for (int k = 0; w->pits && k < 16; k++) n += w->pit[(cell / w->cells_w * 4 + (k >> 2)) * w->nodes_w + cell % w->cells_w * 4 + (k & 3)] != 0;
+    for (int k = 0; w->pits == 1 && k < 16; k++) n += w->pit[(cell / w->cells_w * 4 + (k >> 2)) * w->nodes_w + cell % w->cells_w * 4 + (k & 3)] != 0;
     return n >= 3;
 }
 
@@ -143,11 +143,11 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         if (!near && !w->pipes) continue;
         /* On its shore only the dots of the lake's own colour; in it the painted bubbles too. */
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
-            const int d = DotOf(w, vram, tiles1, tiles2, c, x, y, &over), pit = w->pits && w->pit[(c / s.cells_w * 4 + (y >> 2)) * w->nodes_w + c % s.cells_w * 4 + (x >> 2)];
+            const int d = DotOf(w, vram, tiles1, tiles2, c, x, y, &over), pit = w->pits == 1 && w->pit[(c / s.cells_w * 4 + (y >> 2)) * w->nodes_w + c % s.cells_w * 4 + (x >> 2)];
             /* Round a small island BG1 paints the lava, in the very colour of the lake. */
             int same = 0;
             for (int k = 1; over && Molten(cgram[d]) && k < 128 && !same; k++) same = fill[k] && cgram[k] == cgram[d];
-            const int lava = pit ? Molten(cgram[d]) : !w->pits && (over ? same : fill[d & 127] || (s.cell[c] && Molten(cgram[d])));
+            const int lava = pit ? Molten(cgram[d]) : w->pits != 1 && (over ? same : fill[d & 127] || (s.cell[c] && Molten(cgram[d])));
             s.dot[(size_t)(c / s.cells_w * 16 + y) * (size_t)s.w + (size_t)(c % s.cells_w * 16 + x)] = (uint8_t)(lava ? 1 : over && w->pipes && fill[M3dWorldDot(vram, tiles2, w->bg2[c], x, y) & 127] ? kCovered : 0), dots += lava;
             below += w->pipes && over ? fill[M3dWorldDot(vram, tiles2, w->bg2[c], x, y) & 127] ? 3 : 2 : 0;
         }

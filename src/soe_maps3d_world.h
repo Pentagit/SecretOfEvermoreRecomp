@@ -65,10 +65,11 @@ int M3dShapeBlock(int room, int *next, M3dBlock *b);
  * What BG1 paints in the colour v is a shadow on the ground.
  * A pipe that crosses under another: from both ends of its longer side it sinks by so much towards the middle, where the other one runs level.
  * Who is on the collision plane `colours` walks this high here, whatever rock lies over them; on a ramp only where one passes beneath it.
+ * A pit so deep, of these colours: its northern wall is painted, the others stand upright too.
  * `colours`: the line speaks only of cells painted with these palettes, bit 0 the first; 0: of all. */
 enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks, kRoughFlat,
        kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest, kRoughRampNorthEast,
-       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip,
+       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit,
        kRoughStone, kRoughGiant, kRoughShell, kRoughLeg, kRoughLimb };      /* soe_maps3d_body.c */
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; uint8_t colours; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
@@ -100,7 +101,8 @@ typedef struct M3dWorld {
     uint16_t hut_word[kM3dHutCells * kM3dHutCells];     /* the drawing's cells as this room has them, */
     uint8_t hut_layer[kM3dHutCells * kM3dHutCells];     /* on which layer; 0: nowhere */
     uint8_t *pit;                /* per node: a pit with upright edges, so many pixels deep; not part of `low` */
-    int pits;                    /* there are any */
+    uint8_t *pit_over;           /* per node: what BG1 paints here lies in the pit too, it is no rim */
+    int pits;                    /* there are any; 2: with a painted wall in the north (kRoughPit) */
     int thick;                   /* what is raised is only so thick, and the ground goes on below it; 0: it is massive */
     int shade;                   /* BG1's dots of this colour are a painted shadow; 0: none */
     uint8_t *rim;                /* per node of a room of bare rock: 1 ground, 2 rock on BG1, 3 rock on BG2, 4 a wall: which floors go on (soe_maps3d_terrace.c) */

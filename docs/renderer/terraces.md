@@ -56,6 +56,8 @@ own. A line whose last number `colours` is set (bit 0: palette 0) speaks only of
 | `kRoughDip` | a pipe that crosses under another: it sinks by so much from both ends towards the middle, where the other one runs level |
 | `kRoughLow` with more than 0, in a room without cliffs | a pit with upright edges, so deep: the lava pools of `0x3C`, full to 4 pixels below the rim |
 
+| `kRoughPit` | a pit so deep whose northern wall is painted, in any room: BG2 has the wall and the floor in these colours, BG1 the rim over them. The wall stands on the rim's line, column by column (`WallDepth`); its western and eastern sides get the same paint (`PitWalls`). Whether a side is needed is asked where the ground lies above that piece of floor, one pit's depth further north in the drawing: asked in the same row, diagonal rims grew spikes |
+
 All other colours are wall: upright from the ground south of it, up to the rock above it. `M3dPaints` reads the colours, `M3dPaintSheets` makes the heights.
 Such a room has edges of 90°: its sheets are cut where neighbours differ by more than 10 pixels, the rock gets dark sides (`Sides`), and the ground goes
 on behind it (`Under`), or one would look past its edge into nothing. `node tools/renderer/rooms/facts.mts <room>` lists a room's palettes.

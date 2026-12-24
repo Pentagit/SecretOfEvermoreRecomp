@@ -22,6 +22,8 @@ void M3dPropsStand(M3dWorld *w);
  * lies under it). A gourd's painted shadow stays on the ground: kM3dPropShadow. */
 enum { kM3dPropShadow = 4 };
 int M3dPropsDot(int cell, int x, int y, int *fill);
+/* What stands in this cell is painted on BG2 too: the ground of the cell to its right goes on below it. */
+int M3dPropsBare(int cell);
 /* Their bodies; `texture` holds the dots taken out, at their place in the room. */
 void M3dPropsModel(const M3dWorld *w, M3dModel *m, int texture);
 /* The gourd's round front, for any picture of one: a drawing 32 dots wide and high whose upper left corner is (x, y). */

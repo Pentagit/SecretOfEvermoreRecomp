@@ -325,11 +325,26 @@ static int Covers(const M3dWorld *w, const M3dRough *l, int x, int y)
     return !l->x1 || (px >= l->x0 && px < l->x1 && py >= l->y0 && py < l->y1 && x < w->nodes_w);
 }
 
+/* Pits with a painted wall: what one sees of them, dot by dot. BG1 paints their rim over them, so a node with a few dots of pit is pit below. */
+enum { kLeastPit = 5 };          /* dots of 16: a hole in the rim's edge begins no wall */
+static void PaintedPits(M3dWorld *w, const M3dRough *l, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
+{
+    const int gw = w->nodes_w;
+    for (int i = 0; i < gw * w->nodes_h; i++) {
+        const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2);
+        if (!Covers(w, l, x, y) || !(l->colours >> (w->bg2[cell] >> 10 & 7) & 1)) continue;
+        const int over = l->colours >> (w->bg1[cell] >> 10 & 7) & 1;
+        int seen = 0, own = 0;
+        for (int k = 0; k < 16; k++) { const int dot = M3dWorldDot(vram, tiles1, w->bg1[cell], (x & 3) * 4 + (k & 3), (y & 3) * 4 + (k >> 2)); seen += !dot || over, own += dot && over; }
+        if (seen >= kLeastPit) w->pit[i] = (uint8_t)l->v, w->pit_over[i] = own > 0, w->pits = 2;
+    }
+}
+
 int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, uint8_t *paint)
 {
     const int gw = w->nodes_w, n = gw * w->nodes_h, cliffs = M3dCliffs(room) > 0;
     int next = 0, any = 0;
-    memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), w->pits = w->pipes = w->shade = w->thick = 0;
+    memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), memset(w->pit_over, 0, (size_t)n), w->pits = w->pipes = w->shade = w->thick = 0;
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= l->kind != kRoughPlane && l->colours, w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick;
     for (int i = 0; any && i < n; i++) {
         const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2), px = (x & 3) * 4, py = (y & 3) * 4;
@@ -372,6 +387,8 @@ int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint
         }
         if (mouth) paint[i] = kPaintWall | kPaintWall << 4;
     }
+    next = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughPit) PaintedPits(w, l, vram, tiles1, tiles2);
     return any && cliffs;
 }
 

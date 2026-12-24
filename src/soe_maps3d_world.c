@@ -58,7 +58,7 @@ static void Release(M3dWorld *w)
 {
     free(w->bg1); free(w->bg2); free(w->collision); free(w->moving);
     free(w->level); free(w->ground); free(w->over);
-    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->edged); free(w->relief); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
+    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->pit_over); free(w->edged); free(w->relief); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
     free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->near_top); free(w->rim);
     memset(w, 0, sizeof *w);
     w->room = -1;
@@ -78,9 +78,9 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->tile1 = calloc(cells, sizeof *w->tile1), w->tile2 = calloc(cells, sizeof *w->tile2);
     w->said[0] = malloc(nodes * sizeof(float)), w->said[1] = malloc(nodes * sizeof(float));
     w->meant = malloc(nodes), w->beside = calloc(nodes, sizeof *w->beside);
-    w->pit = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
+    w->pit = calloc(nodes, 1), w->pit_over = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
     w->rim = calloc(nodes, 1);
-    if (w->rim && w->pit && w->edged && w->relief && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
+    if (w->rim && w->pit && w->pit_over && w->edged && w->relief && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
     Release(w);
     return 0;
 }
@@ -1396,18 +1396,76 @@ static void Overhead(const M3dWorld *w, M3dModel *m, int texture)
         }
 }
 
-/* A pit's surface lies under the rim, its sides are upright. Its northern one is what the picture shows of it: the first row of the pit. */
+enum { kPitStep = 36 };          /* pixels: from here on a step of the rim is a corner, not a bend */
+static float Fold(float t, float width);
+static void BlockQuad(const M3dWorld *w, M3dModel *m, const M3dVertex v[4]);
+
+/* A painted wall goes down from the rim row by row, to the pit's floor: how deep the line above node (gx, gy) lies. */
+static float WallDepth(const M3dWorld *w, int gx, int gy)
+{
+    int rows = 0, full = 0;
+    for (; gy - rows > 0 && rows * kM3dNode < 255 && w->pit[(gy - rows - 1) * w->nodes_w + gx]; rows++) if ((full = w->pit[(gy - rows - 1) * w->nodes_w + gx]) <= rows * kM3dNode) return (float)full;
+    return fminf((float)(rows * kM3dNode), (float)full);
+}
+
+/* A pit's surface lies under the rim, its sides are upright. Its northern one is what the picture shows of it: the first row of the pit, or a wall. */
 static float Depth(const M3dWorld *w, int gx, int gy, int k)
 {
+    if (w->pits == 2) {
+        const int to = gx + (k == 1 || k == 2 ? 1 : -1), row = gy + (k >= 2);
+        const float mine = WallDepth(w, gx, row), next = to >= 0 && to < w->nodes_w && w->pit[gy * w->nodes_w + to] ? WallDepth(w, to, row) : mine;
+        return fabsf(mine - next) <= kPitStep ? (mine + next) / 2 : mine;
+    }
     const int gw = w->nodes_w, own = gy * gw + gx, cx = gx + (k == 1 || k == 2), south = k >= 2;
     if (south || !gy) return w->pit[own];
     for (int x = cx - 1; x <= cx; x++) if (x >= 0 && x < gw && w->pit[gy * gw + x] && !w->pit[(gy - 1) * gw + x]) return 0;
     return w->pit[own];
 }
 
+/* The western and eastern wall of such a pit where its floor meets it: the paint of the northern one in the same column. */
+static void PitWalls(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVertex v[4])
+{
+    const int gw = w->nodes_w;
+    const int full = w->pit[gy * gw + gx], over = gy - full / kM3dNode;      /* the ground right above this piece of floor is drawn in that row */
+    int rim = gy;
+    while (rim > 0 && w->pit[(rim - 1) * gw + gx]) rim--;
+    if (over < rim) return;                 /* still the northern wall */
+    for (int side = 0; side < 2; side++) {
+        const int nx = gx + (side ? 1 : -1), a = side ? 1 : 3, b = side ? 2 : 0;
+        if (nx < 0 || nx >= gw) continue;
+        int open = 0;
+        for (int k = 0; k <= kPitStep / kM3dNode && over + k < w->nodes_h && !open; k++) open = w->pit[(over + k) * gw + nx] != 0;       /* or its wall begins just south of here, and is joined to ours */
+        if (open) continue;
+        const float deep = Depth(w, gx, gy, a), deep_b = Depth(w, gx, gy, b), in = side ? -1 : 1, x = v[a].x, top = (float)(rim * kM3dNode);
+        for (float d = 0; d < deep; d += 8) {
+            const float d1 = fminf(d + 8, deep), ua = x + in * (0.5f + Fold(v[a].z - top, 11)), ub = x + in * (0.5f + Fold(v[b].z - top, 11));
+            const float ya = v[a].y + deep, yb = v[b].y + deep_b;
+            BlockQuad(w, m, (M3dVertex[4]){ { x, ya - d, v[a].z, ua, top + d, 0.75f }, { x, yb - d, v[b].z, ub, top + d, 0.75f },
+                                            { x, yb - d1, v[b].z, ub, top + d1, 0.75f }, { x, ya - d1, v[a].z, ua, top + d1, 0.75f } });
+        }
+    }
+}
+
 static void PitSides(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVertex v[4])
 {
     static const struct { int dx, dy, a, b; } kSides[3] = { { -1, 0, 3, 0 }, { 1, 0, 1, 2 }, { 0, 1, 2, 3 } };
+    if (w->pits == 2) {
+        PitWalls(w, m, gx, gy, v);
+        if (gy + 1 >= w->nodes_h || w->pit[(gy + 1) * w->nodes_w + gx]) return;
+        /* Its floor goes on under the southern rim, in the black that lies under the northern rim: the southern rim hides it in the drawing, but not from every place. */
+        const float full = w->pit[gy * w->nodes_w + gx], left = full - Depth(w, gx, gy, 3), right = full - Depth(w, gx, gy, 2);
+        int rim = gy;
+        while (rim > 0 && w->pit[(rim - 1) * w->nodes_w + gx]) rim--;
+        for (int k = 0; k < 4; k++) {
+            M3dVertex q[4] = { v[3], v[2], v[2], v[3] };
+            for (int c = 0; c < 4; c++) {
+                const float on = 8 * (float)(k + (c >= 2)), down = fminf(on, c == 0 || c == 3 ? left : right);      /* first the rest of the wall, then the floor */
+                q[c].y -= down, q[c].z += on - down, q[c].u = v[0].u + 2, q[c].v = (float)(rim * kM3dNode + 6), q[c].light = 0.6f;
+            }
+            BlockQuad(w, m, q);
+        }
+        return;
+    }
     for (int k = 0; k < 3; k++) {
         const int nx = gx + kSides[k].dx, ny = gy + kSides[k].dy;
         if (nx < 0 || nx >= w->nodes_w || ny >= w->nodes_h || w->pit[ny * w->nodes_w + nx]) continue;
@@ -1698,7 +1756,7 @@ static void Sheet(const M3dWorld *w, M3dModel *m, int texture, const float *heig
             if (all && !w->flat && w->edged[gy * w->nodes_w + gx] & 1) Sides(w, m, gx, gy, v);
             /* Below a rim of bare rock the ground goes on too: the rim's own paint has holes. */
             if (w->edges == 2 ? !w->flat && !hide && w->edged[gy * w->nodes_w + gx] != 1 && w->edged[gy * w->nodes_w + gx] != 2 : all && !w->flat && !w->edged[gy * w->nodes_w + gx]) Under(w, m, gx, gy, v, w->edges == 2 && all ? w->high : w->low);
-            const int pit = !w->flat && w->pits && w->pit[gy * w->nodes_w + gx];
+            const int pit = !w->flat && w->pits && w->pit[gy * w->nodes_w + gx] && (w->pits != 2 || !only || w->pit_over[gy * w->nodes_w + gx]);
             for (int k = 0; pit && k < 4; k++) v[k].y -= Depth(w, gx, gy, k), v[k].z = v[k].v + v[k].y;
             if (pit && !only) PitSides(w, m, gx, gy, v);
             /* The side of a house, seen from beside it: nobody drew it. Dark, so its stretched dots do not show. */
@@ -2000,6 +2058,12 @@ static void Paint(int band, int bands, void *data)
             int fill = -1;
             const int cell = (ry >> 4) * w->cells_w + (rx >> 4), prop = M3dPropsDot(cell, rx, ry, &fill);
             if (prop == kM3dPropShadow && over) { m->texture[0].argb[o] = M3dAs(cover, kM3dIsGround), m->texture[1].argb[o] = 0; continue; }
+            if (prop && prop != kM3dPropShadow && M3dPropsBare(cell)) {
+                const uint32_t bare = colour[M3dWorldDot(vram, tiles2, w->bg2[cell + 1], rx, ry)];
+                m->texture[3].argb[o] = M3dAs(over ? cover : ground, kM3dIsThing);
+                m->texture[0].argb[o] = M3dAs(bare, roof2), m->texture[1].argb[o] = 0;
+                continue;
+            }
             if (prop == 1 && over) {
                 m->texture[3].argb[o] = M3dAs(cover, kM3dIsThing);
                 m->texture[0].argb[o] = M3dAs(two ? ground : 0xFF000000u, roof2), m->texture[1].argb[o] = 0;
@@ -2014,6 +2078,8 @@ static void Paint(int band, int bands, void *data)
              * under the leaves, and finds more leaves. */
             if (over && !w->flat && !w->apart && w->tile1[cell] && w->tile1[cell]->stands == kHangs && w->roofed[cell]) { if (!two && (two = BelowRoof(w, vram, tiles2, rx, ry))) ground = colour[two]; }
             else if (over && !w->flat && !w->apart && w->tile1[cell] && w->tile1[cell]->stands == kHangs) ground = 0xFF000000u | (cover >> 1 & 0x7F7F7F) + (cover >> 2 & 0x3F3F3F);
+            /* Under the rim of a pit the picture has bones nobody was meant to see. */
+            if (over && w->pits == 2 && !w->flat && w->pit[ry / kM3dNode * w->nodes_w + rx / kM3dNode]) ground = 0xFF000000u | (ground >> 3 & 0x1F1F1F);
             const int lifted = Lifted(w, rx, ry);
             if (lifted && !over) cover = ground;
             if (lifted || Shaded(w, rx, ry)) ground = colour[Bare(w, vram, tiles2, rx, ry)];
