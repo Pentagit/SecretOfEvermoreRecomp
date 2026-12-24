@@ -13,5 +13,6 @@ current. When a note and a guide disagree, the guide is right.
 | [snesmod-addons.md](snesmod-addons.md) | Ideas: `.snesmod` packages, addons and options |
 | [enhancements.md](enhancements.md) | Ideas: translations, overlays (widescreen moved to [../widescreen/](../widescreen/README.md)) |
 | [experimental-renderer.md](experimental-renderer.md) | Ideas: lighting, HD Mode 7, interpolation, CRT simulation |
+| [weather-and-environment.md](weather-and-environment.md) | Weather and environmental effects across all 127 maps: *WoW Forever* pillars, `kOpenSky` audit, biomes, architecture |
 | [bound-c-on-main.md](bound-c-on-main.md) | Native share on plain main: why bound routines ran interpreted, the frame fix, the ceiling |
 | [evs-script-debugging.md](evs-script-debugging.md) | Idea: debugging everscript `.evs` scripts in the native build |
