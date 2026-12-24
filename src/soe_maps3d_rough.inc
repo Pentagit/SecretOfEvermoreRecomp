@@ -21,8 +21,34 @@
 { 0x37, kRoughSky, 0, 0, 0, 0, 32 },   /* the wooden towers */
 { 0x39, kRoughFace, 0, 0, 704, 372, 0 },   /* the sky behind the wall */
 { 0x39, kRoughFace, 495, 0, 600, 500, 0 },   /* the tower */
-{ 0x48, kRoughDrop, 0, 0, 0, 0, 96 },   /* platforms on legs */
-{ 0x49, kRoughDrop, 0, 190, 960, 736, 48 },   /* gratings over machines */
+{ 0x49, kRoughHall, 0, 0, 0, 0, 112 },   /* a hall with girders and pipes on the ground: even, whatever blocks the way */
+{ 0x49, kRoughFlat, 32, 176, 928, 736, 0 },
+{ 0x49, kRoughFlat, 80, 160, 432, 176, 0 },
+{ 0x49, kRoughFlat, 560, 160, 912, 176, 0 },
+{ 0x49, kRoughFlat, 96, 144, 224, 160, 0 },
+{ 0x49, kRoughFlat, 288, 144, 416, 160, 0 },
+{ 0x49, kRoughFlat, 576, 144, 704, 160, 0 },
+{ 0x49, kRoughFlat, 768, 144, 896, 160, 0 },
+{ 0x49, kRoughBeam, 480, 0, 512, 192, 0 },
+{ 0x49, kRoughBlock, 208, 272, 288, 372, 84 },   /* three machines, */
+{ 0x49, kRoughBlock, 288, 288, 336, 372, 68 },
+{ 0x49, kRoughBlock, 656, 304, 784, 436, 84 },
+{ 0x49, kRoughBlock, 96, 528, 176, 624, 80 },
+{ 0x49, kRoughCard, 96, 512, 160, 528, 80 },
+{ 0x49, kRoughTube, 208, 336, 240, 384, 0, 1 << 1 | 1 << 4 },   /* and their pipes */
+{ 0x49, kRoughTube, 304, 336, 336, 384, 0, 1 << 1 | 1 << 4 },
+{ 0x49, kRoughTube, 224, 384, 256, 400, 0, 1 << 4 },
+{ 0x49, kRoughTube, 288, 384, 320, 400, 0, 1 << 4 },
+{ 0x49, kRoughTube, 192, 288, 224, 400, 0, 1 << 1 | 1 << 4 },
+{ 0x49, kRoughTube, 320, 288, 352, 400, 0, 1 << 1 | 1 << 4 },
+{ 0x49, kRoughTube, 624, 304, 656, 432, 0, 1 << 1 | 1 << 4 },
+{ 0x49, kRoughTube, 784, 304, 816, 432, 0, 1 << 1 | 1 << 4 },
+{ 0x49, kRoughTube, 720, 384, 752, 464, 0, 1 << 1 | 1 << 4 },
+{ 0x49, kRoughTube, 752, 384, 784, 464, 0, 1 << 1 | 1 << 4 },
+{ 0x49, kRoughTube, 80, 528, 96, 624, 0, 1 << 1 | 1 << 4 },
+{ 0x49, kRoughTube, 176, 528, 192, 624, 0, 1 << 1 | 1 << 4 },
+{ 0x49, kRoughTube, 448, 64, 464, 208, 0, 1 << 1 | 1 << 4 },   /* at the lifting beam */
+{ 0x49, kRoughTube, 528, 64, 544, 208, 0, 1 << 1 | 1 << 4 },
 { 0x4F, kRoughTall, 0, 0, 0, 0, 128 },   /* cliffs */
 { 0x50, kRoughPicture, 0, 0, 0, 0, 0 },   /* a sky and nothing else */
 { 0x53, kRoughPicture, 0, 0, 0, 0, 0 },   /* a river that rushes by */

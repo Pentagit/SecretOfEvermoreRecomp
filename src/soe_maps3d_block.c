@@ -14,7 +14,7 @@
 static const uint32_t kSign[3] = { 0xDB1CD9C3, 0x83BF3A83, 0x906942B8 };
 static const uint32_t kPost = 0x906942B8;
 enum { kMaxBlocks = 24, kMaxCards = 96, kLeafColours = 6, kThick = 6, kStep = 16 };
-enum { kMaxTubes = 16, kTubeNodes = 768, kLeastRadius = 8, kOnWall = -1 };      /* kOnWall: a cutout's v, it hangs just before the wall */
+enum { kMaxTubes = 24, kTubeNodes = 768, kLeastRadius = 8, kOnWall = -1 };      /* kOnWall: a cutout's v, it hangs just before the wall */
 typedef struct Rect { int x0, y0, x1, y1, h, sign; float ground; int tube, colours, wall; } Rect;      /* tube: its number + 1 */
 /* A pipe is as thick as it is painted: a rectangle is as wide as its pipe, or a net of the usual thin ones. */
 static int Radius(const Rect *r) { return r->x1 - r->x0 == 48 && r->y1 - r->y0 > 48 ? 24 : kLeastRadius; }
@@ -24,19 +24,25 @@ static int s_blocks, s_cards;
 
 static int In(const Rect *r, int x, int y) { return x >= r->x0 && x < r->x1 && y >= r->y0 && y < r->y1; }
 
+static const Rect *BlockAt(int x, int y)
+{
+    for (int n = 0; n < s_blocks; n++) if (In(&s_block[n], x, y)) return &s_block[n];
+    return NULL;
+}
+
 static const Rect *CardAt(int x, int y)
 {
     for (int n = 0; n < s_cards; n++) if (In(&s_card[n], x, y)) return &s_card[n];
     return NULL;
 }
 
-/* Where something flies before a pipe, the pipe is on BG2. */
+/* Where something flies before a pipe, the pipe is on BG2; before a block BG2 shows the block. */
 static int Painted(const M3dWorld *w, const Rect *r, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int x, int y)
 {
     if (x < r->x0 || x >= r->x1) return 0;
     if (y < r->y0 || y >= r->y1) y = y < r->y0 ? r->y0 : r->y1 - 1;          /* its ends are cut, not round */
     const uint16_t one = w->bg1[(y >> 4) * w->cells_w + (x >> 4)], two = w->bg2[(y >> 4) * w->cells_w + (x >> 4)];
-    return (r->colours >> (one >> 10 & 7) & 1 && M3dWorldDot(vram, tiles1, one, x, y)) || (r->colours >> (two >> 10 & 7) & 1 && M3dWorldDot(vram, tiles2, two, x, y));
+    return (r->colours >> (one >> 10 & 7) & 1 && M3dWorldDot(vram, tiles1, one, x, y)) || (!BlockAt(x, y) && r->colours >> (two >> 10 & 7) & 1 && M3dWorldDot(vram, tiles2, two, x, y));
 }
 
 /* A pipe swells with the distance to its outline, as a circle does: so a bend is round too. */
@@ -97,7 +103,7 @@ static int OnTube(const Rect *r, int x, int y)
 int M3dBlockNode(const M3dWorld *w, int node)
 {
     const int x = node % w->nodes_w * kM3dNode, y = node / w->nodes_w * kM3dNode;
-    for (int n = 0; n < s_blocks; n++) if (In(&s_block[n], x, y)) return 2;
+    if (BlockAt(x, y)) return 2;
     const Rect *card = CardAt(x, y);
     return card && !card->wall && (!card->tube || OnTube(card, x, y)) ? 2 : 0;       /* round a pipe and behind a flag the wall goes on */
 }
@@ -116,7 +122,7 @@ int M3dBlockDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
             }
         return 1;
     }
-    if (card && card->tube && two && card->colours >> (two >> 4) & 1) {
+    if (card && card->tube && two && !BlockAt(x, y) && card->colours >> (two >> 4) & 1) {
         const int at = x >= 16 ? x - 16 : x + 16, dot = CardAt(at, y) ? 0 : M3dWorldDot(vram, tiles2, w->bg2[row + (at >> 4)], at, y);
         *under = dot;
         return 1;
@@ -158,8 +164,7 @@ int M3dBlockDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         *under = two;
         return 1;
     }
-    for (int n = 0; n < s_blocks; n++) if (In(&s_block[n], x, y)) return 2;
-    return 0;
+    return BlockAt(x, y) ? 2 : 0;
 }
 
 void M3dBlockShade(M3dWorld *w, int x0, int x1, float z0, float z1, float top)
