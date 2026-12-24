@@ -1321,7 +1321,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
             for (int k = 0; painted && k < 16 && !drawn; k++) drawn = M3dWorldDot(vram, tiles1, w->bg1[cell], px - 2 + (k & 3), py - 2 + (k >> 2));      /* a single dot is torn off there */
             w->cover[i] = (uint8_t)(drawn != 0);
             if (w->grass[cell] || (cliff && drawn && w->collision[cell] & 0x40)) w->walk[i] = 1;       /* a rim one walks behind blocks only those on it */
-            if (drawn ? OnFloor(w->tile1[cell], py) : OnFloor(w->tile2[cell], py)) w->walk[i] = 1;
+            if (drawn && !M3dVesselNode(w, i) ? OnFloor(w->tile1[cell], py) : OnFloor(w->tile2[cell], py)) w->walk[i] = 1;
             /* The plate a lifting beam lands on. */
             if (OnPlate(w, i)) w->walk[i] = 1;
             /* A gourd is no part of the room's sheets: the floor goes on at its foot. */
@@ -1395,6 +1395,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     M3dHalls(w, room, hangs);
     /* A floor said by its colours (a pipe, a gutter) lies level, whatever hangs down to it from the wall. */
     for (int i = 0; i < gw * gh; i++) if (OnPlate(w, i) || (w->halls && rough.kind[i] == kRoughFlat + 1)) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
+    M3dHiddenFind(w, vram, tiles1, tiles2, cgram);
     M3dGaps(w, room, hangs);
     if (w->described || w->halls) FindTints(w, vram, tiles1, tiles2, cgram);
     if (w->halls) HungUp(w, room);
@@ -1479,7 +1480,11 @@ int M3dWorldUpdate(M3dWorld *w, int room, const uint8_t *wram, const uint16_t *v
     w->news |= WatchTiles(w, room, vram, tiles1, tiles2) | Named(vram);
     if (w->waited < kGather) w->waited++;
     if (w->room == room && w->hash == hash && w->had_water == w->water && !parted && !(w->news && w->waited >= kGather)) return 1;
-    if (!Measure(w, room, vram, tiles1, tiles2, cgram)) return 0;
+    /* A cell changed, a gourd was opened, a door: measured with the graphics and colours of the time before. Flames and water are elsewhere by now, and
+     * the rest of the room would come out a little different. */
+    static uint16_t first_vram[0x8000], first_cgram[0x100];
+    if (w->room != room || parted || w->news || w->had_water != w->water) memcpy(first_vram, vram, sizeof first_vram), memcpy(first_cgram, cgram, sizeof first_cgram);
+    if (!Measure(w, room, first_vram, tiles1, tiles2, first_cgram)) return 0;
     w->room = room, w->hash = hash, w->had_water = w->water, w->news = w->waited = 0;
     return 1;
 }
@@ -2264,6 +2269,7 @@ static void Paint(int band, int bands, void *data)
             }
             /* What the cover hides was often never painted: where the lifted cover slides off it, a dark copy of the cover
              * instead of a black hole. */
+            if (over && !w->flat) { const int floor = M3dHiddenDot(w, vram, tiles2, rx, ry); if (floor) two = floor, ground = colour[two]; }
             if (over && !two && !w->flat && !w->terraces) two = Beside(w, vram, tiles2, rx, ry), ground = colour[two];
             if (over && !(ground & 0xF0F0F0)) ground = 0xFF000000u | (colour[one] >> 2 & 0x3F3F3F);
             if (!w->flat && w->huts && w->hutted[(ry >> 4) * w->cells_w + (rx >> 4)]) {
@@ -2424,6 +2430,7 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     if (w->described) Blocks3d(w, m, 1), Apron(w, m, 0);
     FaceSides(w, m, 4);
     M3dHallSides(w, m, 4, kFaceTall), M3dHallGaps(w, m, 4, (float)(w->h + kFaceTall) - 0.5f);
+    M3dHiddenFloor(w, m, 0);
     Below(w, m, 0);
     M3dPropsModel(w, m, 3), M3dHedgesModel(w, m), M3dBlocksModel(w, m), M3dTreesModel(w, m);
     if (textures > 5) M3dPanelsModel(w, m, 5, 1), M3dBacksModel(w, m, 4, kFaceTall);

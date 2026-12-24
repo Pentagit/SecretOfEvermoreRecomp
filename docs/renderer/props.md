@@ -6,11 +6,12 @@ The mod [3D maps](../mods/maps3d.md) takes them out of the sheets and lets them 
 
 | Drawing | Shape | Below it |
 |---|---|---|
-| Gourd, closed or opened | an upright round front: the drawing's own outline, 8 pixels deep, its belly right over its foot, so it hides nobody who stands before it. It stops light as a round body | the floor goes on; its painted shadow stays on the floor |
+| Gourd, closed or opened | the same body everywhere: an upright round front: the drawing's own outline, 8 pixels deep, its belly right over its foot, so it hides nobody who stands before it. It stops light as a round body | the floor goes on; its painted shadow stays on the floor |
 | The big round bush the raptors hide in (`0x5C`) | a dome of leaves, 18 pixels deep: its front comes down to its foot, its edge lies at its middle, so whoever stands before it is never inside it | the ground of BG2 |
 | The crown of a great fern, wherever the jungle grows | its bright fronds round the middle, taken out of the bed: they rise 24 pixels, bow and hang down at their tips | the dark between them, and leaves filled in from the same tile |
 | The great crystals of `0x27` | a prism with six sides cut to a point; the two sides nobody drew get the dots of their edge, darker | the ground of BG2; where BG2 has the crystal too, the next tile's |
-| The clay urns of the pyramid | round like gourds | the floor goes on |
+| Urns with two handles, wide pots with a lid, the metal bowls of act 4 | round like gourds, the same body wherever one stands. Each look of a kind (closed, open) is named in `kVessels`: a look nobody named is a piece of ground, and rock and floor beside it moved when it was opened | the floor goes on; behind an altar only the upper half shows |
+| Chests | a front, a flat lid as deep as it is drawn; the open lid stands on the back edge | the floor and the wall go on |
 | The small pyramids of `0x06` `0x55` `0x64` | four sides that meet in a point; the two backs get the dots of the fronts, darker | the ground of BG2 |
 | The great round column with two flames, in `0x29` `0x2A` `0x2C` `0x2D` | seven rings, each an ellipse as wide and deep as drawn, under a round black lid (`Column`). Its back gets the front's dots, darker; a foot no picture shows, behind the next column's top, gets those of the shaft. Its flames burn before it and it throws a shadow | what lies to its left goes on behind it |
 | A tuft of dry grass (`0x2F`) | an upright cutout | sand |

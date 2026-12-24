@@ -26,4 +26,8 @@ A line `Hall` in `src/soe_maps3d_rough.inc` names the area and the depth. Rooms:
 **Behind a free pillar** BG2 often holds the wall it was copied from. The game never shows it; in 3D the pillar's top leans away and it would lie on the floor. `M3dHallBehind`
 paints what BG1 hides wholly, and no open floor of the room has, like the nearest open floor (`beside`, as in described rooms).
 
+**The floor nobody saw** (`soe_maps3d_hidden.c`). A column hides the ground at its place, and the artists left it black there: in 3D a shaft beside every head. What is black, hidden by BG1
+and up to three cells from open floor gets that floor. A head on the ground's own layer hangs at the wall's top: a piece of floor is laid below it. A head whose foot row is
+stone stands on the block's edge: it is a pillar seen from behind.
+
 **The paint of the sides** comes from the room's best wall (`FindFace`): the largest run of columns on which nothing hangs. Coloured or moving dots, `Card` and `Window` lines count as hung up.

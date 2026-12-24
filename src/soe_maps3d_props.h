@@ -13,6 +13,7 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
 void M3dPropsLook(const uint16_t *vram, uint32_t tiles2);
 int M3dPropsFlowers(void);       /* how many flowers: where they grow there are beds of leaves, even under a roof of trees */
 /* A gourd's nodes: 0 none; 1 the wall may be behind it; 2 its foot, where the floor goes on. */
+int M3dVesselNode(const M3dWorld *w, int node);
 int M3dPropsNode(const M3dWorld *w, int node);
 /* A ring of stones is round and low, and the soil painted around it is ground. Before the light's heights are taken. */
 void M3dPropsRings(M3dWorld *w);
@@ -48,6 +49,9 @@ void M3dBlockShade(M3dWorld *w, int x0, int x1, float z0, float z1, float top);
 void M3dTreesFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);      /* soe_maps3d_tree.c */
 int M3dTreeAt(int cell);
 int M3dTreeDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, int x, int y, int one, int two, int *under);
+void M3dHiddenFind(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
+void M3dHiddenFloor(const M3dWorld *w, M3dModel *m, int texture);
+int M3dHiddenDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, int x, int y);
 void M3dTreesStand(M3dWorld *w);
 void M3dTreesModel(const M3dWorld *w, M3dModel *m);
 int M3dBlockNode(const M3dWorld *w, int node);

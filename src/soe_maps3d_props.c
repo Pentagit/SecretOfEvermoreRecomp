@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { kMaxMasks = 200, kMaxFerns = 128, kMaxGourds = 32, kMaxFlowers = 2048, kMaxHearths = 24, kMaxBushes = 16, kMaxCrystals = 8, kGourd = 32, kBush = 48, kPetal = 9 /* in every palette the leaves come first */ };
+enum { kMaxMasks = 200, kMaxFerns = 128, kMaxGourds = 64, kMaxFlowers = 2048, kMaxHearths = 24, kMaxBushes = 16, kMaxCrystals = 8, kGourd = 32, kBush = 48, kPetal = 9 /* in every palette the leaves come first */ };
 
 /* The gourd's outline without its painted shadow, measured in the drawing: a bit per dot, the leftmost highest. */
 static const uint32_t kOutline[kGourd] = {
@@ -28,8 +28,18 @@ static const uint32_t kGourds[4] = { 0xCCEB0F4F, 0x86EB9E91, 0x4994EFA5, 0x3EEA4
 static const uint32_t kTip[2] = { 0x5100F0B2, 0x93000621 };
 static const int kTipRow[2] = { -7, 1 };
 enum { kMaxPyramids = 64, kPyramid = 32, kTall = 21, kBackRow = 10, kPartPyramid = 36 };     /* dots: how wide, how high, the row of its hidden northern edge */
-/* That of a brass urn with two handles on BG1, two tiles by two: all that is drawn there is urn. */
-static const uint32_t kUrn = 0x6CB74AAE;
+/* What one opens and takes from, two tiles by two on BG1; all that is drawn there is the thing. A kind has one body wherever it stands, and its looks,
+ * closed first, are told by the upper left tile: a look nobody named would be a piece of ground, and the ground beside it would move when it opens. */
+enum { kLooks = 3 };
+typedef enum Body { kRoundBody, kChestBody } Body;
+static const struct { uint32_t look[kLooks]; Body body; } kVessels[] = {
+    { { 0x6CB74AAE, 0x2E62FD20 }, kRoundBody },                  /* the urn with two handles, of brass, sand or clay */
+    { { 0x3D9452EB, 0x7C20053A }, kRoundBody },                  /* the wide pot with a lid */
+    { { 0x79048E24, 0x43D9E6F6, 0x09F815BA }, kRoundBody },      /* the metal bowl of act 4 */
+    { { 0x0AB3E8DD, 0x0A085980 }, kChestBody } };
+enum { kVesselKinds = sizeof kVessels / sizeof *kVessels };
+/* An urn behind an altar: its lower half is hidden by the altar, whose left tile this is. */
+static const uint32_t kAltar = 0x52720FB1;
 /* That of a great round column of the halls, four tiles wide on BG1: a black top, a capital, two flames on the shaft (which is on BG2), a foot. The drawing is
  * put on a body of rings, each an ellipse as wide and as deep as it is drawn. A ring: the row of its middle on the drawing, half its width, half its depth. */
 static const uint32_t kColumn = 0xF15E0B77;
@@ -66,7 +76,8 @@ static uint8_t *s_cell[2];       /* per cell, BG1 and BG2: mask + 1 */
 static uint8_t *s_bare;          /* per cell: BG2 has no ground here, the next cell's fits */
 static uint8_t *s_pit;           /* per cell: a part of a cold pit's inside + 1 */
 static size_t s_cells;
-static struct { int x, y; float ground; } s_gourd[kMaxGourds], s_bush[kMaxBushes];
+static struct { int x, y; float ground; Body body; int rows /* painted ones */; } s_gourd[kMaxGourds];       /* gourds and vessels */
+static struct { int x, y; float ground; } s_bush[kMaxBushes];
 static struct { int x, y; float ground; } s_pyramid[kMaxPyramids];
 static int s_pyramids;
 static struct { int x, y; float ground; } s_column[kMaxColumns];
@@ -277,11 +288,13 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
             for (int g = 0; g < 4; g++) {
                 if (is != kGourds[g] || k != g >> 1 || word & 0xC000 || c % cw + 1 >= cw || c + cw >= cells || s_gourds == kMaxGourds) continue;
                 for (int q = 0; q < 4; q++) { const int at = c + (q & 1) + (q >> 1) * cw; s_cell[k][at] = (uint8_t)GourdMask(vram, tiles, k ? w->bg2[at] : w->bg1[at], q, k, g & 1); }
-                s_gourd[s_gourds].x = c % cw * 16, s_gourd[s_gourds].y = c / cw * 16, s_gourd[s_gourds++].ground = 0;
+                s_gourd[s_gourds].x = c % cw * 16, s_gourd[s_gourds].y = c / cw * 16, s_gourd[s_gourds].body = kRoundBody, s_gourd[s_gourds].rows = kGourd, s_gourd[s_gourds++].ground = 0;
             }
-            if (!k && is == kUrn && !(word & 0xC000) && c % cw + 1 < cw && c + cw < cells && s_gourds < kMaxGourds) {
-                for (int q = 0; q < 4; q++) { const int at = c + (q & 1) + (q >> 1) * cw; s_cell[0][at] = (uint8_t)BushMask(vram, tiles, w->bg1[at], 0); }
-                s_gourd[s_gourds].x = c % cw * 16, s_gourd[s_gourds].y = c / cw * 16, s_gourd[s_gourds++].ground = 0;
+            for (int v = 0; !k && v < kVesselKinds * kLooks; v++) {
+                if (is != kVessels[v / kLooks].look[v % kLooks] || word & 0xC000 || c % cw + 1 >= cw || c + cw >= cells || s_gourds == kMaxGourds) continue;
+                const int rows = M3dGraphicHash(vram, tiles, w->bg1[c + cw]) == kAltar ? kGourd / 2 : kGourd;
+                for (int q = 0; q < rows / 8; q++) { const int at = c + (q & 1) + (q >> 1) * cw; s_cell[0][at] = (uint8_t)BushMask(vram, tiles, w->bg1[at], 0); }
+                s_gourd[s_gourds].x = c % cw * 16, s_gourd[s_gourds].y = c / cw * 16, s_gourd[s_gourds].body = kVessels[v / kLooks].body, s_gourd[s_gourds].rows = rows, s_gourd[s_gourds++].ground = 0;
             }
             for (int f = 0; !k && f < 2; f++) {
                 const int x0 = c % cw * 16, y0 = c / cw * 16 + kTipRow[f], up = y0 / 16;
@@ -395,11 +408,19 @@ int M3dPropsFlame(float x, float row, float *h)
     return 0;
 }
 
-int M3dPropsNode(const M3dWorld *w, int node)
+/* 1 and 2: the upper and the lower half of a gourd or vessel. */
+int M3dVesselNode(const M3dWorld *w, int node)
 {
     const int x = node % w->nodes_w * kM3dNode, y = node / w->nodes_w * kM3dNode;
     for (int i = 0; i < s_gourds; i++)
-        if (x >= s_gourd[i].x && y >= s_gourd[i].y && x < s_gourd[i].x + kGourd && y < s_gourd[i].y + kGourd) return y >= s_gourd[i].y + kGourd / 2 ? 2 : 1;
+        if (x >= s_gourd[i].x && y >= s_gourd[i].y && x < s_gourd[i].x + kGourd && y < s_gourd[i].y + s_gourd[i].rows) return y >= s_gourd[i].y + kGourd / 2 ? 2 : 1;
+    return 0;
+}
+
+int M3dPropsNode(const M3dWorld *w, int node)
+{
+    const int x = node % w->nodes_w * kM3dNode, y = node / w->nodes_w * kM3dNode, vessel = M3dVesselNode(w, node);
+    if (vessel) return vessel;
     for (int i = 0; i < s_bushes; i++) if (x >= s_bush[i].x && y >= s_bush[i].y && x < s_bush[i].x + kBush && y < s_bush[i].y + kBush) return 2;
     for (int i = 0; i < s_crystals; i++) if (x >= s_crystal[i].x && y >= s_crystal[i].y && x < s_crystal[i].x + 32 && y < s_crystal[i].y + s_crystal[i].tall) return 2;
     for (int i = 0; i < s_pyramids; i++) if (x >= s_pyramid[i].x && y >= s_pyramid[i].y && x < s_pyramid[i].x + kPyramid && y < s_pyramid[i].y + kPyramid) return 2;
@@ -437,7 +458,7 @@ void M3dPropsStand(M3dWorld *w)
     for (int n = 0; n < s_gourds; n++) {
         const int x0 = s_gourd[n].x, y0 = s_gourd[n].y;
         const float ground = s_gourd[n].ground = M3dWorldLevel(w, x0 + kGourd / 2, y0 + kGourd + 2 < w->h ? y0 + kGourd + 2 : w->h - 1);
-        for (int y = y0 + kGourd / 2; y < y0 + kGourd; y += kM3dNode)
+        for (int y = y0 + kGourd / 2; y < y0 + s_gourd[n].rows; y += kM3dNode)
             for (int x = x0; x < x0 + kGourd; x += kM3dNode) { const int i = y / kM3dNode * gw + x / kM3dNode; w->low[i] = w->high[i] = w->level[i] = ground; }
         /* To the light it is a round thing on its feet. */
         const float mx = (float)x0 + 16, mz = (float)y0 + 21 + ground;
@@ -560,11 +581,28 @@ static M3dVertex GourdPoint(float x, float y, float ground, int px, int py)
     return (M3dVertex){ x + (float)px, ground + up - back, y + kFoot + ground - back, x + (float)px, y + (float)py, 0.82f + 0.18f * round };
 }
 
-void M3dGourd(M3dModel *m, float x, float y, float ground)
+static void Round(M3dModel *m, float x, float y, float ground, int rows)
 {
-    for (int py = 0; py < kGourd; py += 2)
+    for (int py = 0; py < rows; py += 2)
         for (int px = 0; px < kGourd; px += 2)
             M3dQuad(m, GourdPoint(x, y, ground, px, py), GourdPoint(x, y, ground, px + 2, py), GourdPoint(x, y, ground, px + 2, py + 2), GourdPoint(x, y, ground, px, py + 2));
+}
+
+void M3dGourd(M3dModel *m, float x, float y, float ground) { Round(m, x, y, ground, kGourd); }
+
+/* A chest: a front, a flat lid as deep as it is drawn, and what is drawn above it, the open lid, stands on its back edge. */
+static M3dVertex ChestPoint(float x, float y, float ground, int px, int py)
+{
+    enum { kFront = 17, kBack = 9 };         /* rows: the lid's front edge and its back edge */
+    const float up = (float)(kGourd - (py < kBack ? py + kFront - kBack : py < kFront ? kFront : py));
+    return (M3dVertex){ x + (float)px, ground + up, y + (float)py + up + ground, x + (float)px, y + (float)py, 1 };
+}
+
+static void Chest(M3dModel *m, float x, float y, float ground)
+{
+    static const uint8_t kRow[] = { 0, 9, 17, 32 };
+    for (int r = 0; r < 3; r++)
+        M3dQuad(m, ChestPoint(x, y, ground, 0, kRow[r]), ChestPoint(x, y, ground, kGourd, kRow[r]), ChestPoint(x, y, ground, kGourd, kRow[r + 1]), ChestPoint(x, y, ground, 0, kRow[r + 1]));
 }
 
 /* A bush: a dome of leaves whose front comes down to its foot, and whose edge lies at its middle. Along the line of sight again. */
@@ -695,8 +733,10 @@ void M3dPropsModel(const M3dWorld *w, M3dModel *m, int texture)
     const int x1 = w->x + w->view_w, y1 = w->y + w->view_h;
     M3dBeginMesh(m, texture, 0);
     for (int n = 0; n < s_gourds; n++)
-        if (s_gourd[n].x < x1 && s_gourd[n].x + kGourd > w->x && s_gourd[n].y < y1 && s_gourd[n].y + kGourd > w->y)
-            M3dGourd(m, (float)s_gourd[n].x, (float)s_gourd[n].y, s_gourd[n].ground);
+        if (s_gourd[n].x < x1 && s_gourd[n].x + kGourd > w->x && s_gourd[n].y < y1 && s_gourd[n].y + kGourd > w->y) {
+            const float x = (float)s_gourd[n].x, y = (float)s_gourd[n].y, ground = s_gourd[n].ground;
+            if (s_gourd[n].body == kChestBody) Chest(m, x, y, ground); else Round(m, x, y, ground, s_gourd[n].rows);
+        }
     for (int n = 0; n < s_bushes; n++)
         if (s_bush[n].x < x1 && s_bush[n].x + kBush > w->x && s_bush[n].y < y1 && s_bush[n].y + kBush > w->y) Bush(m, n);
     for (int n = 0; n < s_pyramids; n++)

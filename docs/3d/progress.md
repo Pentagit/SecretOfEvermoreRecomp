@@ -107,6 +107,30 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 
 `node tools/renderer/rooms/rooms.mts status` prints the same from the files.
 
+## Ratings
+
+By the tester ([how](../../.agents/agents/map-3d-tester.md)): *net* is the [skeleton](../renderer/bones.md), *look* the painted room; 5 nothing to do, 3 faults one sees while playing, 1 worse than 2D.
+The numbers are those of the worst place looked at.
+
+| Room | Date | Places | Holes | Tears | Jumps, highest | Net | Look | Open bugs, why |
+|---|---|---|---|---|---|---|---|---|
+| `0x00` | 2026-12-24 | – | – | – | – | 2 | 3 | 35: the pipes and side walls end in the air, black wedges beside every stairwell |
+| `0x01` | 2026-12-24 | 11 | 0 | 0 | 290, 38 (-28,564) | 4 | 3 | 13 57 132: the lamp shines through the hut's floor; shadows in steps; a dark bar along the map's border |
+| `0x04` | 2026-12-24 | 9 | 0 | 0 | 150, 23 (296,128) | 4 | 3 | 13 17: crowns throw shadows with straight edges, blue bar in the bay |
+| `0x05` | 2026-12-24 | 12 | 0 | 0 | 1399, 54 (320,-80) | 3 | 3 | 12 13 15: squares of sand over the leaves, slit in the cliff's rim, long shadows of tufts |
+| `0x06` | 2026-12-24 | 12 | 0 (150 at the rim) | 0 | 1463, 132 (512,280) | 3 | 2 | 12 13 17: leaves pulled into fans at the eastern border, pieces of rock in the pit in the south-east, black plank shadows. The pyramid's own steps are meant |
+| `0x07` | 2026-12-24 | 12 | 0 | 0 | 567, 45 (200,48) | 3 | 3 | 15 17 57: hidden drop below the rope, garbled strip in the river, rock in slabs |
+| `0x08` | 2026-12-24 | 12 | 0 | 0 | 1472, 79 (-72,300) | 3 | 3 | 28 133: torn gate in the eastern wall, the Boy loses his legs in it; at the southern exit he is below the picture |
+| `0x09` | 2026-12-24 | 12 | 0 | 0 | 331, 49 (228,156) | 3 | 4 | one view, the scene holds the camera; steps before the hall jump (228,156) |
+| `0x0A` | 2026-12-24 | 12 | 0 | 0 | 965, 90 (820,28) | 3 | 3 | 28 31 32 133: gate in the western wall smeared, the ground beside it 90 too high; southern exit below the picture |
+| `0x0B` | 2026-12-24 | 12 | 0 | 0 | 2067, 112 (988,76) | 3 | 3 | 134 135: sides of both porches pulled into streaks, straight lines across the pools, a square shadow without a cause at 1050,230 |
+| `0x0C` | 2026-12-24 | 12 | 0 | 0 | 1004, 44 (32,16) | 3 | 3 | 32 135: barrel towers lean, sides of the northern partitions are streaks, a lip behind every northern wall |
+| `0x0D` | 2026-12-24 | 12 | 0 | 0 | 2120, 96 (352,444) | 2 | 2 | 2 34 44: eastern row of pillars hangs in folds, floor beside it 12 to 16 off (528,364), dark rectangles lie on the floor; the scene holds the camera |
+| `0x0E` | 2026-12-24 | 10 | 0 | 0 | 2130, 118 (180,20) | 3 | 3 | 34 36 37: jumps of 118 above the western stairs (180,20), candlesticks lean, the lit black in the south shows steps |
+| `0x0F` | 2026-12-24 | 12 | 0 | 0 | 1779, 78 (172,-96) | 3 | 3 | 44 90 135: sides of the pillared walls jump by 64 (160,476; 676,520), black wedge in every archway where 2D shows the floor behind |
+| `0x10` | 2026-12-24 | 7 | 0 | 0 | 2240, 132 (132,236) | 3 | 3 | 56: western curtain in zigzags, its lower edge jumps; the text box stays open |
+| `0x12` | 2026-12-24 | 12 | 7 (153 at the rim) | 349 (1040,644) | 0, 0 | 2 | 3 | 136: the net is open at nearly every corner of a block, thin black slits there; a black band between pipe and southern wall |
+
 ## Known faults
 
 Faults of one room are in the table. These show in many:

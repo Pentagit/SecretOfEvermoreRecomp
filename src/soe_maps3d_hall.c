@@ -121,18 +121,23 @@ int M3dHalls(M3dWorld *w, int room, uint8_t *hangs)
     /* A pillar in the room is one piece on one foot: column by column its drawing had several. What lies on the floor stays there. */
     for (int s = 0; stone && depth && todo && s < n; s++) {
         if (stone[s] == 1 || stone[s] == 4 || !w->cover[s] || !depth[s]) continue;
-        int end = 1, foot = 0, x0 = gw, x1 = 0, upright = 0;
+        int end = 1, foot = 0, x0 = gw, x1 = 0, upright = 0, sunken = 0;
         todo[0] = s, stone[s] = 4;
         for (int k = 0; k < end; k++) {
             const int i = todo[k], x = i % gw, y = i / gw, near[4] = { x + 1 < gw ? i + 1 : -1, x ? i - 1 : -1, i + gw < n ? i + gw : -1, i - gw };
             foot = y >= foot ? y + 1 : foot, x0 = x < x0 ? x : x0, x1 = x > x1 ? x : x1;
-            upright |= w->high[i] > w->level[i] + kStep;
+            upright |= w->high[i] > w->level[i] + kStep, sunken |= w->high[i] < w->level[i] - kStep;
             for (int d = 0; d < 4; d++) if (near[d] >= 0 && stone[near[d]] != 1 && stone[near[d]] != 4 && w->cover[near[d]] && depth[near[d]]) stone[near[d]] = 4, todo[end++] = near[d];
         }
-        if (!upright || x1 - x0 >= kWidest || foot >= gh) continue;
+        if ((!upright && !sunken) || x1 - x0 >= kWidest || foot >= gh) continue;
+        /* It lies below its own floor and south of it is the block: it is the head of a pillar one sees from behind and stands on the block's edge. The floor goes on below. */
+        const int at = foot * gw + (x0 + x1) / 2, edge = sunken && !w->walk[at] && stone[at] == 1;
+        if (!upright && !edge) continue;
+        const float base = edge ? w->low[at] : w->level[at];
         for (int k = 0; k < end; k++) {
             const float up = (float)((foot - todo[k] / gw) * kM3dNode);
-            w->high[todo[k]] = w->level[foot * gw + (x0 + x1) / 2] + fminf(up, depth[todo[k]] + 16), hangs[todo[k]] = 0;
+            w->high[todo[k]] = base + fminf(up, depth[todo[k]] + 16), hangs[todo[k]] = 0;
+            if (edge && w->walk[todo[k]]) w->low[todo[k]] = w->level[todo[k]];
         }
     }
     if (stone && depth && todo) Machines(w, stone, depth, todo);

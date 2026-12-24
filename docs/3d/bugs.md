@@ -19,7 +19,7 @@ An entry:
 ## Open
 
 ### 2. Dark rectangles and bars lie on flat ground or rock  (B)
-- **Where:** `0x25` at 553,360 (bar beside the palm), 440,320 (east of the hut); `0x36` at 265,286 (stone floor; its hump is the column 256,272 to 284, one node wide and 96 high); `0x5B` at 473 to 700,112 (two long bars over rock and leaves), 730 to 800,530 to 560 (row of teeth on the south-eastern rock), 670,600 (wedge); `0x18` edges of the great web floor and the bridge south of it at 130,470 and 210,470 (stand at 148,428); `0x2D` beside the tops of the wall pillars at 373,342, 532,402 and 620,407 (stand at 560,352)
+- **Where:** `0x25` at 553,360 (bar beside the palm), 440,320 (east of the hut); `0x36` at 265,286 (stone floor; its hump is the column 256,272 to 284, one node wide and 96 high); `0x5B` at 473 to 700,112 (two long bars over rock and leaves), 730 to 800,530 to 560 (row of teeth on the south-eastern rock), 670,600 (wedge); `0x18` edges of the great web floor and the bridge south of it at 130,470 and 210,470 (stand at 148,428); `0x2D` beside the tops of the wall pillars at 373,342, 532,402 and 620,407 (stand at 560,352); `0x0D` dark rectangles on the flagstones at 480,390 and 512,395 (first view)
 - **2D shows / 3D shows:** plain ground / dark boxes with straight edges
 - **Proof:** light off: still there; sheets 25-o-p, 25-c, 36-a-p, 5b-b-p-2, 5b-a-p-2, z1
 - **Likely cause:** a single cell or row stands lower or higher than its neighbours, and the step's side is filled dark, as in bug 1
@@ -169,7 +169,7 @@ An entry:
 - **Likely cause:** light or footprint taken tile by tile; the owner wants wells as cylinders
 
 ### 28. A wall in shadow gets a ragged brown hole  (B)
-- **Where:** `0x08` right wall at 690,560 (stand at 624,620)
+- **Where:** `0x08` right wall at 690,560 (stand at 624,620); `0x0A` the western gate 16 to 48,560 to 700 (stand at 26,610): the ground beside it lies 90 too high; `0x08` the Boy at 742,470 loses his legs in the rock beside the gate
 - **2D shows / 3D shows:** a smooth shaded wall with a small opening / a torn brown-black patch two tiles wide
 - **Proof:** sheet 08-a-p-2; progress.md names the ragged edges
 - **Likely cause:** the opening's floor and the wall's side are both guessed from dark paint
@@ -289,7 +289,7 @@ An entry:
 - **Likely cause:** one sheet over several heights
 
 ### 57. The room ends in a dark seam and starts again behind it  (B)
-- **Where:** `0x21` at 256,130 to 256,240 (stand at 116,216, 260,248): a dark line through the lake; `0x20` at 421,185 (stand at 316,184): the path appears a second time; `0x60` a second grey wall stands west of the cellar, about -40,100 (stand at 168,160, 200,235)
+- **Where:** `0x21` at 256,130 to 256,240 (stand at 116,216, 260,248): a dark line through the lake; `0x20` at 421,185 (stand at 316,184): the path appears a second time; `0x60` a second grey wall stands west of the cellar, about -40,100 (stand at 168,160, 200,235); `0x01` a dark upright bar along the western and eastern border, 0 and 528,300 to 460 (stand at 38,366, 490,366); `0x07` eastern border 592,500 (stand at 584,530)
 - **2D shows / 3D shows:** black / the lake goes on, but a dark band marks the border
 - **Proof:** sheets 21-a-p, 21-a-p-2, 20-a-p
 - **Likely cause:** water: its depth or shore is taken as an edge at the room's border
@@ -370,12 +370,6 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** sheet c2; shape, not light: the ground there lies far below its neighbours (`low` under the floor's level)
 - **Likely cause:** single cells that belong to no level keep the ground's height
 
-### 86. Black squares in the floor where the heads of columns or statues stand in the front row  (A)
-- **Where:** `0x24` beside the capitals at 408,440, 470,440 (stand at 420,420), 780,455 (stand at 844,504), 816,838 (stand at 800,800); `0x2D` 208 to 240,920 to 945 (stand at 180,872), under the statues' heads at 1160,1320 and 1224,1320 (stand at 1300,1304), beside 368,1370 and 528,1370 (stand at 504,1352); `0x72` hearths seen from behind at 90,276, 824,276, 90,548, 90,820 (stand at 124,190, 848,176, 104,740): a black square left of each; `0x77` parapet at the lower edge 130 to 350,344 (stand at 240,280): teeth became dark triangles that lie on the floor
-- **2D shows / 3D shows:** the floor runs on round the head / the head is drawn a little aside and leaves a black square, up to two tiles wide, that looks like a shaft one falls into
-- **Proof:** light off: still there; grid: floor (blue) all round, no line in the square; sheets 24-sx, 24-ox, 24-g, 2d-r2x, 2d-gx
-- **Likely cause:** the head is lifted to the height of the stone, the cell it covers in 2D is black on the lower layer and nobody fills it with floor
-
 ### 88. A column's foot stands beside its shaft  (B)
 - **Where:** `0x24` 792,1110 to 1170 (stand at 852,1140): the foot is about 20 px left of the shaft, inside the wall; `0x2D` 192,1370 (stand at 228,1340): a black slit between shaft and foot
 - **2D shows / 3D shows:** one column / two pieces
@@ -390,7 +384,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 ### 90. Black wedges along the foot and in the corners of side walls  (B)
 - **State:** mostly repaired on 2026-12-24 (`Edges`, sides at equal depth). Left: `0x2D` 1504,1312 and 96,1340, where stone lies south of a floor
-- **Where:** `0x24` 640,820 (stand at 672,900), 1008,1260 (stand at 852,1392), 336,350 (stand at 420,420); `0x2D` the whole eastern wall 1504,1220 to 1370 (stand at 1464,1312), 96,1290 to 1400 (stand at 228,1340), 176,420 (stand at 208,392); `0x29` 112,320 (stand at 212,276), 608,480 (stand at 480,548); `0x56` small black hole where walls meet, 545,260 (stand at 396,200)
+- **Where:** `0x24` 640,820 (stand at 672,900), 1008,1260 (stand at 852,1392), 336,350 (stand at 420,420); `0x2D` the whole eastern wall 1504,1220 to 1370 (stand at 1464,1312), 96,1290 to 1400 (stand at 228,1340), 176,420 (stand at 208,392); `0x29` 112,320 (stand at 212,276), 608,480 (stand at 480,548); `0x56` small black hole where walls meet, 545,260 (stand at 396,200); `0x0F` inside every archway of the northern and southern rooms, a black wedge beside the jamb (stand at 248,568, 772,584, 300,244)
 - **2D shows / 3D shows:** wall meets floor / a black triangle opens between them, in the east of `0x2D` as wide as a person; the dog stands half in it
 - **Proof:** light off: still there; grid: no line inside; sheets 24-r3, 2d-r2x, 2d-gx, 29-ox
 - **Likely cause:** the wall's side starts one cell beside the floor's end, or leans while the floor's edge is straight. The gap is never drawn
@@ -448,12 +442,6 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **2D shows / 3D shows:** pillars on both sides of the corridor, a torch on each / black up to the carpet, half a flame at its edge. From 332,640 the pillars are there
 - **Proof:** light off: still there; grid: red wall in front; sheets 72, p1
 - **Likely cause:** the black corner before the pillars is as high as the wall and leans over them from the north
-
-### 105. Gutters wind like snakes, black gaps open beside them  (A)
-- **Where:** `0x74` the channel 192 to 480,896 to 912 (stand at 352,900, empty copy): its northern rim is a row of saw teeth with black arches; `0x7A` 20 to 110,180 to 210 (stand at 136,124): the southern rim leaves the gutter and slants through the rock, a black square under it
-- **2D shows / 3D shows:** straight gutters of even width, water level with the floor / the water bends sideways and up and down, one rim stands as high as a wall, between rim and water a black pit as wide as the gutter. One cannot see where to step in
-- **Proof:** light off: still there; grid: the rims are red wall of changing height; sheets 79, 74, g79
-- **Likely cause:** general rule: the rims are blocked ground and rise with their paint, the water between them stays low. `0x3D` has the line these need: level, rims a hand high
 
 ### 107. Falling water breaks in the air  (B)
 - **Where:** `0x74` the jets at 470,250 to 330 (stand at 452,330), 104,200 to 290 (stand at 148,504), 240,740 to 800 (stand at 352,900); `0x7A` 115,170 to 230
@@ -564,10 +552,43 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** light off: still there; sheet 6d, second row. From the south, east and west it stands well
 - **Likely cause:** the uppermost rows of the shell are missing in the lifted piece or lie on the floor behind it
 
+### 132. A lamp on a balcony or bridge lights what lies beneath it  (B)
+- **Where:** `0x01` on the hut's balcony, 200,160 and 270,134: a yellow and a blue patch with steps for edges glows on the swamp under the hut
+- **2D shows / 3D shows:** nothing / light that falls through a floor one stands on, cut off in steps of 8 px
+- **Proof:** the Boy's lamp off: gone; sheets 01, 01-2 of the measured round
+- **Likely cause:** light: the floor above is no obstacle, only what rises from the ground is
+
+### 133. At the last steps before the southern or northern border the Boy leaves the picture  (A)
+- **Where:** `0x08` southern exit 282,934 (nothing of him is seen); `0x0A` southern exit 422,1214 (only his hair); `0x01` 250,782 (only his cap); `0x05` northern exit 386,8 (only his legs). In 2D he is whole or shows down to the chest at all of them
+- **2D shows / 3D shows:** one sees where one goes until the door takes over / he is gone some 16 to 24 px before the exit
+- **Proof:** the same frame in 2D and 3D, lamp on and off, sheets 08-2, 0a-2, 01-2, 05-2
+- **Likely cause:** the game's camera stops at the border, and what is near the lower edge is drawn larger and moves out of the picture. The view would have to follow the last pixels at the border, as it does for heights
+
+### 134. Straight lines and bands cut the water of a pool  (B)
+- **Where:** `0x0B` both pools, a line right across every 40 to 60 px, e.g. 1220,340 to 1220,480 (stand at 1322,338, 54,338)
+- **2D shows / 3D shows:** one dark even pool / bands of different brightness with sharp straight borders
+- **Proof:** lamp off: still there; sheets 0b, 0b-2
+- **Likely cause:** water: the reflection or its brightness is worked out in strips. The owner wants a sea to be one surface
+
+### 135. The side of a wall that stands north to south is pulled into streaks  (B)
+- **Where:** `0x0B` the sides of both porches, 388,52 to 388,300 and 988,76 to 988,300 (stand at 272,196, 1096,216): jumps of 104 and 112; `0x0C` northern partitions, 470,40 and 300,40 (stand at 424,344, 404,440)
+- **2D shows / 3D shows:** the side is not drawn / a few dots of the front's edge drawn out over the whole depth, pale stripes
+- **Proof:** skeleton: red fan over the whole side; lamp off: the same; sheets 0b, 0c-2
+- **Likely cause:** general rule: the side has no paint of its own and takes the last column of the front
+
+### 136. The net is open where the front of a wall block meets its side or top  (B)
+- **Where:** `0x12` nearly every corner, 349 tears at once from 1140,940 (first 1040,644), 274 from 876,200, seen as thin black slits e.g. 336,480 (stand at 38,786); `0x00` pipes and wall ends, 457 tears and wedge-shaped holes beside the stairwells (stand at 256,996, 480,984, 536,216)
+- **2D shows / 3D shows:** closed stone or metal / the front ends in the air; from beside one sees black or the floor behind through the corner
+- **Proof:** skeleton: thick magenta along the front's outer edges and tops, magenta wedges in `0x00`; lamp off: the same; sheets 12, 12-2, 00
+- **Likely cause:** blocks: the ground's sheet stops at the foot of the block and nothing joins it to the side that was added
+
 ## Repaired
 
 | Bug | Commit |
 |---|---|
+| Opening an urn, pot, chest or bowl moved the rock and floor beside it (seen by the owner in the skeleton) | the one of 2026-12-24, "Vessels stand on their own": every look of a kind is known, one body each; a room is measured again with the pictures of the time before, so nothing else moves either |
+| 86. Black squares beside heads of columns and statues in `0x24` `0x2D` | the same: the floor goes on beneath them, heads stand on the block's edge |
+| 105. Gutters of `0x74` `0x7A` wind like snakes | the same: `Flat` lines |
 | 119. The cave water of `0x4B` is a patchwork | the one of 2026-12-24, "Cave water, pumpkins, pillars" |
 | 59. A pumpkin hides who stands before it: the belly of every gourd, bowl and urn lay before its foot | the same |
 | 33. The pillars of `0x0D` fold over the floor: `Tree` lines, a pillar on both layers is no different | the same |

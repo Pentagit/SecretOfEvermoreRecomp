@@ -193,6 +193,9 @@
 /* Small pits of lava, full to four pixels below their edge. */
 { 0x3C, kRoughLow, 0, 0, 0, 0, 4, 1 << 7 },
 /* Gutters and tanks on one level over lava rock, and round pipes that dive under them where two cross. */
+{ 0x7A, kRoughFlat, 16, 144, 112, 192, 26, 0 },   /* gutters: rim and water level with the floor */
+{ 0x7A, kRoughFlat, 160, 272, 192, 320, 0, 0 },
+{ 0x74, kRoughFlat, 192, 896, 480, 944, 0, 0 },
 { 0x3D, kRoughCliff, 0, 0, 0, 0, 48, 0 },
 { 0x3D, kRoughShade, 0, 0, 0, 0, 0x3D, 0 },
 { 0x3D, kRoughLow, 0, 0, 0, 0, 0, 1 << 4 | 1 << 7 },
