@@ -21,7 +21,7 @@ One section per release, newest first; the release page shows it. `VERSION` name
   and lamps shine beneath trees and walkways.
 - 3D maps, castles: stairs that run sideways are even flights now, no heaps of planks. The two throne halls have their four levels, and the clock tower
   stands before its sky, with a level bridge that leads to its door. The great staircase of the castle climbs landing over landing.
-  The old town has upright walls, buttresses, bridges and pennants on ropes, its market has a stage and three wagons on wheels, the half-timbered houses have straight walls, roofs and dormers, the sewer and the pipe maze are stone blocks with straight gutters and pipes, and pillars, battlements and statues stand whole. Autumn trees and whole woods stand upright on their trunks, and nobody sinks into the well's garden any more.
+  The old town has upright walls, buttresses, bridges and pennants on ropes, its market has a stage and three wagons on wheels, the half-timbered houses have straight walls, roofs and dormers, the sewer and the pipe maze are stone blocks with straight gutters and pipes, and pillars, battlements and statues stand whole. Autumn trees and whole woods stand upright on their trunks, and nobody sinks into the well's garden any more. Gourds hide nobody who stands before them, and the river in the dark cave is one sheet of water.
 - 3D maps, living water: the pools before the temple in Nobilia and the bay at Crustacia's fire pit have waves. They bend the bed and the mirror image, and torches, spells and glowing
   characters glitter on them. Whoever stands behind the water or on a bridge is mirrored in it, and only who really stands in water makes
   ripples. Option *Living water*; more places follow.

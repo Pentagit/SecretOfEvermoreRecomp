@@ -192,12 +192,6 @@ An entry:
 - **Proof:** sheet 0c-a-p
 - **Likely cause:** the stack spans several heights and is drawn as one sheet over them
 
-### 33. Pillars in the foreground fold over the floor  (A)
-- **Where:** `0x0D` left pillar, room 1 screen south-west of the carpet's corner, and right pillar (the scene's fixed camera)
-- **2D shows / 3D shows:** upright bundles of pillars with black tops / the black top lies across the floor as a torn cloth, the shaft slants, the carpet's border is bent, rubble smeared
-- **Proof:** sheet 0d-a-p
-- **Likely cause:** general rule: a pillar as wide as three tiles is a hill of blocked ground; it needs a line as a tall block
-
 ### 34. A wall candle is drawn over an edge  (C)
 - **Where:** `0x0D` green flame at the right wall; `0x0E` green flame at 75,298; `0x1A` torch at 489,99 (stand at 620,128): its glow is folded round a pillar's corner; `0x71` 730,1395 (stand at 790,1440); `0x72` 400,588 (stand at 332,640); `0x75` 184,85 (stand at 148,148); `0x78` 88 and 408,530 (stand at 248,576, 188,468): red scraps of brick float round it; `0x7D` 380,820 candlestick against the wall (stand at 300,850): cut in upright strips
 - **2D shows / 3D shows:** a round glow with a flame / the glow is cut into a slanted square, a second scrap of it floats beside
@@ -305,12 +299,6 @@ An entry:
 - **2D shows / 3D shows:** whole digits / halves of digits sit at different depths or sizes
 - **Proof:** sheets 20-a-p, 27-a-p-2
 - **Likely cause:** sprites in front of a slope; numbers should be drawn last, flat
-
-### 59. A pumpkin hides a person who stands in front of it  (A)
-- **Where:** `0x2E` at 224,128 (stand at 220,144)
-- **2D shows / 3D shows:** the whole Boy before the pumpkin / the pumpkin before the Boy, only hair and shoes are left
-- **Proof:** sheets 2e-a, 2e-2d (the game without the mod); light off: still there (2e-o); grid: he stands on blue floor
-- **Likely cause:** the round thing's foot lies at its lowest dot, 143, and it is as deep as it is wide: its front comes nearer than his feet. The southern half of its cells is free to walk on
 
 ### 60. A fire bed cuts off its own light along a straight line  (B)
 - **Where:** `0x2E` embers at 96,120: dark from 128,135 to the south-east (stand at 108,152, 220,144); `0x2F` hearth at 332,330: light only to the south-west, square golden patches beside the ring (stand at 312,400, 192,372)
@@ -527,12 +515,6 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** light off: still there; sheets 49, 48b
 - **Likely cause:** general rule: one cannot walk on the lattice, so each tile gets a height. It should be one level a hand above the ground, or lie flat
 
-### 119. The cave water is a patchwork of light and dark squares, some with stone on them  (A)
-- **Where:** `0x4B` 220 to 400,1450 to 1600 (stand at 204,1524, 260,1540)
-- **2D shows / 3D shows:** one dark river / black, blue and violet squares side by side, two of them show rock in the middle of the water; one takes them for stepping stones
-- **Proof:** light off: still there, all over the room; sheets 4b, 4b2
-- **Likely cause:** water: some tiles count as water (they mirror the Boy, or the black cave), their neighbours of the same river keep their paint. The whole river needs one answer. It is so inside the lamp's circle too, where the graphics are loaded
-
 ### 120. A dark square with a piece of masonry stands behind the jets of water  (C)
 - **Where:** `0x4C` eastern wall 290,200, 290,330, 290,440 (stand at 176,488, 130,340); the western one, 60,440, is only a dark square
 - **2D shows / 3D shows:** jets that come out of the bare wall / a black tile with a broken cross of light stones
@@ -549,6 +531,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Where:** `0x56` gallery 32 to 528,128 to 240 (stand at 228,164); `0x55` 1720,870: a warrior at the southern rim of the small gallery is cut at the waist (stand at 1708,928)
 - **2D shows / 3D shows:** Boy and dog stand whole in front of the spikes / only cap and face look over the rim, of the dog two white dots
 - **Proof:** light off: the same; grid: the floor lies a good way below the top of the rim; sheets 56, 55c, 55
+- **Looked at 2026-12-24:** the room is right: the walkway lies on the ground, the wall before it is 48 high, and the camera looks at it from lower than the picture's 45 degrees. A question of principle (do BG2 walls hide who 2D shows?), for the owner
 - **Likely cause:** the wall is lifted to the top of its rim and the walkway behind it lies lower, while the game paints the rim under the person. The gallery `0x55` 464,508 is right when one stands in its middle
 
 ### 124. The railing round the stairwell bends, a sheet of rubble stands up in the hole  (B)
@@ -585,6 +568,9 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 | Bug | Commit |
 |---|---|
+| 119. The cave water of `0x4B` is a patchwork | the one of 2026-12-24, "Cave water, pumpkins, pillars" |
+| 59. A pumpkin hides who stands before it: the belly of every gourd, bowl and urn lay before its foot | the same |
+| 33. The pillars of `0x0D` fold over the floor: `Tree` lines, a pillar on both layers is no different | the same |
 | 11. Autumn trees and woods smear, in `0x04` `0x05` `0x19` `0x2F` `0x5D` `0x6B` `0x76`: `Tree` lines | the one of 2026-12-24, "Trees" |
 | 129. Everybody sinks to the neck in the south of `0x6C`: `not` of a canopy on BG2 was lost on the way to the table | the one of 2026-12-24, "Well garden" |
 | 42. Statues in `0x19` `0x29` `0x2B` `0x2D` `0x37` smear into streaks. Left over: a slim bright edge beside the lower plinths of `0x2B` | the one of 2026-12-24, "Statues" |

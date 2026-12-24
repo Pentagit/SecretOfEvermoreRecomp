@@ -551,11 +551,13 @@ int M3dPitDot(const M3dWorld *w, int cell, int x, int y, int dot)
 
 /* ---- bodies ---- */
 
-/* A point of the drawing that stands at depth z and height h: pushed `out` towards us along the line of sight it stays where it was drawn. */
+/* A point of the drawing: moved `back` along the line of sight it stays where it was drawn. The belly comes no nearer than the foot, so whoever
+ * stands before it is seen whole. */
 static M3dVertex GourdPoint(float x, float y, float ground, int px, int py)
 {
-    const float a = ((float)px - 16) / 16.5f, b = ((float)py - 17) / 13.5f, in = 1 - a * a - b * b, out = in > 0 ? 8 * sqrtf(in) : 0;
-    return (M3dVertex){ x + (float)px, ground + kFoot - (float)py + out, y + kFoot + ground + out, x + (float)px, y + (float)py, 0.82f + 0.18f * (in > 0 ? sqrtf(in) : 0) };
+    const float a = ((float)px - 16) / 16.5f, b = ((float)py - 17) / 13.5f, in = 1 - a * a - b * b, round = in > 0 ? sqrtf(in) : 0, up = (float)(kFoot - py);
+    const float back = fminf(8 * (1 - round), fmaxf(up, 0));
+    return (M3dVertex){ x + (float)px, ground + up - back, y + kFoot + ground - back, x + (float)px, y + (float)py, 0.82f + 0.18f * round };
 }
 
 void M3dGourd(M3dModel *m, float x, float y, float ground)

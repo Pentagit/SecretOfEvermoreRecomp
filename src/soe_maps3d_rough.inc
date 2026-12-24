@@ -573,6 +573,10 @@
 { 0x45, kRoughCard, 208, 64, 240, 96, -1, 0xFF },
 { 0x45, kRoughCard, 96, 80, 128, 112, -1, 0xFF },
 { 0x45, kRoughCard, 256, 80, 288, 112, -1, 0xFF },
+{ 0x0D, kRoughTree, 256, 608, 336, 800, 0, 1 << 7 },   /* the great pillar, on both layers as a tree is, */
+{ 0x0D, kRoughTree, 64, 672, 112, 848, 0, 1 << 7 },   /* the pillars at the sides */
+{ 0x0D, kRoughTree, 480, 672, 528, 848, 0, 1 << 7 },
+{ 0x0D, kRoughCard, 240, 752, 272, 800, 0, 1 << 2 },   /* and the armour before it */
 { 0x0D, kRoughCard, 144, 544, 176, 592, -1 },
 { 0x0D, kRoughCard, 256, 544, 288, 592, -1 },
 { 0x0D, kRoughCard, 304, 544, 336, 592, -1 },

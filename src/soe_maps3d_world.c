@@ -227,7 +227,7 @@ static void SpreadWater(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     for (int i = 0; i < n; i++)
         for (int k = 0; w->tile2[i] && w->tile2[i]->stands == kWater && k < 64; k++) used[M3dWorldDot(vram, tiles2, w->bg2[i], k % 8 * 2, k / 8 * 2)]++, all++;
     for (int i = 0; i < 128; i++) w->wet[i] = blue[i] && used[i] * 250 > all;
-    if (w->apart || !all) return;
+    if (!all) return;
     for (int more = 1; more;) {
         more = 0;
         for (int i = 0; i < n; i++) {
@@ -253,7 +253,7 @@ static void SpreadWater(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
             w->tile2[i] = &kM3dShoreTile;       /* the shore may have the same blue in a palette of its own */
             for (int k = 0; k < 64; k++) { const int dot = M3dWorldDot(vram, tiles2, w->bg2[i], k % 8 * 2, k / 8 * 2); if (blue[dot]) w->wet[dot] = 1; }
         }
-        if (Plain(w->tile1[i]) && w->moving[i] && over >= 3) w->tile1[i] = &kM3dShoreTile;
+        if (!w->apart && Plain(w->tile1[i]) && w->moving[i] && over >= 3) w->tile1[i] = &kM3dShoreTile;
     }
 #undef BLUE
 }
