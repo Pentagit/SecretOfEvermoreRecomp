@@ -7,8 +7,6 @@
 { 0x11, kRoughTall, 0, 0, 0, 0, 160 },   /* hall with the great fire */
 { 0x78, kRoughTall, 0, 0, 0, 0, 160 },
 { 0x15, kRoughSparks, 0, 0, 0, 0, 0 },   /* a test map of the game's makers: marks on a flat floor */
-{ 0x16, kRoughDrop, 0, 0, 0, 0, 64 },   /* paths of bone over the dark */
-{ 0x17, kRoughDrop, 0, 0, 0, 0, 64 },
 { 0x18, kRoughTall, 0, 0, 0, 0, 176 },   /* the wall that is an insect */
 { 0x19, kRoughTall, 0, 0, 0, 0, 24 },   /* hedges */
 { 0x21, kRoughTall, 0, 0, 0, 0, 144 },   /* the cliff beside the waterfall, */
@@ -477,6 +475,7 @@
 { 0x73, kRoughShine, 1440, 672, 1472, 704, -88 },
 { 0x73, kRoughShine, 1984, 848, 2016, 880, -88 },
 { 0x73, kRoughShine, 976, 1040, 1008, 1072, -88 },
+{ 0x16, kRoughShine, 0, 0, 832, 1360, 0, 1 },   /* white claws and bubbles, no lamp */
 { 0x45, kRoughShine, 144, 64, 176, 96, 0 },
 { 0x45, kRoughShine, 208, 64, 240, 96, 0 },
 { 0x45, kRoughShine, 96, 80, 128, 112, 0 },

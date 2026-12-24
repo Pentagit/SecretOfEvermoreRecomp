@@ -1288,6 +1288,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
             }
             w->emitters = kept;
             const int beam = l->kind == kRoughBeam;
+            if (!beam && l->colours) continue;        /* nothing shines here */
             if (w->emitters < kM3dMaxEmitters) w->emitter[w->emitters++] = (M3dEmitter){ (l->y0 >> 4) * cw + (l->x0 >> 4), l->x0, l->y0, l->x1, l->y1, beam ? kEmitBeam : kEmitShine, l->v };
             for (int y = l->y0 / kM3dNode; y < l->y1 / kM3dNode && y < gh; y++)
                 for (int x = l->x0 / kM3dNode; x < l->x1 / kM3dNode && x < gw; x++) w->marks[y * gw + x] |= beam ? kM3dBeam : kM3dShining;
@@ -2282,6 +2283,7 @@ static int BeamsOwn(const M3dWorld *w, int x, int y)
     return (w->bg1[cell] >> 10 & 7) == (w->bg2[(y >> 4) * w->cells_w + (x >> 4)] >> 10 & 7);
 }
 
+enum { kAbyss = 100 };       /* ground this deep in a room of exact pieces is the dark below its bridges: nothing is painted down there */
 static void Paint(int band, int bands, void *data)
 {
     const Painting *p = data;
@@ -2314,7 +2316,8 @@ static void Paint(int band, int bands, void *data)
             const int beam = !w->flat && M3dWorldMark(w, (float)rx, (float)ry, kM3dBeam);
             if (beam && !two) { if (ry < w->h - 1 && BeamsOwn(w, rx, ry)) one = 0; }
             else if (beam) two = 0;
-            if (planes && !one && !two && !w->flat) two = Speck(w, vram, tiles1, tiles2, rx, ry);
+            const int abyss = planes && !w->flat && w->low[ry / kM3dNode * w->nodes_w + rx / kM3dNode] < -kAbyss;
+            if (planes && !one && !two && !w->flat && !abyss) two = Speck(w, vram, tiles1, tiles2, rx, ry);
             const int over = one && (!two || line1[x] >= 0x80 || line2[x] < 0x80);
             const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;
             uint32_t ground = colour[two];
@@ -2401,7 +2404,8 @@ static void Paint(int band, int bands, void *data)
             }
             if (lifted && !over) cover = ground;
             if (lifted || Shaded(w, rx, ry)) ground = colour[Bare(w, vram, tiles2, rx, ry)];
-            if (planes && !w->flat && OverShaft(w, rx, ry, over || lifted)) ground = 0xFF0C0C0Cu;
+            if (abyss && (over || lifted)) ground = 0xFF000000u;
+            else if (planes && !w->flat && OverShaft(w, rx, ry, over || lifted)) ground = 0xFF0C0C0Cu;
             m->texture[0].argb[o] = M3dAs(w->view ? Tinted(w, w->ground, w->low, rx, ry, ground) : ground, lifted ? kM3dIsGround : roof2);
             /* The black round a floor lies on the ground and hides nobody: as a roof it would cut people off a little above their feet. */
             const int node = (ry / kM3dNode) * w->nodes_w + rx / kM3dNode, black = over && !(cover & 0xF0F0F0) && w->high[node] < w->low[node] + 4;

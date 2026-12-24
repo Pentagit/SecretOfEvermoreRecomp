@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { kMaxPanels = 512, kMaxCorners = 128, kPieces = 512 };
+enum { kMaxPanels = 1024, kMaxCorners = 128, kPieces = 512 };
 enum { kColumn = 100 };          /* a bow above it: a column, round from side to side only */
 #define kSpan 16.0f              /* no edge is longer: the camera's depth bends a long one */
 

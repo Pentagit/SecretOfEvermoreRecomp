@@ -97,6 +97,7 @@ int M3dShapeBack(int room, int *next, float v[6]);
  * A lamp, a display, a heater, a laser gate, while its dots are bright: its light reaches v pixels, 0 as usual; below 0: it shines upwards from the floor.
  * A lifting beam (soe_maps3d_beam.c): what is painted, down to its foot. A lake that glows as lava does (soe_maps3d_lava.c), but green.
  * A tree in the colours of `colours` (soe_maps3d_tree.c), crown and trunk, upright on y1; with v a wood, its rows so high.
+ * A shine whose `colours` are not 0 is none: bubbles or white bone that the rules take for a lamp.
  * `colours`: the line speaks only of cells painted with these palettes, bit 0 the first; 0: of all. */
 enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks, kRoughFlat,
        kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest, kRoughRampNorthEast,
