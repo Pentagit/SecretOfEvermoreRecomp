@@ -37,11 +37,11 @@ on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera s
 
 ## Next, in this order
 
-**Asked by the owner on 2026-12-24, still open:** the halls inside the temple (`0x24` `0x28` `0x29` `0x2A` `0x2C` `0x2D`) as plain cuboids like its outside, which also holds the bugs 86 and 88 to 95 (the chasms are done); a root bank among ferns that bulges too much (room not found yet: one of `0x38` `0x41` `0x5B` `0x5C` `0x25` `0x26` `0x36`); the legs of the bug in `0x67`, and who walks beneath them still pops up at times; the mouth of the arch in
+**Asked by the owner on 2026-12-24, still open:** the halls inside the temple (`0x24` `0x28` `0x29` `0x2D`; `0x2A` and `0x2C` are done) as plain cuboids like its outside, which also holds the bugs 86 and 88 to 95 (the chasms are done); a root bank among ferns that bulges too much (room not found yet: one of `0x38` `0x41` `0x5B` `0x5C` `0x25` `0x26` `0x36`); the legs of the bug in `0x67`, and who walks beneath them still pops up at times; the mouth of the arch in
 `0x59` at 700,250; upright sides also in `0x5B` `0x69` `0x07` `0x25`. Then the suspicious [height maps](heights/README.md): `0x06` `0x0D` `0x19` `0x1D` `0x28` `0x69` `0x76`.
 
 1. The next batches by how many tiles they explain: `6f 17 79`, then `5d 07 64`. With them 40 rooms cover 90 % of all cells of the game.
-2. Space for the rooms that have only their things: `0x04` `0x25` `0x2C` `0x36` `0x3F` `0x4A` `0x51` `0x5C` `0x77`.
+2. Space for the rooms that have only their things: `0x04` `0x25` `0x36` `0x3F` `0x4A` `0x51` `0x5C` `0x77`.
 3. The faults below.
 
 Asked by the owner on 2026-12-23: **bump maps for tiles.** Possible without new art. `Rays` in `src/soe_maps3d_light.c` has a surface normal per game
@@ -70,8 +70,9 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 | `0x20` the forest clearing | ✅ | ✅ | – | |
 | `0x23` the dark cellar | ✅ | ✅ | – | |
 | `0x25` the village | ✅ | – | 4 4 4 | its huts are bodies; second round; 73 cells where the ground still differs from the picture; terraces |
+| `0x2A` the shrines and fire wells | – | ✅ | – | exact blocks |
 | `0x2B` the temple of act 2, outside | – | ✅ | – | exact blocks |
-| `0x2C` | ✅ | – | 4 4 4 | the rock at the east wall takes pieces of the hall's rim along |
+| `0x2C` | ✅ | ✅ | 4 4 4 | exact blocks; its shafts stay dark patches in the floor |
 | `0x31` the street of the first scene | ✅ | ✅ | – | by hand after the owner's notes: awnings at 45°, leaning roofs, dormers, the cinema; the window beside an awning's corner bends a little |
 | `0x32` the same street later | ✅ | ✅ | – | by hand: fence, heap, meters, hydrant, dustbins; the cinema glows |
 | `0x34` Strong Heart's hut, inside | ✅ | ✅ | – | |

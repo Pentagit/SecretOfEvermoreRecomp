@@ -99,7 +99,7 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
         /* A lake of lava is one light, and a million dots: every fourth says the same. */
         const int liquid = e->kind == kEmitLiquid, large = (e->x1 - e->x0) * (e->y1 - e->y0) > 96 * 96, step = liquid || large ? 4 : e->kind == kEmitWindow ? 2 : 1;
         if (e->kind == kEmitWindow && !added) continue;
-        float n = 0, sx = 0, sy = 0, xx = 0, yy = 0, r = 0, g = 0, b = 0;
+        float n = 0, hot = 0, sx = 0, sy = 0, xx = 0, yy = 0, r = 0, g = 0, b = 0;
         for (int y = e->y0; y < e->y1 && y < w->h; y += step)
             for (int x = e->x0; x < e->x1 && x < w->w; x += step) {
                 const int cell = (y >> 4) * w->cells_w + (x >> 4);
@@ -115,6 +115,7 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
                 if (dot && e->kind == kEmitStill && s <= 0 && (cgram[dot] & 31) + (cgram[dot] >> 5 & 31) >= 38) s = 0.4f;
                 if (e->kind == kEmitWindow) s = dot && dot < 128 ? (float)((cgram[dot] & 31) + (cgram[dot] >> 5 & 31)) / 62 : 0, s *= s;
                 if (e->kind == kEmitSpark) s = dot && (cgram[dot] & 31) >= 9 && (cgram[dot] & 31) - (cgram[dot] >> 10 & 31) >= 5 ? 1 : 0;
+                hot += dot && (cgram[dot] & 31) >= 28 && (cgram[dot] >> 5 & 31) >= 27 && (cgram[dot] >> 10 & 31) >= 18;
                 if (s <= 0) continue;
                 const uint16_t c = cgram[dot];
                 n += s, sx += s * (float)x, sy += s * (float)y, xx += s * (float)(x * x), yy += s * (float)(y * y);
@@ -139,6 +140,11 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
             M3dLightSeen(0x80000 + e->id, kLightWindow, x, h, y + h, r / most, g / most, b / most, 190);
             M3dLightSize(0x80000 + e->id, 0, 1.6f * sqrtf(fmaxf(1, xx / n - x * x)), 1.3f * sqrtf(fmaxf(1, yy / n - y * y)));
             M3dLightOver(0x80000 + e->id, w->level[node], 0);
+        } else if (liquid && hot > 0.2f * n && e->x1 - e->x0 <= 64 && e->y1 - e->y0 <= 64) {
+            /* White heat in it: no pool, but a great fire in a bowl. */
+            const float most = fmaxf(r, fmaxf(g, b)) / 1.3f;
+            M3dLightSeen(0x10000 + e->id, kLightFlame, x, h + 34, y + h + 24, r / most, 0.78f * g / most, 0.45f * b / most, 168);
+            M3dLightOver(0x10000 + e->id, w->level[node] + 14, 0);
         } else if (liquid) M3dLightSeen(0x10000 + e->id, kLightLiquid, x, h + 5, y + h, k * r / n / 31, k * g / n / 31, k * b / n / 31, 72);
         else if (e->kind == kEmitSpark) {
             const float most = fmaxf(r, fmaxf(g, b));

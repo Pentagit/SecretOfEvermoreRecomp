@@ -217,7 +217,7 @@ An entry:
 - **Likely cause:** general rule: each tile of the top takes its own height. All other rooms of the space station should be looked at for the same
 
 ### 36. Table tops and thrones buckle at their back edge  (B)
-- **Where:** `0x0E` table at 200 to 350,238, throne and rubble at 269,228, chairs in front at 215,300 (stand at 352,272, 152,304); `0x2A` balustrades at 340,330 and 690,330 (stand at 540,312): posts and rails swirl; the lintels at 330,440 and 700,440 buckle (stand at 200,516, 816,504); `0x2F` benches at 320,465 and 224,592 (stand at 312,400, 236,568): the seat rises and falls under the bowls; `0x30` table tops at 975,520 and 975,580 swell like cushions, the counter at 770,520 waves (stand at 908,624)
+- **Where:** `0x0E` table at 200 to 350,238, throne and rubble at 269,228, chairs in front at 215,300 (stand at 352,272, 152,304); `0x2F` benches at 320,465 and 224,592 (stand at 312,400, 236,568): the seat rises and falls under the bowls; `0x30` table tops at 975,520 and 975,580 swell like cushions, the counter at 770,520 waves (stand at 908,624)
 - **2D shows / 3D shows:** a straight table, a throne behind it / the far edge of the table rises in waves like cloth, the throne is doubled and slants, chair backs have kinks
 - **Proof:** sheet 0e-a-p
 - **Likely cause:** the table meets things behind it; each tile takes its own height and one sheet spans them. A table needs one flat lid
@@ -323,12 +323,6 @@ An entry:
 - **2D shows / 3D shows:** a narrow wall running south / a tower with a smeared flank that throws a square shadow over the basin
 - **Proof:** sheet 1c-a-p-2
 - **Likely cause:** height by rule from the length of the painted wall top
-
-### 55. A great fire bowl lights nothing  (B)
-- **Where:** `0x2A` at 509,322 (stand at 540,312, 480,164)
-- **2D shows / 3D shows:** the floor round the fire is lit / the floor stays black, darker than in 2D, while small torches in other rooms light whole walls
-- **Proof:** sheets 2a-a-p, 2a-a-p-2
-- **Likely cause:** light: the bowl's fire is not found as a flame
 
 ### 56. Stained glass is dull and the curtains beside it are folded into zigzags  (B)
 - **Where:** `0x10` windows at 80 to 280,130 (stand at 204,160, 316,176); curtains at 22,150 and 367,150
@@ -494,6 +488,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 | Bug | Commit |
 |---|---|
+| 55. Great fire bowls that lit nothing; 36. balustrades and lintels of `0x2A` | the one of 2026-12-24, "Shrines" |
 | 96. Painted people with a hole in the middle (`0x08` `0x0A`); 62. shallow pits that became hills (`0x2F`); 87. the chasms of `0x24` `0x29` `0x2D`; 54. the great round columns, in `0x29` `0x2A` `0x2C` `0x2D` | the one of 2026-12-24, "Exact pieces" |
 | 73. Tree crowns as boards; 75. combs beside slopes; 76. walkways and 77. ribs as solid blocks for the lamps | the one of 2026-12-24, "Ghost shadows" |
 | 74. The strip beside the gutters of `0x3D`; 83. its ribbed crust | the one of 2026-12-24, "Ghost shadows" |
@@ -555,7 +550,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 | `0x27` | 2026-12-23 23:44 | bugs 15 44 58; the great skulls good |
 | `0x28` | 2026-12-23 23:44 | bug 44; the altar good |
 | `0x29` | 2026-12-23 23:44 | bugs 42 54; again as a hall, 2026-12-24 11:49: bugs 42 54 87 90 93 94; south of 288 walls, steps and gate good |
-| `0x2A` | 2026-12-23 23:44 | bugs 36 54 55 |
+| `0x2A` | 2026-12-23 23:44 | 36 54 55, all repaired |
 | `0x2B` | 2026-12-23 23:44 | bugs 13 42 49; the great stairs good |
 | `0x10` | 2026-12-23 23:44 | bug 56; one text box stays open in all views |
 | `0x13` | 2026-12-23 23:44 | bugs 15 19 20; again with lamps, 2026-12-24 volcano: bug 75, in the heights only |

@@ -24,7 +24,9 @@ camera's depth bends them) with the drawing as texture.
 
 **Why.** A temple is a pile of blocks. On the net its stairs waved, its slabs drooped at the edge and its back was open. With `"planes": true` in
 `shape.json` every raised `wall`, `ramp` and `floor` of the room is an exact flat piece, drawn from a sheet of its own; the bent sheets leave those dots out.
-Rooms: `0x2B` `0x55` `0x56` `0x57`.
+Hidden ground at a deep shaft (sides nobody ever drew) is dark, not the floor beside it (`OverShaft`).
+
+Rooms: `0x2A` `0x2B` `0x2C` `0x55` `0x56` `0x57`.
 
 - **Backs.** Behind a raised floor or a wall nothing was drawn. The game never shows it, the camera of the 3D view does: each gets an upright back
   with the paint of a front (`kBackOn`).

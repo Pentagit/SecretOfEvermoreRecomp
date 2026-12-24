@@ -68,6 +68,8 @@ middle alone, furniture cut the patch on the floor into black blocks and stripes
 
 **What shines is never darker than painted** (`M3dWorldShines`): embers, a sign. Only its bright dots, so letters stay readable.
 
+**A great fire in a bowl** changes like a pool of lava, and would shine as weakly. White heat in more than a fifth of a small patch makes it a flame.
+
 **A fire is not shaded by its own bowl** (`near`): tops within its own cells do not count. Before, the hearth's rim cut a black rectangle into the floor.
 
 **Furniture is round in plan** (`OccupyBodies`): a free thing of up to 7 by 5 cells stops light as an oval, as deep as it is drawn, not as a board.

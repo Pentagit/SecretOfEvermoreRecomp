@@ -2097,6 +2097,16 @@ static int BelowRoof(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, i
     return 0;
 }
 
+/* In a room of exact pieces: hidden ground at a deep shaft. Its sides that face away from us were never drawn, and the floor beside it would run down them. */
+static int OverShaft(const M3dWorld *w, int x, int y, int hidden)
+{
+    enum { kDeep = 24 };
+    const int gx = x / kM3dNode, gy = y / kM3dNode, i = gy * w->nodes_w + gx;
+    const float own = w->low[i];
+    if (gy && w->low[i - w->nodes_w] < own - kDeep) return 1;       /* its southern rim */
+    return hidden && (own < -kDeep || (gx && w->low[i - 1] < own - kDeep) || (gx + 1 < w->nodes_w && w->low[i + 1] < own - kDeep));
+}
+
 /* A few dots at the foot of a wall that neither layer paints: black specks in the game, holes in 3D. The nearest dot of a layer that has some on both sides. */
 static int Speck(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int x, int y)
 {
@@ -2211,6 +2221,7 @@ static void Paint(int band, int bands, void *data)
             }
             if (lifted && !over) cover = ground;
             if (lifted || Shaded(w, rx, ry)) ground = colour[Bare(w, vram, tiles2, rx, ry)];
+            if (planes && !w->flat && OverShaft(w, rx, ry, over || lifted)) ground = 0xFF0C0C0Cu;
             m->texture[0].argb[o] = M3dAs(w->view ? Tinted(w, w->ground, w->low, rx, ry, ground) : ground, lifted ? kM3dIsGround : roof2);
             /* The black round a floor lies on the ground and hides nobody: as a roof it would cut people off a little above their feet. */
             const int node = (ry / kM3dNode) * w->nodes_w + rx / kM3dNode, black = over && !(cover & 0xF0F0F0) && w->high[node] < w->low[node] + 4;
