@@ -89,6 +89,11 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **Storeys above each other need no true heights.** In the stair tower of `0x6E` the picture says 64 a landing; with that every landing floats far before the wall
   below it, and depth tears them apart. A landing that is as high as the face painted below it (48, 72, 96, 128) ends exactly on the next floor: nothing tears, and the flat picture is the same.
 - **A line that guesses for the whole room (`Hall`) goes when the room gets a description:** it went on hanging the north wall's pennants on the sides.
+- **A town house in its true height covers whoever stands beside it.** Lower floor upright, upper floor 16 further back, the roof an eighth of a dot
+  a row, dormers leaning at 0.6. Straight edges matter, the true height does not.
+- **Shapes on a lifted roof are lifted too, and follow the painted outline.** Roof and dormer share one sheet: a later shape without `lift` takes the
+  lift from the dots below it, and a rectangle round a dormer bends the roof beside it.
+- **Describe the wall behind a lifted house.** The guess loses it, and from the terrace above one sees the gap.
 
 ## Working with agents
 

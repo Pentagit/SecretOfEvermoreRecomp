@@ -43,7 +43,7 @@ An entry:
 - **Likely cause:** what lies behind the taken-out hut is filled tile by tile
 
 ### 6. Standing flowers leave stripes above or behind them, some are only stripes  (B)
-- **Where:** `0x36` 170,350 and 120,340; `0x38` 487,745, 270,880; `0x5B` 437,408 (dark square behind the flower)
+- **Where:** `0x36` 170,350 and 120,340; `0x38` 487,745, 270,880; `0x5B` 437,408 (dark square behind the flower); `0x4F` blue flowers 290,300 and 120,330, 270,330 (stand at 276,340, 448,368): only thin stalks, beside one an upright slab of sand that lights up in the lamp
 - **2D shows / 3D shows:** flower in the leaves / upright purple or dark lines from the petals upwards
 - **Proof:** sheets z1, 25-c; same with light off
 - **Likely cause:** the bed under a cut-out flower is filled by pulling colours down from the row above, petal colours included
@@ -97,13 +97,13 @@ An entry:
 - **Likely cause:** one tile of the bush keeps the ground's height, or is shaded by the tiles around it
 
 ### 15. Rock that one cannot walk on is torn into fans, spikes and slits  (B)
-- **Where:** `0x05` at 310,190 (stand at 368,92); `0x67` at 180,230, 420,420, 580,500 (thorns); `0x04` upright streaks in the cliff at 190,60 and 270,60; `0x27` the rims of all pits: 330,300 to 400,250, 540,330 to 650,300 (stand at 188,504, 400,252, 536,644): cut into squares, brown splinters stand up from them; leaves at the west border become blades; `0x13` slope below the terrace at 279,191 and right of the pipe at 324,131 (stand at 168,196, 244,80, 200,300); `0x30` rock at 372,318 (stand at 280,250): stretched, with black holes; `0x35` one black slit in the wall at 285,135 (stand at 200,212, 240,150); `0x76` eastern rock 690 to 750,620 to 760 (stand at 684,704): black wedges to the south and east; `0x74` rock 70 to 160,570 to 700, 250,600 (stand at 352,740, 100,560): black holes at the path's edge, stones stretched; `0x75` the wall beside all sideways stairs, 200 to 330,130 to 240 (stand at 148,148, 288,240): bricks pulled into a fan; `0x7A` rock in the east 200 to 272,20 to 330 (stand at 136,124, 120,224): black holes, a slab like a wing; `0x40` cliffs 128 to 170 and 250 to 352,440 to 500 (stand at 164,404), 270 to 350,480 to 560 with a loose green strip at 265,505 (stand at 200,580)
+- **Where:** `0x05` at 310,190 (stand at 368,92); `0x67` at 180,230, 420,420, 580,500 (thorns); `0x04` upright streaks in the cliff at 190,60 and 270,60; `0x27` the rims of all pits: 330,300 to 400,250, 540,330 to 650,300 (stand at 188,504, 400,252, 536,644): cut into squares, brown splinters stand up from them; leaves at the west border become blades; `0x13` slope below the terrace at 279,191 and right of the pipe at 324,131 (stand at 168,196, 244,80, 200,300); `0x30` rock at 372,318 (stand at 280,250): stretched, with black holes; `0x35` one black slit in the wall at 285,135 (stand at 200,212, 240,150); `0x76` eastern rock 690 to 750,620 to 760 (stand at 684,704): black wedges to the south and east; `0x74` rock 70 to 160,570 to 700, 250,600 (stand at 352,740, 100,560): black holes at the path's edge, stones stretched; `0x75` the wall beside all sideways stairs, 200 to 330,130 to 240 (stand at 148,148, 288,240): bricks pulled into a fan; `0x7A` rock in the east 200 to 272,20 to 330 (stand at 136,124, 120,224): black holes, a slab like a wing; `0x40` cliffs 128 to 170 and 250 to 352,440 to 500 (stand at 164,404), 270 to 350,480 to 560 with a loose green strip at 265,505 (stand at 200,580); `0x4F` edge of the lower ground 300 to 430,170 to 190 (stand at 308,60): saw teeth; ledge beside the urns 480,400
 - **2D shows / 3D shows:** a rough rock face / stretched stones, black slits, thin spikes along the path
 - **Proof:** sheets 07-a-p, 07-a-p-2, 05-a-p-2, 69-a-p-2, 67-a-p-2
 - **Likely cause:** general rule: blocked ground gets its height tile by tile from the paint, and one sheet spans the steps. A line for cliffs as in 0x59 is missing
 
 ### 16. The rope over the river breaks at each bank  (B)
-- **Where:** `0x37` nearly every rope and pole of the scaffold: 340,1260, 90,1260 (stand at 272,1196), 420,1420 (stand at 444,1472), 632,1200 (stand at 632,1084), 745,250 (stand at 668,272): kinks wherever a platform, a wall or the sky changes height
+- **Where:** `0x37` nearly every rope and pole of the scaffold: 340,1260, 90,1260 (stand at 272,1196), 420,1420 (stand at 444,1472), 632,1200 (stand at 632,1084), 745,250 (stand at 668,272): kinks wherever a platform, a wall or the sky changes height; `0x4E` lines with laundry at 180,1020, 330,1020, 250,1140 (stand at 332,1088)
 - **2D shows / 3D shows:** one straight rope from post to post / a zigzag: down to the ground on the bank, up at the rock, level over the water; the post's white cap lies beside the post
 - **Proof:** sheets 07-a-p-2, z2
 - **Likely cause:** the rope is drawn on whatever ground is below it. It should hang at the height of the posts: `kRoughPost` ([terraces.md](../renderer/terraces.md)) did that in `0x07`
@@ -193,7 +193,7 @@ An entry:
 - **Likely cause:** light: full shade of the awning on a person. A floor for people's brightness would keep them readable
 
 ### 32. Stacked barrels and crates lean and buckle  (C)
-- **Where:** `0x0C` barrels at the windows' wall (views from the inn's middle and right part); `0x32` the two crates on top of the fence at 280,48 (stand at 132,160): only slanting streaks are left; `0x7B` crates at 370,650 (stand at 308,592)
+- **Where:** `0x0C` barrels at the windows' wall (views from the inn's middle and right part); `0x32` the two crates on top of the fence at 280,48 (stand at 132,160): only slanting streaks are left; `0x7B` crates at 370,650 (stand at 308,592); `0x4E` broken baskets 100,1000 and 300,160 (stand at 92,924, 216,116)
 - **2D shows / 3D shows:** upright stacks / the topmost barrel leans off its stack, crates have bent edges
 - **Proof:** sheet 0c-a-p
 - **Likely cause:** the stack spans several heights and is drawn as one sheet over them
@@ -241,7 +241,7 @@ An entry:
 - **Likely cause:** things before the southern wall take the wall's heights
 
 ### 41. Two black holes in the pavement before the fence  (B)
-- **Where:** `0x0B` at 916,547 and 1010,547 (stand at 992,436)
+- **Where:** `0x0B` at 916,547 and 1010,547 (stand at 992,436); `0x54` behind the bushes at the southern edge 470,690 and 540,700 (stand at 500,650, 384,630)
 - **2D shows / 3D shows:** even stones, the fence below / two black squares with a spike in them
 - **Proof:** sheet 0b-a-p-2
 - **Likely cause:** the fence's posts are cut out with the tile behind them and nothing is filled in
@@ -253,7 +253,7 @@ An entry:
 - **Likely cause:** the statue leans back over many tiles as one sheet. It should stand upright on a block, as the owner wants statues
 
 ### 44. Thick foreground pillars buckle and swell  (B)
-- **Where:** `0x1A` ochre pillar at 403,770 (stand at 504,844), pillars at 520,380 (stand at 676,428), 90,600 (stand at 240,484); `0x27` the stone needles at 262,140, 520,170 and 390,300 (stand at 400,252, 224,188): waist and bulge; `0x28` pillars on the stairs at 1223,1209 (stand at 1192,1176) and 1143,1209 (stand at 1180,1012): one half is a swirl of stone, the shaft leaves its capital; `0x24` wall corner at 851,1037 (stand at 892,992): the straight wall swells to a sail; `0x2D` green columns at 368,500, 416,500, 880,900, 928,900 (stand at 560,352, 908,960): a knee above the foot; their heads in the southern walls at 448,440, 528,440, 768,440, 368,1240, 528,1240 (stand at 560,352, 504,1352) are pulled into long planks; `0x30` walls beside the way out, 920,650, and at 725,560 (stand at 908,624) swell to boards; `0x37` pillars and gilded posts at 485,1740, 520,1740 (stand at 436,1728), 485,1590, 530,1590 (stand at 604,1580), 800,1330 (stand at 744,1340), the crate tower at 720,1070 (stand at 632,1084): bent, the masonry between them curves like a slide; `0x6E` the great pillar in the hall 336 to 400,680 to 790 (stand at 380,810): torn into four pieces, holes between them; `0x74` wooden columns 180 to 300,60 to 230 and 400 to 470,100 to 200 (stand at 350,150), 80 to 140,560 to 700 (stand at 100,560): melt and curve outwards; `0x77` bundles of columns at 40 and 440,100 to 330
+- **Where:** `0x1A` ochre pillar at 403,770 (stand at 504,844), pillars at 520,380 (stand at 676,428), 90,600 (stand at 240,484); `0x27` the stone needles at 262,140, 520,170 and 390,300 (stand at 400,252, 224,188): waist and bulge; `0x28` pillars on the stairs at 1223,1209 (stand at 1192,1176) and 1143,1209 (stand at 1180,1012): one half is a swirl of stone, the shaft leaves its capital; `0x24` wall corner at 851,1037 (stand at 892,992): the straight wall swells to a sail; `0x2D` green columns at 368,500, 416,500, 880,900, 928,900 (stand at 560,352, 908,960): a knee above the foot; their heads in the southern walls at 448,440, 528,440, 768,440, 368,1240, 528,1240 (stand at 560,352, 504,1352) are pulled into long planks; `0x30` walls beside the way out, 920,650, and at 725,560 (stand at 908,624) swell to boards; `0x37` pillars and gilded posts at 485,1740, 520,1740 (stand at 436,1728), 485,1590, 530,1590 (stand at 604,1580), 800,1330 (stand at 744,1340), the crate tower at 720,1070 (stand at 632,1084): bent, the masonry between them curves like a slide; `0x6E` the great pillar in the hall 336 to 400,680 to 790 (stand at 380,810): torn into four pieces, holes between them; `0x74` wooden columns 180 to 300,60 to 230 and 400 to 470,100 to 200 (stand at 350,150), 80 to 140,560 to 700 (stand at 100,560): melt and curve outwards; `0x77` bundles of columns at 40 and 440,100 to 330; `0x4A` the pipes along both side walls, 0 to 60 and 270 to 320,180 to 430 (stand at 160,264, 272,252): swell into round shields, the lower corners at 30,400 are stretched
 - **2D shows / 3D shows:** straight bundles / the shaft bends at each ring and stands on a bulge
 - **Proof:** sheets 1a-a-p, 1a-a-p-2
 - **Likely cause:** as bug 33: one pillar, many heights
@@ -319,7 +319,7 @@ An entry:
 - **Likely cause:** water: its depth or shore is taken as an edge at the room's border
 
 ### 58. Damage numbers are torn  (C)
-- **Where:** `0x20` (stand at 176,204), `0x27` (stand at 188,504)
+- **Where:** `0x20` (stand at 176,204), `0x27` (stand at 188,504); `0x4A` (stand at 160,264, 160,380), upper halves cut off; `0x76` (stand at 484,776)
 - **2D shows / 3D shows:** whole digits / halves of digits sit at different depths or sizes
 - **Proof:** sheets 20-a-p, 27-a-p-2
 - **Likely cause:** sprites in front of a slope; numbers should be drawn last, flat
@@ -349,13 +349,13 @@ An entry:
 - **Likely cause:** the green pot is painted on BG2 and not known as a thing, so it is ground that climbs with the rock. The brown pot beside it is known and stands well
 
 ### 64. Rings spread in the river where nobody touches it  (C)
-- **Where:** `0x2F` at 602,488, 692,482, 640,411, 681,296 (stand at 632,540, 632,668, 468,376); `0x40` at 100,320 and 230,330 (stand at 244,256, 164,404)
+- **Where:** `0x2F` at 602,488, 692,482, 640,411, 681,296 (stand at 632,540, 632,668, 468,376); `0x40` at 100,320 and 230,330 (stand at 244,256, 164,404); `0x4F` the whole southern shore (stand at 404,608): the pattern of rings is so strong that it draws the eye, the sea of the 2D picture is dark and calm
 - **2D shows / 3D shows:** steady current / rings like those of a falling stone, from both shores
 - **Proof:** frames 130 and 300, from three places; no entity stands within 60 px of them in WRAM; sheets 2f-c, 2f-b, 2f-a
 - **Likely cause:** water: a tile at the shore counts as a jet or as feet. Not found which
 
 ### 65. The sky is a hilly country, with shadows of ropes and towers on it  (B)
-- **Where:** `0x37` everywhere beside the towers, e.g. 330,1150 to 360,1300 (stand at 272,1196), 620,1330 (stand at 744,1340), 750,230 (stand at 668,272)
+- **Where:** `0x37` everywhere beside the towers, e.g. 330,1150 to 360,1300 (stand at 272,1196), 620,1330 (stand at 744,1340), 750,230 (stand at 668,272); `0x52` the painted mountains and sky take the light of the lamps, half the picture lies in shadow (stand at 120,130)
 - **2D shows / 3D shows:** flat sky with small clouds / folds, hollows and dark bands; sharp shadows of poles and planks lie on the air
 - **Proof:** grid: the sky is one red sheet with waves; the heights file has 0 to -31 at 290 to 450,1090 to 1234; light off: folds and shadows gone, the ropes over it stay bent; sheets 37-a, 37-b, 37-g, 37-o
 - **Likely cause:** general rule: blocked ground gets a height from its paint. The sky needs one even level far below, or an upright wall behind, and should take no shadow
@@ -444,7 +444,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Likely cause:** the plate is on BG1 and counts as a thing that stands. It belongs to the floor
 
 ### 94. Teeth and torn seams along walls that face sideways  (B)
-- **Where:** `0x29` everything north of 288: beside the gate 288 to 304 and 368 to 384,0 to 90, columns at 120 and 552,20 to 110, the front of the landing 288 to 384,140 to 176 (stand at 176,104, 484,84, 330,200); slightly, as black zigzag lines beside columns, `0x24` 400 and 440,360 to 420 (stand at 420,420), 712 to 730,500 to 560 (stand at 736,620); `0x6E` door wall 136 to 184,40 to 130 (stand at 160,190): two upright black combs, three stripes of different light; `0x72` 112,96 and 144,96, 872,96 (stand at 124,190, 848,176); `0x71` 1480,890 the candlestick (stand at 1560,960)
+- **Where:** `0x29` everything north of 288: beside the gate 288 to 304 and 368 to 384,0 to 90, columns at 120 and 552,20 to 110, the front of the landing 288 to 384,140 to 176 (stand at 176,104, 484,84, 330,200); slightly, as black zigzag lines beside columns, `0x24` 400 and 440,360 to 420 (stand at 420,420), 712 to 730,500 to 560 (stand at 736,620); `0x6E` door wall 136 to 184,40 to 130 (stand at 160,190): two upright black combs, three stripes of different light; `0x72` 112,96 and 144,96, 872,96 (stand at 124,190, 848,176); `0x71` 1480,890 the candlestick (stand at 1560,960); `0x47` beside the lift 120 to 190,150 to 200 (stand at 156,248), only visible with light
 - **2D shows / 3D shows:** straight edges / every row of tiles is a tooth of its own, black between them; the landing bends like a bow
 - **Proof:** light off: still there; sheets 29-r2x, 29-ox, 24-z
 - **Likely cause:** `0x29`: these rows lie outside the hall's line (it starts at 288), so blocked ground rises row by row. `0x24`: front and side of a column do not share their corner
@@ -497,12 +497,6 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** with light off the pipes have their colours again, the holes stay; grid: water lines run through the machine; sheets 7e, 7e2
 - **Likely cause:** light: the acid shines from below but nothing lights the front of the pipes. Holes: tiles of BG2 inside the machine count as acid
 
-### 110. Half-timbered houses melt: roofs, gables and beams run into each other  (A)
-- **Where:** `0x7C` all houses: roofs 750 to 1080,500 to 640 (stand at 728,728), 1120 to 1440,500 to 620 (stand at 1500,560), 190 to 720,580 to 720 (stand at 400,600), the inn 280 to 360,680 to 780 (stand at 300,860), 1180,340 (stand at 1300,440); `0x7B` barn 1290 to 1400,400 to 520 (stand at 1496,440), shop 280 to 340,80 to 230 (stand at 192,124)
-- **2D shows / 3D shows:** straight roofs with dormers, a chimney, beams at right angles / shingles pulled into fans, dormers lean over like waves, a chimney is a stretched rag, grey sheets where the wall should be; beams bend round corners. The doors and the lower rows of windows are mostly good
-- **Proof:** light off: still there; grid: red sheets with yellow seams, no box; sheets 7c, 7c2, 7b
-- **Likely cause:** general rule: roof, dormer and front are one surface that grows with each row. The houses need boxes with a roof, as in `0x08`
-
 ### 111. A row of round black spots hangs on the town wall  (B)
 - **Where:** `0x7C` under each battlement 190 to 740,330 and 480 to 520 (stand at 512,370, 400,600); `0x7B` 1290 to 1440,370 (stand at 1496,440)
 - **2D shows / 3D shows:** an even brick wall / one dark blob below each notch, as large as a person, all alike
@@ -510,7 +504,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Likely cause:** light: the shadow of the battlements falls down the front though the front is their own foot. The softening makes it a row of balls. No shadow on the wall that carries them
 
 ### 112. A black post cuts through the wall of a room  (B)
-- **Where:** `0x7D` every chamber: 1430 and 1465,960 to 1060 (stand at 1480,1004 in the state), 400 to 450,770 to 900 (stand at 300,850), 1420,70 to 200 (the state's first view); `0x71` 610,440 (stand at 756,568)
+- **Where:** `0x7D` every chamber: 1430 and 1465,960 to 1060 (stand at 1480,1004 in the state), 400 to 450,770 to 900 (stand at 300,850), 1420,70 to 200 (the state's first view); `0x71` 610,440 (stand at 756,568); `0x46` 545,680 (stand at 520,748): the vent above the door is torn from its frame
 - **2D shows / 3D shows:** a wall with shields and a door / a black upright bar from the rim down to the floor, the drawing left of it stands one step further back, half a door frame is missing
 - **Proof:** light off: still there; sheets 7d
 - **Likely cause:** neighbouring columns of the north wall have different feet: where a chest or a bed stands before it, the wall begins lower. A room's wall needs one foot line
@@ -527,10 +521,59 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** light off: still there; sheets 7e, 7e2
 - **Likely cause:** the passage goes through a wall: its floor is in two pieces, the end hidden behind the wall
 
+### 115. Machines have a second lid on the floor behind them, and black boards at their sides  (B)
+- **Where:** `0x42` behind the heaters 80,330, 336,330, 290,120 (stand at 136,428, 236,110); black side: all heaters, 100,380, 330,380; `0x43` consoles 64 to 200,180 to 280 and 240 to 340,180 to 280 (stand at 148,156, 420,140); `0x46` pillars 180,130 (stand at 408,264)
+- **2D shows / 3D shows:** one fan on top of each heater, floor round it / the same fan once more on the floor one step behind; beside the body a slanting black patch that looks like a hole
+- **Proof:** light off: still there; grid: the body is a thing (yellow), the second fan lies on blue floor; sheets 42, 43, g44
+- **Likely cause:** the thing is taken out, but its top row belongs to another piece and stays on the ground. The side of a body is filled black: it should repeat the colours of its front
+
+### 116. Corridors that leave a room to the south lose their edges  (B)
+- **Where:** `0x46` 460 to 530,360 to 480 (stand at 592,356, 408,264); `0x45` 208 to 270 and 340,430 to 470 (stand at 104,404), 420,690 (stand at 388,600); `0x54` 670,300 to 370 (stand at 536,224)
+- **2D shows / 3D shows:** a corridor of even width with a grating on both sides / the floor juts out in steps, the gratings end, black or grey squares lie between them; one does not see where the way out is
+- **Proof:** light off: still there; sheets 46, 45
+- **Likely cause:** the grating of the southern wall is lifted, the one along the corridor starts a row later; what lies between was never painted. In `0x45` the gap is grey, not black (compare bug 99)
+
+### 117. The walking machines melt: decks, rims and arms are pulled out  (B)
+- **Where:** `0x48` every deck, e.g. 560 to 740,440 to 560 and the arm at 760,470 (stand at 632,504), 820 to 1000,600 to 700 (stand at 916,660), the gangways between them (stand at 1656,856)
+- **2D shows / 3D shows:** eight-cornered steel decks with an upright rim, letters on the front / rims run in waves and shreds, the arm on the right is a fan of white rays, the deck falls towards the camera like cloth, the coils on it are pulled out to a net. Legs, ground and pits are good
+- **Proof:** light off: still there; sheets 48, 48b
+- **Likely cause:** general rule: deck, rim and front are one sheet. Each machine is the same drawing: one described body would repair all sixteen
+
+### 118. The iron lattice rises from the ground and bends like a net  (B)
+- **Where:** `0x49` nearly the whole floor, worst round the lift 380 to 600,170 to 330 (stand at 496,250), 560 to 720,460 to 580 (stand at 650,590), 790 to 850,230 (stand at 820,300)
+- **2D shows / 3D shows:** straight bars that cross at right angles / bars of changing thickness that rise and fall, splay out like antlers and hide the feet of the Dog
+- **Proof:** light off: still there; sheets 49, 48b
+- **Likely cause:** general rule: one cannot walk on the lattice, so each tile gets a height. It should be one level a hand above the ground, or lie flat
+
+### 119. The cave water is a patchwork of light and dark squares, some with stone on them  (A)
+- **Where:** `0x4B` 220 to 400,1450 to 1600 (stand at 204,1524, 260,1540)
+- **2D shows / 3D shows:** one dark river / black, blue and violet squares side by side, two of them show rock in the middle of the water; one takes them for stepping stones
+- **Proof:** light off: still there, all over the room; sheets 4b, 4b2
+- **Likely cause:** water: some tiles count as water (they mirror the Boy, or the black cave), their neighbours of the same river keep their paint. The whole river needs one answer. It is so inside the lamp's circle too, where the graphics are loaded
+
+### 120. A dark square with a piece of masonry stands behind the jets of water  (C)
+- **Where:** `0x4C` eastern wall 290,200, 290,330, 290,440 (stand at 176,488, 130,340); the western one, 60,440, is only a dark square
+- **2D shows / 3D shows:** jets that come out of the bare wall / a black tile with a broken cross of light stones
+- **Proof:** light off: still there; sheet 4c
+- **Likely cause:** the jet is taken out and the cell behind it filled with a tile from elsewhere
+
+### 121. The walls between the terraces of the old town are torn, one cannot tell steps, walls and ground apart  (A)
+- **Where:** `0x4E` the whole room: slanting parapets 130 to 200,1060 to 1180 (stand at 132,1080), 100 to 160,860 to 960 (stand at 92,924), 330 to 400,1020 to 1180 (stand at 332,1088), 330 to 400,1430 to 1500 (stand at 420,1532), 270 to 330,40 to 130 (stand at 216,116)
+- **2D shows / 3D shows:** straight walls with a light stone edge that runs down at a slant beside the way / the edge is broken into waves, points and light rays; walls lean over the path; black shadows with corners lie on them
+- **Proof:** light off: the shapes stay; sheet 4e
+- **Likely cause:** general rule: a slanting wall top is not known, as at sideways stairs (bug 43). The same drawing stands in `0x7B` and `0x7C`; one line for a slanting parapet would repair all three
+
+### 122. The coloured tube of the lift is cut by a black bar  (C)
+- **Where:** `0x54` 384,590 (stand at 384,630)
+- **2D shows / 3D shows:** one tube of light from top to bottom / a black bar near its foot, below it the colours once more, brighter
+- **Proof:** light off: still there; sheet 54
+- **Likely cause:** the lowest row of the moving picture stands on the floor behind, not on the tube
+
 ## Repaired
 
 | Bug | Commit |
 |---|---|
+| 110. The half-timbered houses of `0x7B` and `0x7C` | the one of 2026-12-24, "Town houses" |
 | 105. The gutters and 106. the walls of `0x79`; 108. the lake of acid in `0x7E` | the one of 2026-12-24, "Sewer" |
 | 102. The battlements of `0x70`; 15. the roofs of the town below them | the one of 2026-12-24, "Battlements" |
 | 100. The free pillars of `0x71`, their torches and those of `0x72` | the one of 2026-12-24, "Free pillars" |
@@ -645,3 +688,21 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 | `0x7D` | 2026-12-24 6b45488 | bugs 34 112 113; windows, hearth, carpets and furniture good; seen in an empty copy too (the scene holds the camera) |
 | `0x7E` | 2026-12-24 6b45488 | bugs 97 (fans on side walls) 108 109 114; screens, vents and lasers good |
 | `0x40` | 2026-12-24 6b45488 | bugs 15 17 64; path, reeds and wooden bridges good |
+| `0x42` | 2026-12-24 6b45488 | bugs 97 115; the great machine, lifting beams and heaters very good |
+| `0x43` | 2026-12-24 6b45488 | bugs 97 115; monitors, pipes and lift very good |
+| `0x44` | 2026-12-24 6b45488 | walls between the catwalks as in bug 108 before its repair: at 556,540 the Boy cannot be seen, at 412,336 a sheet of metal beside him; look again, `0x7E` was repaired alone. Beam and plants good |
+| `0x45` | 2026-12-24 6b45488 | bug 116; beam and floor good |
+| `0x46` | 2026-12-24 6b45488 | bugs 112 115 116; the great apparatus in the west very good; seen in an empty copy (the scene keeps its text box) |
+| `0x47` | 2026-12-24 6b45488 | bug 94; else clean, almost black as in 2D |
+| `0x48` | 2026-12-24 6b45488 | bug 117; legs, ground and gangway rails good |
+| `0x49` | 2026-12-24 6b45488 | bug 118; stairs and beam good |
+| `0x4A` | 2026-12-24 6b45488 | bugs 44 58; floor, fans and steps good |
+| `0x4B` | 2026-12-24 6b45488 | bug 119; rock and plates good. The light circle does not follow a Boy who is put somewhere: only places near 204,1524 can be judged |
+| `0x4C` | 2026-12-24 6b45488 | bug 120; statues, water, gate and stairs very good |
+| `0x4D` | 2026-12-24 6b45488 | clean, very good; one view (the scene holds the camera) |
+| `0x4E` | 2026-12-24 6b45488 | bugs 16 32 121; ground, bushes, awning and flags good |
+| `0x4F` | 2026-12-24 6b45488 | bugs 6 15 64; tree, caves, urns and the ravine itself good |
+| `0x50` | 2026-12-24 6b45488 | flat as wanted: the mod draws nothing, the game's picture is shown |
+| `0x52` | 2026-12-24 6b45488 | bug 65; else clean; one view (the scene holds the camera) |
+| `0x53` | 2026-12-24 6b45488 | flat as wanted, as `0x50` |
+| `0x54` | 2026-12-24 6b45488 | bugs 41 116 122, side walls as in bug 97 before its repair; stairs, chess floor and pipes good |
