@@ -36,8 +36,7 @@ on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera s
 
 ## Next, in this order
 
-**Asked by the owner on 2026-12-24, still open:** the big ferns of the jungle (`0x5C` `0x25` `0x5B`) popped out;
-a root bank among ferns that bulges too much (room not found yet: one of `0x38` `0x41` `0x5B` `0x5C` `0x25` `0x26` `0x36`); the legs of the bug in `0x67`, and who walks beneath them still pops up at times; the mouth of the arch in
+**Asked by the owner on 2026-12-24, still open:** a root bank among ferns that bulges too much (room not found yet: one of `0x38` `0x41` `0x5B` `0x5C` `0x25` `0x26` `0x36`); the legs of the bug in `0x67`, and who walks beneath them still pops up at times; the mouth of the arch in
 `0x59` at 700,250; upright sides also in `0x5B` `0x69` `0x07` `0x25`. Then the suspicious [height maps](heights/README.md): `0x06` `0x0D` `0x19` `0x1D` `0x28` `0x69` `0x76`.
 
 1. The next batches by how many tiles they explain: `6f 17 79`, then `5d 07 64`. With them 40 rooms cover 90 % of all cells of the game.
@@ -133,7 +132,7 @@ Faults of one room are in the table. These show in many:
 | 2026-12-24 | `6b8cc3f` | The great bug of Bugmuck as a sculpture ([giants](../renderer/giants.md)), tar, round pipes and Magmar, level counters and stone house sides |
 | | "Cliff sides" | Cliff sides get the paint of a real rock front ([terraces](../renderer/terraces.md)), pillars no longer sag, a room is measured far less often |
 | | "The temple on its hill" | Terraces in `0x07` and `0x69`; tops of rocks no longer have pits, which also cleared `0x25` and `0x59`; posts, rope and bridge straight |
-| | "Boneyard" | Crystals and pits of `0x27` |
+| | "Boneyard" | Crystals and pits of `0x27`; the crowns of the great ferns |
 | | "Volcano and bare rock" | Tunnels, ramps and pipes in `0x3B` `0x3D`; pits of lava as lamps; upright rock in `0x59` `0x67`; the walkways of `0x65`; the bushes of `0x5C`; soft shadows; height maps of every room |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).

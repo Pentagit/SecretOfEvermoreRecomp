@@ -8,6 +8,7 @@ The mod [3D maps](../mods/maps3d.md) takes them out of the sheets and lets them 
 |---|---|---|
 | Gourd, closed or opened | an upright round front: the drawing's own outline, 8 pixels deep in the middle. It stops light as a round body | the floor goes on; its painted shadow stays on the floor |
 | The big round bush the raptors hide in (`0x5C`) | a dome of leaves, 18 pixels deep: its front comes down to its foot, its edge lies at its middle, so whoever stands before it is never inside it | the ground of BG2 |
+| The crown of a great fern, wherever the jungle grows | its bright fronds round the middle, taken out of the bed: they rise 24 pixels, bow and hang down at their tips | the dark between them, and leaves filled in from the same tile |
 | The great crystals of `0x27` | a prism with six sides cut to a point; the two sides nobody drew get the dots of their edge, darker | the ground of BG2; where BG2 has the crystal too, the next tile's |
 | Flower | an upright cutout, as characters are: petals and the dark dots between them | leaves, filled in from the same tile |
 | Mushroom | an upright cutout. In the jungle it comes out of the grass, grows and goes back: the game redraws the tile, so each frame asks again which dots stand | grass |
