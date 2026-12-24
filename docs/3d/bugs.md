@@ -97,7 +97,7 @@ An entry:
 - **Likely cause:** one tile of the bush keeps the ground's height, or is shaded by the tiles around it
 
 ### 15. Rock that one cannot walk on is torn into fans, spikes and slits  (B)
-- **Where:** `0x05` at 310,190 (stand at 368,92); `0x67` at 180,230, 420,420, 580,500 (thorns); `0x04` upright streaks in the cliff at 190,60 and 270,60; `0x27` the rims of all pits: 330,300 to 400,250, 540,330 to 650,300 (stand at 188,504, 400,252, 536,644): cut into squares, brown splinters stand up from them; leaves at the west border become blades; `0x13` slope below the terrace at 279,191 and right of the pipe at 324,131 (stand at 168,196, 244,80, 200,300); `0x30` rock at 372,318 (stand at 280,250): stretched, with black holes; `0x35` one black slit in the wall at 285,135 (stand at 200,212, 240,150); `0x70` the town below: roofs 170 to 210,100 to 230 (stand at 400,140) hang in rags; `0x76` eastern rock 690 to 750,620 to 760 (stand at 684,704): black wedges to the south and east; `0x74` rock 70 to 160,570 to 700, 250,600 (stand at 352,740, 100,560): black holes at the path's edge, stones stretched; `0x75` the wall beside all sideways stairs, 200 to 330,130 to 240 (stand at 148,148, 288,240): bricks pulled into a fan; `0x7A` rock in the east 200 to 272,20 to 330 (stand at 136,124, 120,224): black holes, a slab like a wing; `0x40` cliffs 128 to 170 and 250 to 352,440 to 500 (stand at 164,404), 270 to 350,480 to 560 with a loose green strip at 265,505 (stand at 200,580)
+- **Where:** `0x05` at 310,190 (stand at 368,92); `0x67` at 180,230, 420,420, 580,500 (thorns); `0x04` upright streaks in the cliff at 190,60 and 270,60; `0x27` the rims of all pits: 330,300 to 400,250, 540,330 to 650,300 (stand at 188,504, 400,252, 536,644): cut into squares, brown splinters stand up from them; leaves at the west border become blades; `0x13` slope below the terrace at 279,191 and right of the pipe at 324,131 (stand at 168,196, 244,80, 200,300); `0x30` rock at 372,318 (stand at 280,250): stretched, with black holes; `0x35` one black slit in the wall at 285,135 (stand at 200,212, 240,150); `0x76` eastern rock 690 to 750,620 to 760 (stand at 684,704): black wedges to the south and east; `0x74` rock 70 to 160,570 to 700, 250,600 (stand at 352,740, 100,560): black holes at the path's edge, stones stretched; `0x75` the wall beside all sideways stairs, 200 to 330,130 to 240 (stand at 148,148, 288,240): bricks pulled into a fan; `0x7A` rock in the east 200 to 272,20 to 330 (stand at 136,124, 120,224): black holes, a slab like a wing; `0x40` cliffs 128 to 170 and 250 to 352,440 to 500 (stand at 164,404), 270 to 350,480 to 560 with a loose green strip at 265,505 (stand at 200,580)
 - **2D shows / 3D shows:** a rough rock face / stretched stones, black slits, thin spikes along the path
 - **Proof:** sheets 07-a-p, 07-a-p-2, 05-a-p-2, 69-a-p-2, 67-a-p-2
 - **Likely cause:** general rule: blocked ground gets its height tile by tile from the paint, and one sheet spans the steps. A line for cliffs as in 0x59 is missing
@@ -467,12 +467,6 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** light off: still there; grid: one line of nodes stands apart; sheets 71b (from above), 71 (row 4), p1
 - **Likely cause:** one column of nodes over the helmet has the depth of the armour, not of the wall
 
-### 102. The battlements fold and fan out  (A)
-- **Where:** `0x70` 352 to 400,200 to 320 and mirrored 752 to 800,200 to 320 (stand at 400,140, 400,220, 740,200, 932,320); a black slot between floor and wall at 380,165
-- **2D shows / 3D shows:** a wall walk with equal, upright teeth / where the wall changes direction the teeth become long white and black rays, a rag of them lies on the walk at 390,290; one cannot see where the edge is
-- **Proof:** light off: still there; grid: violet and red cells side by side, one sheet spans walk and tooth; sheets 70, 70b
-- **Likely cause:** general rule: walk, tooth and wall front share sheets. The room needs a line: walk one level, teeth a low wall on its edge
-
 ### 103. The dark weave over the gratings is missing  (C)
 - **Where:** `0x73` above every grating, e.g. 1744,320 (stand at 1808,284), 1980,370 (stand at 1950,430)
 - **2D shows / 3D shows:** the bricks fade into the dark through a woven pattern / a full red brick panel, the brightest thing in the room
@@ -549,6 +543,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 | Bug | Commit |
 |---|---|
+| 102. The battlements of `0x70`; 15. the roofs of the town below them | the one of 2026-12-24, "Battlements" |
 | 100. The free pillars of `0x71`, their torches and those of `0x72` | the one of 2026-12-24, "Free pillars" |
 | 97. Pennants and windows on the sides of halls (`0x6E` `0x71` `0x72`) | the one of 2026-12-24, "Bare stone" |
 | 98. The landings of `0x6E` | the one of 2026-12-24, "The stair tower" |
