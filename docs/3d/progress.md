@@ -40,6 +40,10 @@ on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera s
 The owner's thirteen notes of the second evening list of 2026-12-24 are done: boss, wood, slab, signs, hedges, pennants, windows, green torches, the castle's walls, stained glass, pipes, openings, table and
 chairs. **Left of them:** the wood of purple trees in `0x76` tears; in `0x6D` the hole in the ceiling itself is never in view, only its light is. `Tube` lines should cure bug 39 (`0x12`) the same way.
 
+**The owner's third list of 2026-12-24 (acts 3 and 4 "are not very polished yet") is done:** lamps, displays, laser gates, heaters and vents are lights, windows have rays, flags and armour stand before the wall, giant
+pipes and wall pipes are round, the lift's platform is a step higher, the lifting beams stand free, the acid glows. **Left of it:** the vents' painted glow, for a bump map; the small screens of `0x54`; the staircase in
+the north-west of `0x6E` is still torn (stand at 300,300), so are the galleries of `0x11` and `0x78`; `0x54` shows a planter's paint on the sides of its walls; `0x6F` could not be seen, one leaves it at once, so it has no windows yet.
+
 **Asked by the owner on 2026-12-24, still open:** the halls inside the temple (`0x24` `0x28` `0x29` `0x2D`; `0x2A` and `0x2C` are done) as plain cuboids like its outside, which also holds the bugs 86 and 88 to 95 (the chasms are done); a root bank among ferns that bulges too much (room not found yet: one of `0x38` `0x41` `0x5B` `0x5C` `0x25` `0x26` `0x36`); the legs of the bug in `0x67`, and who walks beneath them still pops up at times; the mouth of the arch in
 `0x59` at 700,250; upright sides also in `0x5B` `0x69` `0x07` `0x25`. Then the suspicious [height maps](heights/README.md): `0x06` `0x0D` `0x19` `0x1D` `0x28` `0x69` `0x76`.
 
@@ -77,7 +81,7 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 | `0x2B` the temple of act 2, outside | – | ✅ | – | exact blocks |
 | `0x0F` | ✅ | ✅ | – | the castle's hall from exact walls; the rubble in the south-west lies flat |
 | `0x2C` | ✅ | ✅ | 4 4 4 | exact blocks; its shafts stay dark patches in the floor |
-| `0x31` the street of the first scene | ✅ | ✅ | – | by hand after the owner's notes: awnings at 45°, leaning roofs, dormers, the cinema; the window beside an awning's corner bends a little |
+| `0x31` the street of the first scene | ✅ | ✅ | – | by hand after the owner's notes: awnings at 45° with their striped side panels, leaning roofs, dormers, the cinema. Until 2026-12-24 the game showed it flat: a description was dropped where BG1 scrolls by itself (the bushes). Left: the cinema's west edge is smeared towards the alley |
 | `0x32` the same street later | ✅ | ✅ | – | by hand: fence, heap, meters, hydrant, dustbins; the cinema glows |
 | `0x34` Strong Heart's hut, inside | ✅ | ✅ | – | |
 | `0x36` | ✅ | – | 4 4 4 | |

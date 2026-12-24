@@ -51,15 +51,15 @@ post, a grey spot in the middle of a path a bulge. The table lists what a progra
 | `0x26` | 304×288 | one | a bump in the ground of 30 at 132,84; a bump in the ground of 30 at 152,84; a bump in the ground of 30 at 84,100; a bump in the ground of 30 at 104,100; a bump in the ground of 30 at 100,212; 1 more | ![26](26.png) |
 | `0x27` | 800×768 | one | a post of 42 at 64,176; a post of 42 at 64,592; a post of 43 at 64,536; a bump in the ground of 14 at 680,468; a post of 42 at 100,84; 12 more | ![27](27.png) |
 | `0x28` | 1328×1312 | one | a post of 96 at 872,1024; a post of 60 at 836,1060; a post of 64 at 320,1032; a post of 62 at 656,720; a post of 62 at 668,720; 8 more | ![28](28.png) |
-| `0x29` | 672×1120 | several | a post of 68 at 172,168; a post of 34 at 560,324; a post of 52 at 556,72; a post of 58 at 380,180; a post of 54 at 412,148; 3 more | ![29](29.png) |
+| `0x29` | 672×1120 | several | a post of 68 at 172,168; a post of 52 at 556,72; a post of 34 at 600,400; a post of 58 at 380,180; a post of 54 at 412,148; 3 more | ![29](29.png) |
 | `0x2A` | 1024×672 | several | a bump in the ground of 20 at 512,72; a step of 16 at 512,72; a bump in the ground of 20 at 840,72; a step of 16 at 840,72; a post of 40 at 536,636; 2 more | ![2a](2a.png) |
 | `0x2B` | 1104×528 | several | a tower of 244 at 192,20; a tower of 244 at 864,20; a bump in the ground of 78 at 1080,208; a bump in the ground of 78 at 1072,356; a bump in the ground of 78 at 56,464; 28 more | ![2b](2b.png) |
 | `0x2C` | 336×448 | one | a bump in the ground of 14 at 112,116; a bump in the ground of 14 at 240,116 | ![2c](2c.png) |
-| `0x2D` | 1680×1536 | several | a tower of 218 at 1400,756; a tower of 244 at 120,1060; a tower of 244 at 72,1408; a tower of 218 at 196,72; a tower of 218 at 184,680; 42 more | ![2d](2d.png) |
+| `0x2D` | 1680×1536 | several | a tower of 244 at 108,812; a tower of 218 at 1664,1024; a tower of 218 at 256,24; a tower of 244 at 72,1408; a tower of 218 at 268,1104; 22 more | ![2d](2d.png) |
 | `0x2E` | 320×240 | one | a post of 40 at 100,108; a bump in the ground of 16 at 184,56; a bump in the ground of 16 at 132,56; a post of 36 at 108,104; a bump in the ground of 16 at 156,76 | ![2e](2e.png) |
 | `0x2F` | 1040×912 | one | a bump in the ground of 70 at 68,800; a bump in the ground of 78 at 932,488; a bump in the ground of 78 at 952,800; a bump in the ground of 78 at 768,416; a bump in the ground of 78 at 64,488; 67 more | ![2f](2f.png) |
 | `0x30` | 1072×736 | one | a post of 32 at 36,124; a bump in the ground of 18 at 556,140; a post of 32 at 624,100; a bump in the ground of 18 at 88,600; a post of 36 at 100,292; 2 more | ![30](30.png) |
-| `0x31` | 1568×320 | one | – | ![31](31.png) |
+| `0x31` | 1568×320 | several | a bump in the ground of 142 at 692,68; a bump in the ground of 144 at 292,68; a step of 135 at 316,28; a step of 111 at 740,44; a step of 63 at 908,92; 5 more | ![31](31.png) |
 | `0x32` | 688×256 | one | a bump in the ground of 126 at 268,52; a bump in the ground of 126 at 8,24; a bump in the ground of 62 at 8,88; a bump in the ground of 52 at 360,72; a bump in the ground of 52 at 376,72; 8 more | ![32](32.png) |
 | `0x33` | 320×256 | one | – | ![33](33.png) |
 | `0x34` | 288×288 | one | – | ![34](34.png) |
@@ -76,12 +76,12 @@ post, a grey spot in the middle of a path a bulge. The table lists what a progra
 | `0x3F` | 384×592 | several | – | ![3f](3f.png) |
 | `0x40` | 384×672 | one | a post of 41 at 284,264; a post of 41 at 216,184; a post of 26 at 252,532; a post of 22 at 132,260 | ![40](40.png) |
 | `0x41` | 976×752 | one | – | ![41](41.png) |
-| `0x42` | 720×576 | several | a post of 32 at 364,136; a post of 32 at 356,112; a post of 32 at 468,468 | ![42](42.png) |
+| `0x42` | 720×576 | several | a post of 48 at 468,456; a post of 48 at 524,456 | ![42](42.png) |
 | `0x43` | 768×288 | one | – | ![43](43.png) |
-| `0x44` | 720×944 | several | a step of 48 at 8,748; a step of 48 at 8,764; a post of 38 at 512,396; a bump in the ground of 14 at 600,384; a bump in the ground of 14 at 484,416; 1 more | ![44](44.png) |
-| `0x45` | 544×768 | one | a bump in the ground of 110 at 464,480; a bump in the ground of 14 at 72,128; a bump in the ground of 14 at 312,128 | ![45](45.png) |
-| `0x46` | 784×816 | several | a bump in the ground of 16 at 360,188; a bump in the ground of 16 at 408,188; a bump in the ground of 16 at 584,188; a bump in the ground of 16 at 632,188 | ![46](46.png) |
-| `0x47` | 896×608 | one | a post of 80 at 480,112; a post of 80 at 672,112; a post of 58 at 844,276; a post of 38 at 424,412; a post of 38 at 520,412; 8 more | ![47](47.png) |
+| `0x44` | 720×944 | several | a post of 92 at 540,540; a post of 92 at 380,520; a post of 64 at 352,304; a post of 64 at 380,368; a post of 92 at 540,664; 3 more | ![44](44.png) |
+| `0x45` | 544×768 | one | a bump in the ground of 110 at 464,480 | ![45](45.png) |
+| `0x46` | 784×816 | several | a post of 78 at 140,632; a post of 78 at 276,632; a bump in the ground of 72 at 360,152; a bump in the ground of 60 at 408,152; a bump in the ground of 60 at 580,152; 5 more | ![46](46.png) |
+| `0x47` | 896×608 | one | a bump in the ground of 13 at 760,336 | ![47](47.png) |
 | `0x48` | 1824×1312 | one | a post of 96 at 56,1216; a post of 84 at 1764,1224; a post of 88 at 124,1224; a post of 88 at 636,1224; a post of 88 at 1148,1224; 77 more | ![48](48.png) |
 | `0x49` | 960×736 | several | a post of 96 at 364,544; a post of 96 at 572,272; a post of 96 at 492,512; a post of 96 at 508,516; a post of 96 at 716,216; 93 more | ![49](49.png) |
 | `0x4A` | 320×448 | one | – | ![4a](4a.png) |
@@ -92,7 +92,7 @@ post, a grey spot in the middle of a path a bulge. The table lists what a progra
 | `0x4F` | 528×720 | one | a bump in the ground of 98 at 320,108 | ![4f](4f.png) |
 | `0x51` | 800×896 | one | a post of 48 at 236,184; a post of 48 at 508,184; a post of 48 at 780,184; a post of 48 at 508,488; a post of 48 at 780,488; 13 more | ![51](51.png) |
 | `0x52` | 512×240 | one | a post of 40 at 76,128; a post of 40 at 332,128 | ![52](52.png) |
-| `0x54` | 960×752 | several | a bump in the ground of 110 at 880,24; a bump in the ground of 84 at 80,520; a post of 116 at 432,552; a post of 26 at 700,296; a post of 32 at 356,136; 18 more | ![54](54.png) |
+| `0x54` | 960×752 | several | a bump in the ground of 110 at 880,24; a bump in the ground of 84 at 80,520; a post of 46 at 284,140; a post of 46 at 356,140; a post of 46 at 444,140; 12 more | ![54](54.png) |
 | `0x55` | 1920×1168 | several | a step of 48 at 496,444; a step of 48 at 1696,780; a step of 48 at 472,544; a step of 48 at 516,544; a step of 48 at 1672,880; 1 more | ![55](55.png) |
 | `0x56` | 1504×928 | several | a step of 48 at 1120,524; a step of 48 at 1096,624; a step of 48 at 1140,624; a step of 31 at 1436,876; a step of 31 at 1468,876; 2 more | ![56](56.png) |
 | `0x57` | 1664×960 | several | a post of 29 at 1080,692 | ![57](57.png) |
@@ -116,20 +116,20 @@ post, a grey spot in the middle of a path a bulge. The table lists what a progra
 | `0x6B` | 768×544 | one | a post of 44 at 544,28; a post of 36 at 84,148 | ![6b](6b.png) |
 | `0x6C` | 512×544 | several | a bump in the ground of 148 at 256,24; a step of 16 at 212,400 | ![6c](6c.png) |
 | `0x6D` | 416×656 | several | a bump in the ground of 12 at 88,324; a bump in the ground of 12 at 148,384; a bump in the ground of 12 at 332,320; a bump in the ground of 12 at 76,448; a post of 84 at 364,464; 21 more | ![6d](6d.png) |
-| `0x6E` | 608×976 | several | a post of 52 at 212,320; a post of 52 at 148,376; a post of 44 at 44,336; a post of 52 at 212,200; a post of 52 at 328,644; 2 more | ![6e](6e.png) |
-| `0x6F` | 608×976 | several | a post of 52 at 212,320; a post of 52 at 148,376; a post of 44 at 44,336; a post of 52 at 212,200; a post of 52 at 328,644; 2 more | ![6f](6f.png) |
+| `0x6E` | 608×976 | several | a post of 44 at 68,108; a post of 44 at 212,56; a post of 44 at 28,44; a post of 36 at 68,384; a post of 44 at 68,252 | ![6e](6e.png) |
+| `0x6F` | 608×976 | several | a post of 44 at 68,108; a post of 44 at 212,56; a post of 44 at 28,44; a post of 36 at 68,384; a post of 44 at 68,252 | ![6f](6f.png) |
 | `0x70` | 1136×448 | several | a bump in the ground of 128 at 568,232; a tower of 282 at 80,40; a step of 128 at 168,332; a step of 128 at 932,332; a post of 38 at 12,312; 9 more | ![70](70.png) |
-| `0x71` | 1888×1568 | several | a post of 74 at 1596,80; a post of 28 at 584,480; a post of 42 at 28,768; a post of 94 at 364,596; a post of 84 at 636,196; 10 more | ![71](71.png) |
-| `0x72` | 976×928 | several | a post of 64 at 872,244 | ![72](72.png) |
-| `0x73` | 2048×1120 | one | a post of 44 at 284,376; a post of 44 at 272,376 | ![73](73.png) |
+| `0x71` | 1888×1568 | several | a post of 50 at 28,784; a bump in the ground of 18 at 368,908; a post of 32 at 276,972; a post of 26 at 948,1496; a post of 40 at 284,968; 3 more | ![71](71.png) |
+| `0x72` | 976×928 | several | a post of 32 at 872,244 | ![72](72.png) |
+| `0x73` | 2048×1120 | one | – | ![73](73.png) |
 | `0x74` | 832×1120 | one | a post of 84 at 220,168; a post of 96 at 744,520; a post of 28 at 312,584; a post of 52 at 572,200; a post of 44 at 312,868; 5 more | ![74](74.png) |
-| `0x75` | 464×592 | several | a tower of 242 at 164,32; a tower of 242 at 120,284; a tower of 234 at 132,104; a tower of 226 at 148,120; a tower of 218 at 164,136; 8 more | ![75](75.png) |
+| `0x75` | 464×592 | several | a tower of 242 at 164,32; a bump in the ground of 114 at 200,376; a bump in the ground of 114 at 308,384; a tower of 242 at 120,284; a tower of 234 at 132,104; 10 more | ![75](75.png) |
 | `0x76` | 832×1120 | one | a bump in the ground of 78 at 300,976; a bump in the ground of 78 at 148,656; a bump in the ground of 78 at 144,248; a bump in the ground of 78 at 176,416; a bump in the ground of 78 at 140,124; 78 more | ![76](76.png) |
 | `0x77` | 480×400 | one | a post of 80 at 308,144; a post of 56 at 148,144; a post of 56 at 332,144; a post of 80 at 164,148; a post of 34 at 192,56; 2 more | ![77](77.png) |
-| `0x78` | 496×720 | several | a tower of 292 at 228,52; a tower of 292 at 448,400; a tower of 292 at 48,512; a tower of 240 at 48,572; a tower of 228 at 444,568; 14 more | ![78](78.png) |
+| `0x78` | 496×720 | several | a tower of 292 at 228,52; a tower of 292 at 448,400; a tower of 292 at 48,512; a tower of 240 at 48,572; a tower of 228 at 444,568; 13 more | ![78](78.png) |
 | `0x79` | 1792×1440 | one | a post of 92 at 236,904; a post of 60 at 428,280; a post of 76 at 1512,756; a post of 36 at 180,248; a post of 32 at 92,280; 30 more | ![79](79.png) |
 | `0x7A` | 272×352 | several | a post of 90 at 80,256; a post of 84 at 204,156; a post of 84 at 188,200; a post of 84 at 172,232; a post of 62 at 156,104; 2 more | ![7a](7a.png) |
 | `0x7B` | 1616×768 | several | a bump in the ground of 26 at 1488,128; a bump in the ground of 26 at 172,204; a bump in the ground of 26 at 180,240; a bump in the ground of 16 at 152,500; a bump in the ground of 26 at 348,636; 26 more | ![7b](7b.png) |
 | `0x7C` | 1616×960 | several | a tower of 276 at 68,228; a tower of 270 at 1212,120; a tower of 258 at 540,64; a tower of 276 at 204,112; a tower of 266 at 1556,100; 61 more | ![7c](7c.png) |
-| `0x7D` | 1744×1120 | one | a post of 80 at 372,448; a post of 96 at 1212,808; a post of 96 at 1056,808; a bump in the ground of 48 at 1056,436; a post of 44 at 452,288; 10 more | ![7d](7d.png) |
-| `0x7E` | 1648×496 | one | a post of 44 at 1444,244; a post of 44 at 1268,360; a post of 44 at 1444,360; a post of 44 at 1456,252; a post of 44 at 1280,364; 21 more | ![7e](7e.png) |
+| `0x7D` | 1744×1120 | one | a post of 80 at 372,440; a bump in the ground of 48 at 1056,436; a bump in the ground of 14 at 400,708; a bump in the ground of 14 at 412,720; a post of 24 at 1056,800; 6 more | ![7d](7d.png) |
+| `0x7E` | 1648×496 | one | a post of 44 at 1272,356; a post of 44 at 1448,356; a post of 44 at 1452,240; a post of 44 at 324,324; a post of 44 at 344,324; 10 more | ![7e](7e.png) |

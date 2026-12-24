@@ -83,19 +83,23 @@ int M3dShapeBack(int room, int *next, float v[6]);
  * water that is painted with `colours`; a round opening in the ceiling with daylight over it: the place on the floor right below.
  * A pipe on BG1 in the colours of `colours`, straight or bent: round, cut out along its outline, its lowest row v above the ground.
  * Rooms stamped into a block of stone, so deep (soe_maps3d_hall.c).
+ * A lamp, a display, a heater, a laser gate, while its dots are bright: its light reaches v pixels, 0 as usual; below 0: it shines upwards from the floor.
+ * A lifting beam (soe_maps3d_beam.c): what is painted, down to its foot. A lake that glows as lava does (soe_maps3d_lava.c), but green.
  * `colours`: the line speaks only of cells painted with these palettes, bit 0 the first; 0: of all. */
 enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks, kRoughFlat,
        kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest, kRoughRampNorthEast,
        kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit, kRoughHall, kRoughCut, kRoughEdge, kRoughGap, kRoughWindow, kRoughBlock, kRoughCard, kRoughBody, kRoughGrate, kRoughWell, kRoughTube,
-       kRoughStone, kRoughGiant, kRoughShell, kRoughLeg, kRoughLimb };      /* soe_maps3d_body.c */
+       kRoughStone, kRoughGiant, kRoughShell, kRoughLeg, kRoughLimb,
+       kRoughShine, kRoughBeam, kRoughAcid };      /* soe_maps3d_body.c */
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; uint8_t colours; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
 
 enum { kM3dArt, kM3dGrid, kM3dShape };
 
 /* A place in the room whose graphic keeps changing and has the colours of fire or magic. */
-enum { kEmitFlame, kEmitLiquid, kEmitStill, kEmitWindow, kEmitSpark, kEmitPane, kEmitWell };   /* still: a fire that is painted once and never moves; pane, well: a window and an opening in the ceiling a room line names */
-typedef struct M3dEmitter { int id, x0, y0, x1, y1, kind; } M3dEmitter;   /* room pixels, exclusive */
+enum { kM3dStone = 1, kM3dShining = 2, kM3dBeam = 4 };      /* stone of a hall's block (M3dHalls); a lamp or a display; the painted beam that is left out */
+enum { kEmitFlame, kEmitLiquid, kEmitStill, kEmitWindow, kEmitSpark, kEmitPane, kEmitWell, kEmitShine, kEmitBeam };   /* still: a fire that is painted once and never moves; pane, well: a window and an opening in the ceiling a room line names */
+typedef struct M3dEmitter { int id, x0, y0, x1, y1, kind, v; } M3dEmitter;   /* room pixels, exclusive; v: of a shine, its line's */
 
 typedef struct M3dWorld {
     int room, cells_w, cells_h, w, h, nodes_w, nodes_h;
@@ -127,6 +131,7 @@ typedef struct M3dWorld {
     uint8_t *rim;                /* per node of a room of bare rock: 1 ground, 2 rock on BG1, 3 rock on BG2, 4 a wall: which floors go on (soe_maps3d_terrace.c) */
     uint8_t *edged;              /* per node of a room whose colours say its heights: 1 a wall, 2 what stands by itself, 3 a rock's top, 4 a pipe, 6 the empty corner beside its bend, 8 a giant's hide */
     float *relief;               /* per node's upper left corner: how far a pipe or a thing is rounded there */
+    uint8_t *marks;              /* per node, kM3dStone and so on, as bits */
     float *gloom;                /* per node's upper left corner, only where `wood`: how much light reaches it, 0 .. 1 */
     int wood;                    /* this room is the dark wood (M3dWood) */
     int edges;                   /* it is one; 2: of bare rock (soe_maps3d_stone.c) */
@@ -237,6 +242,10 @@ static inline int M3dWorldShines(const M3dWorld *w, float x, float row)
     if (w->tile1[c] && w->tile1[c]->shines) return 1;
     /* Not lava under a pipe. */
     return w->tile2[c] && w->tile2[c]->shines && !(w->edges && w->cover[(int)row / kM3dNode * w->nodes_w + (int)x / kM3dNode]);
+}
+static inline int M3dWorldMark(const M3dWorld *w, float x, float row, int mark)
+{
+    return x >= 0 && row >= 0 && (int)x < w->w && (int)row < w->h && w->marks[(int)row / kM3dNode * w->nodes_w + (int)x / kM3dNode] & mark;
 }
 /* A dot of the shade the game paints (w->shade); its first and last two rows and columns have the two colours before it. */
 static inline int M3dWorldShade(const M3dWorld *w, int dot) { return w->shade && dot <= w->shade && dot >= w->shade - 2; }

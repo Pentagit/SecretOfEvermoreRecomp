@@ -417,9 +417,11 @@ static void Dug(M3dWorld *w, int room, const M3dRough *l)
 int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, uint8_t *paint)
 {
     const int gw = w->nodes_w, n = gw * w->nodes_h, cliffs = M3dCliffs(room) > 0;
-    int next = 0, any = 0;
+    int next = 0, any = 0, hall = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) hall |= l->kind == kRoughHall;       /* it says the heights itself: colours there are those of a pipe or a flag */
+    next = 0;
     memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), memset(w->pit_over, 0, (size_t)n), w->pits = w->pipes = w->shade = w->thick = w->beneath = 0;
-    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= l->kind != kRoughPlane && l->colours, w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick, w->beneath |= l->kind == kRoughPlane;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= !hall && l->kind != kRoughPlane && l->colours, w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick, w->beneath |= l->kind == kRoughPlane;
     for (int i = 0; any && i < n; i++) {
         const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2), px = (x & 3) * 4, py = (y & 3) * 4;
         /* The shade's near edge belongs to the metal that throws it: its wall begins there. At the far edge the last dot is one of the edge. */

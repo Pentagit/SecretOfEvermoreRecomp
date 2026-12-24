@@ -9,7 +9,12 @@
 
 enum { kM3dMaxLights = 24, kM3dMaxCasters = 48 };
 
-typedef enum { kLightFlame, kLightLiquid, kLightShot, kLightSpell, kLightEffect, kLightAura, kLightWindow, kLightWell } M3dLightKind;
+enum { kPanesX = 6, kPanesY = 10 };
+/* Stained glass: the colour of each part of a window against the whole window's, from its upper left corner; where that lies from the
+ * light, and its size, in pixels. */
+typedef struct M3dGlass { int stained; float x, y, w, h, part[kPanesY][kPanesX][3]; } M3dGlass;
+
+typedef enum { kLightFlame, kLightLiquid, kLightShot, kLightSpell, kLightEffect, kLightAura, kLightWindow, kLightWell, kLightGlow } M3dLightKind;
 
 /* One light, in world pixels; velocity in pixels a frame. The same light keeps its id for as long as it burns. */
 typedef struct M3dLight {
@@ -23,6 +28,7 @@ typedef struct M3dLight {
     float near;                  /* what stands closer than this is the fire's own bowl or ring and does not shade it */
     float wide, tall;            /* a window: half its size. Its light is a beam into the room, not a ball. A well: `wide` is the radius of its mouth */
     float floor;                 /* what is no higher than the floor it burns over does not stop it: it shines down over an edge */
+    M3dGlass glass;              /* only of a window */
     float roof;                  /* how high the rock over it is, where someone carries it through a tunnel; 0: none */
 } M3dLight;
 

@@ -59,7 +59,7 @@ static void Release(M3dWorld *w)
 {
     free(w->bg1); free(w->bg2); free(w->collision); free(w->moving);
     free(w->level); free(w->ground); free(w->over);
-    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->pit_over); free(w->edged); free(w->relief); free(w->gloom); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
+    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->pit_over); free(w->edged); free(w->relief); free(w->gloom); free(w->marks); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
     free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->crown); free(w->near_top); free(w->rim);
     memset(w, 0, sizeof *w);
     w->room = -1;
@@ -79,9 +79,9 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->tile1 = calloc(cells, sizeof *w->tile1), w->tile2 = calloc(cells, sizeof *w->tile2);
     w->said[0] = malloc(nodes * sizeof(float)), w->said[1] = malloc(nodes * sizeof(float));
     w->meant = malloc(nodes), w->beside = calloc(nodes, sizeof *w->beside);
-    w->pit = calloc(nodes, 1), w->pit_over = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->gloom = calloc(nodes, sizeof *w->gloom), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
+    w->pit = calloc(nodes, 1), w->pit_over = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->gloom = calloc(nodes, sizeof *w->gloom), w->marks = calloc(nodes, 1), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
     w->rim = calloc(nodes, 1);
-    if (w->rim && w->pit && w->pit_over && w->edged && w->relief && w->gloom && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->crown && w->near_top) return 1;
+    if (w->rim && w->pit && w->pit_over && w->edged && w->relief && w->gloom && w->marks && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->crown && w->near_top) return 1;
     Release(w);
     return 0;
 }
@@ -343,6 +343,16 @@ static void FindStill(M3dWorld *w, const uint8_t *mark, int kind)
     free(todo);
 }
 
+/* The fans, tapes and pictures of a machine move too: what moves in or beside a display or a heater is no pool. */
+static int Machine(int room, int x0, int y0, int x1, int y1)
+{
+    enum { kBeside = 48 };
+    int next = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));)
+        if (l->kind == kRoughShine && l->v >= 0 && l->x0 - kBeside < x1 && l->x1 + kBeside > x0 && l->y0 - kBeside < y1 && l->y1 + kBeside > y0) return 1;
+    return 0;
+}
+
 /* Connected cells whose graphics move: a big patch is a liquid, a small one may be a flame. */
 static void FindEmitters(M3dWorld *w, int room, uint8_t *liquid)
 {
@@ -366,6 +376,7 @@ static void FindEmitters(M3dWorld *w, int room, uint8_t *liquid)
             const int near[4] = { x + 1 < cw ? c + 1 : -1, x ? c - 1 : -1, y + 1 < w->cells_h ? c + cw : -1, y ? c - cw : -1 };
             for (int k = 0; k < 4; k++) if (near[k] >= 0 && w->moving[near[k]] && !seen[near[k]] && !Shines(w, near[k]) && !Alive(w, room, near[k])) seen[near[k]] = 1, todo[end++] = near[k];
         }
+        if (Machine(room, x0 * 16, y0 * 16, (x1 + 1) * 16, (y1 + 1) * 16)) continue;
         if (end < kLiquid) {
             if (burns && w->emitters < kM3dMaxEmitters)
                 w->emitter[w->emitters++] = (M3dEmitter){ start, x0 * 16, y0 * 16, (x1 + 1) * 16, (y1 + 1) * 16, kEmitFlame };
@@ -497,6 +508,14 @@ static void Ways(M3dWorld *w, float *out, const uint8_t *stop, const uint8_t *po
         }
     }
 #undef NEAR
+}
+
+/* The plate a lifting beam lands on: the last rows under it. */
+static int OnPlate(const M3dWorld *w, int node)
+{
+    enum { kPlate = 8 };
+    const int below = node + kPlate * w->nodes_w;
+    return w->marks[node] & kM3dBeam && below < w->nodes_w * w->nodes_h && !(w->marks[below] & kM3dBeam);
 }
 
 static int Falls(const Rough *r, int i) { return r->kind[i] == kRoughDrop + 1 || r->kind[i] == kRoughSky + 1; }
@@ -1243,6 +1262,22 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
             if (!named++) w->emitters = before;       /* somebody looked: what the rule found is not needed */
             w->emitter[w->emitters++] = (M3dEmitter){ (l->y0 >> 4) * cw + (l->x0 >> 4), l->x0, l->y0, l->x1, l->y1, l->kind == kRoughWell ? kEmitWell : kEmitPane };
         }
+        memset(w->marks, 0, (size_t)(gw * gh));
+        next = 0;
+        for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
+            if (l->kind != kRoughShine && l->kind != kRoughBeam) continue;
+            /* What the rules found there is this. */
+            int kept = 0;
+            for (int k = 0; k < w->emitters; k++) {
+                const M3dEmitter *e = &w->emitter[k];
+                if (e->kind >= kEmitShine || e->x1 <= l->x0 || e->x0 >= l->x1 || e->y1 <= l->y0 || e->y0 >= l->y1) w->emitter[kept++] = *e;
+            }
+            w->emitters = kept;
+            const int beam = l->kind == kRoughBeam;
+            if (w->emitters < kM3dMaxEmitters) w->emitter[w->emitters++] = (M3dEmitter){ (l->y0 >> 4) * cw + (l->x0 >> 4), l->x0, l->y0, l->x1, l->y1, beam ? kEmitBeam : kEmitShine, l->v };
+            for (int y = l->y0 / kM3dNode; y < l->y1 / kM3dNode && y < gh; y++)
+                for (int x = l->x0 / kM3dNode; x < l->x1 / kM3dNode && x < gw; x++) w->marks[y * gw + x] |= beam ? kM3dBeam : kM3dShining;
+        }
         if (rough.any && rough.kind[0] == kRoughSparks + 1) {
             w->emitters = 0;
             for (int y = 0; y < w->cells_h; y += 2) for (int x = 0; x < cw && w->emitters < kM3dMaxEmitters; x += 2)
@@ -1272,6 +1307,8 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
             w->cover[i] = (uint8_t)(drawn != 0);
             if (w->grass[cell] || (cliff && drawn && w->collision[cell] & 0x40)) w->walk[i] = 1;       /* a rim one walks behind blocks only those on it */
             if (drawn ? OnFloor(w->tile1[cell], py) : OnFloor(w->tile2[cell], py)) w->walk[i] = 1;
+            /* The plate a lifting beam lands on. */
+            if (OnPlate(w, i)) w->walk[i] = 1;
             /* A gourd is no part of the room's sheets: the floor goes on at its foot. */
             const int prop = M3dHedgeAt(cell) || M3dBlockNode(w, i) ? 2 : M3dPropsNode(w, i);
             if (prop) w->cover[i] &= M3dHedgeBelow(cell), w->walk[i] |= prop == 2;
@@ -1293,7 +1330,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     FindHuts(w, vram, tiles1, tiles2);
     /* A tower drawn from the front: climbing it is no way up into the room, or the sky would be stretched over all its storeys. */
     if (rough.any && rough.kind[0] == kRoughSky + 1) memset(w->level, 0, (size_t)(gw * gh) * sizeof *w->level);
-    w->described = !w->apart && M3dShapeRoom(w, room);
+    w->described = M3dShapeRoom(w, room);
     /* A swamp blocks the way and is no wall. Its floors keep the levels they have without it. */
     for (int i = 0; i < gw * gh; i++) if ((rough.kind[i] == kRoughLow + 1 || rough.kind[i] == kRoughSparks + 1 || rough.kind[i] == kRoughFlat + 1) && !w->walk[i]) w->walk[i] = sunk[i] = 1;
     for (int i = 0; i < gw * gh; i++) if (rough.kind[i] == kRoughFlat + 1) w->level[i] = rough.v[i], rough.v[i] = 0;
@@ -1314,7 +1351,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     /* The sheet of leaves over a whole room hangs at one height: nothing comes through it. */
     if (w->apart) for (int i = 0; i < gw * gh; i++) {
         w->high[i] = kCanopy, hangs[i] = 1;
-        if (!w->veil && !w->walk[i]) w->low[i] = fminf(w->low[i], fmaxf(w->level[i], kWall));
+        if (!w->veil && !w->described && !w->walk[i]) w->low[i] = fminf(w->low[i], fmaxf(w->level[i], kWall));
     }
     else {
         Cover(w, front, rim, hangs, cliff);
@@ -1341,6 +1378,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     M3dRavine(w, room, vram, tiles1, tiles2, hangs);
     w->halls = 0;
     M3dHalls(w, room, hangs);
+    for (int i = 0; i < gw * gh; i++) if (OnPlate(w, i)) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
     M3dGaps(w, room, hangs);
     FindFace(w, room);
     if (w->described) FindTints(w, vram, tiles1, tiles2, cgram), FindFront(w);
@@ -2141,6 +2179,14 @@ static int Speck(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint3
     return best;
 }
 
+/* BG1 has the palette here that the beam has on BG2 further down. */
+static int BeamsOwn(const M3dWorld *w, int x, int y)
+{
+    const int cell = (y >> 4) * w->cells_w + (x >> 4);
+    while (y + 1 < w->h && M3dWorldMark(w, (float)x, (float)(y + 1), kM3dBeam)) y++;
+    return (w->bg1[cell] >> 10 & 7) == (w->bg2[(y >> 4) * w->cells_w + (x >> 4)] >> 10 & 7);
+}
+
 static void Paint(int band, int bands, void *data)
 {
     const Painting *p = data;
@@ -2166,8 +2212,13 @@ static void Paint(int band, int bands, void *data)
         if (band >= 0 && w->band[band].shift[1]) ShiftedLine(w, w->bg2, vram, tiles2, w->band[band].shift[1], ry, line2);
         else Line(w, w->bg2, vram, tiles2, w->x, ry, w->view_w, line2);
         for (int x = 0; x < w->view_w; x++) {
-            const int rx = x + w->x, one = w->veil || (w->shade && !w->flat && w->shadows && ((line1[x] & 0x7F) == w->shade || (M3dWorldShade(w, line1[x] & 0x7F) && M3dWorldAt(w, w->high, (float)rx, (float)ry) < 1))) ? 0 : line1[x] & 0x7F;
+            const int rx = x + w->x;
+            int one = w->veil || (w->shade && !w->flat && w->shadows && ((line1[x] & 0x7F) == w->shade || (M3dWorldShade(w, line1[x] & 0x7F) && M3dWorldAt(w, w->high, (float)rx, (float)ry) < 1))) ? 0 : line1[x] & 0x7F;
             int two = line2[x] & 0x7F;
+            /* A lifting beam stands free (soe_maps3d_beam.c); the wall it is painted over is whole. Its upper end may be on BG1, over nothing. */
+            const int beam = !w->flat && M3dWorldMark(w, (float)rx, (float)ry, kM3dBeam);
+            if (beam && !two) { if (ry < w->h - 1 && BeamsOwn(w, rx, ry)) one = 0; }
+            else if (beam) two = 0;
             if (planes && !one && !two && !w->flat) two = Speck(w, vram, tiles1, tiles2, rx, ry);
             const int over = one && (!two || line1[x] >= 0x80 || line2[x] < 0x80);
             const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;

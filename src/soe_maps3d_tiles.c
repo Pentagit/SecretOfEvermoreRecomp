@@ -131,8 +131,10 @@ int M3dShapeRoom(M3dWorld *w, int room)
     const int n = w->nodes_w * w->nodes_h;
     int any = 0;
     for (size_t k = 0; k < sizeof kDescribed / sizeof *kDescribed; k++) {
-        const Described *d = &kDescribed[k];
+        Described entry = kDescribed[k], *d = &entry;
         if (d->room != room || d->kind == kBankUp || d->kind >= kPanelOn) continue;      /* a bank is what the general rule makes anyway */
+        /* A BG1 that scrolls by itself (bushes before a street) lies over other places at every step: only BG2 has a shape. */
+        if (w->apart && !((entry.layers &= 0xFE) & 2)) continue;
         if (!any) for (int i = 0; i < n; i++) w->said[0][i] = w->said[1][i] = NAN, w->meant[i] = 0, w->beside[i] = 0;
         any = 1;
         int box[4];

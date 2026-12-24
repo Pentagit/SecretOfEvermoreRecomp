@@ -14,8 +14,10 @@
 static const uint32_t kSign[3] = { 0xDB1CD9C3, 0x83BF3A83, 0x906942B8 };
 static const uint32_t kPost = 0x906942B8;
 enum { kMaxBlocks = 24, kMaxCards = 96, kLeafColours = 6, kThick = 6, kStep = 16 };
-enum { kMaxTubes = 16, kTubeNodes = 512, kRadius = 8 };
-typedef struct Rect { int x0, y0, x1, y1, h, sign; float ground; int tube, colours; } Rect;      /* tube: its number + 1 */
+enum { kMaxTubes = 16, kTubeNodes = 768, kLeastRadius = 8, kOnWall = -1 };      /* kOnWall: a cutout's v, it hangs just before the wall */
+typedef struct Rect { int x0, y0, x1, y1, h, sign; float ground; int tube, colours, wall; } Rect;      /* tube: its number + 1 */
+/* A pipe is as thick as it is painted: a rectangle is as wide as its pipe, or a net of the usual thin ones. */
+static int Radius(const Rect *r) { return r->x1 - r->x0 == 48 && r->y1 - r->y0 > 48 ? 24 : kLeastRadius; }
 static float s_swell[kMaxTubes][kTubeNodes];      /* per corner of a tube's net: how far it comes towards us */
 static Rect s_block[kMaxBlocks], s_card[kMaxCards];
 static int s_blocks, s_cards;
@@ -41,16 +43,17 @@ static int Painted(const M3dWorld *w, const Rect *r, const uint16_t *vram, uint3
 static void Swell(const M3dWorld *w, Rect *r, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
 {
     const int across = (r->x1 - r->x0) / kM3dNode + 1, down = (r->y1 - r->y0) / kM3dNode + 1;
+    const int radius = Radius(r), wide = 2 * radius + 1;
     if (across * down > kTubeNodes) { r->tube = 0; return; }
     for (int i = 0; i < across * down; i++) {
         const int x = r->x0 + i % across * kM3dNode, y = r->y0 + i / across * kM3dNode;
-        int least = kRadius * kRadius;
-        for (int k = 0; k < 17 * 17; k++) {
-            const int dx = k % 17 - 8, dy = k / 17 - 8, d = dx * dx + dy * dy;
+        int least = radius * radius;
+        for (int k = 0; k < wide * wide; k++) {
+            const int dx = k % wide - radius, dy = k / wide - radius, d = dx * dx + dy * dy;
             if (d < least && !Painted(w, r, vram, tiles1, tiles2, x + dx, y + dy)) least = d;
         }
-        const float in = kRadius - sqrtf((float)least);
-        s_swell[r->tube - 1][i] = sqrtf(kRadius * kRadius - in * in);
+        const float in = (float)radius - sqrtf((float)least);
+        s_swell[r->tube - 1][i] = sqrtf((float)(radius * radius) - in * in);
     }
 }
 
@@ -60,7 +63,8 @@ void M3dBlocksFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t t
     s_blocks = s_cards = 0;
     if (w->veil) return;
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
-        const Rect r = { l->x0, l->y0, l->x1, l->y1, l->v, 0, 0, 0, l->colours };
+        const int wall = l->kind == kRoughCard && l->v == kOnWall;
+        const Rect r = { l->x0, l->y0, l->x1, l->y1, wall ? 0 : l->v, 0, 0, 0, l->colours, wall };
         if (l->kind == kRoughBlock && s_blocks < kMaxBlocks) s_block[s_blocks++] = r;
         if (l->kind == kRoughCard && s_cards < kMaxCards) s_card[s_cards++] = r;
         if (l->kind == kRoughTube && s_cards < kMaxCards && tubes < kMaxTubes) s_card[s_cards] = r, s_card[s_cards].tube = ++tubes, Swell(w, &s_card[s_cards++], vram, tiles1, tiles2);
@@ -79,7 +83,7 @@ void M3dBlocksFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t t
             down += w->cells_w;
         }
         const int x = c % w->cells_w * 16;
-        s_card[s_cards++] = (Rect){ x, c / w->cells_w * 16, x + 16, down / w->cells_w * 16 + 16, 0, 1, 0, 0, 0 };
+        s_card[s_cards++] = (Rect){ x, c / w->cells_w * 16, x + 16, down / w->cells_w * 16 + 16, 0, 1, 0, 0, 0, 0 };
     }
 }
 
@@ -95,7 +99,7 @@ int M3dBlockNode(const M3dWorld *w, int node)
     const int x = node % w->nodes_w * kM3dNode, y = node / w->nodes_w * kM3dNode;
     for (int n = 0; n < s_blocks; n++) if (In(&s_block[n], x, y)) return 2;
     const Rect *card = CardAt(x, y);
-    return card && (!card->tube || OnTube(card, x, y)) ? 2 : 0;       /* round a pipe the wall goes on */
+    return card && !card->wall && (!card->tube || OnTube(card, x, y)) ? 2 : 0;       /* round a pipe and behind a flag the wall goes on */
 }
 
 /* 0: neither. 1: a cutout's dot, *under the one behind it. 2: a block's. */
@@ -115,6 +119,17 @@ int M3dBlockDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
     if (card && card->tube && two && card->colours >> (two >> 4) & 1) {
         const int at = x >= 16 ? x - 16 : x + 16, dot = CardAt(at, y) ? 0 : M3dWorldDot(vram, tiles2, w->bg2[row + (at >> 4)], at, y);
         *under = dot;
+        return 1;
+    }
+    if (card && card->wall && !one && two && card->colours >> (two >> 4) & 1) {
+        /* Painted on the wall itself: the stone beside it goes on behind it. */
+        for (int k = 1; k < 8; k++) {
+            const int at = x + (k & 1 ? -16 : 16) * ((k + 1) / 2);
+            if (at < 0 || at >= w->w || CardAt(at, y)) continue;
+            *under = M3dWorldDot(vram, tiles2, w->bg2[row + (at >> 4)], at, y);
+            return 1;
+        }
+        *under = two;
         return 1;
     }
     if (card && !card->sign && one && (!card->colours || card->colours >> (one >> 4) & 1)) {
@@ -161,6 +176,16 @@ void M3dBlocksStand(M3dWorld *w)
     for (int n = 0; n < s_cards; n++) {
         Rect *c = &s_card[n];
         c->ground = 0;
+        if (c->wall) {
+            /* Its foot is as high as the wall is there, and three pixels before it. */
+            float most = 0;
+            for (int x = c->x0 / kM3dNode; x < c->x1 / kM3dNode; x++) {
+                const int i = (c->y1 - 1) / kM3dNode * w->nodes_w + x;
+                most = fmaxf(most, w->cover[i] ? w->high[i] : w->low[i]);
+            }
+            c->ground = most - (float)(kM3dNode - 3);
+            continue;
+        }
         int on = 0;
         for (int k = 0; k < s_blocks && !on; k++) if (In(&s_block[k], c->x0, c->y1 - 1)) c->ground = s_block[k].ground, on = 1;
         if (!on) c->ground = M3dWorldLevel(w, (c->x0 + c->x1) / 2, c->y1 + 2 < w->h ? c->y1 + 2 : w->h - 1);
@@ -208,7 +233,7 @@ static void Tube(M3dModel *m, const Rect *r, float base, float z)
             for (int k = 0; k < 4; k++) {
                 const int cx = x + (k == 1 || k == 2), cy = y + (k >= 2), row = r->y0 + cy * kM3dNode;
                 const float out = swell[cy * across + cx], px = (float)(r->x0 + cx * kM3dNode);
-                v[k] = (M3dVertex){ px, base + (float)(r->y1 - row) + out, z + out, px, (float)row, 0.72f + 0.35f * out / kRadius };
+                v[k] = (M3dVertex){ px, base + (float)(r->y1 - row) + out, z + out, px, (float)row, 0.72f + 0.35f * out / (float)Radius(r) };
             }
             M3dQuad(m, v[0], v[1], v[2], v[3]);
         }
@@ -239,6 +264,6 @@ void M3dBlocksModel(const M3dWorld *w, M3dModel *m)
         const float base = c->ground + (float)c->h, z = (float)c->y1 + base;
         if (c->tube) { Tube(m, c, base, z); continue; }
         Face(m, c, c->y0, c->y1, 0, base, z, 1);
-        for (int d = 1; d <= kThick && c->h <= 8 && !w->flat; d++) Face(m, c, c->y0, c->y1, 0, base, z - (float)d, d == kThick ? 0.7f : 0.45f);
+        for (int d = 1; d <= kThick && c->h <= 8 && !c->wall && !w->flat; d++) Face(m, c, c->y0, c->y1, 0, base, z - (float)d, d == kThick ? 0.7f : 0.45f);
     }
 }

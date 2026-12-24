@@ -36,7 +36,7 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Statues stand on solid blocks | `deep`, `lid` |
 | A round hut is an uneven cylinder with an uneven cone on top, never a bent front; all huts of one drawing are identical | [huts.md](../renderer/huts.md) |
 | Pits and wells are perfect cylinders | one ellipse for both walls |
-| The street of the first scene (`0x31`, no collision): one front after the other, each with its own form. Awnings lean at 45°, the cinema has its sign, booth and doors | `0x31` `0x32` |
+| The street of the first scene (`0x31`, no collision): one front after the other, each with its own form. Awnings lean at 45°, the cinema has its sign, booth and doors. The cinema and the last house are the same in both years. The collision in the middle of `0x31` only traps the Boy and says nothing about shape | `0x31` `0x32` |
 | The mansion's front `0x02` (the four notes of 2026-12-23): a wall with taller posts at its end and the gate between, mirrored; stairs that go round the corner; the entrance level with posts and statues; the balcony one can walk on, a wall before it | `0x02`, taken over from `0x03` |
 | The boss of `0x6D` pops out and looks menacing, in several parts; the grating lies flat, clearly above the water; daylight falls through a hole as wide as the well | [props.md](../renderer/props.md) |
 | In the dark wood every tree is a body and the grass at the border has volume; signs are 3D | the same |
@@ -90,6 +90,11 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Painted shadows go, real ones take their place | `shade` in [tiles.md](tiles.md) |
 | A window is the brightest light in its room, with visible rays, and not white-hot itself | `Beam` in [light.md](../renderer/light.md) |
 | Stained glass and openings to the outside are lights with rays; green torches are lights; pennants are none | [light.md](../renderer/light.md) |
+| Displays and monitors are lights while they are on; laser gates and lamps too; a heater is a large, intense one; a vent has a light under it | `Shine` in [light.md](../renderer/light.md) |
+| Rays through stained glass have the glass's colours | *Stained glass*, the same |
+| A lifting beam is more than a white shape, and is no part of the background | *The lifting beams* in [light.md](../renderer/light.md) |
+| Flags, armour and lamps stand apart from the wall, all over act 3 | `Card` in [props.md](../renderer/props.md) |
+| The giant pipes one crawls through are 3D models, pipes on walls are round | `Tube`, the same |
 | No weird shadows in a window's rays: soft, no blocks or stripes | `SeesWindow` in [light.md](../renderer/light.md) |
 | Fires smoke, as a simulation | [smoke.md](../renderer/smoke.md) |
 | Around a stove it is bright, not dark; no blocky shadows from a stump or at a hut's door | [light.md](../renderer/light.md) |

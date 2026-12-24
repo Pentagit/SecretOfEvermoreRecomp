@@ -19,7 +19,7 @@ typedef struct Pit { float x, z, size; } Pit;       /* the middle of a small one
 typedef struct Bubble { float x, y, wide, ring, bright; } Bubble;       /* in its place; the bubble's radius, the radius of its burst ring, how bright that is */
 
 static struct {
-    int w, h, cells_w, cells_h, any, pits;      /* pits: small ones, painted with many colours already */
+    int w, h, cells_w, cells_h, any, green, pits;      /* pits: small ones, painted with many colours already */
     uint8_t *dot, *cell;         /* per map pixel, per cell: lava */
     float *heat, *next;          /* per cell: how much lava is near */
     int places_w, places_h;
@@ -40,6 +40,20 @@ static int Molten(uint16_t c)
 {
     const int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
     return r >= 12 && g * 10 >= r * 3 && g * 10 <= r * 7 && b * 5 <= r;
+}
+
+/* Acid, from its dark veins to its yellow foam. */
+static int Green(uint16_t c)
+{
+    const int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+    return g >= 5 && g >= r + 2 && b * 2 <= g;
+}
+
+static int InAcid(int room, int x, int y)
+{
+    int next = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughAcid && x >= l->x0 && x < l->x1 && y >= l->y0 && y < l->y1) return 1;
+    return 0;
 }
 
 static int DotOf(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int cell, int x, int y, int *over)
@@ -125,6 +139,12 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         }
         const M3dTile *t = w->tile2[c];
         const int said = t && t->stands == kWater && t->shines;
+        if (InAcid(w->room, c % w->cells_w * 16, c / w->cells_w * 16)) {
+            int green = 0;
+            for (int k = 0; k < 64; k++) green += Green(cgram[M3dWorldDot(vram, tiles2, w->bg2[c], k % 8 * 2, k / 8 * 2)]);
+            if (green >= 32) s.cell[c] = 1, s.green = 1, found++;
+            continue;
+        }
         if (InPit(w, c)) { s.cell[c] = 1, pits++; continue; }
         if (!Molten(cgram[most]) || (count[most] < 40 && !said)) continue;
         s.cell[c] = 1, fill[most] = 1, found++;
@@ -147,7 +167,7 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
             /* Round a small island BG1 paints the lava, in the very colour of the lake. */
             int same = 0;
             for (int k = 1; over && Molten(cgram[d]) && k < 128 && !same; k++) same = fill[k] && cgram[k] == cgram[d];
-            const int lava = pit ? Molten(cgram[d]) : w->pits != 1 && (over ? same : fill[d & 127] || (s.cell[c] && Molten(cgram[d])));
+            const int lava = s.green ? !over && s.cell[c] && Green(cgram[d]) : pit ? Molten(cgram[d]) : w->pits != 1 && (over ? same : fill[d & 127] || (s.cell[c] && Molten(cgram[d])));
             s.dot[(size_t)(c / s.cells_w * 16 + y) * (size_t)s.w + (size_t)(c % s.cells_w * 16 + x)] = (uint8_t)(lava ? 1 : over && w->pipes && fill[M3dWorldDot(vram, tiles2, w->bg2[c], x, y) & 127] ? kCovered : 0), dots += lava;
             below += w->pipes && over ? fill[M3dWorldDot(vram, tiles2, w->bg2[c], x, y) & 127] ? 3 : 2 : 0;
         }
@@ -182,6 +202,7 @@ void M3dLavaBehind(const M3dWorld *w)
 
 int M3dLavaCell(int cell) { return s.any && s.cell[cell]; }
 int M3dLavaAny(void) { return s.any; }
+int M3dLavaGreen(void) { return s.any && s.green; }
 
 static float Chance(uint32_t h)
 {

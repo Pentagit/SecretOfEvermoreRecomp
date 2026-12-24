@@ -11,7 +11,61 @@
 
 enum { kLeastBlack = 64, kLeastFloor = 80, kWidest = 16 };       /* nodes: a pillar or an urn in the room is no part of the block */
 
+#define kLongest 160.0f          /* pixels one side may reach to the next row */
 #define kStep 10.0f              /* pixels: a lower one is a step, not a wall */
+
+/* A wall that runs north to south is painted as a line, one or two nodes wide. Taken for a wall that faces us it would stand far in the south, where the
+ * line ends, and leave a slit beside the floor. It is the edge of the block's top. */
+static void Edges(M3dWorld *w, const uint8_t *stone, const int16_t *depth, int *face)
+{
+    enum { kLine = 2, kLeast = 4 };
+    const int gw = w->nodes_w, gh = w->nodes_h;
+    for (int x = kLine; x < gw - kLine; x++)
+        for (int f = 1; f < gh; f++) {
+            if (!w->walk[f * gw + x] || w->walk[(f - 1) * gw + x] || stone[(f - 1) * gw + x] != 1) continue;
+            const float base = w->level[f * gw + x], top = base + depth[(f - 1) * gw + x] - 1;
+            int rows = 0, beside = 0;
+            for (int y = f - 1; y >= 0 && stone[y * gw + x] == 1 && w->low[y * gw + x] < top; y--) {
+                const int i = y * gw + x;
+                int hit = 0;
+                for (int s = -1; s <= 1; s += 2) {
+                    int open = 0, full = 0;
+                    for (int k = 1; k <= kLine; k++) open |= w->walk[i - s * k] != 0, full |= stone[i + s * k] == 1 && w->low[i + s * k] >= top;
+                    hit |= open && full;
+                }
+                face[rows++] = i, beside += hit;
+            }
+            if (beside < kLeast || beside * 3 < rows) continue;
+            for (int k = 0; k < rows; k++) w->low[face[k]] = w->high[face[k]] = top + 1;
+        }
+}
+
+/* A machine with a display or a heater in it is one upright piece on one foot, on whichever layer its parts are painted, however wide. */
+static void Machines(M3dWorld *w, uint8_t *stone, const int16_t *depth, int *todo)
+{
+    enum { kSeen = 5 };
+    const int gw = w->nodes_w, gh = w->nodes_h, n = gw * gh;
+    for (int s = 0; s < n; s++) {
+        if (stone[s] == 1 || stone[s] == kSeen || w->walk[s] || !(w->marks[s] & kM3dShining) || !depth[s]) continue;
+        int end = 1, foot = 0;
+        todo[0] = s, stone[s] = kSeen;
+        for (int k = 0; k < end; k++) {
+            const int i = todo[k], x = i % gw, near[4] = { x + 1 < gw ? i + 1 : -1, x ? i - 1 : -1, i + gw < n ? i + gw : -1, i - gw };
+            if (!w->walk[i] && i / gw >= foot) foot = i / gw + 1;
+            for (int d = 0; d < 4; d++) {
+                const int o = near[d];
+                if (o >= 0 && stone[o] != 1 && stone[o] != kSeen && (w->cover[o] || !w->walk[o]) && depth[o]) stone[o] = kSeen, todo[end++] = o;
+            }
+        }
+        if (foot >= gh) continue;
+        for (int k = 0; k < end; k++) {
+            const int i = todo[k];
+            const float ground = w->level[foot * gw + i % gw], up = ground + fminf(fmaxf(0, (float)((foot - i / gw) * kM3dNode)), depth[i] + 16);
+            w->high[i] = up;
+            if (!w->walk[i]) w->low[i] = up;
+        }
+    }
+}
 
 int M3dHalls(M3dWorld *w, int room, uint8_t *hangs)
 {
@@ -47,7 +101,7 @@ int M3dHalls(M3dWorld *w, int room, uint8_t *hangs)
         todo[0] = s, stone[s] = 1;
         for (int k = 0; k < end; k++) {
             const int i = todo[k], x = i % gw, near[4] = { x + 1 < gw ? i + 1 : -1, x ? i - 1 : -1, i + gw < n ? i + gw : -1, i - gw };
-            black += w->ground[i] == kM3dVoid;
+            black += w->ground[i] == kM3dVoid || !x || x == gw - 1 || i < gw || i + gw >= n;      /* the map's edge is as good */
             for (int d = 0; d < 4; d++) if (near[d] >= 0 && !stone[near[d]] && !w->walk[near[d]] && depth[near[d]]) stone[near[d]] = 1, todo[end++] = near[d];
         }
         if (black < kLeastBlack) for (int k = 0; k < end; k++) stone[todo[k]] = 2;
@@ -59,10 +113,11 @@ int M3dHalls(M3dWorld *w, int room, uint8_t *hangs)
             if (w->walk[i]) { foot = y; continue; }
             if (!depth[i]) { foot = y; continue; }                  /* the block ends here, and what stands on its edge stands upright */
             if (stone[i] != 1) continue;
-            const float up = foot < 0 ? depth[i] : (float)((foot - y) * kM3dNode), base = foot < 0 || up > depth[i] ? w->level[i] : w->level[foot * gw + x];
+            const float up = foot < 0 ? depth[i] : (float)((foot - y) * kM3dNode), base = foot < 0 ? w->level[i] : w->level[foot * gw + x];      /* top and front stand on one floor, or the top juts out */
             w->low[i] = w->high[i] = base + fminf(up, depth[i]), hangs[i] = 0;
         }
     }
+    if (stone && depth && todo) Edges(w, stone, depth, todo);
     /* A pillar in the room is one piece on one foot: column by column its drawing had several. What lies on the floor stays there. */
     for (int s = 0; stone && depth && todo && s < n; s++) {
         if (stone[s] == 1 || stone[s] == 4 || !w->cover[s] || !depth[s]) continue;
@@ -80,12 +135,37 @@ int M3dHalls(M3dWorld *w, int room, uint8_t *hangs)
             w->high[todo[k]] = w->level[foot * gw + (x0 + x1) / 2] + fminf(up, depth[todo[k]] + 16), hangs[todo[k]] = 0;
         }
     }
+    if (stone && depth && todo) Machines(w, stone, depth, todo);
+    for (int i = 0; stone && i < n; i++) w->marks[i] = (uint8_t)((w->marks[i] & ~kM3dStone) | (stone[i] == 1));
     w->halls = stone && depth && todo;
     free(stone), free(depth), free(todo);
     return 1;
 }
 
 static float HeightOf(const M3dWorld *w, int i) { return w->cover[i] ? w->high[i] : w->low[i]; }
+
+/* The node of this column that lies at the depth z: what is raised lies as far south of its row as it is high. */
+static int AtDepth(const M3dWorld *w, int x, int from, float z)
+{
+    const int gw = w->nodes_w, last = (int)(z / kM3dNode);
+    int y = last < w->nodes_h ? last : w->nodes_h - 1;
+    for (; y > from; y--) {
+        const int i = y * gw + x;
+        if ((float)(y * kM3dNode) + (w->walk[i] ? w->level[i] : HeightOf(w, i)) <= z + 0.5f) break;
+    }
+    return y * gw + x;
+}
+
+/* A piece of the block's side at the column's edge, z0 to z1, down to what lies beside it in the column nx. */
+static void Side(const M3dWorld *w, M3dModel *m, int gy, int nx, float x, float tall, float z0, float z1, float h0, float h1)
+{
+    const int n = AtDepth(w, nx, gy, (z0 + z1) / 2);
+    const float low = w->walk[n] ? w->level[n] : HeightOf(w, n), foot = w->walk[n] ? low : fminf(low, w->level[n]);
+    if (h0 - low <= kStep) return;
+    const float u = fmodf(z0 - h0, (float)w->h), wide = fminf(z1 - z0, fmaxf(kM3dNode, (float)w->h - u));
+    M3dQuad(m, (M3dVertex){ x, h0, z0, u, tall - (h0 - foot), 0.8f }, (M3dVertex){ x, h1, z1, u + wide, tall - (h1 - foot), 0.8f },
+            (M3dVertex){ x, foot, z1, u + wide, tall, 0.8f }, (M3dVertex){ x, foot, z0, u, tall, 0.8f });
+}
 
 /* The block's sides to the east and the west, cut straight down to the floor beside them: nobody painted them, so they are of the room's best wall. */
 void M3dHallSides(const M3dWorld *w, M3dModel *m, int texture, float tall)
@@ -95,19 +175,15 @@ void M3dHallSides(const M3dWorld *w, M3dModel *m, int texture, float tall)
     M3dBeginMesh(m, texture, 0);
     for (int gy = w->y / kM3dNode; gy < (w->y + w->view_h) / kM3dNode; gy++)
         for (int gx = w->x / kM3dNode; gx < (w->x + w->view_w) / kM3dNode; gx++) {
-            const int own = gy * gw + gx;
-            if (w->walk[own]) continue;
+            const int own = gy * gw + gx, next = own + gw;
+            if (w->walk[own] || !(w->marks[own] & kM3dStone) || gy + 1 >= w->nodes_h) continue;
+            /* As far as the next row of the top, which may lie much further south; the rows of a wall that faces us have no depth and no side. */
+            const float h = w->low[own], z0 = (float)(gy * kM3dNode) + h, to_h = w->walk[next] ? h : w->low[next];
+            const float z1 = w->walk[next] ? z0 : fminf((float)((gy + 1) * kM3dNode) + to_h, z0 + kLongest);
             for (int s = -1; s <= 1; s += 2) {
-                const int nx = gx + s, n = own + s;
-                if (nx < 0 || nx >= gw) continue;
-                const float h = w->low[own], low = w->walk[n] ? w->level[n] : HeightOf(w, n), foot = w->walk[n] ? low : fminf(low, w->level[n]);
-                if (h - low <= kStep) continue;
-                const float x = (float)((gx + (s > 0)) * kM3dNode), z0 = (float)(gy * kM3dNode) + h, z1 = z0 + kM3dNode;
-                const float v0 = tall - (h - foot), v1 = tall;
-                const M3dVertex q[4] = { { x, h, z0, 0, v0, 0.8f }, { x, h, z1, 0, v0, 0.8f }, { x, foot, z1, 0, v1, 0.8f }, { x, foot, z0, 0, v1, 0.8f } };
-                M3dVertex to[4];
-                for (int k = 0; k < 4; k++) to[k] = q[k], to[k].u = fmodf((float)(gy * kM3dNode), (float)w->h) + (k == 1 || k == 2 ? kM3dNode : 0);
-                M3dQuad(m, to[0], to[1], to[2], to[3]);
+                const int nx = gx + s;
+                const float x = (float)((gx + (s > 0)) * kM3dNode);
+                if (nx >= 0 && nx < gw && z1 - z0 >= kM3dNode - 0.5f) Side(w, m, gy, nx, x, tall, z0, z1, h, to_h);
             }
         }
 }

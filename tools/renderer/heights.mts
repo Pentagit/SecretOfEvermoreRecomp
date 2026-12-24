@@ -40,7 +40,9 @@ export function picture(m: Heights, cliff: number): Buffer {
     const rows = Buffer.alloc((m.w + 1) * m.h), palette = Buffer.alloc(64 * 3);
     const colours = [...CLIFFS, ...Array.from({ length: GREYS }, (_, k) => Array(3).fill(50 + k * 8)), [120, 0, 160]];
     colours.forEach((c, k) => c.forEach((v, i) => { palette[k * 3 + i] = v, palette[(k + 32) * 3 + i] = Math.min(255, v + 45); }));
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const i = y * m.w + x; rows[y * (m.w + 1) + 1 + x] = shade(m.high[i], cliff) + (m.walk[i] ? 32 : 0); }
+    // One sheet of leaves over the whole room (BG1 scrolls by itself) would hide all that lies below it.
+    const shown = m.high.every(v => v === m.high[0]) ? m.low : m.high;
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const i = y * m.w + x; rows[y * (m.w + 1) + 1 + x] = shade(shown[i], cliff) + (m.walk[i] ? 32 : 0); }
     const head = Buffer.alloc(13);
     head.writeUInt32BE(m.w, 0), head.writeUInt32BE(m.h, 4), head[8] = 8, head[9] = 3;
     return Buffer.concat([Buffer.from([0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10]), chunk('IHDR', head), chunk('PLTE', palette), chunk('IDAT', deflateSync(rows, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);

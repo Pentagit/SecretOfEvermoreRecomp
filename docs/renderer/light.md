@@ -17,8 +17,10 @@ The game has no lights, only bright pixels. Each frame the tracker collects them
 | Spell | the spell slots `$7E3564` (stride `$76`, active `+$14`, position `+$48`/`+$4A`) | the slot | **unproven**: no recording here ever made one |
 | Still fire | tiles someone described as shining ([tiles.md](../3d/tiles.md)): embers and hearths are painted once and never change. A candlestick shines at its top; one whose topmost tile is none that shines is out. A sign or a globe on a wall (the cinema's board) shines out over the pavement. Green fire counts too (`0x0D` `0x0F`), also where BG1's wall is added over it. Outdoors a moving thing with as much blue and green as red is a pennant, no flame (`0x62`) | the cluster | seen: the village's fire pit, the hut's hearth |
 | Window | BG1 cells behind BG2 that are there only to be added by colour math: daylight on a wall. Only indoors: outdoors the sun does that. More than two in a room are none unless they lie 160 px or more apart (a room with nine huts): there BG1 is added for something else | the cluster | seen: the hut's window |
-| Window by name | a `Window` line of the room ([world.md](world.md) §4): the halls of `0x0E` `0x0F` `0x14`, the stained glass of `0x10`. Then what the rule above found there does not count | the line | seen |
+| Window by name | a `Window` line of the room ([world.md](world.md) §4): the halls of `0x0E` `0x0F` `0x14` `0x71` `0x72` `0x7D`, the stairs of `0x75`, the stained glass of `0x10`. Then what the rule above found there does not count | the line | seen |
 | Well | a `Well` line: a round opening in the ceiling (`0x6D`). Daylight falls straight down through it (`Shaft`), and shows in the damp air (`Mist`) | the line | seen |
+| Shine | a `Shine` line: a lamp, a display, a heater, a laser gate. Its light has the colour of its bright dots, on either layer, and is there only while there are enough of them: a dark screen gives none (`Shine`). A pale grey-green screen throws green light, purer than painted. The line's number is its reach: 144 px for the heaters of `0x42`, 96 as usual. Below 0 the light lies under a grating and shines upwards (the vents of `0x73`); what one sees of such a glow is painted dark, so less is enough. The dots shine themselves too | the line | seen: `0x42` `0x43` `0x45` `0x46` `0x47` `0x71` `0x73` `0x7E`; `0x00` only while its gates are off |
+| Lifting beam | a `Beam` line, see *The lifting beams* | the line | seen: nine rooms |
 | Weapon | the green dots of the Boy's sprite while one of the act 4 weapons is equipped (`$235F` = `$08` `$10` `$18`). They shine themselves too | one | seen: sword, axe, spear |
 | Aura | the Boy's or the Dog's palette, against the one they had while nothing worked on them: what got brighter is the glow's colour. Not the flash that says "rested" (`$0B4D` Boy, `$0B4F` Dog): a sign to the player, no light | the character | seen: a blue spell; Defend's orange outline |
 | Teleporter | bright sprite dots of the *stand-in*, a character without a body on which scripts play effects (record 25 of the character table, entity `+$60`): orange while the disc wakes, blue as it carries someone off | the entity | seen: the disc of `0x64` |
@@ -97,6 +99,15 @@ around a room takes no light** (`Room`): it fades out there within a few tiles, 
 It runs on the processor, in bands on up to four threads: it works with every video backend and without a window, so tests see
 the same picture as players.
 
+**Stained glass** (`Glass`, `Through`). A window whose parts differ in hue throws its picture: 6 by 10 fields of the pane, each in its own colour and purer than painted, because the drawing mixes every colour with
+white glints. The beam in the dust and the patch on the floor look up the field they came through. Seen in `0x0E` `0x10` and the tall window of `0x72`. Plain windows (below 0.05 of difference; they measure 0.03) stay one warm light.
+
+**The lifting beams** (`Beam` lines, `src/soe_maps3d_beam.c`). The game paints them flat on the wall, a white shape. The owner found that boring and wanted them gone from the background. The wall
+is whole behind them on BG1, so it is shown without them; the beam itself is drawn after the light, as a column that stands free: a shell of light, bright at its edges, two bands that wind up around it, sparks that rise, and
+rings that leave its foot. What stands before it covers it, who is carried stands in it. It lights the floor a little. The last 32 rows below it are the plate one lands on: level floor, whatever the rules take it for.
+
+**Acid** (an `Acid` line, `0x7E`) is the lava's rule in green: it glows and boils by itself and lights what is near from below (`M3dLavaGreen`). In the game's picture it looks like green lava (the owner's words).
+
 **Without 3D:** *Depth: None (2D)* draws the game's own flat picture. The heights still exist, so light and shadows are the same.
 
 ## Next: what should shine
@@ -112,7 +123,8 @@ texture, and the light list. Worth it for light per window pixel, bounced light,
 
 ## Known faults
 
-- Lamps that never change (stained glass, machines) give light only where someone described them; described so far: 8 rooms.
+- Lamps that never change (stained glass, machines) give light only where someone described them; described so far: 8 rooms by tiles, others by `Shine` lines. The small screens of the shops in `0x54` have none.
+- The glow above the vents of `0x73` is still painted on the wall as well. Later it should come from the light and a bump map (the owner's wish).
 - A lightning strike lights as an effect, not the whole sky.
 - Effects outside a spell (explosions of bosses, switches) are not lights yet.
 - Slot positions are read a frame early or late now and then: a light can jump by a few pixels.

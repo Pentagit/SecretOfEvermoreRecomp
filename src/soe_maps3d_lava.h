@@ -11,6 +11,7 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
 int M3dLavaCell(int cell);                   /* this cell of the map is lava, or most of it */
 void M3dLavaStep(void);                      /* a frame further */
 int M3dLavaAny(void);
+int M3dLavaGreen(void);                      /* it is acid, not molten rock */
 void M3dLavaLamps(int scroll_x, int scroll_y, int extra);     /* the light of the small pits near the screen, each a lamp of its own */
 /* How bright the lava at a map pixel glows, 1 as painted; 0: there is none. */
 float M3dLavaGlow(float x, float row, float y);      /* y: its height, for the lava that goes on behind a rock */

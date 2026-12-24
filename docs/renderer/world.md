@@ -114,6 +114,7 @@ cheaper than a real description. Such a line never changes a room that has a sha
 | `Sparks` | everything lies level, whatever blocks the way, and bright yellow marks shine: the makers' test map |
 | `Window` | panes with daylight behind them ([light.md](light.md)) |
 | `Well` | a round opening in the ceiling: the place on the floor right below it |
+| `Shine` `Beam` `Acid` | a lamp, display or heater; a lifting beam; a lake that glows green ([light.md](light.md)) |
 | `Block` `Card` `Tube` | a cuboid, an upright cutout, a round pipe ([props.md](props.md)) |
 | `Body` `Grate` | a part of a creature that rises from the water, a grating level above it ([props.md](props.md)) |
 | `Picture` | left as the game draws it: no floor to stand a room on (a skyline, a waterfall) |

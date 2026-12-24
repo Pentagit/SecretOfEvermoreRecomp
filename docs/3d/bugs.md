@@ -437,6 +437,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Likely cause:** the hall begins at row 784 and cuts through the post: its upper part follows the general rule, its lower the hall's. One card would do
 
 ### 90. Black wedges along the foot and in the corners of side walls  (B)
+- **State:** mostly repaired on 2026-12-24 (`Edges`, sides at equal depth). Left: `0x2D` 1504,1312 and 96,1340, where stone lies south of a floor
 - **Where:** `0x24` 640,820 (stand at 672,900), 1008,1260 (stand at 852,1392), 336,350 (stand at 420,420); `0x2D` the whole eastern wall 1504,1220 to 1370 (stand at 1464,1312), 96,1290 to 1400 (stand at 228,1340), 176,420 (stand at 208,392); `0x29` 112,320 (stand at 212,276), 608,480 (stand at 480,548)
 - **2D shows / 3D shows:** wall meets floor / a black triangle opens between them, in the east of `0x2D` as wide as a person; the dog stands half in it
 - **Proof:** light off: still there; grid: no line inside; sheets 24-r3, 2d-r2x, 2d-gx, 29-ox
@@ -551,7 +552,7 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 | `0x2E` | 2026-12-24 e8bae4b | bugs 59 60 61; the mask on the wall is good |
 | `0x2F` | 2026-12-24 e8bae4b | bugs 11 12 13 17 18 36 37 52 60 62 64; cliffs, bridges and awnings good |
 | `0x30` | 2026-12-24 e8bae4b | bugs 15 36 37 44 61 63; crates and gourds good |
-| `0x31` | 2026-12-24 e8bae4b | clean but for the bent window beside the awning at 250,130, known in progress.md |
+| `0x31` | 2026-12-24 e8bae4b | the street was flat, only the collision made a bump at 250,130; repaired 2026-12-24 |
 | `0x32` | 2026-12-24 e8bae4b | bug 32; the scene holds the camera: the software shop and the street east of 350 not seen |
 | `0x33` | 2026-12-24 e8bae4b | clean, very good; one view |
 | `0x35` | 2026-12-24 e8bae4b | bugs 13 15 slightly; else very good, fire beds light all round |

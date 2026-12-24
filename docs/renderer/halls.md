@@ -4,11 +4,18 @@
 are missing, with upright sides and all nearly equally deep. The drawing shows only the walls that face us. The rest is black, and black says
 nothing about a height, so the general rule made slopes and lost the hidden passages.
 
-A line `Hall` in `src/soe_maps3d_rough.inc` names the area and the depth. Rooms: `0x24` (64 px), `0x29` and `0x2D` (104 px). Code: `src/soe_maps3d_hall.c`.
+A line `Hall` in `src/soe_maps3d_rough.inc` names the area and the depth. Rooms: `0x24` (64 px), `0x29` and `0x2D` (104 px); the castle of act 3 `0x6E` `0x71` `0x72`, its cellars `0x73` and the houses `0x7D`; the station of act 4
+`0x00` `0x42` to `0x47` `0x54` `0x7E`. One line made these rooms upright that were cloths before. Code: `src/soe_maps3d_hall.c`.
 
 | Rule | Reason |
 |---|---|
 | Whatever is no floor and hangs together with at least 64 black nodes is stone, as high as the block | a pillar or an urn in the room is no part of it |
+| The edge of the map counts as black | a wall that runs along it has none beside it, and leaned |
+| Top and front stand on the same floor, the one before the wall | where the floor behind lies higher, the top jutted out over its own front, and each column got a side: saw teeth |
+| A wall that runs north to south is painted as a thin line: that is the edge of the top (`Edges`) | taken for a wall that faces us it stood far in the south and left a black wedge |
+| Sides are compared at equal depth, not at equal rows of the picture | a raised row lies further south than its picture |
+| A machine with a display or heater in it (`Shine`) is one upright piece on one foot, whichever layer has its parts and however wide (`Machines`) | its screens were torn in two |
+| What moves in or beside such a machine is no pool (`Machine` in `src/soe_maps3d_world.c`) | fans and pictures move, and moving things of that size were taken for water one can walk on |
 | Its sides are upright faces with the paint of the best wall that faces us; dark where there is none | the game never drew them |
 | A floor of fewer than 80 nodes is none | flames move, so their tile was taken for floor and cut holes into the stone |
 | A pillar is one piece on one foot | several heights on one sheet buckle |

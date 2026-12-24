@@ -89,6 +89,64 @@ float M3dShine(uint16_t colour, int warm_only)
     return most >= 26 && most - least >= 11 ? 0.8f : most >= 30 && least >= 27 ? 0.5f : 0;  /* magic; white heat */
 }
 
+/* A lamp, a display, a heater: the bright dots of either layer are its light, and while there are hardly any it is off. */
+static void Shine(const M3dWorld *w, const M3dEmitter *e, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
+{
+    const int below = e->v < 0, reach = e->v ? abs(e->v) : 96, step = (e->x1 - e->x0) * (e->y1 - e->y0) > 48 * 48 ? 2 : 1;
+    float n = 0, all = 0, sx = 0, sy = 0, c[3] = { 0, 0, 0 };
+    for (int y = e->y0; y < e->y1 && y < w->h; y += step)
+        for (int x = e->x0; x < e->x1 && x < w->w; x += step) {
+            const int cell = (y >> 4) * w->cells_w + (x >> 4);
+            const uint16_t two = cgram[M3dWorldDot(vram, tiles2, w->bg2[cell], x, y)], one = w->apart ? 0 : cgram[M3dWorldDot(vram, tiles1, w->bg1[cell], x, y)];
+            int most[2];
+            for (int k = 0; k < 2; k++) { const uint16_t v = k ? one : two; const int r = v & 31, g = v >> 5 & 31, b = v >> 10 & 31; most[k] = r > g ? (r > b ? r : b) : g > b ? g : b; }
+            const uint16_t v = most[1] > most[0] ? one : two;
+            /* What glows below a grating is painted dark: one sees little of it. */
+            const float s = M3dClamp(((float)(most[1] > most[0] ? most[1] : most[0]) - (below ? 6 : 13)) / (below ? 8 : 14), 0, 1);
+            all++, n += s, sx += s * (float)x, sy += s * (float)y;
+            for (int k = 0; k < 3; k++) c[k] += s * (float)(v >> (5 * k) & 31);
+        }
+    if (all < 1 || n < all * 0.03f) return;
+    const float x = sx / n, y = sy / n, most = fmaxf(c[0], fmaxf(c[1], c[2]));
+    const int node = (int)y / kM3dNode * w->nodes_w + (int)x / kM3dNode;
+    const float h = below || w->walk[node] ? w->level[node] : w->cover[node] && !w->apart ? w->high[node] : w->low[node];
+    /* Purer than painted: a grey-green screen throws green light. Small ones are weak. */
+    const float power = M3dClamp(sqrtf(n / all) * 1.7f, 0.45f, 1) * (below ? 1.5f : reach >= 140 ? 1.0f : 0.85f);
+    for (int k = 0; k < 3; k++) c[k] = power * powf(c[k] / most, reach >= 140 ? 2.6f : 1.7f);
+    const int id = 0xA0000 + e->id;
+    M3dLightSeen(id, kLightGlow, x, h + (below ? 5 : w->walk[node] ? 12 : 2), y + h + (below || w->walk[node] ? 0 : 14), c[0], c[1], c[2], (float)reach);
+    M3dLightOver(id, w->level[node], 0);
+    M3dLightSize(id, (float)(e->x1 - e->x0) / 2 + 4, 0, 0);
+}
+
+/* The colours of a window's glass, or `stained` 0 where it has only one: a pane's lead and its bars are no colour. */
+static M3dGlass Glass(const M3dWorld *w, const M3dEmitter *e, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, float x, float y)
+{
+    M3dGlass glass = { .x = (float)e->x0 - x, .y = (float)e->y0 - y, .w = (float)(e->x1 - e->x0), .h = (float)(e->y1 - e->y0) };
+    float sum[kPanesY][kPanesX][3] = { 0 }, all[3] = { 0 }, away = 0;
+    for (int py = e->y0; py < e->y1 && py < w->h; py++)
+        for (int px = e->x0; px < e->x1 && px < w->w; px++) {
+            const int cell = (py >> 4) * w->cells_w + (px >> 4), over = w->apart ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], px, py);
+            const int dot = over ? over : M3dWorldDot(vram, tiles2, w->bg2[cell], px, py);
+            if (!dot || dot >= 128) continue;
+            const float part[3] = { (float)(cgram[dot] & 31) / 31, (float)(cgram[dot] >> 5 & 31) / 31, (float)(cgram[dot] >> 10 & 31) / 31 };
+            const float bright = fmaxf(part[0], fmaxf(part[1], part[2]));
+            float *to = sum[(py - e->y0) * kPanesY / (e->y1 - e->y0)][(px - e->x0) * kPanesX / (e->x1 - e->x0)];
+            for (int k = 0; k < 3; k++) to[k] += bright * part[k], all[k] += bright * part[k];
+        }
+    const float whole = all[0] + all[1] + all[2];
+    if (whole <= 0) return glass;
+    for (int i = 0; i < kPanesY * kPanesX; i++) {
+        float *to = sum[i / kPanesX][i % kPanesX];
+        const float one = to[0] + to[1] + to[2];
+        for (int k = 0; k < 3; k++) away += fabsf(to[k] / fmaxf(one, 1e-3f) - all[k] / whole) * one / whole;
+        /* Purer than painted: the drawing mixes every colour with white glints. */
+        for (int k = 0; k < 3; k++) glass.part[i / kPanesX][i % kPanesX][k] = fmaxf(0, one / 3 + (to[k] - one / 3) * 4.0f) * (float)(kPanesX * kPanesY) / fmaxf(all[k], 0.15f * whole);
+    }
+    glass.stained = away > 0.05f;
+    return glass;
+}
+
 void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram,
                      int scroll_x, int scroll_y, int extra, int added)
 {
@@ -101,6 +159,8 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
             continue;
         }
         if (e->x1 <= x0 || e->x0 >= x1 || e->y1 <= y0 || e->y0 >= y1) continue;
+        if (e->kind == kEmitBeam) continue;                    /* M3dBeamsFind */
+        if (e->kind == kEmitShine) { Shine(w, e, vram, tiles1, tiles2, cgram); continue; }
         /* A lake of lava is one light, and a million dots: every fourth says the same. */
         const int liquid = e->kind == kEmitLiquid, large = (e->x1 - e->x0) * (e->y1 - e->y0) > 96 * 96, window = e->kind == kEmitWindow || e->kind == kEmitPane, step = liquid || large ? 4 : window ? 2 : 1;
         if (e->kind == kEmitWindow && !added) continue;
@@ -151,6 +211,7 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
             M3dLightSeen(0x80000 + e->id, kLightWindow, x, h, y + h, r / most, g / most, b / most, 190);
             M3dLightSize(0x80000 + e->id, 0, 1.6f * sqrtf(fmaxf(1, xx / n - x * x)), 1.3f * sqrtf(fmaxf(1, yy / n - y * y)));
             M3dLightOver(0x80000 + e->id, w->level[node], 0);
+            for (int k = 0; k < s_lights; k++) if (s_light[k].id == 0x80000 + e->id) s_light[k].glass = Glass(w, e, vram, tiles1, tiles2, cgram, x, y);
         } else if (liquid && hot > 0.2f * n && e->x1 - e->x0 <= 64 && e->y1 - e->y0 <= 64) {
             /* White heat in it: no pool, but a great fire in a bowl. */
             const float most = fmaxf(r, fmaxf(g, b)) / 1.3f;
@@ -369,21 +430,39 @@ static float Beam(const M3dLight *a, float x, float y, float z)
     return p * p * (3 - 2 * p) * q * q * (3 - 2 * q);
 }
 
+/* Which glass the beam came through on its way to a place: its picture lies on the floor, blurred by the way. */
+static void Through(const M3dLight *a, float x, float y, float z, float tint[3])
+{
+    const M3dGlass *g = &a->glass;
+    tint[0] = tint[1] = tint[2] = 1;
+    if (!g->stained) return;
+    const float t = fmaxf(0, (z - a->z) / kBeamZ);
+    const float u = ((x - a->x - kBeamX * t) * a->wide / (a->wide + 0.10f * t) - g->x) / g->w * kPanesX - 0.5f;
+    const float v = ((a->y + kBeamY * t - y) * a->tall / (a->tall + 0.08f * t) - g->y) / g->h * kPanesY - 0.5f;
+    const float cu = M3dClamp(u, 0, kPanesX - 1.001f), cv = M3dClamp(v, 0, kPanesY - 1.001f), fu = cu - floorf(cu), fv = cv - floorf(cv);
+    const int i = (int)cu, j = (int)cv;
+    for (int k = 0; k < 3; k++)
+        tint[k] = (g->part[j][i][k] * (1 - fu) + g->part[j][i + 1][k] * fu) * (1 - fv) + (g->part[j + 1][i][k] * (1 - fu) + g->part[j + 1][i + 1][k] * fu) * fv;
+}
+
 /* The beam itself, seen in the dust of the room: what of it lies between a place and us, who look down from the south. In streaks, as the
  * panes cut it. */
-static float Dust(const M3dLight *a, Point p)
+static void Dust(const M3dLight *a, Point p, float dust[3])
 {
     enum { kLooks = 14 };
     const float far = p.x - a->x;
-    if (far < -a->wide * 2 || far > a->wide * 2 + 40) return 0;
-    float sum = 0;
+    dust[0] = dust[1] = dust[2] = 0;
+    if (far < -a->wide * 2 || far > a->wide * 2 + 40) return;
     for (int k = 0; k < kLooks; k++) {
         const float s = 4 + 8 * (float)k, y = p.y + s * 0.7071f, z = p.z + s * 0.7071f, at = Beam(a, p.x, y, z);
         if (at <= 0) continue;
         const float t = (z - a->z) / kBeamZ, u = (p.x - a->x - kBeamX * t) * a->wide / (a->wide + 0.10f * t);
-        sum += at * (0.62f + 0.76f * Noise(u / 9 + 64, a->x / 16, 31)) / (1 + t / 110);
+        const float some = at * (0.62f + 0.76f * Noise(u / 9 + 64, a->x / 16, 31)) / (1 + t / 110);
+        float tint[3];
+        Through(a, p.x, y, z, tint);
+        for (int c = 0; c < 3; c++) dust[c] += some * tint[c];
     }
-    return 1 - expf(-sum * 0.085f);
+    for (int c = 0; c < 3; c++) dust[c] = 1 - expf(-dust[c] * 0.085f);
 }
 
 /* Daylight that falls straight down through a round hole in the ceiling: how much of it is at a place, whatever its height. */
@@ -466,6 +545,8 @@ static void Rays(int band, int bands, void *data)
             }
             /* Lava is lit by itself, whatever else shines on it; hotter is yellower. */
             const float glow = id == kM3dRoom ? M3dLavaGlow(p.x, p.z - p.y, p.y) : 0;
+            const int green = M3dLavaGreen();
+            if (glow > 0 && green) { lit[0] = 0.05f + glow * glow * 0.80f, lit[1] = 0.22f + glow, lit[2] = glow * 0.8f; continue; }
             if (glow > 0) { lit[0] = 0.30f + glow, lit[1] = 0.05f + glow * glow * 0.86f, lit[2] = glow; continue; }
             float across = 0, down = 0;
             const int water = id == kM3dRoom && M3dWaterSlope(p.x, p.z - p.y, &across, &down);
@@ -489,7 +570,7 @@ static void Rays(int band, int bands, void *data)
             const float skin = id == kM3dRoom && ((nrm.y < 0.6f && shut > 0) || M3dWorldTop(l->world, from.x, from.z) > p.y + 2) ? 40 : kRing;
             const float ambient = l->ambient * (1 - 0.07f * shut);
             const float heat = M3dLavaHeat(p.x, p.y, p.z) * l->power * 0.75f;
-            float r = ambient + heat, g = ambient + heat * 0.42f, b = ambient + heat * 0.10f, own_r = 0, own_g = 0, own_b = 0;
+            float r = ambient + heat * (green ? 0.40f : 1), g = ambient + heat * (green ? 0.9f : 0.42f), b = ambient + heat * 0.10f, own_r = 0, own_g = 0, own_b = 0;
 #define ARRIVES(all, clear, cr, cg, cb) { const float a_ = (all), c_ = a_ * (clear); way[0] += c_ * (cr), way[1] += c_ * (cg), way[2] += c_ * (cb), way[3] += a_ * (cr), way[4] += a_ * (cg), way[5] += a_ * (cb); }
             if (l->sun > 0) {
                 const float facing = nrm.x * sx + nrm.y * sy + nrm.z * sz;
@@ -516,8 +597,10 @@ static void Rays(int band, int bands, void *data)
                 if (a->kind == kLightWindow) {
                     const float at = Beam(a, from.x, from.y, from.z), t = (from.z - a->z) / kBeamZ;
                     const int pane = id == kM3dRoom && fabsf(t) < 8 && fabsf(p.x - a->x) < a->wide * 1.25f && fabsf(p.y - a->y) < a->tall * (a->tall > 24 ? 1.5f : 1.05f), large = a->tall > 24;
-                    const float dust = Dust(a, p) * l->power * (pane && large ? 0.22f : 0.62f);        /* a tall window keeps its picture */
-                    lit[3] += dust * a->r, lit[4] += dust * a->g, lit[5] += dust * a->b;
+                    const float thick = l->power * (pane && large ? 0.22f : 0.62f);        /* a tall window keeps its picture */
+                    float dust[3], tint[3];
+                    Dust(a, p, dust);
+                    lit[3] += thick * dust[0] * a->r, lit[4] += thick * dust[1] * a->g, lit[5] += thick * dust[2] * a->b;
                     /* The panes themselves: the brightest thing in the room, with their drawing. */
                     if (pane) {
                         const uint32_t c = j->px[(size_t)(y * n + n / 2) * (size_t)j->w + (size_t)(x * n + n / 2)];
@@ -527,7 +610,8 @@ static void Rays(int band, int bands, void *data)
                     if (at > 0 && t > 6) {
                         const float facing = fmaxf(0, -(nrm.x * kBeamX + nrm.y * kBeamY + nrm.z * kBeamZ));
                         const float s = l->power * 4.4f * at * (0.25f + 0.75f * facing);
-                        ARRIVES(s, SeesWindow(l, a, from, p, id, t), a->r, a->g, a->b)
+                        Through(a, from.x, from.y, from.z, tint);
+                        ARRIVES(s, SeesWindow(l, a, from, p, id, t), tint[0] * a->r, tint[1] * a->g, tint[2] * a->b)
                     }
                     /* What the lit floor throws back into the room: weak, from everywhere. */
                     const float bx = from.x - a->x - kBeamX * 60, bz = from.z - a->z - 50, back = 1 - sqrtf(bx * bx + bz * bz) / 150;
@@ -559,6 +643,12 @@ static void Rays(int band, int bands, void *data)
                 const uint32_t c = j->px[(size_t)(y * n + n / 2) * (size_t)j->w + (size_t)(x * n + n / 2)];
                 const float own = M3dClamp(((float)((c >> 16 & 255) + (c >> 8 & 255)) / 2 - 70) / 60, 0, 1) * 1.45f;
                 own_r = fmaxf(own_r, own), own_g = fmaxf(own_g, own * 0.96f), own_b = fmaxf(own_b, own * 0.85f);
+            }
+            if (id == kM3dRoom && M3dWorldMark(l->world, p.x, p.z - p.y, kM3dShining)) {
+                const uint32_t c = j->px[(size_t)(y * n + n / 2) * (size_t)j->w + (size_t)(x * n + n / 2)];
+                const int cr = c >> 16 & 255, cg = c >> 8 & 255, cb = c & 255, most = cr > cg ? (cr > cb ? cr : cb) : cg > cb ? cg : cb;
+                const float own = M3dClamp(((float)most - 90) / 70, 0, 1) * 1.4f;
+                own_r = fmaxf(own_r, own), own_g = fmaxf(own_g, own), own_b = fmaxf(own_b, own);
             }
             plain[0] = r, plain[1] = g, plain[2] = b, plain[3] = own_r, plain[4] = own_g, plain[5] = own_b;
             memcpy(j->full + 3 * i, way + 3, 3 * sizeof *way);

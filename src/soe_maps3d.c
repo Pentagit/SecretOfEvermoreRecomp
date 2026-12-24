@@ -36,6 +36,7 @@
 #include "soe_hud.h"
 #include "soe_maps3d_lava.h"
 #include "soe_maps3d_light.h"
+#include "soe_maps3d_beam.h"
 #include "soe_maps3d_smoke.h"
 #include "soe_maps3d_model.h"
 #include "soe_maps3d_water.h"
@@ -875,6 +876,7 @@ static void FindLights(void)
 {
     M3dLightsBegin(s_now.room);
     M3dLightsOfRoom(&s_world, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.scroll_x, s_now.scroll_y, (s_drawn_w - 256) / 2, M3dGlows(&s_now.colours, 1));
+    M3dBeamsFind(&s_world, s_now.vram, s_now.tiles2, s_now.cgram);
     M3dLavaLamps(s_now.scroll_x, s_now.scroll_y, (s_drawn_w - 256) / 2);
     MovingLights();
     M3dLightsEnd();
@@ -891,7 +893,7 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     static struct { int room, lit; float dark; } mood = { .room = -1 };
     const M3dLight *light;
     if (mood.room != s_now.room) mood.room = s_now.room, mood.lit = 0, mood.dark = 0;
-    for (int i = 0, n = M3dLights(&light); i < n; i++) mood.lit |= light[i].kind == kLightFlame || light[i].kind == kLightLiquid;
+    for (int i = 0, n = M3dLights(&light); i < n; i++) mood.lit |= light[i].kind == kLightFlame || light[i].kind == kLightLiquid || (light[i].kind == kLightGlow && light[i].radius >= 140);
     mood.lit |= M3dLavaAny();
     M3dLavaStep();
     mood.dark += ((float)mood.lit - mood.dark) * 0.1f;
@@ -952,6 +954,7 @@ static uint32_t SpriteColour(int sx, int sy)
     const uint16_t own = s_now.cgram[s_sprites.dot[sy][sx]];
     const int x = sx + s_now.scroll_x, y = sy + s_now.scroll_y;
     if (priority == 3 || x < 0 || y < 0 || x >= s_room.w || y >= s_room.h) return Colour(own);
+    if (!s_world.flat && s_world.room == s_now.room && M3dWorldMark(&s_world, (float)x, (float)y, kM3dBeam)) return Colour(own);      /* the beam is not painted here */
     const int cell = (y >> 4) * s_room.cells_w + (x >> 4);
     const int ox = x + s_now.shift_x, oy = y + s_now.shift_y, in = ox >= 0 && oy >= 0 && ox < s_room.w && oy < s_room.h;
     const uint16_t word1 = in ? s_room.bg1[(oy >> 4) * s_room.cells_w + (ox >> 4)] : 0, word2 = s_room.bg2[cell];
@@ -1151,6 +1154,7 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     Took(kTimeSprites);
     if (s_lightable && s_world.view != kM3dShape) LightUp(&camera, w, h);
     if (s_world.smoke && s_world.view != kM3dShape && s_world.room == s_now.room) DrawSmoke(&camera, w, h);
+    if (s_lightable && !s_world.flat && s_world.view != kM3dShape && s_world.room == s_now.room) M3dBeamsDraw(s_window, s_depth, w, h, s_drawn_scale, &camera, (float)s_now.brightness[31] / 255);
     if (s_now.veil && !s_hole.on) DrawVeil(w);
     Took(kTimeLight);
     if (s_lightable && s_world.view != kM3dArt) MarkLights(&camera, w, h);
