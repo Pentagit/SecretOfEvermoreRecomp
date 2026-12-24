@@ -1,4 +1,4 @@
-# Gourds, flowers, mushrooms, fire pits
+# Gourds, bushes, flowers, mushrooms, fire pits
 
 Some drawings look wrong on the room's two lifted sheets however good the heights are: a gourd becomes a squashed sack, a flower a green bulge.
 The mod [3D maps](../mods/maps3d.md) takes them out of the sheets and lets them stand on their own (`src/soe_maps3d_props.c`). They are found by their graphics
@@ -7,6 +7,7 @@ The mod [3D maps](../mods/maps3d.md) takes them out of the sheets and lets them 
 | Drawing | Shape | Below it |
 |---|---|---|
 | Gourd, closed or opened | an upright round front: the drawing's own outline, 8 pixels deep in the middle. It stops light as a round body | the floor goes on; its painted shadow stays on the floor |
+| The big round bush the raptors hide in (`0x5C`) | a dome of leaves, 18 pixels deep: its front comes down to its foot, its edge lies at its middle, so whoever stands before it is never inside it | the ground of BG2 |
 | Flower | an upright cutout, as characters are: petals and the dark dots between them | leaves, filled in from the same tile |
 | Mushroom | an upright cutout. In the jungle it comes out of the grass, grows and goes back: the game redraws the tile, so each frame asks again which dots stand | grass |
 | The face that peeks out of a hole in a cliff, in `0x25` and `0x5B` | an upright cutout, only while it is there | the hole's dark |

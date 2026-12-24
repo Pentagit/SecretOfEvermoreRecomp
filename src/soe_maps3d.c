@@ -218,7 +218,7 @@ static void DebugKeys(unsigned number)
 /* ---- what this frame is drawn with ------------------------------------------------------------ */
 
 /* Someone who has sprites: feet and height in room pixels, the sprite records of the body and the shadow. */
-typedef struct Owner { int16_t x, y, z; uint32_t body, shadow; int shot; } Owner;   /* shot: projectile slot + 1 */
+typedef struct Owner { int16_t x, y, z; uint32_t body, shadow; int shot, plane; } Owner;   /* shot: projectile slot + 1; plane: the collision plane it is on, -1 none */
 typedef struct Owners { int count; Owner o[kMaxOwners]; } Owners;
 
 static struct {
@@ -267,11 +267,11 @@ static int DrawnScroll(uint16_t reg, uint16_t shadow)
 
 static uint32_t Long(uint32_t a) { return W(a) | (uint32_t)g_ram[a + 2] << 16; }
 
-/* An entity: +$06 body, +$09 shadow (24-bit), +$1A/+$1C x, y, +$1E height in 1/16 pixels. */
+/* An entity: +$06 body, +$09 shadow (24-bit), +$18 its collision plane (bits 4 and 5), +$1A/+$1C x, y, +$1E height in 1/16 pixels. */
 static void AddEntity(Owners *o, uint32_t e)
 {
     if (o->count >= kMaxOwners) return;
-    o->o[o->count++] = (Owner){ (int16_t)W(e + 0x1A), (int16_t)W(e + 0x1C), (int16_t)((int16_t)W(e + 0x1E) >> 4), Long(e + 0x06), Long(e + 0x09), 0 };
+    o->o[o->count++] = (Owner){ (int16_t)W(e + 0x1A), (int16_t)W(e + 0x1C), (int16_t)((int16_t)W(e + 0x1E) >> 4), Long(e + 0x06), Long(e + 0x09), 0, W(e + 0x18) >> 4 & 3 };
 }
 
 static void ReadOwners(Owners *o)
@@ -286,7 +286,7 @@ static void ReadOwners(Owners *o)
     for (uint32_t p = kProjectiles; p < kProjectiles + kProjectileCount * kProjectileStride; p += kProjectileStride, shot++)
         if (W(p + 0x10) && o->count < kMaxOwners)
             o->o[o->count++] = (Owner){ (int16_t)((int16_t)W(p + 0x14) >> 4), (int16_t)((int16_t)W(p + 0x16) >> 4),
-                                        (int16_t)((int16_t)W(p + 0x18) >> 4), Long(p + 0x06), 0, shot };
+                                        (int16_t)((int16_t)W(p + 0x18) >> 4), Long(p + 0x06), 0, shot, -1 };
 }
 
 void SoeMaps3dPrepareFrame(int drawable_h, int frame_w, int frame_h)
@@ -609,7 +609,7 @@ static void FindFigures(void)
 /* ---- light ------------------------------------------------------------------------------------- */
 
 /* The height of the floor someone stands on. The hand-made rooms have one floor. */
-static float LevelOf(const Owner *o) { return s_shown == &s_world_model ? M3dWorldLevel(&s_world, o->x, o->y) : 0; }
+static float LevelOf(const Owner *o) { return s_shown == &s_world_model ? M3dWorldLevelOn(&s_world, o->x, o->y, o->plane) : 0; }
 
 /* The lights of the frame as crosses in their colours, for the shape view. */
 static void MarkLights(const M3dCamera *camera, int w, int h)
@@ -811,6 +811,7 @@ static void FindLights(void)
 {
     M3dLightsBegin(s_now.room);
     M3dLightsOfRoom(&s_world, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.scroll_x, s_now.scroll_y, (s_drawn_w - 256) / 2, M3dGlows(&s_now.colours, 1));
+    M3dLavaLamps(s_now.scroll_x, s_now.scroll_y, (s_drawn_w - 256) / 2);
     MovingLights();
     M3dLightsEnd();
 }

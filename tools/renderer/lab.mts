@@ -22,9 +22,9 @@ import { png } from './shots.mts';
 
 // SOE_LAB=<name>: a lab of one's own beside this one, with a program that stays the same while others build (`freeze`), its own runs and sheets.
 const OWN = (process.env.SOE_LAB ?? '').replace(/[^\w-]/g, '');
-const LAB = join(REPO, 'out/renderer/lab'), WORK = OWN ? join(LAB, `lab-${OWN}`) : LAB, BUILD = join(LAB, 'build'), GAME = 'SecretOfEvermoreSNESRecomp', EXE = OWN ? join(WORK, GAME) : join(BUILD, GAME), STATES = join(LAB, 'states');
+export const LAB = join(REPO, 'out/renderer/lab'), WORK = OWN ? join(LAB, `lab-${OWN}`) : LAB, BUILD = join(LAB, 'build'), GAME = 'SecretOfEvermoreSNESRecomp', EXE = OWN ? join(WORK, GAME) : join(BUILD, GAME), STATES = join(LAB, 'states');
 const JOBS = Math.min(4, cpus().length, +(process.env.SOE_LAB_JOBS || 4)), OBJECTS = 'CMakeFiles/SecretOfEvermoreSNESRecomp.dir';
-type Run = { name: string; state?: string; script: string; env?: Record<string, string>; frame?: number; rom?: string };
+type Run = { name: string; state?: string; script: string; env?: Record<string, string>; frame?: number; rom?: string; timeout?: number };
 
 /* ---- scripts and WRAM, pure: tests/rooms-3d.test.mts ---- */
 
@@ -117,7 +117,7 @@ function program(): string {
 
 /* ---- runs ---- */
 
-async function run(job: Run): Promise<string> {
+export async function run(job: Run): Promise<string> {
     const dir = join(WORK, 'runs', job.name), rom = job.rom ?? defaultRom();
     rmSync(dir, { recursive: true, force: true });
     if (!rom) throw new Error('no ROM: rom.cfg or SNESRECOMP_ROM');
@@ -135,7 +135,7 @@ async function run(job: Run): Promise<string> {
     writeFileSync(join(dir, 'script.txt'), job.script);
     const env = { ...(job.rom ? {} : { SOE_GOD_MODE: '1', SOE_MAPS3D: '1' }), SOE_MAPS3D_DEBUG: '1', SOE_MAPS3D_VIEW: 'game', SOE_MAPS3D_LOG: '1', ...process.env, SDL_VIDEODRIVER: 'dummy', SDL_VIDEO_DRIVER: 'dummy',
         SDL_AUDIODRIVER: 'dummy', SDL_AUDIO_DRIVER: 'dummy', SNESRECOMP_DUMP_DIR: join(dir, 'dump'), SOE_MAPS3D_SHOT: join(dir, 'shot'), SOE_MAPS3D_SHOT_FRAMES: String(job.frame ?? 0), ...job.env };
-    const child = spawn('./game', ['--no-launcher', '--script', 'script.txt', rom], { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: 100000 });
+    const child = spawn('./game', ['--no-launcher', '--script', 'script.txt', rom], { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: job.timeout ?? 100000 });
     let log = '';
     child.stdout.on('data', d => log += d), child.stderr.on('data', d => log += d);
     const code = await new Promise(done => child.on('close', done));
@@ -146,7 +146,7 @@ async function run(job: Run): Promise<string> {
 }
 
 /** At most four at a time; one that fails is named and does not stop the others. */
-async function each<T>(list: T[], work: (item: T) => Promise<void>): Promise<void> {
+export async function each<T>(list: T[], work: (item: T) => Promise<void>): Promise<void> {
     const todo = [...list];
     await Promise.all(Array.from({ length: Math.min(JOBS, todo.length) }, async () => { for (let i = todo.shift(); i !== undefined; i = todo.shift()) await work(i).catch(e => { console.error((e as Error).message); process.exitCode = 1; }); }));
 }

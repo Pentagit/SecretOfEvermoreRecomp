@@ -3,6 +3,7 @@
 import assert from 'node:assert';
 import type { Room } from '../tools/renderer/rooms/room.mts';
 import { doorScript, emptyRoomRom, place, standScript } from '../tools/renderer/lab.mts';
+import { faults, parse, picture, shade } from '../tools/renderer/heights.mts';
 import { buildModel, lint } from '../tools/renderer/rooms/shape.mts';
 import type { Shape, ShapeFile, Thing, ThingsFile } from '../tools/renderer/rooms/shape.mts';
 
@@ -101,5 +102,18 @@ test('the lab: an empty room only fades in, and the teleport stands behind it', 
     assert.equal(teleport, 0x958126);                                    /* room 5 has no script: it takes room 0's */
     assert.deepEqual([...out.subarray(0x158123, 0x15812C)], [0xA3, 0x36, 0, 0x22, 16, 32, 5, 0, 0]);
     assert.equal(rom[0x158123], 0, 'the ROM given stays as it was');
+});
+test('height maps: a dump is read, floors get their colours, what sticks out is found', () => {
+    assert.deepEqual([0, 48, 96, 20, -30].map(h => shade(h, 48)), [0, 1, 2, 8, 30]);
+    const w = 20, h = 20, n = w * h, dump = Buffer.alloc(8 + 20 * n);
+    dump.writeInt32LE(w, 0), dump.writeInt32LE(h, 4);
+    for (let i = 0; i < n; i++) dump[8 + 16 * n + i] = 1;                  /* open everywhere */
+    const flat = parse(dump);
+    assert.deepEqual([flat.w, flat.h, flat.high.length, flat.walk[n - 1]], [w, h, n, 1]);
+    assert.deepEqual(faults(flat), []);
+    for (const k of [0, 1, 2]) dump.writeFloatLE(48, 8 + 4 * (n * k + 10 * w + 10));       /* one spot stands up in the middle of the floor */
+    const found = faults(parse(dump));
+    assert.ok(found.some(f => Math.abs(f.x - 40) <= 4 && Math.abs(f.y - 40) <= 4), JSON.stringify(found));
+    assert.equal(picture(flat, 48).toString('latin1', 1, 4), 'PNG');
 });
 process.exitCode = failed ? 1 : 0;

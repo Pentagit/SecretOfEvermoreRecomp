@@ -278,6 +278,11 @@ int M3dGiant(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint3
             /* The floor below, and what one stands on. */
             const M3dRough *leg = TubeAt(&g, room, i);
             const int row = leg ? py - leg->y0 : 0;
+            /* The rocks round about are soe_maps3d_stone.c's; the giant is drawn whole, without upright edges. */
+            if (w->edges == 2) {
+                if (one != kHide && one != kShade && two != kHide && two != kShade && g.out[i] < 0) continue;
+                w->edged[i] = 8;
+            }
             w->level[i] = under;
             if (two == kHide || two == kShade) w->level[i] = FloorOf(&g, room, i);
             w->low[i] = w->level[i];

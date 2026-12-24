@@ -20,7 +20,6 @@
 { 0x37, kRoughSky, 0, 0, 0, 0, 32 },   /* the wooden towers */
 { 0x39, kRoughFace, 0, 0, 704, 372, 0 },   /* the sky behind the wall */
 { 0x39, kRoughFace, 495, 0, 600, 500, 0 },   /* the tower */
-{ 0x3D, kRoughDrop, 0, 0, 0, 0, 48 },   /* pipes over lava rock */
 { 0x48, kRoughDrop, 0, 0, 0, 0, 96 },   /* platforms on legs */
 { 0x49, kRoughDrop, 0, 190, 960, 736, 48 },   /* gratings over machines */
 { 0x4F, kRoughTall, 0, 0, 0, 0, 128 },   /* cliffs */
@@ -38,9 +37,21 @@
 { 0x67, kRoughTar, 0, 0, 0, 0, 1 },
 { 0x67, kRoughCliff, 0, 0, 0, 0, 48 },
 { 0x67, kRoughLevel, 560, 740, 0, 0, 0 },
-{ 0x67, kRoughRamp, 48, 16, 160, 208, 48 },   /* sand, down from the plateau */
-{ 0x67, kRoughLevel, 48, 0, 160, 16, 48 },
-{ 0x67, kRoughLevel, 256, 0, 304, 64, 48 },
+{ 0x67, kRoughStone, 1 << 4, 1 << 6 | 1 << 1, 2, 1, 48 },   /* plateaus; the sand between them runs out into the mud */
+{ 0x67, kRoughLevel, 110, 60, 0, 0, 0 },
+{ 0x67, kRoughLevel, 200, 50, 0, 0, 48 },
+{ 0x67, kRoughLevel, 272, 20, 0, 0, 48 },
+{ 0x67, kRoughLevel, 500, 135, 0, 0, 48 },
+{ 0x67, kRoughLevel, 290, 400, 0, 0, 48 },
+{ 0x67, kRoughLevel, 30, 60, 0, 0, 48 },
+{ 0x67, kRoughLevel, 24, 600, 0, 0, 48 },
+{ 0x67, kRoughLevel, 40, 740, 0, 0, 48 },
+{ 0x67, kRoughLevel, 600, 450, 0, 0, 48 },
+{ 0x67, kRoughLevel, 1120, 120, 0, 0, 48 },
+{ 0x67, kRoughLevel, 1290, 60, 0, 0, 48 },
+{ 0x67, kRoughLevel, 1290, 10, 0, 0, 48 },
+{ 0x67, kRoughLevel, 1360, 420, 0, 0, 48 },
+{ 0x67, kRoughLevel, 800, 16, 0, 0, 96 },
 { 0x67, kRoughGiant, 7, 1 << 4 | 1 << 6, 1, 1, 48 },   /* the great bug: */
 { 0x67, kRoughShell, 912, 72, 1072, 192, 76 },   /* its head, */
 { 0x67, kRoughShell, 864, 192, 1136, 640, 104 },   /* what bears the legs, */
@@ -68,7 +79,9 @@
 { 0x5B, kRoughRampWest, 500, 100, 600, 160, 48 },
 { 0x5B, kRoughRampEast, 600, 576, 644, 656, 48 },
 { 0x59, kRoughCliff, 0, 0, 0, 0, 48 },   /* a canyon of sand between rocks one walks on */
+{ 0x59, kRoughStone, 1 << 2, 1 << 1, 1, 1, 48 },
 { 0x59, kRoughLevel, 330, 540, 0, 0, 0 },
+{ 0x59, kRoughLevel, 508, 300, 0, 0, 0 },
 { 0x59, kRoughRamp, 496, 200, 576, 232, 48 },   /* through the cave */
 { 0x59, kRoughRamp, 128, 1056, 176, 1120, 48 },
 { 0x59, kRoughLevel, 10, 10, 0, 0, 96 },
@@ -145,14 +158,16 @@
 { 0x3B, kRoughLow, 1024, 1296, 1072, 1456, 0, 1 << 2 | 1 << 3 },
 { 0x3B, kRoughTall, 0, 0, 1280, 208, 112, 1 << 2 },   /* the wall in the back */
 { 0x3B, kRoughTall, 1200, 0, 1280, 340, 112, 1 << 2 },
-{ 0x3B, kRoughRamp, 344, 432, 448, 560, 48, 0 },
-{ 0x3B, kRoughLevel, 448, 540, 476, 568, 0, 0 },   /* its lower end */
+{ 0x3B, kRoughPlane, 0, 0, 0, 0, 0, 2 },   /* who walks on the crust, also through the tunnels */
+{ 0x3B, kRoughRamp, 344, 432, 432, 568, 48, 0 },
 { 0x3B, kRoughRampNorthWest, 408, 320, 544, 500, 48, 0 },
+{ 0x3B, kRoughRamp, 432, 432, 480, 568, 48, 0 },   /* the lower end of the one before */
 { 0x3B, kRoughLevel, 736, 504, 892, 560, 48, 0 },   /* the next plateau, in the same rectangle */
+{ 0x3B, kRoughRamp, 880, 312, 976, 372, 48, 0 },   /* before the next one, whose rectangle it is in */
 { 0x3B, kRoughRampNorthWest, 780, 312, 1024, 548, 48, 0 },
-{ 0x3B, kRoughRamp, 880, 328, 976, 368, 48, 0 },
-{ 0x3B, kRoughRampEast, 384, 584, 480, 672, 48, 0 },
-{ 0x3B, kRoughRamp, 872, 680, 1024, 800, 48, 0 },
+{ 0x3B, kRoughRampNorthEast, 380, 584, 480, 684, 48, 0 },
+{ 0x3B, kRoughLevel, 872, 680, 956, 720, 48, 0 },   /* the plateau beside its ramp */
+{ 0x3B, kRoughRampNorthEast, 872, 680, 1024, 800, 48, 0 },
 { 0x3F, kRoughCliff, 0, 0, 0, 0, 72, 0 },
 { 0x3F, kRoughLow, 0, 0, 0, 0, 0, 1 << 2 },   /* lava and crust */
 { 0x3F, kRoughLow, 0, 480, 384, 592, 0, 0 },   /* the black in front */
@@ -170,3 +185,28 @@
 { 0x3F, kRoughPipe, 182, 160, 202, 240, 24, 1 << 1 },   /* the way up to him */
 /* Small pits of lava, full to four pixels below their edge. */
 { 0x3C, kRoughLow, 0, 0, 0, 0, 4, 1 << 7 },
+/* Gutters and tanks on one level over lava rock, and round pipes that dive under them where two cross. */
+{ 0x3D, kRoughCliff, 0, 0, 0, 0, 48, 0 },
+{ 0x3D, kRoughShade, 0, 0, 0, 0, 0x3D, 0 },
+{ 0x3D, kRoughLow, 0, 0, 0, 0, 0, 1 << 4 | 1 << 7 },
+{ 0x3D, kRoughRock, 0, 0, 0, 0, 16, 1 << 2 | 1 << 3 | 1 << 6 },
+{ 0x3D, kRoughDip, 384, 336, 424, 448, 26, 0 },
+{ 0x3D, kRoughDip, 464, 352, 576, 416, 26, 0 },
+{ 0x3D, kRoughDip, 120, 464, 216, 528, 26, 0 },
+{ 0x3D, kRoughDip, 216, 464, 312, 528, 26, 0 },
+{ 0x3D, kRoughDip, 240, 688, 288, 800, 26, 0 },
+{ 0x3D, kRoughDip, 496, 688, 544, 800, 26, 0 },
+{ 0x3D, kRoughDip, 608, 688, 656, 800, 26, 0 },
+{ 0x3D, kRoughDip, 1056, 576, 1168, 640, 26, 0 },
+{ 0x3D, kRoughDip, 1056, 848, 1168, 912, 26, 0 },
+/* The swamp of wooden walkways on dead trees: wood, treetops and ladders have a palette of their own, all else is grass and water below. */
+{ 0x65, kRoughCliff, 0, 0, 0, 0, 64, 0 },
+{ 0x65, kRoughLow, 0, 0, 0, 0, 0, 0x7E },
+{ 0x65, kRoughRock, 0, 0, 0, 0, 8, 1 << 7 },
+{ 0x65, kRoughPlane, 0, 0, 0, 0, 0, 2 },   /* who walks through the grass, also beneath the wood */
+{ 0x65, kRoughLevel, 1096, 936, 1144, 1088, 0, 0 },   /* a plank from grass to grass */
+{ 0x65, kRoughRamp, 104, 728, 152, 968, 64, 0 },   /* the ladders */
+{ 0x65, kRoughRamp, 712, 728, 760, 808, 64, 0 },
+{ 0x65, kRoughRamp, 920, 872, 968, 1016, 64, 0 },
+{ 0x65, kRoughRamp, 968, 280, 1016, 406, 64, 0 },
+{ 0x65, kRoughRamp, 616, 1248, 664, 1396, 64, 0 },

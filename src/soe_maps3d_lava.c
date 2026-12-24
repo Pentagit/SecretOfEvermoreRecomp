@@ -6,14 +6,16 @@
  * The picture under it stays the game's: only its brightness moves, by slow swells and by bubbles that rise and burst.
  */
 #include "soe_maps3d_lava.h"
+#include "soe_maps3d_light.h"
 
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { kPool = 28, kLeast = 12, kSpread = 3, kBehind = 2, kCovered = 9 };       /* pixels: the place of one bubble; cells: a smaller lake is a painted stone; how far its light reaches */
+enum { kPool = 28, kLeast = 12, kSpread = 3, kBehind = 2, kCovered = 9, kPitLamps = 32 };       /* pixels: the place of one bubble; cells: a smaller lake is a painted stone; how far its light reaches */
 #define kReach 64.0f             /* pixels above the lava where its light ends */
 
+typedef struct Pit { float x, z, size; } Pit;       /* the middle of a small one, pixels, and half its width */
 typedef struct Bubble { float x, y, wide, ring, bright; } Bubble;       /* in its place; the bubble's radius, the radius of its burst ring, how bright that is */
 
 static struct {
@@ -23,6 +25,8 @@ static struct {
     int places_w, places_h;
     Bubble *bubble;
     unsigned time;
+    Pit lamp[kPitLamps];
+    int lamps;
 } s;
 
 static void Forget(void)
@@ -61,6 +65,44 @@ static int InPit(const M3dWorld *w, int cell)
     int n = 0;
     for (int k = 0; w->pits && k < 16; k++) n += w->pit[(cell / w->cells_w * 4 + (k >> 2)) * w->nodes_w + cell % w->cells_w * 4 + (k & 3)] != 0;
     return n >= 3;
+}
+
+/* A small pit is a fire in the floor: one lamp over its middle, and what stands around it throws a shadow away from it. */
+static void PitsAsLamps(void)
+{
+    const int cells = s.cells_w * s.cells_h;
+    int *queue = malloc((size_t)cells * sizeof *queue);
+    uint8_t *seen = calloc((size_t)cells, 1);
+    for (int from = 0; queue && seen && from < cells && s.lamps < kPitLamps; from++) {
+        if (!s.cell[from] || seen[from]) continue;
+        int n = 0;
+        float x = 0, z = 0;
+        queue[n++] = from, seen[from] = 1;
+        for (int i = 0; i < n; i++) {
+            const int cx = queue[i] % s.cells_w, cy = queue[i] / s.cells_w;
+            x += (float)cx * 16 + 8, z += (float)cy * 16 + 8;
+            for (int k = 0; k < 9; k++) {
+                const int nx = cx + k % 3 - 1, ny = cy + k / 3 - 1, at = ny * s.cells_w + nx;
+                if (nx < 0 || ny < 0 || nx >= s.cells_w || ny >= s.cells_h || !s.cell[at] || seen[at]) continue;
+                seen[at] = 1, queue[n++] = at;
+            }
+        }
+        s.lamp[s.lamps++] = (Pit){ x / (float)n, z / (float)n, 8 * sqrtf((float)n) };
+    }
+    free(queue), free(seen);
+}
+
+void M3dLavaLamps(int scroll_x, int scroll_y, int extra)
+{
+    const float t = (float)(s.time % 1000000);
+    for (int i = 0; s.any && i < s.lamps; i++) {
+        const Pit *p = &s.lamp[i];
+        const float reach = 120 + 2 * p->size, k = 1 + 0.06f * sinf(t * 0.05f + (float)i * 1.7f) + 0.04f * sinf(t * 0.13f + (float)i);
+        if (p->x < (float)(scroll_x - extra) - reach || p->x > (float)(scroll_x + 256 + extra) + reach || p->z < (float)scroll_y - reach || p->z > (float)scroll_y + 224 + reach) continue;
+        M3dLightSeen(0x90000 + i, kLightLiquid, p->x, 12 + p->size * 0.4f, p->z, 1.15f * k, 0.55f * k, 0.16f * k, reach);
+        M3dLightOver(0x90000 + i, 4, 0);
+        M3dLightSize(0x90000 + i, p->size * 0.7f, 0, 0);
+    }
 }
 
 int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
@@ -102,7 +144,10 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         /* On its shore only the dots of the lake's own colour; in it the painted bubbles too. */
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
             const int d = DotOf(w, vram, tiles1, tiles2, c, x, y, &over), pit = w->pits && w->pit[(c / s.cells_w * 4 + (y >> 2)) * w->nodes_w + c % s.cells_w * 4 + (x >> 2)];
-            const int lava = pit ? Molten(cgram[d]) : !over && !w->pits && (fill[d & 127] || (s.cell[c] && Molten(cgram[d])));
+            /* Round a small island BG1 paints the lava, in the very colour of the lake. */
+            int same = 0;
+            for (int k = 1; over && Molten(cgram[d]) && k < 128 && !same; k++) same = fill[k] && cgram[k] == cgram[d];
+            const int lava = pit ? Molten(cgram[d]) : !w->pits && (over ? same : fill[d & 127] || (s.cell[c] && Molten(cgram[d])));
             s.dot[(size_t)(c / s.cells_w * 16 + y) * (size_t)s.w + (size_t)(c % s.cells_w * 16 + x)] = (uint8_t)(lava ? 1 : over && w->pipes && fill[M3dWorldDot(vram, tiles2, w->bg2[c], x, y) & 127] ? kCovered : 0), dots += lava;
             below += w->pipes && over ? fill[M3dWorldDot(vram, tiles2, w->bg2[c], x, y) & 127] ? 3 : 2 : 0;
         }
@@ -113,6 +158,7 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         Spread(s.next, s.heat, s.cells_w, s.cells_h, 1, s.cells_w);
     }
     s.pits = pits > 0;
+    if (s.pits) PitsAsLamps();
     return s.any = 1;
 }
 

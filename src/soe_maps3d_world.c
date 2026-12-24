@@ -59,7 +59,7 @@ static void Release(M3dWorld *w)
     free(w->bg1); free(w->bg2); free(w->collision); free(w->moving);
     free(w->level); free(w->ground); free(w->over);
     free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->edged); free(w->relief); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
-    free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->near_top);
+    free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->near_top); free(w->rim);
     memset(w, 0, sizeof *w);
     w->room = -1;
 }
@@ -79,7 +79,8 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->said[0] = malloc(nodes * sizeof(float)), w->said[1] = malloc(nodes * sizeof(float));
     w->meant = malloc(nodes), w->beside = calloc(nodes, sizeof *w->beside);
     w->pit = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
-    if (w->pit && w->edged && w->relief && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
+    w->rim = calloc(nodes, 1);
+    if (w->rim && w->pit && w->edged && w->relief && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
     Release(w);
     return 0;
 }
@@ -1221,6 +1222,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     for (int i = 0; i < gw * gh; i++) stand += w->walk[i];
     if (stand * 50 < gw * gh) memset(w->walk, 1, (size_t)(gw * gh));
     w->edges = painted;
+    M3dStoneRims(w, room, vram, tiles1, tiles2, cgram);
     if (painted) M3dPaintLevels(w, room, paint);
     else if (!M3dTerraces(w, room, vram, tiles1, tiles2, cgram, leaves)) M3dLevels(w);
     FindHuts(w, vram, tiles1, tiles2);
@@ -1270,6 +1272,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     else if (cliff) M3dTerraceRims(w, leaves);
     for (int i = 0; w->pits && i < gw * gh; i++) if (w->pit[i]) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
     for (int i = 0; i < cw * w->cells_h; i++) w->roofed[i] = w->tile1[i] && w->tile1[i]->stands == kHangs && !Leafy(vram, tiles1, w->bg1[i], cgram);
+    M3dStone(w, room, vram, tiles1, tiles2, cgram, hangs);
     FindFace(w, room);
     if (w->described) FindTints(w, vram, tiles1, tiles2, cgram), FindFront(w);
     M3dLavaBehind(w);
@@ -1354,7 +1357,7 @@ enum { kEdge = 10 };             /* pixels: where neighbours of a room with upri
 
 /* A corner's height: the mean of the nodes around it; of those BG1 covers, for the cover. A described cover is torn where it jumps:
  * a roof does not hang together with the wall behind it. */
-static float Corner(const M3dWorld *w, const float *height, const uint8_t *only, int gx, int gy, float mine)
+static float CornerOf(const M3dWorld *w, const float *height, const uint8_t *only, int gx, int gy, float mine, int edges)
 {
     float sum = 0, all = 0, flat = 0;
     int n = 0, any = 0, flush = 1, flats = 0;
@@ -1366,8 +1369,8 @@ static float Corner(const M3dWorld *w, const float *height, const uint8_t *only,
             /* The foot of a described wall or thing touches the ground beside it. */
             if (only && !only[i] && w->described && mine < kTear / 3 && fabsf(w->low[i] - mine) < kTear / 3) { sum += w->low[i], n++; continue; }
             if (only && (!only[i] || (w->described && fabsf(height[i] - mine) > kTear))) continue;
-            if (w->edges && fabsf(height[i] - mine) > kEdge) continue;
-            if (w->edges && !(w->edged[i] == 1 || w->edged[i] == 2)) flat += height[i], flats++;
+            if (edges && fabsf(height[i] - mine) > kEdge) continue;
+            if (edges && !(w->edged[i] == 1 || w->edged[i] == 2)) flat += height[i], flats++;
             sum += height[i], n++;
             flush &= fabsf(height[i] - w->low[i]) < 1;
         }
@@ -1375,9 +1378,11 @@ static float Corner(const M3dWorld *w, const float *height, const uint8_t *only,
     /* A cover that lies on the ground or in a wall keeps to it at its edges too, or a gap opens there. */
     if (only && w->described && flush && any) return all / (float)any;
     /* Where nobody said anything the cover is painted on the ground or stands above it, never below. */
-    if (only && !w->described && any && !w->edges) return fmaxf(n ? sum / (float)n : 0, all / (float)any);
+    if (only && !w->described && any && !edges) return fmaxf(n ? sum / (float)n : 0, all / (float)any);
     return n ? sum / (float)n : 0;
 }
+
+static float Corner(const M3dWorld *w, const float *height, const uint8_t *only, int gx, int gy, float mine) { return CornerOf(w, height, only, gx, gy, mine, w->edges); }
 
 /* A shifted sheet is not on the ground's grid: every node of the view gets its square, and empty dots leave holes. */
 static void Overhead(const M3dWorld *w, M3dModel *m, int texture)
@@ -1424,11 +1429,11 @@ static void Sides(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVerte
     const float kIn = 3.5f;
     for (int k = 0; k < 3; k++) {
         const int nx = gx + kSides[k].dx, ny = gy + kSides[k].dy, n = ny * w->nodes_w + nx;
-        if (nx < 0 || nx >= w->nodes_w || ny >= w->nodes_h || (w->face.n && kSides[k].dx)) continue;      /* FaceSides */
-        const float low = w->cover[n] ? w->high[n] : w->low[n];
-        if (w->high[gy * w->nodes_w + gx] - low <= kEdge) continue;
+        if (nx < 0 || nx >= w->nodes_w || ny >= w->nodes_h || (w->face.n && (kSides[k].dx || w->edges == 2 || (w->edges && w->edged[gy * w->nodes_w + gx] & 1)))) continue;      /* FaceSides */
+        const float mine = w->high[gy * w->nodes_w + gx], next = w->cover[n] ? w->high[n] : w->low[n], low = w->thick ? fmaxf(next, mine - (float)w->thick) : next;
+        if (mine - low <= kEdge) continue;
         M3dVertex up_a = v[kSides[k].a], up_b = v[kSides[k].b];
-        const float dim = kSides[k].dy ? 0.15f : 0.6f;       /* over the mouth of a cave */
+        const float dim = kSides[k].dy && !w->thick ? 0.15f : 0.6f;       /* over the mouth of a cave */
         up_a.light = up_b.light = dim;
         up_a.u -= kIn * (float)kSides[k].dx, up_b.u -= kIn * (float)kSides[k].dx, up_a.v -= kIn * (float)kSides[k].dy, up_b.v -= kIn * (float)kSides[k].dy;
         M3dVertex a = up_a, b = up_b;
@@ -1536,6 +1541,13 @@ static int SetAside(const M3dWorld *w, const M3dVertex v[4])
     return 1;
 }
 
+/* How far down one looks past the edge of a node: to its neighbour, or where that is a front of bare rock, to the front's foot. */
+static float Foot(const M3dWorld *w, int n)
+{
+    if (w->edges == 2) while (w->edged[n] == 1 && n + w->nodes_w < w->nodes_w * w->nodes_h) n += w->nodes_w;
+    return w->cover[n] && w->edged[n] != 2 ? w->high[n] : w->low[n];
+}
+
 static void FaceSides(const M3dWorld *w, M3dModel *m, int texture)
 {
     const int gw = w->nodes_w;
@@ -1547,11 +1559,22 @@ static void FaceSides(const M3dWorld *w, M3dModel *m, int texture)
     for (int gy = w->y / kM3dNode; gy < (w->y + w->view_h) / kM3dNode; gy++)
         for (int gx = w->x / kM3dNode; gx < (w->x + w->view_w) / kM3dNode; gx++) {
             const int own = gy * gw + gx;
-            if (!(w->edged[own] & 1)) continue;
+            if (w->edges == 2 ? w->edged[own] == 2 || w->edged[own] == 8 : !(w->edged[own] & 1)) continue;
+            /* A front painted too short for its height, or not at all, goes on down to the ground. */
+            if (gy + 1 < w->nodes_h) {
+                const int n = own + gw;
+                const float low = w->cover[n] ? w->high[n] : w->low[n];
+                if (w->high[own] - low > kEdge && w->edged[n] != 2 && (w->edges == 2 || !w->edged[n])) {
+                    const float x0 = (float)(gx * kM3dNode), x1 = x0 + kM3dNode, h = w->high[own], z = (float)((gy + 1) * kM3dNode) + h;
+                    M3dQuad(m, (M3dVertex){ x0, h, z, x0, kFaceTall - h, 0.9f }, (M3dVertex){ x1, h, z, x1, kFaceTall - h, 0.9f },
+                            (M3dVertex){ x1, low, z, x1, kFaceTall - low, 0.9f }, (M3dVertex){ x0, low, z, x0, kFaceTall - low, 0.9f });
+                }
+                if (w->edges == 2 && w->edged[own] == 1) continue;       /* a front has no depth: the side is that of the top behind it */
+            }
             for (int s = -1; s <= 1; s += 2) {
                 const int nx = gx + s, n = own + s;
                 if (nx < 0 || nx >= gw) continue;
-                const float low = w->cover[n] ? w->high[n] : w->low[n];
+                const float low = Foot(w, n);
                 if (w->high[own] - low <= kEdge) continue;
                 const int cx = gx + (s > 0);
                 M3dVertex q[4];
@@ -1567,15 +1590,46 @@ static void FaceSides(const M3dWorld *w, M3dModel *m, int texture)
         }
 }
 
+/* Under what hangs free (w->thick) the ground goes on, though nobody painted it: the nearest there is, mirrored at its border, in the dark. */
+static void Below(const M3dWorld *w, M3dModel *m, int texture)
+{
+    enum { kFar = 28 };
+    static const int kWay[4][2] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } };
+    const int gw = w->nodes_w, gh = w->nodes_h;
+    if (!w->thick || w->flat) return;
+    M3dBeginMesh(m, texture, 0);
+    for (int gy = w->y / kM3dNode; gy < (w->y + w->view_h) / kM3dNode; gy++)
+        for (int gx = w->x / kM3dNode; gx < (w->x + w->view_w) / kM3dNode; gx++) {
+            if (w->edged[gy * gw + gx] != 3) continue;
+            int best = kFar, sx = gx, sy = gy, turn = 0;
+            for (int d = 0; d < 4; d++)
+                for (int k = 1; k < best; k++) {
+                    const int x = gx + k * kWay[d][0], y = gy + k * kWay[d][1];
+                    if (x < 0 || y < 0 || x >= gw || y >= gh) break;
+                    if (w->edged[y * gw + x]) continue;
+                    const int mx = x + (k - 1) * kWay[d][0], my = y + (k - 1) * kWay[d][1], whole = mx >= 0 && my >= 0 && mx < gw && my < gh && !w->edged[my * gw + mx];
+                    best = k, sx = whole ? mx : x, sy = whole ? my : y, turn = whole ? 1 + (d > 1) : 0;
+                    break;
+                }
+            if (best == kFar) continue;
+            M3dVertex v[4];
+            for (int k = 0; k < 4; k++) {
+                const int a = k == 1 || k == 2, b = k >= 2;
+                v[k] = (M3dVertex){ (float)((gx + a) * kM3dNode), 0, (float)((gy + b) * kM3dNode), (float)((sx + (turn == 1 ? !a : a)) * kM3dNode), (float)((sy + (turn == 2 ? !b : b)) * kM3dNode), 0.7f };
+            }
+            M3dQuad(m, v[0], v[1], v[2], v[3]);
+        }
+}
+
 /* Behind a rock the ground goes on, or one looks past the rock's edge into nothing: its last rows again, mirrored. */
-static void Under(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVertex v[4])
+static void Under(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVertex v[4], const float *height)
 {
     const int gw = w->nodes_w, own = gy * gw + gx, south = own + gw;
-    if (gy + 1 >= w->nodes_h || !(w->edged[south] & 1 || w->edged[south] & 4)) return;
-    const float far = w->high[south] - w->low[own];
+    if (gy + 1 >= w->nodes_h || (w->edges == 2 ? w->edged[south] == 2 || w->edged[south] == 8 : !(w->edged[south] & 1 || w->edged[south] & 4))) return;
+    const float mine = height[own], far = w->high[south] - mine;
     if (far <= kEdge) return;
     int rows = 1;
-    while (rows < gy && rows * kM3dNode < far && !w->edged[own - rows * gw] && fabsf(w->low[own - rows * gw] - w->low[own]) < 1) rows++;
+    while (rows < gy && rows * kM3dNode < far && w->edged[own - rows * gw] == w->edged[own] && fabsf(height[own - rows * gw] - mine) < 1) rows++;
     M3dVertex a = v[3], b = v[2];
     for (float z = 0; z < far; z += (float)(rows * kM3dNode)) {
         const float long_ = fminf((float)(rows * kM3dNode), far - z);
@@ -1631,17 +1685,19 @@ static void Sheet(const M3dWorld *w, M3dModel *m, int texture, const float *heig
             if (!w->flat && (gx < w->west || gx >= w->east || gy < w->north)) continue;      /* Border goes on from here */
             if (only && !only[gy * w->nodes_w + gx]) continue;
             M3dVertex v[4];
-            const int all = w->edges && !only == !w->cover[gy * w->nodes_w + gx];       /* what one sees hangs together, whichever layer it is on */
+            const int hide = w->edged[gy * w->nodes_w + gx] == 8;       /* a giant's: it hangs together, whatever its neighbours do */
+            const int all = w->edges && !hide && !only == !w->cover[gy * w->nodes_w + gx];       /* what one sees hangs together, whichever layer it is on */
             for (int k = 0; k < 4; k++) {
                 const int cx = gx + (k == 1 || k == 2), cy = gy + (k >= 2);
-                const float px = (float)(cx * kM3dNode), py = (float)(cy * kM3dNode), h = Corner(w, all ? w->high : height, all ? NULL : only, cx, cy, height[gy * w->nodes_w + gx]);
+                const float px = (float)(cx * kM3dNode), py = (float)(cy * kM3dNode), h = CornerOf(w, all ? w->high : height, all ? NULL : only, cx, cy, height[gy * w->nodes_w + gx], hide ? 0 : w->edges);
                 v[k] = (M3dVertex){ px, h, py + h, px, py, 1 };
             }
-            const int edged = w->edges && !w->flat && (all || fabsf(height[gy * w->nodes_w + gx] - w->high[gy * w->nodes_w + gx]) < 1) ? w->edged[gy * w->nodes_w + gx] : 0;
+            const int edged = w->edges && !hide && !w->flat && (all || fabsf(height[gy * w->nodes_w + gx] - w->high[gy * w->nodes_w + gx]) < 1) ? w->edged[gy * w->nodes_w + gx] : 0;
             if (edged == 2 || edged & 4) for (int k = 0; k < 4; k++) v[k].y = Rounded(w, gx + (k == 1 || k == 2), gy + (k >= 2), gy * w->nodes_w + gx), v[k].z = v[k].v + v[k].y;
             if (edged == 4 && all) PipeSides(w, m, gx, gy, v);
             if (all && !w->flat && w->edged[gy * w->nodes_w + gx] & 1) Sides(w, m, gx, gy, v);
-            if (all && !w->flat && !w->edged[gy * w->nodes_w + gx]) Under(w, m, gx, gy, v);
+            /* Below a rim of bare rock the ground goes on too: the rim's own paint has holes. */
+            if (w->edges == 2 ? !w->flat && !hide && w->edged[gy * w->nodes_w + gx] != 1 && w->edged[gy * w->nodes_w + gx] != 2 : all && !w->flat && !w->edged[gy * w->nodes_w + gx]) Under(w, m, gx, gy, v, w->edges == 2 && all ? w->high : w->low);
             const int pit = !w->flat && w->pits && w->pit[gy * w->nodes_w + gx];
             for (int k = 0; pit && k < 4; k++) v[k].y -= Depth(w, gx, gy, k), v[k].z = v[k].v + v[k].y;
             if (pit && !only) PitSides(w, m, gx, gy, v);
@@ -1914,7 +1970,7 @@ static void Paint(int band, int bands, void *data)
         if (band >= 0 && w->band[band].shift[1]) ShiftedLine(w, w->bg2, vram, tiles2, w->band[band].shift[1], ry, line2);
         else Line(w, w->bg2, vram, tiles2, w->x, ry, w->view_w, line2);
         for (int x = 0; x < w->view_w; x++) {
-            const int rx = x + w->x, one = w->veil ? 0 : line1[x] & 0x7F;
+            const int rx = x + w->x, one = w->veil || (w->shade && !w->flat && w->shadows && (line1[x] & 0x7F) == w->shade) ? 0 : line1[x] & 0x7F;
             int two = line2[x] & 0x7F;
             const int over = one && (!two || line1[x] >= 0x80 || line2[x] < 0x80);
             const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;
@@ -2035,6 +2091,7 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     Border(w, m, 0, w->low, NULL);
     if (w->described) Blocks3d(w, m, 1), Apron(w, m, 0);
     FaceSides(w, m, 4);
+    Below(w, m, 0);
     M3dPropsModel(w, m, 3);
     for (int n = 0; !w->flat && n < w->huts; n++)
         if (w->hut[n].x < x1 && w->hut[n].x + kM3dHutSize > x0 && w->hut[n].y < y1 && w->hut[n].y + kM3dHutSize > y0)

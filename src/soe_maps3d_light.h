@@ -23,6 +23,7 @@ typedef struct M3dLight {
     float near;                  /* what stands closer than this is the fire's own bowl or ring and does not shade it */
     float wide, tall;            /* a window: half its size. Its light is a beam into the room, not a ball */
     float floor;                 /* what is no higher than the floor it burns over does not stop it: it shines down over an edge */
+    float roof;                  /* how high the rock over it is, where someone carries it through a tunnel; 0: none */
 } M3dLight;
 
 /* A character: a card that turns to face each light, with the silhouette of its sprites. */

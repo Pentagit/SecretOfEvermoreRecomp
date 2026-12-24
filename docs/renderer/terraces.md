@@ -49,7 +49,11 @@ own. A line whose last number `colours` is set (bit 0: palette 0) speaks only of
 | `kRoughThing` | this stands upright by itself, its foot in the row the number names: Magmar |
 | `kRoughPipe` | pipes one walks on: round, their middle so high over the ground, which goes on below them |
 | `kRoughFoot` | the part of a `Thing` in this rectangle has its foot in this row; what lies between two such parts bends from one to the other: Magmar's legs |
-| `kRoughRampNorthWest` | a path that climbs from the rectangle's south-eastern corner to the north-western one |
+| `kRoughRampNorthWest`, `kRoughRampNorthEast` | a path that climbs from the rectangle's opposite corner to the north-western or north-eastern one |
+| `kRoughPlane` | who is on this collision plane walks so high, whatever rock lies over them; on a ramp only where the tile is open to both planes |
+| `kRoughShade` | what BG1 paints in this one colour is a shadow on the ground. It is left out while the light throws its own |
+| `kRoughRock` with a number | what is raised is only so thick: gutters, not walls. The ground goes on below (`Below`) |
+| `kRoughDip` | a pipe that crosses under another: it sinks by so much from both ends towards the middle, where the other one runs level |
 | `kRoughLow` with more than 0, in a room without cliffs | a pit with upright edges, so deep: the lava pools of `0x3C`, full to 4 pixels below the rim |
 
 All other colours are wall: upright from the ground south of it, up to the rock above it. `M3dPaints` reads the colours, `M3dPaintSheets` makes the heights.
@@ -58,6 +62,25 @@ on behind it (`Under`), or one would look past its edge into nothing. `node tool
 
 What is round is painted round, so the paint gives the form of pipes and things: dark is their edge, the brightest line their middle (`Round`).
 Walls that run north and south show the front of the largest wall in the room, mirrored (`FindFace`, `FaceSides`): the game never shows them.
+
+**Tunnels.** The game keeps a plane for everyone (+$18 of the entity, bits 4 and 5), and a tile open to both planes leaves it as it was: that is how a bridge
+and the tunnel below share a place. In the swamp `0x65` the wooden walkways are plane 1 and the grass below plane 2, long ladders included. In `0x3B` plane 1 is the rock's top and plane 2 the crust, so the Boy is drawn under the rock or on it (`M3dWorldLevelOn`), and a
+lamp he carries through a tunnel lights nothing above it (`M3dLight.roof`). The black mouths belong to the wall they are painted on, not to the floor (`M3dPaints`):
+black tiles of BG1, or walkable ground between two walls where a character is drawn behind BG1. As floor they were black shafts between brown fronts.
+
+A front painted too short for its rock is filled up with rock to the ground (`FaceSides`).
+
+## Bare rock
+
+`src/soe_maps3d_stone.c`, for `0x59` and `0x67`: grey rock on both layers, where neither walking nor a wall's colour of its own tells the plateau from its front. The
+line `kRoughStone` names the palettes of rock and of ground. Then the light decides:
+
+1. **Tops and fronts.** What is as light as the rock one walks on is a top, clearly darker rock is a front. Single dark nodes are cracks, tiny islands loose stones.
+2. **Fronts** stand on the ground south of them, one cliff tall, or as tall as the highest floor beside them. Without a top north of it a front is only a rim.
+3. **Tops** get their level from `kRoughLevel` points; the part one walks on and the part one cannot reach are filled apart.
+4. **Every side is upright** and shows rock. No floor flows from one level to the next but over a ramp (`Parted`).
+
+A new room of this kind needs one line for the rock and a point for each level. Look at its [height map](../3d/heights/README.md) first.
 
 ## Grass one can cut
 
@@ -74,7 +97,7 @@ room's list of cell kinds, where those of the grass come first. Rooms: `0x05` `0
 
 ## Known faults
 
-- `0x59`: stones stretched on slopes in the north; the borrowed rock ends in steps of a cell.
+- `0x59`: thin slivers at slanting edges; a wedge at the eastern rim, 640,840. `0x67`: a black sliver at 1200 to 1216,0 to 60.
 - `0x25`: narrow dark strips beside two palms, where the ground drops next to a ramp.
 - `0x07`: a thin dark hook on the sand at 390,390 and short ones at the bank; the rope sags a little beside the tuft at 345,48.
 - `0x69`: a dark upright board where the ramp in the east begins, at 620,690.

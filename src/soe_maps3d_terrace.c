@@ -31,10 +31,10 @@ int M3dGrassKinds(int room)
     return 0;
 }
 
-static int IsRamp(const M3dRough *l) { return l->kind == kRoughRamp || l->kind == kRoughRampEast || l->kind == kRoughRampWest || l->kind == kRoughRampNorthWest; }
+static int IsRamp(const M3dRough *l) { return l->kind == kRoughRamp || l->kind == kRoughRampEast || l->kind == kRoughRampWest || l->kind == kRoughRampNorthWest || l->kind == kRoughRampNorthEast; }
 
 /* The ramp a node lies on, or NULL. */
-static const M3dRough *RampAt(int room, int x, int y)
+const M3dRough *M3dRampAt(int room, int x, int y)
 {
     int next = 0;
     const int px = x * kM3dNode + 2, py = y * kM3dNode + 2;
@@ -49,6 +49,8 @@ static float Along(const M3dRough *l, int x, int y)
     /* A path from one corner of the rectangle to the other, level across. */
     if (l->kind == kRoughRampNorthWest)
         return M3dClamp(((((float)l->x1 - px) / (float)(l->x1 - l->x0) + ((float)l->y1 - py) / (float)(l->y1 - l->y0)) / 2 - 0.2f) / 0.6f, 0, 1) * (float)l->v;
+    if (l->kind == kRoughRampNorthEast)
+        return M3dClamp(((px - (float)l->x0) / (float)(l->x1 - l->x0) + ((float)l->y1 - py) / (float)(l->y1 - l->y0)) / 2 - 0.2f, 0, 0.6f) / 0.6f * (float)l->v;
     const float t = l->kind == kRoughRamp ? ((float)l->y1 - py) / (float)(l->y1 - l->y0) : l->kind == kRoughRampEast ? (px - (float)l->x0) / (float)(l->x1 - l->x0) : ((float)l->x1 - px) / (float)(l->x1 - l->x0);
     return M3dClamp(t, 0, 1) * (float)l->v;
 }
@@ -62,6 +64,9 @@ int M3dBehindRim(const M3dWorld *w, int i)
 }
 
 /* One floor and all it leads to by ramps, from a node whose height is known. Gives its nodes, and whether a rim borders on it. */
+/* No floor goes on through a painted wall, nor from the ground across a rim that hangs over it (M3dStoneRims). */
+static int Parted(int a, int b) { return a == 4 || b == 4 || (a != b && (a == 2 || b == 2) && a != 3 && b != 3); }
+
 static int Flood(M3dWorld *w, const M3dRough **ramp, int start, float level, uint8_t *seen, int *todo, int *rimmed)
 {
     const int gw = w->nodes_w, gh = w->nodes_h;
@@ -76,6 +81,7 @@ static int Flood(M3dWorld *w, const M3dRough **ramp, int start, float level, uin
             if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
             if (w->walk[n] && M3dBehindRim(w, n) && !ramp[n]) { *rimmed = 1; continue; }
             if (seen[n] || !w->walk[n]) continue;
+            if (Parted(w->rim[i], w->rim[n]) && !ramp[i] && !ramp[n]) { *rimmed = 1; continue; }
             const M3dRough *r = ramp[i] ? ramp[i] : ramp[n];
             /* A ramp is entered at its ends. */
             if (ramp[i] != ramp[n] && r && (r->kind == kRoughRamp ? kWay[d][0] : kWay[d][1])) continue;
@@ -135,7 +141,7 @@ int M3dTerraces(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, ui
     const M3dRough **ramp = calloc((size_t)n, sizeof *ramp);
     const int good = seen && todo && ramp;
     if (good) {
-        for (int i = 0; i < n; i++) ramp[i] = RampAt(room, i % gw, i / gw), w->level[i] = 0;
+        for (int i = 0; i < n; i++) ramp[i] = M3dRampAt(room, i % gw, i / gw), w->level[i] = 0;
         int next = 0, rimmed;
         for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
             if (l->kind != kRoughLevel) continue;
@@ -323,12 +329,12 @@ int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint
 {
     const int gw = w->nodes_w, n = gw * w->nodes_h, cliffs = M3dCliffs(room) > 0;
     int next = 0, any = 0;
-    memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), w->pits = w->pipes = 0;
-    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= l->colours, w->pipes |= l->kind == kRoughPipe;
+    memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), w->pits = w->pipes = w->shade = w->thick = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= l->kind != kRoughPlane && l->colours, w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick;
     for (int i = 0; any && i < n; i++) {
         const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2), px = (x & 3) * 4, py = (y & 3) * 4;
         int one = 0, two = 0;
-        for (int k = 0; k < 16; k++) one += M3dWorldDot(vram, tiles1, w->bg1[cell], px + (k & 3), py + (k >> 2)) != 0, two += M3dWorldDot(vram, tiles2, w->bg2[cell], px + (k & 3), py + (k >> 2)) != 0;
+        for (int k = 0; k < 16; k++) { const int dot = M3dWorldDot(vram, tiles1, w->bg1[cell], px + (k & 3), py + (k >> 2)); one += dot && dot != w->shade, two += M3dWorldDot(vram, tiles2, w->bg2[cell], px + (k & 3), py + (k >> 2)) != 0; }
         const int under = two ? 1 << (w->bg2[cell] >> 10 & 7) : 0, seen = one ? 1 << (w->bg1[cell] >> 10 & 7) : under;
         next = 0;
         for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
@@ -344,13 +350,35 @@ int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint
             }
         }
     }
+    /* The black mouth of a tunnel has the colours of the ground, but BG1 draws it, on the wall: so does the arch in the cells above it. */
+    for (int i = gw; any && cliffs && i < n; i++) {
+        if (paint[i] >> 4 != kPaintGround || paint[i - gw] >> 4 != kPaintWall) continue;
+        int mouth = 0;
+        for (int at = i; at < n && at <= i + 4 * gw && !mouth; at += 4 * gw) {
+            const int cell = (at / gw >> 2) * w->cells_w + (at % gw >> 2), set = 1 << (w->bg1[cell] >> 10 & 7);
+            int dots = 0;
+            for (int k = 0; k < 64; k++) dots += M3dWorldDot(vram, tiles1, w->bg1[cell], k % 8 * 2, k / 8 * 2) != 0;
+            if (!dots) break;
+            next = 0;
+            for (const M3dRough *l; (l = M3dRoughOf(room, &next));) mouth |= l->kind == kRoughLow && l->colours & set && Covers(w, l, at % gw, at / gw);
+        }
+        /* Or BG1 draws nothing there; then one walks in between two walls and is hidden by what BG1 has above. */
+        const uint16_t word = w->collision[(i / gw >> 2) * w->cells_w + (i % gw >> 2)];
+        if (!mouth && !(word & 0x1000) && (word & 15) != 15) {
+            int side = 0;
+            for (int s = -1; s <= 1; s += 2)
+                for (int k = 1; k <= 10 && i % gw + s * k >= 0 && i % gw + s * k < gw; k++) if (paint[i + s * k] >> 4 == kPaintWall) { side++; break; }
+            mouth = side == 2;
+        }
+        if (mouth) paint[i] = kPaintWall | kPaintWall << 4;
+    }
     return any && cliffs;
 }
 
 static float FloorOf(int room, int is, int x, int y, float tall)
 {
     if (is == kPaintGround || is == kPaintThing) return 0;
-    const M3dRough *ramp = RampAt(room, x, y);
+    const M3dRough *ramp = M3dRampAt(room, x, y);
     int next = 0;
     if (is == kPaintPipe) {
         const int px = x * kM3dNode, py = y * kM3dNode;
@@ -358,6 +386,15 @@ static float FloorOf(int room, int is, int x, int y, float tall)
         return 0;
     }
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughLevel && x * kM3dNode >= l->x0 && x * kM3dNode < l->x1 && y * kM3dNode >= l->y0 && y * kM3dNode < l->y1) return l->v;
+    next = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
+        enum { kWide = 20 };      /* half of the pipe that runs over it */
+        const int px = x * kM3dNode + 2, py = y * kM3dNode + 2;
+        if (l->kind != kRoughDip || px < l->x0 || px >= l->x1 || py < l->y0 || py >= l->y1) continue;
+        const int down = l->y1 - l->y0 > l->x1 - l->x0;
+        const float half = (float)(down ? l->y1 - l->y0 : l->x1 - l->x0) / 2, off = fabsf(down ? (float)py - (float)(l->y0 + l->y1) / 2 : (float)px - (float)(l->x0 + l->x1) / 2);
+        return off < kWide ? tall : tall - (float)l->v * M3dClamp((half - off) / (half - kWide), 0, 1);
+    }
     return ramp ? Along(ramp, x, y) : tall;
 }
 
@@ -371,6 +408,15 @@ void M3dPaintLevels(M3dWorld *w, int room, uint8_t *paint)
         w->level[i] = is == kPaintWall ? 0 : FloorOf(room, is, i % w->nodes_w, i / w->nodes_w, tall);
         if (seen != kPaintWall && seen != kPaintThing) w->walk[i] = 1;
     }
+}
+
+float M3dWorldLevelOn(const M3dWorld *w, int x, int row, int plane)
+{
+    int next = 0;
+    const int inside = x >= 0 && row >= 0 && x < w->w && row < w->h, passage = inside && w->collision[(row >> 4) * w->cells_w + (x >> 4)] & 0x40;
+    if (plane > 0 && inside && (passage || !M3dRampAt(w->room, x / kM3dNode, row / kM3dNode)))      /* a ramp, unless one passes beneath it */
+        for (const M3dRough *l; (l = M3dRoughOf(w->room, &next));) if (l->kind == kRoughPlane && l->colours == plane && Covers(w, l, x / kM3dNode, row / kM3dNode)) return l->v;
+    return M3dWorldLevel(w, x, row);
 }
 
 /* The row in which a thing stands. */

@@ -52,6 +52,15 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | The great bug in Bugmuck (`0x67`) pops out of the map and looks stunning; its legs are hollow, one walks in them sideways and under them only north and south | [giants.md](../renderer/giants.md) |
 | Bugmuck's upper level is a plateau 3 tiles above the ground; along the north wall lies a higher one nobody can walk on | [giants.md](../renderer/giants.md) |
 | Small lava pools (`0x3C`) are pits, very full, with 90° edges | the same |
+| The sand pits `0x59` have three levels: sand, the stone path 3 tiles above it, and a plateau nobody reaches 3 tiles above that. The arch to the acid rain is flat on top and level with the plateau | [terraces.md](../renderer/terraces.md), *Bare rock* |
+| Bugmuck's mud runs out into the sand without a cliff | the same |
+| The sides and the back of a cliff are 90° walls, never slopes | the same; still slopes in `0x5B` `0x69` `0x07` `0x25` |
+| Cracked grey rock in the volcano is a ramp, the brown beside it a steep wall | [terraces.md](../renderer/terraces.md), *By colour* |
+| One walks through the volcano's tunnels, not over them: the game says who is on which level | `kRoughPlane`, the same page |
+| The gutters of `0x3D` run straight and level; where two cross, the lower one dips a little and passes below | `kRoughDip`, the same page |
+| The bushes of the raptors (`0x5C`) are big round bushes; the big ferns pop out too, but make no huge bulge | open |
+| The crystals of `0x27` are huge bodies; its pits have 90° walls, and the spikes in them are only decoration | open |
+| Most of the overworld is flat: whatever sticks out of a room's height map is a cliff or a fault | [heights/](heights/README.md) |
 | The makers' test map `0x15` is flat; its yellow marks shine | `Sparks` in [world §4](../renderer/world.md) |
 | The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |
 
@@ -70,6 +79,8 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Around a stove it is bright, not dark; no blocky shadows from a stump or at a hut's door | [light.md](../renderer/light.md) |
 | The cinema glows | [light.md](../renderer/light.md) |
 | Lava glows and bubbles | *Lava* in [light.md](../renderer/light.md) |
+| A lava pit is a strong warm light | `M3dLavaLamps`, the same |
+| No blocky ghost shadows: soft edges, seen best with the Boy's lamp | `Soften`, the same |
 | Shadows fall right close to a light too: it burns where its flame is drawn | [light.md](../renderer/light.md) |
 | Outdoors: no light without a source, no rays on sand or water. Weather is clouds whose soft shadows drift over the ground | *Clouds* in [light.md](../renderer/light.md) |
 

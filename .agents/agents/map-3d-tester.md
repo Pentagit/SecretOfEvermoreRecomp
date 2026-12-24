@@ -17,6 +17,7 @@ Read once: `docs/3d/owner-rules.md` (what is wanted beats your taste), `docs/3d/
 ```sh
 export SOE_LAB=tester SOE_LAB_JOBS=2 EVERSCRIPT=<everscript-vscode> SNESRECOMP_ROM=<rom>
 export SOE_WIDESCREEN=1 SNESRECOMP_WS_EXTRA=43 SOE_HUD=1 SOE_MAPS3D_LIGHT=dramatic      # as the owner plays
+export SOE_MAPS3D_LAMPS=on               # the Boy and the Dog carry lamps: wrong shapes throw wrong shadows. `flat` needs all five unset
 node tools/renderer/lab.mts freeze        # the program you test; again before each batch. Never `build` or `play`
 ```
 
@@ -34,8 +35,12 @@ Sheets and runs land in `out/renderer/lab/lab-tester/`. Others work in this chec
    - *Currents* and *moving pictures* must be seen running, the right way. *Doors* must be openings.
 3. **See all of it.** `node tools/renderer/lab.mts look <the places under LOOK FROM> --frame 130 --cols 2 --out <room>`, at most six a sheet (no state yet:
    `go <room>`, else `empty <room>`). Open the sheet; crop or look again from beside a doubtful spot: perspective shows sides only from beside.
-4. **The machine's hints.** `facts.mts <room> --heights <a run's *-heights.bin>`. Look at each place it names; it is a hint, not a bug.
-5. **Prove each fault.** The same place with `--view grid` (red wall, blue floor: is it taken for the right thing?) and with `SOE_MAPS3D_LIGHT=off`
+4. **The height map.** Open `docs/3d/heights/<room>.png` (its README explains the colours). Most rooms are flat: whatever is not one colour per floor is a cliff,
+   a ramp or a fault. Look at each odd spot in the game.
+5. **Ghost shadows.** With the lamps on, stand 30 to 60 px beside every wall, plant and post. A shadow nobody can explain (a block, a bar, a dark square on flat
+   ground, one that points towards the lamp or stands free) is a bug of its own: an unseen hump in the heights throws it. Name the spot of the hump, not only of the shadow.
+6. **The machine's hints.** `facts.mts <room> --heights <a run's *-heights.bin>`. Look at each place it names; it is a hint, not a bug.
+7. **Prove each fault.** The same place with `--view grid` (red wall, blue floor: is it taken for the right thing?) and with `SOE_MAPS3D_LIGHT=off`
    (gone: light or shadow; still there: shape or paint). `lab.mts flat <place>` over 1 %: the picture itself is wrong. Moving things: frames 130, 134, 138.
 
 ## What looks weird to a person

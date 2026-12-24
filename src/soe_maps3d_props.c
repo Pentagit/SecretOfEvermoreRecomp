@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { kMaxMasks = 96, kMaxGourds = 32, kMaxFlowers = 2048, kMaxHearths = 24, kGourd = 32, kPetal = 9 /* in every palette the leaves come first */ };
+enum { kMaxMasks = 96, kMaxGourds = 32, kMaxFlowers = 2048, kMaxHearths = 24, kMaxBushes = 16, kGourd = 32, kBush = 48, kPetal = 9 /* in every palette the leaves come first */ };
 
 /* The gourd's outline without its painted shadow, measured in the drawing: a bit per dot, the leftmost highest. */
 static const uint32_t kOutline[kGourd] = {
@@ -18,9 +18,13 @@ static const uint32_t kOutline[kGourd] = {
     0x7FFFFFFE, 0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x7FFFFFFE, 0x3FFFFFFC, 0x7FFFFFFE, 0x1FFFFFFC,
     0x3FFFFF9E, 0x7FF3EF9E, 0x71F7EF0E, 0x6003C006, 0x2003C004, 0x0003C000, 0x0001C000, 0x00018000, 0, 0 };
 #define kFoot 30.0f              /* the row it stands on */
+#define kBushFoot 46.0f
+#define kBushDeep 18.0f          /* from its middle to its front */
 
 /* The upper left tile of a gourd: closed; opened; both, painted together with the ground (BG2). */
 static const uint32_t kGourds[4] = { 0xCCEB0F4F, 0x86EB9E91, 0x4994EFA5, 0x3EEA4DD5 };
+/* The upper left tile of a big round bush, three tiles by three on BG1, also drawn mirrored. */
+static const uint32_t kBushy = 0x3C7A564D;
 /* Leaf tiles with flowers on them, all on BG2. */
 static const uint32_t kFlowers[5] = { 0x8066C6EF, 0xAFEE4285, 0x92215D98, 0x241F0254, 0xFB73B28B };
 /* A ring of stones round a fire: its upper left tile; the two upper tiles of a cold one's inside, and those below. */
@@ -31,7 +35,7 @@ static const uint32_t kRing = 0xA64DCE59, kCold[4] = { 0xB44644B9, 0xC33B815D, 0
 static const uint32_t kMushroom[4] = { 0xEDC89A26, 0xCC81EF98, 0x392CE08A, 0x3DA042DC };
 static const uint32_t kFace[2][3] = { { 0xE277C7D9, 0x10B0452B, 0x2D118FB4 }, { 0x0D51FDF0, 0xA9623D61, 0x4E6FD215 } };
 static const uint8_t kHole[2][16] = { { 16, 16, 16, 16, 16, 16, 12, 11, 10, 10, 10, 10, 10, 10, 10, 10 }, { 10, 12, 13, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16 } };
-enum { kPartMushroom = 20, kPartFace /* and below it */, kMushroomFoot = 12 /* rows */ };
+enum { kPartMushroom = 20, kPartFace /* and below it */, kPartBush = 30, kMushroomFoot = 12 /* rows */ };
 
 /* What of a cell is taken out: the dots of one word, the way the cell shows it. */
 typedef struct Mask { uint16_t word, body[16], shadow[16]; uint8_t fill[256]; int part; uint8_t rects, rect[4][4]; uint32_t seen; } Mask;
@@ -40,10 +44,10 @@ static int s_masks;
 static uint8_t *s_cell[2];       /* per cell, BG1 and BG2: mask + 1 */
 static uint8_t *s_pit;           /* per cell: a part of a cold pit's inside + 1 */
 static size_t s_cells;
-static struct { int x, y; float ground; } s_gourd[kMaxGourds];
+static struct { int x, y; float ground; } s_gourd[kMaxGourds], s_bush[kMaxBushes];
 static struct { int16_t x0, y0, x1, y1; float ground; } s_flower[kMaxFlowers];
 static M3dHearth s_hearth[kMaxHearths];
-static int s_gourds, s_flowers, s_blossoms, s_hearths;
+static int s_gourds, s_bushes, s_flowers, s_blossoms, s_hearths;
 
 int M3dIsGourd(uint32_t graphic) { return graphic == kGourds[0] || graphic == kGourds[1]; }
 
@@ -89,6 +93,15 @@ static int GourdMask(const uint16_t *vram, uint32_t tiles, uint16_t word, int qu
         else if (dot && !layer) m->shadow[y] |= (uint16_t)(1 << (15 - x));
     }
     if (layer) Fill(m);
+    return n;
+}
+
+/* All that is drawn on such a tile is bush. */
+static int BushMask(const uint16_t *vram, uint32_t tiles, uint16_t word)
+{
+    const int n = NewMask(word, kPartBush);
+    if (n <= 0) return -n;
+    for (int i = 0; i < 256; i++) if (M3dWorldDot(vram, tiles, word, i & 15, i >> 4)) s_mask[n - 1].body[i >> 4] |= (uint16_t)(1 << (15 - (i & 15)));
     return n;
 }
 
@@ -164,7 +177,7 @@ static void Look(Mask *m, const uint16_t *vram, uint32_t tiles)
 
 void M3dPropsLook(const uint16_t *vram, uint32_t tiles2)
 {
-    for (int i = 0; i < s_masks; i++) if (s_mask[i].part >= kPartMushroom) Look(&s_mask[i], vram, tiles2);
+    for (int i = 0; i < s_masks; i++) if (s_mask[i].part >= kPartMushroom && s_mask[i].part < kPartBush) Look(&s_mask[i], vram, tiles2);
 }
 
 static int LiveMask(const uint16_t *vram, uint32_t tiles, uint16_t word, int part)
@@ -196,7 +209,7 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     static uint8_t looked[2][0x400];
     const int cw = w->cells_w, cells = cw * w->cells_h;
     memset(looked, 0, sizeof looked);
-    s_masks = s_gourds = s_flowers = s_blossoms = s_hearths = 0;
+    s_masks = s_gourds = s_bushes = s_flowers = s_blossoms = s_hearths = 0;
     if (!Room((size_t)cells)) return;
     memset(s_cell[0], 0, (size_t)cells), memset(s_cell[1], 0, (size_t)cells), memset(s_pit, 0, (size_t)cells);
     if (w->veil) return;
@@ -210,6 +223,11 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
                 if (is != kGourds[g] || k != g >> 1 || word & 0xC000 || c % cw + 1 >= cw || c + cw >= cells || s_gourds == kMaxGourds) continue;
                 for (int q = 0; q < 4; q++) { const int at = c + (q & 1) + (q >> 1) * cw; s_cell[k][at] = (uint8_t)GourdMask(vram, tiles, k ? w->bg2[at] : w->bg1[at], q, k, g & 1); }
                 s_gourd[s_gourds].x = c % cw * 16, s_gourd[s_gourds].y = c / cw * 16, s_gourd[s_gourds++].ground = 0;
+            }
+            const int left = word & 0x4000 ? c - 2 : c;
+            if (!k && is == kBushy && !(word & 0x8000) && left >= 0 && left % cw + 2 < cw && left / cw + 2 < w->cells_h && s_bushes < kMaxBushes) {
+                for (int q = 0; q < 9; q++) { const int at = left + q % 3 + q / 3 * cw; s_cell[0][at] = (uint8_t)BushMask(vram, tiles, w->bg1[at]); }
+                s_bush[s_bushes].x = left % cw * 16, s_bush[s_bushes].y = left / cw * 16, s_bush[s_bushes++].ground = 0;
             }
             for (int f = 0; k && f < 5; f++) {
                 if (is != kFlowers[f]) continue;
@@ -254,6 +272,7 @@ int M3dPropsNode(const M3dWorld *w, int node)
     const int x = node % w->nodes_w * kM3dNode, y = node / w->nodes_w * kM3dNode;
     for (int i = 0; i < s_gourds; i++)
         if (x >= s_gourd[i].x && y >= s_gourd[i].y && x < s_gourd[i].x + kGourd && y < s_gourd[i].y + kGourd) return y >= s_gourd[i].y + kGourd / 2 ? 2 : 1;
+    for (int i = 0; i < s_bushes; i++) if (x >= s_bush[i].x && y >= s_bush[i].y && x < s_bush[i].x + kBush && y < s_bush[i].y + kBush) return 2;
     return 0;
 }
 
@@ -295,6 +314,21 @@ void M3dPropsStand(M3dWorld *w)
                 const float dx = ((float)(x * kM3dNode + 2) - mx) / 15, dz = ((float)(z * kM3dNode + 2) - mz) / 9, in = 1 - dx * dx - dz * dz;
                 if (in <= 0 || z < 0 || z >= w->nodes_h) continue;
                 const float top = ground + 10 + 15 * sqrtf(in);
+                w->top[z * gw + x] = fmaxf(w->top[z * gw + x], top), w->top_down[z * gw + x] = fmaxf(w->top_down[z * gw + x], top);
+                w->tallest = fmaxf(w->tallest, top);
+            }
+    }
+    for (int n = 0; n < s_bushes; n++) {
+        const int x0 = s_bush[n].x, y0 = s_bush[n].y;
+        const float ground = s_bush[n].ground = M3dWorldLevel(w, x0 + kBush / 2, y0 + kBush + 2 < w->h ? y0 + kBush + 2 : w->h - 1);
+        for (int y = y0; y < y0 + kBush; y += kM3dNode)
+            for (int x = x0; x < x0 + kBush; x += kM3dNode) { const int i = y / kM3dNode * gw + x / kM3dNode; w->low[i] = w->high[i] = w->level[i] = ground; }
+        const float mx = (float)x0 + kBush / 2, mz = (float)y0 + kBushFoot - kBushDeep + ground;
+        for (int z = (int)(mz - kBushDeep) / kM3dNode; z <= (int)(mz + kBushDeep) / kM3dNode; z++)
+            for (int x = x0 / kM3dNode; x < (x0 + kBush) / kM3dNode; x++) {
+                const float dx = ((float)(x * kM3dNode + 2) - mx) / 22, dz = ((float)(z * kM3dNode + 2) - mz) / kBushDeep, in = 1 - dx * dx - dz * dz;
+                if (in <= 0 || z < 0 || z >= w->nodes_h) continue;
+                const float top = ground + 8 + 24 * sqrtf(in);
                 w->top[z * gw + x] = fmaxf(w->top[z * gw + x], top), w->top_down[z * gw + x] = fmaxf(w->top_down[z * gw + x], top);
                 w->tallest = fmaxf(w->tallest, top);
             }
@@ -351,6 +385,20 @@ void M3dGourd(M3dModel *m, float x, float y, float ground)
             M3dQuad(m, GourdPoint(x, y, ground, px, py), GourdPoint(x, y, ground, px + 2, py), GourdPoint(x, y, ground, px + 2, py + 2), GourdPoint(x, y, ground, px, py + 2));
 }
 
+/* A bush: a dome of leaves whose front comes down to its foot, and whose edge lies at its middle. Along the line of sight again. */
+static M3dVertex BushPoint(int n, int px, int py)
+{
+    const float a = ((float)px - 24) / 25, b = py < 30 ? ((float)py - 30) / 31 : 0, in = 1 - a * a - b * b, up = kBushFoot - (float)py, round = in > 0 ? sqrtf(in) : 0;
+    const float back = fminf(kBushDeep * (1 - round), up), x = (float)(s_bush[n].x + px), y = (float)s_bush[n].y, ground = s_bush[n].ground;
+    return (M3dVertex){ x, ground + up - back, y + kBushFoot + ground - back, x, y + (float)py, 0.8f + 0.2f * round };
+}
+
+static void Bush(M3dModel *m, int n)
+{
+    for (int py = 0; py < kBush; py += 4) for (int px = 0; px < kBush; px += 4)
+        M3dQuad(m, BushPoint(n, px, py), BushPoint(n, px + 4, py), BushPoint(n, px + 4, py + 4), BushPoint(n, px, py + 4));
+}
+
 void M3dPropsModel(const M3dWorld *w, M3dModel *m, int texture)
 {
     const int x1 = w->x + w->view_w, y1 = w->y + w->view_h;
@@ -358,6 +406,8 @@ void M3dPropsModel(const M3dWorld *w, M3dModel *m, int texture)
     for (int n = 0; n < s_gourds; n++)
         if (s_gourd[n].x < x1 && s_gourd[n].x + kGourd > w->x && s_gourd[n].y < y1 && s_gourd[n].y + kGourd > w->y)
             M3dGourd(m, (float)s_gourd[n].x, (float)s_gourd[n].y, s_gourd[n].ground);
+    for (int n = 0; n < s_bushes; n++)
+        if (s_bush[n].x < x1 && s_bush[n].x + kBush > w->x && s_bush[n].y < y1 && s_bush[n].y + kBush > w->y) Bush(m, n);
     for (int n = 0; n < s_flowers; n++) {
         const float u0 = s_flower[n].x0, u1 = s_flower[n].x1, v0 = s_flower[n].y0, v1 = s_flower[n].y1, h = s_flower[n].ground, z = v1 + h + 1, tall = v1 - v0 + 1;
         if (u0 >= (float)x1 || u1 <= (float)w->x || v0 >= (float)y1 || v1 <= (float)w->y) continue;

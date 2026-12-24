@@ -19,7 +19,7 @@ An entry:
 ## Open
 
 ### 2. Dark rectangles and bars lie on flat ground or rock  (B)
-- **Where:** `0x25` at 553,360 (bar beside the palm), 440,320 (east of the hut); `0x36` at 265,286 (stone floor); `0x5B` at 473 to 700,112 (two long bars over rock and leaves), 730 to 800,530 to 560 (row of teeth on the south-eastern rock), 670,600 (wedge); `0x18` edges of the great web floor and the bridge south of it at 130,470 and 210,470 (stand at 148,428); `0x2D` beside the tops of the wall pillars at 373,342, 532,402 and 620,407 (stand at 560,352); `0x3B` black slots at the plateau's foot, 828,615 (stand at 740,600; not checked with light off)
+- **Where:** `0x25` at 553,360 (bar beside the palm), 440,320 (east of the hut); `0x36` at 265,286 (stone floor); `0x5B` at 473 to 700,112 (two long bars over rock and leaves), 730 to 800,530 to 560 (row of teeth on the south-eastern rock), 670,600 (wedge); `0x18` edges of the great web floor and the bridge south of it at 130,470 and 210,470 (stand at 148,428); `0x2D` beside the tops of the wall pillars at 373,342, 532,402 and 620,407 (stand at 560,352)
 - **2D shows / 3D shows:** plain ground / dark boxes with straight edges
 - **Proof:** light off: still there; sheets 25-o-p, 25-c, 36-a-p, 5b-b-p-2, 5b-a-p-2, z1
 - **Likely cause:** a single cell or row stands lower or higher than its neighbours, and the step's side is filled dark, as in bug 1
@@ -426,16 +426,12 @@ An entry:
 - **Proof:** light off: the strip is as dark as its surroundings and reads as floor; grid: it is blue floor behind the raised wall; sheets 3a-a, 3n-o, 3n-g
 - **Likely cause:** light: the wall shades everything before it, but the floor of the passage beyond it lies open to the light from above
 
-### 71. Squares of another orange lie round small islands of crust  (B)
-- **Where:** `0x3B` at 1072,495, 1136,509, 1144,560, 1105,560 (stand at 1050,540), 655,490 (stand at 672,500), 690,840 (stand at 848,832)
-- **2D shows / 3D shows:** the same lava everywhere / a darker box with straight edges round each island and along the crust's border
-- **Proof:** light off: gone; sheets 3b-a, 3b-c, 3n-o
-- **Likely cause:** the lava's glow is laid on whole lava tiles only; tiles that hold lava and crust keep the painted orange. They need the glow dot by dot, as shores of water have it
-
 ## Repaired
 
 | Bug | Commit |
 |---|---|
+| 72. The swamp's banks torn, with black patches (`0x65`) | the one of 2026-12-24, "Volcano and bare rock" |
+| 2. Black slots at the plateau's foot in `0x3B`; 71. squares of another orange round islands of crust | the one of 2026-12-24, "Volcano and bare rock" |
 | 1. Dark slabs for cliff sides, in `0x59` and `0x67` | the one of 2026-12-24, "Cliff sides" |
 | 1. The same in `0x07` and `0x69`; 2. dark boxes north of the great flower bed in `0x25`; 6. its orange flower; 15. torn rock in `0x07` `0x69`; 16. the rope of `0x07`; 19. the bridge of `0x07`; 20. leaf edges in `0x69` | the one of 2026-12-24, "The temple on its hill" |
 | 30. Awnings show a second sheet beside themselves (`0x0A`) | the one of 2026-12-24, "The great bug" |

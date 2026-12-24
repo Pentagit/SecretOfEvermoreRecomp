@@ -73,6 +73,7 @@ A run leaves its log, dumps and shots in `out/renderer/lab/runs/`.
 | Check | Good |
 |---|---|
 | `node tools/renderer/lab.mts flat <changed and two other rooms>` | under 1 %; more only where something moves (torches, mist). Values per room: [the mod's page](../../../docs/mods/maps3d.md), *Checks* |
+| `node tools/renderer/heights.mts --compare`, then without it | only rooms you meant to change; look at their maps in [heights](../../../docs/3d/heights/README.md) and commit them. About two minutes |
 | the time `look` prints | below 16.6 ms a frame, on a quiet machine |
 | `node tools/renderer/lab.mts sync` | four times exit 0, about two minutes: the game does not notice the mod |
 | `node tests/rooms-3d.test.mts`, `node tests/ai-context.test.mts` | exit 0 |

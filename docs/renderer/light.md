@@ -44,11 +44,16 @@ One sample per game pixel, for the finished picture:
 7. **What glows shines itself.** Sparks and the outline of someone under a spell take no shade and get a halo of their own colour (`Halo`).
 8. Colours are multiplied. Lit black ground also gets a little light added, or a spell at night would light nothing.
 
+**Soft shadows** (`Soften`): the heights that throw shadows are squares of 4 pixels, and so were the shadows' edges: teeth, stairs, black blocks. For each spot the
+light that arrives and the light that would arrive without obstacles are blurred alike (only near a shadow, most of the picture has none), 5 pixels to each side and never over an edge. Their quotient is the shadow, so
+the drawing itself stays sharp. About 1 to 2 ms a frame at 3x.
+
 **Lava** (`src/soe_maps3d_lava.c`): a molten surface is no row of lamps, it glows all over. Its dots are found once per room: the plain orange fill, 12 cells
 or more of it, and water someone described as shining. They shine by themselves, a little brighter than painted. Slow swells run through the glow,
 and bubbles rise, grow bright and burst, each at its own time. What lies near is lit by a wide soft warmth without shadows (`M3dLavaHeat`):
-a lake shines from everywhere at once, so it has no hard shadow. Small pools painted with many colours count only where a line calls them pits
-([terraces.md](terraces.md)). Before, one lamp per block of lava threw stripes over the rock.
+a lake shines from everywhere at once, so it has no hard shadow. Round small islands BG1 paints the lava, in the lake's colour: that glows too. Small pools
+painted with many colours count only where a line calls them pits ([terraces.md](terraces.md)); such a pit is a fire in the floor, and gets one strong warm lamp over
+its middle besides (`M3dLavaLamps`), so whoever stands beside it throws a shadow. Before, one lamp per block of lava threw stripes over the rock.
 
 **A window is a beam, no lamp** (`Beam`, `Dust`): daylight enters through the panes and falls down into the room, growing wider and softer, onto the
 floor and whoever stands in it. Between us and the floor the beam itself shows, in streaks: 14 looks along the line of sight. The panes are the

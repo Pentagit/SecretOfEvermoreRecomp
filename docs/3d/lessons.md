@@ -69,6 +69,16 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **A light on a corner counts only where the painter is told so.** Dark sides did nothing for a long time: `M3dDraw`'s `lit` was off for ordinary rooms.
 - **A straight cut through a person is a rule about their feet,** no thing that stands there: a roof on the floor hid all that is 12 pixels above them and lower.
 
+## Heights, found with the maps (2026-12-24)
+
+- **A map of the heights shows in a second what twenty pictures of a room hide.** Look at it before and after a change.
+- **Ask the game's data before the paint.** Tunnels: the collision plane of each character says who is above and who below; the walkable cells drawn behind BG1 are the mouths.
+- **The same colour can mean two things on two layers.** Lava round islands lies on BG1, tunnels' black too: a rule that reads BG2 only leaves squares.
+- **A painted shadow can be one single colour.** In `0x3D` it is one index of the palette, so it can be told from the pipes dot by dot.
+- **Compare `flat` with nothing else set.** Widescreen or lamps in the shell gave 80 to 97 % in every room.
+- **About one start in a hundred of the headless program hung** before its first line of output, in any room; 456 starts later it had not come back. Cause unknown:
+  `heights.mts` stops such a run after 8 s and starts it once more.
+
 ## Working with agents
 
 - **The judge earns its place:** both failures of the pilot were real and had been called done by the separator.
