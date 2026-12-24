@@ -35,7 +35,23 @@ in the pool. What makes them:
 |---|---|
 | Something falls in (the jets of `0x4C`) | animated BG1 over water that a description names, the lowest cell of it. Foam has no name and makes no waves |
 | The Boy, the Dog, anyone else moves in the water | the feet from the entity records, only where the game lets them stand in it: not on a bridge, not beside a pool that lies below its rim |
-| A light wind | six long sines on top, for the picture only |
+| Rain | each streak that ends on water pushes it a little |
+| The wind | see below, for the picture only |
+
+**Waves of the wind** (`Breeze`): two fields of 30 waves each, long ones and short ones, mostly along the wind and no two crests alike. They drift over the pool at different speeds, the long one a
+second time across it. Until 2026-12-24 it was six sines, which made the same dots everywhere. Higher in rain and storm.
+
+**Whoever wades** piles the water up before them and lets it fall in behind; at a walk that is a bow wave.
+
+**What sort of water** it is comes from the kind of place ([weather.md](weather.md)), `SortOf`:
+
+| Place | Waves | Light on the bed | Else |
+|---|---|---|---|
+| Coast | full | strong, less over deep water | swell: every five seconds a crest comes in, breaks and runs out as foam; deep water is darker; less mirror |
+| Nobilia, towns, jungle | three quarters | strongest | |
+| Dark forest, castles | the same | half | a little foam |
+| Swamp, bog | under a half, they die down soon | weak | a dark mirror |
+| Caves, sewers, halls, station | a third: no wind gets there | half | a little more mirror |
 
 **A current streams** (`FindCurrent`, `Ripple`). In the pipes of `0x3D` and `0x3E` the collision word carries people along: bit 13, and the low four bits say which of
 eight ways. The Boy drifts 2 pixels a frame there (measured by his position). The water takes both from the same word: long ripples and torn foam
@@ -48,7 +64,8 @@ run along at that speed and go round corners. Two patterns take turns, each for 
 | Bed | the room's commonest 32x32 pixels of level floor, repeated; moved by the slope (refraction), with the distance from the rim more in the colour the game gives this water |
 | Tint | clear water filters blue. The greener than blue the game's own colour is, the more filter, depth and sky follow it: the swamp of `0x01` |
 | Leaves | strongly green dots, much brighter than the water, lie on it and rock with the waves; they do not count for its colour |
-| Light on the bed | brighter under a crest, darker under a trough: the curve of the waves is a lens |
+| Light on the bed | a net of light (`Net`): rays through a small field of waves, bent by its slopes and counted where they meet the bed, 32 pictures that go round, worked out when the first room with water is drawn. Two sizes of it take turns from place to place. The slope of the real waves moves it. Rings that something made are lenses besides: brighter under a crest |
+| Foam | on coasts, measured from the edge one sees (`beach`), for the pool goes on under sand and rocks |
 | Mirror | the art north of the shore, upside down. The slope moves it, by more the further away the thing stands, and a slope away from us shows more of it: so ripples tear it apart |
 | People | the frame's sprites, upside down from their feet; from a rim, twice its height further down. Only who stands north of the water or over it: we look north |
 | Waders | who stands in water stands 9 px deep in it: legs under water are dim and in its colour, the mirror image begins at the waterline, no shadow falls on it. They go in and come out step by step (`M3dWaterWade`, `Wade`) |

@@ -103,7 +103,9 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | A lava pit is a strong warm light | `M3dLavaLamps`, the same |
 | No blocky ghost shadows: soft edges, seen best with the Boy's lamp | `Soften`, the same |
 | Shadows fall right close to a light too: it burns where its flame is drawn | [light.md](../renderer/light.md) |
-| Outdoors: no light without a source, no rays on sand or water. Weather is clouds whose soft shadows drift over the ground | *Clouds* in [light.md](../renderer/light.md) |
+| Outdoors: no light without a source, no rays on sand or water. Clouds have soft shadows that drift over the ground | *Clouds* in [light.md](../renderer/light.md) |
+| Weather (cloud shadows, states of the sun, rain, snow, thunder) and surroundings (swamp and bog air, fog, fireflies, ants, bugs, machines, sandstorm, god rays through the canopy), each with a switch (2026-12-24) | [weather.md](../renderer/weather.md) |
+| Sand is a simulation too | *Sand* in [weather.md](../renderer/weather.md) |
 | The teleporter's animation glows | *Where the lights are* in [light.md](../renderer/light.md) |
 | The Oglin tunnel `0x4B` is lit by a real lamp, at least as far as the game's bright circle and a little more | the same |
 
@@ -115,7 +117,7 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Ripples only where something touches it; water below a rim stays still | [water.md](../renderer/water.md) |
 | It mirrors characters and buildings, and ripples break the mirror image | [water.md](../renderer/water.md) |
 | Bugmuck's tar is a liquid too, though black and still | [giants.md](../renderer/giants.md) |
-| Light plays on it | [water.md](../renderer/water.md) |
+| Light plays on it. It must not look lame: no dots in rows, each water its own character (2026-12-24) | [water.md](../renderer/water.md) |
 | Who stands in water stands a little below its surface, and the mirror image shows nothing of what is under water | [water.md](../renderer/water.md) |
 | In the pipes it rushes as fast as it carries the Boy | [water.md](../renderer/water.md), *A current streams* |
 

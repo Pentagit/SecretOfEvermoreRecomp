@@ -23,7 +23,7 @@ presentation_only = true
 [[feature]]
 id = "debug"
 name = "3D debugging"
-description = "Keys while you play: 1 grid (off, lines, coloured surfaces, skeleton), 2 the Boy and the Dog glow as lamps, 3 light (off, soft, dramatic), 4 flat or 3D. With the debug overlay on, hold Shift: it uses the same keys. The options say how it starts."
+description = "Keys while you play: 1 grid (off, lines, coloured surfaces, skeleton), 2 the Boy and the Dog glow as lamps, 3 light (off, soft, dramatic), 4 flat or 3D, 5 weather, 6 sun. With the debug overlay on, hold Shift: it uses the same keys. The options say how it starts."
 group = "Display"
 default_enabled = false
 presentation_only = true
@@ -45,30 +45,6 @@ label = "Soft"
 [[option.choice]]
 value = "dramatic"
 label = "Dramatic"
-
-[[option]]
-feature = "maps3d"
-id = "water"
-label = "Living water"
-description = "Water gets waves: they bend what one sees through it and in it, and break the light into glints. Off keeps the game's still water."
-type = "boolean"
-default = true
-
-[[option]]
-feature = "maps3d"
-id = "clouds"
-label = "Cloud shadows"
-description = "Soft shadows of clouds drift slowly over the ground outdoors, where the sun shines. Needs Light."
-type = "boolean"
-default = true
-
-[[option]]
-feature = "maps3d"
-id = "smoke"
-label = "Smoke"
-description = "Smoke rises from fire pits and hearths, drifts with the wind and swirls when someone walks through it."
-type = "boolean"
-default = true
 
 [[option]]
 feature = "maps3d"
@@ -117,6 +93,225 @@ label = "Window"
 [[option.choice]]
 value = "game"
 label = "Game"
+
+[[option]]
+feature = "maps3d"
+id = "weather"
+label = "Weather"
+description = "Changing: clouds, rain, storms and snow come and go every few minutes, each only where it belongs (no rain on the desert, snow only round the castle). Any other choice holds everywhere under the open sky. All of it needs Light."
+group = "Weather"
+type = "choice"
+default = "changing"
+[[option.choice]]
+value = "off"
+label = "Off"
+[[option.choice]]
+value = "changing"
+label = "Changing"
+[[option.choice]]
+value = "clear"
+label = "Clear sky"
+[[option.choice]]
+value = "cloudy"
+label = "Cloudy"
+[[option.choice]]
+value = "rain"
+label = "Rain"
+[[option.choice]]
+value = "storm"
+label = "Thunderstorm"
+[[option.choice]]
+value = "snow"
+label = "Snow"
+
+[[option]]
+feature = "maps3d"
+id = "sun"
+label = "Sun"
+description = "The time of day outdoors and behind windows. As drawn keeps the light the pictures were painted in. A day passes: from morning to night in twenty minutes."
+group = "Weather"
+type = "choice"
+default = "drawn"
+[[option.choice]]
+value = "drawn"
+label = "As drawn"
+[[option.choice]]
+value = "day"
+label = "A day passes"
+[[option.choice]]
+value = "morning"
+label = "Morning"
+[[option.choice]]
+value = "noon"
+label = "Noon"
+[[option.choice]]
+value = "evening"
+label = "Evening"
+[[option.choice]]
+value = "night"
+label = "Night"
+
+[[option]]
+feature = "maps3d"
+id = "clouds"
+label = "Cloud shadows"
+description = "Soft shadows of clouds drift slowly over the ground outdoors, where the sun shines."
+group = "Weather"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "rain"
+label = "Rain"
+description = "Changing weather may bring rain: it wets the ground, leaves puddles and makes rings on water."
+group = "Weather"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "snow"
+label = "Snow"
+description = "Changing weather may bring snow round the castle; it stays on the ground for a while."
+group = "Weather"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "thunder"
+label = "Lightning"
+description = "Gentle: the sky lights up slowly and softly. Full: quick double flashes with bolts, at most one every four seconds; not for people who are sensitive to flashing light."
+group = "Weather"
+type = "choice"
+default = "gentle"
+[[option.choice]]
+value = "off"
+label = "Off"
+[[option.choice]]
+value = "gentle"
+label = "Gentle"
+[[option.choice]]
+value = "full"
+label = "Full"
+
+[[option]]
+feature = "maps3d"
+id = "water"
+label = "Living water"
+description = "Water gets waves: they bend what one sees through it and in it, throw a net of light on the bed and break on the shore. Off keeps the game's still water."
+group = "Environment"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "sand"
+label = "Living sand"
+description = "Whoever walks over open sand leaves footprints; steep sand slides, and the wind drives ripples over it and fills the prints."
+group = "Environment"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "sandstorm"
+label = "Sandstorm"
+description = "Blown sand over the desert."
+group = "Environment"
+type = "choice"
+default = "sometimes"
+[[option.choice]]
+value = "off"
+label = "Off"
+[[option.choice]]
+value = "sometimes"
+label = "Now and then"
+[[option.choice]]
+value = "always"
+label = "Always"
+
+[[option]]
+feature = "maps3d"
+id = "fog"
+label = "Fog"
+description = "Low fog in the dark forest, round the castle and in the sewers, a little mist in the jungle."
+group = "Environment"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "swamp"
+label = "Swamp air"
+description = "Green mist, spores and bubbles over the swamp."
+group = "Environment"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "bog"
+label = "Bog air"
+description = "Brown haze and gas bubbles over the tar."
+group = "Environment"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "godrays"
+label = "Sunbeams through leaves"
+description = "Shafts of light come through the roof of leaves in the jungle, and spots of sun on the ground."
+group = "Environment"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "fireflies"
+label = "Fireflies"
+description = "They shine on what is near them: over the swamp and in the dark forest, elsewhere in the green at night."
+group = "Environment"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "ants"
+label = "Ants"
+description = "Trails of ants over open ground. They run from feet."
+group = "Environment"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "insects"
+label = "Insects"
+description = "Butterflies and bees at the flowers, beetles, dragonflies over water, gnats over the swamp, moths round flames."
+group = "Environment"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "machines"
+label = "Machine rooms"
+description = "Sparks, small arcs, cold vapour, drifting lights and a scanning beam in the space station and its domes."
+group = "Environment"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
+id = "smoke"
+label = "Smoke"
+description = "Smoke rises from fire pits and hearths, drifts with the wind and swirls when someone walks through it."
+group = "Environment"
+type = "boolean"
+default = true
 
 [[plugin]]
 feature = "maps3d"

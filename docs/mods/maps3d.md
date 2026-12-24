@@ -12,12 +12,34 @@ exactly as without it. How a picture becomes a shape: [renderer/world.md](../ren
 | Option | Values | What it does |
 |---|---|---|
 | Light | Off, **Soft**, Dramatic | Ray-traced light. Dramatic makes rooms with fires of their own much darker. Off keeps the game's own brightness |
-| Living water (`water`) | **on**, off | Water gets waves that bend what one sees through it and in it and break light into glints: [renderer/water.md](../renderer/water.md) |
-| Cloud shadows (`clouds`) | **on**, off | Soft shadows of clouds drift over the ground outdoors, where the sun shines. Needs Light |
-| Smoke (`smoke`) | **on**, off | Smoke rises from fire pits and hearths and swirls around who walks through it: [renderer/smoke.md](../renderer/smoke.md). Not with *Hand-made only* |
 | Rooms | **Every room**, Hand-made only | Hand-made only is the mod as it was in release 0.1.0: the two huts |
 | Depth | None (2D), Subtle, **Normal**, Strong | How near the camera is (1000, 600, 400 map pixels). Nearer means more depth and more distortion towards the edges. None: the game's flat picture, with the light on it |
 | Resolution | **Window**, Game | Window draws at up to three times the game's resolution. Game keeps the game's own pixels and costs least |
+
+**Weather** (all of it needs Light; how it works and which room gets what: [renderer/weather.md](../renderer/weather.md)):
+
+| Option | Values | What it does |
+|---|---|---|
+| Weather (`weather`) | Off, **Changing**, Clear sky, Cloudy, Rain, Thunderstorm, Snow | Changing: fronts come and go every few minutes, each only where it belongs. The others hold everywhere under the open sky |
+| Sun (`sun`) | **As drawn**, A day passes, Morning, Noon, Evening, Night | The sun's way and colours outdoors, and what comes through windows. A day takes 20 minutes |
+| Cloud shadows (`clouds`) | **on**, off | Soft shadows of clouds drift over the ground where the sun shines |
+| Rain (`rain`), Snow (`snow`) | **on**, off | What changing weather may bring. Snow only round the castles |
+| Lightning (`thunder`) | Off, **Gentle**, Full | Gentle swells slowly. Full is a quick double flash with a bolt, not for people who are sensitive to flashing light |
+
+**Environment:**
+
+| Option | Values | What it does |
+|---|---|---|
+| Living water (`water`) | **on**, off | Waves that bend what one sees through them and in them, a net of light on the bed, foam on the shore: [renderer/water.md](../renderer/water.md) |
+| Living sand (`sand`) | **on**, off | Footprints, sand that slides, ripples of the wind |
+| Sandstorm (`sandstorm`) | Off, **Now and then**, Always | Blown sand over the desert |
+| Fog (`fog`) | **on**, off | Dark forest, castles, sewers; a little mist in the jungle |
+| Swamp air (`swamp`), Bog air (`bog`) | **on**, off | Mist, spores and bubbles over the swamp; brown haze and gas over the tar |
+| Sunbeams through leaves (`godrays`) | **on**, off | Shafts of light and spots of sun in the jungle |
+| Fireflies (`fireflies`) | **on**, off | They light what is near them: swamp and dark forest, elsewhere in the green at night |
+| Ants (`ants`), Insects (`insects`) | **on**, off | Trails of ants; butterflies, bees, beetles, dragonflies, gnats and moths |
+| Machine rooms (`machines`) | **on**, off | Sparks, arcs, vapour, drifting lights and a scanning beam in the space station and its dome |
+| Smoke (`smoke`) | **on**, off | Smoke rises from fire pits and hearths and swirls around who walks through it: [renderer/smoke.md](../renderer/smoke.md). Not with *Hand-made only* |
 
 **3D debugging** is a second feature (`debug`, plugin `soe.maps3d.debug`, off by default; it switches 3D maps on). Keys while you play:
 
@@ -27,6 +49,8 @@ exactly as without it. How a picture becomes a shape: [renderer/world.md](../ren
 | 2 | The Boy carries a warm lamp and the Dog a blue one: walk around to see light and shadows fall | Off |
 | 3 | Light: off, soft, dramatic | the Light option |
 | 4 | Rooms flat or 3D | the Depth option |
+| 5 | Weather: the next one | the Weather option |
+| 6 | Sun: the next one | the Sun option |
 
 The debug overlay uses the number keys too: while it is on, hold **Shift** for these. With the lines or surfaces on, the huts show the general shape,
 not their hand-made one.
@@ -52,7 +76,8 @@ the HUD mod draw:
    depth the same hides them; with depth, what stands in front in 3D (*Who hides whom* in [renderer/world.md](../renderer/world.md)); in the window's glow the light is added onto them, as the game does. Each
    sprite is matched to its entity by the entity's sprite record and stands on that entity's feet.
 6. **Light** (`src/soe_maps3d_light.c`). Lights are found and followed, then every dot of the room and the characters is lit.
-   Described water is painted over the textures before (`src/soe_maps3d_water.c`).
+   Described water is painted over the textures before (`src/soe_maps3d_water.c`). Weather, fog, beams, sand, snow and puddles are part of the light; rain, sparks and animals are drawn
+   over the result, each hidden by what stands before it ([renderer/weather.md](../renderer/weather.md)).
 7. **Windows.** BG3's dots are copied from the finished picture. Sprites without an entity (portraits, menu icons) stay
    at their place on the screen.
 
@@ -63,7 +88,8 @@ through the host's `present_frame` at up to 3x, with whatever the other mods dre
 a frame, `present_frame` returns 0 and the host takes its normal path.
 
 Writes no guest state. Switches: `SOE_MAPS3D=0|1` (off, or on without the launcher),
-`SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_WATER=0|1`, `SOE_MAPS3D_CLOUDS=0|1`, `SOE_MAPS3D_SMOKE=0|1`, `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape|bones`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
+`SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_WEATHER=off|changing|clear|cloudy|rain|storm|snow`, `SOE_MAPS3D_SUN=drawn|day|morning|noon|evening|night`, `SOE_MAPS3D_THUNDER=off|gentle|full`,
+`SOE_MAPS3D_SANDSTORM=off|sometimes|always`, `SOE_MAPS3D_SEED=<n>` (the same weather each time), `SOE_MAPS3D_<ID>=0|1` for each on/off option (`WATER`, `CLOUDS`, `FOG` ...), `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape|bones`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
 keys in a run without a keyboard), `SOE_MAPS3D_SCALE=1..4` (dots per game pixel), `SOE_MAPS3D_LOG=1` (builds,
 time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_WHOLE=1` (the whole room as one model, slow: for `tools/renderer/survey.mts`), `SOE_MAPS3D_SHOT=<dir>` with `SOE_MAPS3D_SHOT_FRAMES=<n,...>` (the game's picture, ours, the window's).
 `2d` (or `flat`) with `SOE_MAPS3D_LIGHT=off` is the game's own projection, unlit: the check that nothing is misplaced.
@@ -166,3 +192,8 @@ Not checked: a real window (all runs were headless), a long dialogue, a longer f
 | 2026-12-24 | Acts 3 and 4: `0x00` `0x0D` `0x0F` `0x10` `0x11` `0x42` to `0x47` `0x54` `0x62` `0x6E` `0x71` `0x72` `0x73` `0x75` `0x78` `0x7D` `0x7E` by eye in still pictures; `flat` in 36 places of these and `0x0E` `0x14` `0x24` `0x29` `0x2D`; stained glass in `0x0E` `0x10` `0x72` and the street `0x31` by eye | good; 0.00 to 0.59 %, the last four at most 0.25; left over: see docs/3d/progress.md |
 | 2026-12-24 | Skeleton view (key 1): every room measured at one place ([list](../renderer/bones.md)), about 20 by eye, 14 of them beside the painted or the *Surfaces* view; key 1 pressed three times by `SOE_MAPS3D_KEYS`; `flat` in `0x25` `0x29` `0x33` | lines and faults where they are seen; 0.03 to 0.19 % |
 | 2026-12-24 | Skeleton view, time in `0x25` `0x0F` `0x67` (widescreen, 3x, other runs beside it, so all values are high) | 16 to 18 ms a frame against 32 to 45 ms for the painted view; finding the lines 4 to 30 ms, once per shape |
+| 2026-12-24 | Weather and environment all off against the build before, the same frame in twelve rooms (`0x0D` `0x14` `0x1B` `0x22` `0x25` `0x34` `0x38` `0x40` `0x49` `0x4C` `0x65` `0x7B`) | every colour identical |
+| 2026-12-24 | `flat` with them in seven rooms (`0x1B` `0x25` `0x33` `0x34` `0x4C` `0x65` `0x7B`) | 0.00 to 0.39 % of the pixels differ |
+| 2026-12-24 | Time per drawn frame, build before → this one with the default options, one after the other | `0x25` 11.9 → 13.6 ms, `0x07` 10.0 → 8.9, `0x22` 6.2 → 7.2, a storm in `0x7B` 8.9 → 10.1 |
+| 2026-12-24 | By eye: every weather and sun state and every environment effect of [weather.md](../renderer/weather.md), each in at least one room | as described there. Still pictures and short runs, not a long walk through the game |
+| 2026-12-24 | `lab.mts sync` with the final build: recordings 01 and 02, each plain and in widescreen with 3D | 4 of 4 stay in step |

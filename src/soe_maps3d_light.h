@@ -43,6 +43,10 @@ typedef struct M3dLighting {
     float sun;                   /* added where the sun reaches; 0: none */
     float sun_x, sun_y, sun_z;   /* the way to it, a unit vector */
     float clouds, wind_x, wind_z;   /* what part of the sun a cloud takes; how far they drifted */
+    float sun_rgb[3], sky_rgb[3];   /* the colours of the sun and of the light from everywhere (soe_maps3d_weather.c) */
+    float flash, flash_x;        /* lightning, and from which side */
+    float wet, snow;             /* the ground is wet; snow lies on it */
+    int air;                     /* fog and the like are to be laid over it (soe_maps3d_air.c) */
     float power;                 /* of every light */
     float sheen;                 /* what even a black surface gives back; less in a fade */
     const M3dWorld *world;
@@ -66,6 +70,8 @@ int M3dLights(const M3dLight **out);
 /* The flames and liquids of the room on and near the screen. */
 void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram,
                      int scroll_x, int scroll_y, int extra, int added);   /* added: colour math adds BG1 to BG2 now */
+/* What comes through windows now, against the game's own light: r, g, b. For the lights of the next frames. */
+void M3dLightsDay(const float day[3]);
 /* How much a colour shines: 0 for all that is neither fire nor magic. */
 float M3dShine(uint16_t colour, int warm_only);
 

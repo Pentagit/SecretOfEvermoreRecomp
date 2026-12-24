@@ -11,7 +11,7 @@ One section per release, newest first; the release page shows it. `VERSION` name
 - **3D maps now cover the whole world, with ray-traced light.** Torches, lava, shots and spells shine and throw shadows. Shapes are
   guessed from where one can walk, so some are wrong. The light also works on the flat
   2D picture (Depth: None). New options: Light and Rooms. New feature
-  *3D debugging*: keys 1 to 4 show the grid or the bare skeleton of the room, give the Boy and the Dog lamps, and switch light and depth. Off by default, only the picture changes.
+  *3D debugging*: keys 1 to 6 show the grid or the bare skeleton of the room, give the Boy and the Dog lamps, and switch light, depth, weather and the sun. Off by default, only the picture changes.
 - 3D maps, light: hearths, fire pits and lit windows shine now. Light falls down over a ledge but not up. The Boy and the Dog throw
   no shadow in their own glow, and the outline of a spell glows itself. In the places described so far, bushes, stones and furniture
   have their own height, so a bush no longer blocks light like a tree. Drawing takes less time.
@@ -33,6 +33,11 @@ One section per release, newest first; the release page shows it. `VERSION` name
   the pyramid, the ramparts of Ivor Tower, the volcano's pipe caves and its top, the swamp hut, the ledge over the river, a dark
   cellar, a forest clearing and a dark machine hall.
   Other rooms still get guessed walls.
+- **3D maps have weather now.** Clouds, rain with puddles, thunderstorms and snow come and go, each where it belongs; the sun can stand at morning, noon, evening or night, or a whole day passes in
+  twenty minutes. Windows show what is going on outside. Lightning is gentle unless you ask for more.
+- 3D maps, surroundings: mist, fireflies that light the ground, bubbles and gnats over the swamp, fog in the dark forest, sunbeams through the jungle's leaves, ants, butterflies, bees and beetles, sandstorms, sparks and
+  scanning beams in the space station. Open sand keeps footprints until the wind fills them. Each has its own switch under *Weather* and *Environment*.
+- 3D maps, water looks like water: irregular waves instead of a pattern, a net of light on the bed, foam that breaks on the shore, darker depths, a bow wave before whoever wades, still water in swamps and caves.
 - 3D maps, huts: the round huts of the village, the jungle and the swamp are real bodies now, a round wall under a straw roof,
   as large and as shaggy as drawn, and all alike.
 - 3D maps, cleaner rooms: floors that end over darkness have a clean edge, pillars and chests there stand straight, small plants and signs stand up,

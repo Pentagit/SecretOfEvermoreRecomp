@@ -3,20 +3,21 @@
  *
  * A pool is a height field, one height per map pixel: its waves run, meet and come back from the rim. What the game draws as
  * falling into it (animated BG1 over it) and whoever moves in it push it. Each dot then shows three things:
- *   the bed      the room's commonest floor, bent by the slope, and brighter where the waves bundle the light;
+ *   the bed      the room's commonest floor, bent by the slope, and brighter where the waves bundle the light: a net of it, that a light
+ *                wind's waves throw, and rings where something made waves;
  *   the mirror   what stands north of the pool, upside down and broken by the same slope;
  *   the glint    of the light itself, in soe_maps3d_light.c, which asks for the slope.
  * Where the game's current carries whoever stands in the water, it streams: long ripples and foam run along at the current's own speed.
  */
 #include "soe_maps3d_water.h"
+#include "soe_maps3d_weather.h"
 
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { kPriority = 0x2000, kSteps = 3, kBreezes = 6, kBed = 32, kMaxFalls = 32, kDrops = 40, kDropLife = 11, kMargin = 24, kNoise = 64, kStream = 32 /* frames one drift lasts */ };
+enum { kPriority = 0x2000, kSteps = 3, kBed = 32, kWaves = 256, kNet = 128, kNets = 32, kNetHold = 8 /* frames a picture of the net stays */, kMaxFalls = 32, kDrops = 160, kDropLife = 11, kMargin = 24, kNoise = 64, kStream = 32 /* frames one drift lasts */ };
 #define kStiff 0.085f            /* how fast waves run */
-#define kLoss 0.982f             /* what a step leaves of their speed */
 #define kDeep 9.0f               /* pixels from the rim to full depth */
 #define kTarStiff 0.022f         /* tar: a push sinks back slowly, and no wave runs far */
 #define kTarLoss 0.90f
@@ -31,6 +32,7 @@ static struct {
     float *high, *speed;         /* the waves */
     float *z;                    /* waves and breeze */
     uint8_t *rim;                /* pixels to the nearest edge, up to 255 */
+    uint8_t *beach;              /* the same to the nearest edge one sees: sand and rocks may lie over the pool */
     uint16_t *shore;             /* the first row of the water that reaches down to here */
     uint8_t *seen;               /* this frame one sees water here */
     signed char *run;            /* two per pixel: which way the current goes there, 100 for all of its speed; NULL: none in this room */
@@ -48,11 +50,27 @@ static struct {
     int tar;                     /* the liquid is tar: thick, no wind on it, nothing to see through it */
 } s;
 
+/* What sort of water a place has. breeze: how high the wind's waves are; net: how clear the light on the bed is; loss: what a step leaves of a wave;
+ * foam: swell that breaks on the shore; mirror: added to what it shows of what stands behind it. */
+typedef struct Sort { float breeze, net, loss, foam, mirror; } Sort;
+static Sort SortOf(int room)
+{
+    switch (M3dPlaceOf(room)) {
+    case kPlaceCoast: return (Sort){ 1.1f, 1, 0.982f, 1, -0.10f };
+    case kPlaceSwamp: case kPlaceBog: return (Sort){ 0.42f, 0.30f, 0.960f, 0, 0.12f };            /* thick and still, a dark mirror */
+    case kPlaceCave: case kPlaceDamp: case kPlaceHall: case kPlaceStation: case kPlaceDome: return (Sort){ 0.30f, 0.60f, 0.984f, 0, 0.08f };     /* no wind gets there */
+    case kPlaceForest: case kPlaceCastle: return (Sort){ 0.70f, 0.50f, 0.980f, 0.35f, 0.05f };
+    default: return (Sort){ 0.75f, 1, 0.982f, 0, 0 };
+    }
+}
+static Sort s_sort;
+static void FillWaves(void);
+
 static float Chance(void) { s.seed = s.seed * 1664525u + 1013904223u; return (float)(s.seed >> 8) / 16777216.0f; }
 
 void M3dWaterForget(void)
 {
-    free(s.pool); free(s.high); free(s.speed); free(s.z); free(s.rim); free(s.shore); free(s.seen); free(s.sunk); free(s.run);
+    free(s.pool); free(s.high); free(s.speed); free(s.z); free(s.rim); free(s.beach); free(s.shore); free(s.seen); free(s.sunk); free(s.run);
     memset(&s, 0, sizeof s);
 }
 
@@ -132,7 +150,6 @@ static void FindCurrent(const M3dWorld *w)
             }
             if (all > 0) s.run[2 * (y * s.w + x)] = (signed char)(sx * 10 / all), s.run[2 * (y * s.w + x) + 1] = (signed char)(sy * 10 / all);
         }
-    FillNoise();
 }
 
 /* BG1 draws something in this cell. Its graphic moves, or the water's under it does. */
@@ -153,9 +170,9 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     if (!s.any || s.w != w->w || s.h != w->h) {
         M3dWaterForget();
         s.w = w->w, s.h = w->h, s.seed = 7;
-        s.pool = malloc(n), s.rim = malloc(n), s.seen = calloc(n, 1), s.sunk = calloc(n, 1), s.shore = malloc(n * sizeof *s.shore);
+        s.pool = malloc(n), s.rim = malloc(n), s.beach = malloc(n), s.seen = calloc(n, 1), s.sunk = calloc(n, 1), s.shore = malloc(n * sizeof *s.shore);
         s.high = calloc(n, sizeof(float)), s.speed = calloc(n, sizeof(float)), s.z = calloc(n, sizeof(float));
-        if (!s.pool || !s.rim || !s.seen || !s.sunk || !s.shore || !s.high || !s.speed || !s.z) { M3dWaterForget(); return; }
+        if (!s.pool || !s.rim || !s.beach || !s.seen || !s.sunk || !s.shore || !s.high || !s.speed || !s.z) { M3dWaterForget(); return; }
         s.any = 1;
     }
     memset(s.dots, 0, sizeof s.dots);
@@ -173,11 +190,15 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
             s.shore[i] = (uint16_t)(!open ? y + 1 : y ? s.shore[i - s.w] : 0);
             const int up = y ? s.rim[i - s.w] : 0, left = x ? s.rim[i - 1] : 0, least = (up < left ? up : left) + 1;
             s.rim[i] = (uint8_t)(!s.pool[i] ? 0 : least > 255 ? 255 : least);
+            const int by = y ? s.beach[i - s.w] : 0, at = x ? s.beach[i - 1] : 0, near = (by < at ? by : at) + 1;
+            s.beach[i] = (uint8_t)(!open ? 0 : near > 255 ? 255 : near);
             if (!s.pool[i]) s.high[i] = s.speed[i] = s.z[i] = 0;
         }
     for (int i = s.w * s.h - 1; i >= 0; i--) {
         const int right = i % s.w + 1 < s.w ? s.rim[i + 1] : 0, down = i + s.w < s.w * s.h ? s.rim[i + s.w] : 0, least = (right < down ? right : down) + 1;
         if (s.rim[i] > least) s.rim[i] = (uint8_t)least;
+        const int at = i % s.w + 1 < s.w ? s.beach[i + 1] : 0, by = i + s.w < s.w * s.h ? s.beach[i + s.w] : 0, near = (at < by ? at : by) + 1;
+        if (s.beach[i] > near) s.beach[i] = (uint8_t)near;
     }
     /* What falls into a pool lands in the lowest of its cells. Only what somebody named falls: foam on a shore moves too. */
     s.falls = 0;
@@ -188,7 +209,10 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
         if (falls && !more) s.fall[s.falls].x = c % w->cells_w * 16, s.fall[s.falls++].y = c / w->cells_w * 16;
     }
     s.tar = w->tar;
-    if (s.tar) { memset(s.dots, 0, sizeof s.dots), s.dots[s.tar] = 1, s.bed_x = -1; FillNoise(); return; }
+    FillNoise();
+    if (s.tar) { memset(s.dots, 0, sizeof s.dots), s.dots[s.tar] = 1, s.bed_x = -1; return; }
+    s_sort = SortOf(w->room);
+    FillWaves();
     FindBed(w);
     FindCurrent(w);
 }
@@ -202,14 +226,29 @@ static void Push(int x, int y, float hard)
     *d = (Drop){ x, y, 0, hard };
 }
 
+int M3dWaterDrop(float x, float row, float hard)
+{
+    const int px = (int)x, py = (int)row;
+    if (!s.any || x < 0 || row < 0 || px >= s.w || py >= s.h || !s.pool[py * s.w + px] || !s.seen[py * s.w + px]) return 0;
+    Push(px, py, hard);
+    return 1;
+}
+
 void M3dWaterTouch(const M3dWorld *w, int who, float x, float row)
 {
     if (!s.any || who < 0 || who >= kM3dMaxWaders) return;
     const int px = (int)x, py = (int)row, in = px >= 0 && py >= 0 && px < s.w && py < s.h && s.w == w->w && s.h == w->h && s.pool[py * s.w + px] &&
         !s.sunk[py * s.w + px] && !w->cover[(py / kM3dNode) * w->nodes_w + px / kM3dNode] && M3dWorldStands(w, px, py);
     const float dx = x - s.wader[who].x, dy = row - s.wader[who].y, far = dx * dx + dy * dy;
-    if (in && s.wader[who].known && far > 0 && far < 32 * 32 && Chance() < 0.5f)
-        Push(px + (int)(Chance() * 7) - 3, py + (int)(Chance() * 5) - 2, 2.6f);
+    if (in && s.wader[who].known && far > 0 && far < 32 * 32) {
+        /* The water piles up before them and falls in behind: at their speed that is a bow wave. And a splash now and then. */
+        const float fast = sqrtf(far), hard = (s.tar ? 0.05f : 0.10f) * fminf(fast, 3);
+        for (int j = -5; j <= 5; j++)
+            for (int i = -5; i <= 5; i++)
+                if (px + i >= 0 && py + j >= 0 && px + i < s.w && py + j < s.h && s.pool[(py + j) * s.w + px + i])
+                    s.speed[(py + j) * s.w + px + i] += hard * ((float)i * dx + (float)j * dy) / fast * 0.4f * expf(-(float)(i * i + j * j) / 7);
+        if (Chance() < 0.22f) Push(px + (int)(Chance() * 7) - 3, py + (int)(Chance() * 5) - 2, 2.2f);
+    } else if (in && !s.tar && Chance() < 0.012f) Push(px, py, 0.9f);        /* nobody stands quite still */
     s.wader[who].x = x, s.wader[who].y = row, s.wader[who].known = in;
 }
 
@@ -228,7 +267,7 @@ static void Falls(void)
     for (int i = 0; i < s.falls; i++) {
         const int x = s.fall[i].x, y = s.fall[i].y;
         if (x + 16 < s.x0 || x >= s.x1 || y + 16 < s.y0 || y >= s.y1 || Chance() > 0.30f) continue;
-        Push(x + 3 + (int)(Chance() * 10), y + 2 + (int)(Chance() * 10), 1.1f + 1.7f * Chance());
+        Push(x + 3 + (int)(Chance() * 10), y + 2 + (int)(Chance() * 10), (1.1f + 1.7f * Chance()) * (1 - 0.65f * s_sort.foam));
     }
 }
 
@@ -273,7 +312,7 @@ static void Pull(int band, int bands, void *unused)
                     if (k != 4 && nx >= 0 && ny >= 0 && nx < s.w && ny < s.h && s.pool[ny * s.w + nx]) pull += kPull[!(k & 1)] * (s.high[ny * s.w + nx] - h);
                 }
             }
-            s.speed[i] = (s.speed[i] + (s.tar ? kTarStiff : kStiff) * pull) * (s.tar ? kTarLoss : kLoss);
+            s.speed[i] = (s.speed[i] + (s.tar ? kTarStiff : kStiff) * pull) * (s.tar ? kTarLoss : s_sort.loss);
         }
 }
 
@@ -286,28 +325,142 @@ static void Move(int band, int bands, void *unused)
         for (int x = s.x0; x < s.x1; x++, i++) s.high[i] = (s.high[i] + s.speed[i]) * 0.9995f;
 }
 
-/* Long low waves of a light wind over the ones that were made. */
+/* ---- the wind's waves, and the light they throw on the bed ---- */
+
+static float s_long[kWaves * kWaves], s_short[kWaves * kWaves];       /* two fields of waves that repeat; no two crests alike */
+static uint8_t s_net[kNets][kNet * kNet];                             /* the light on the bed, 64 is as much as without waves; the pictures go round */
+
+typedef struct Ripples { int x, y, turn; float high, start; } Ripples;
+
+/* `high` against `x` and `y` waves in the field, from the sum of its waves. */
+static void Sum(float *out, const Ripples *r, int n)
+{
+    for (int i = 0; i < kWaves * kWaves; i++) out[i] = 0;
+    for (int k = 0; k < n; k++)
+        for (int y = 0; y < kWaves; y++) {
+            const float step = 6.2831853f * (float)r[k].x / kWaves, a = 6.2831853f * (float)(r[k].y * y % kWaves) / kWaves + r[k].start, cs = cosf(step), sn = sinf(step);
+            float now_s = r[k].high * sinf(a), now_c = r[k].high * cosf(a);
+            for (int x = 0; x < kWaves; x++) {
+                out[y * kWaves + x] += now_s;
+                const float next = now_s * cs + now_c * sn;
+                now_c = now_c * cs - now_s * sn, now_s = next;
+            }
+        }
+}
+
+/* Waves with the wind and a good part to either side of it; the slope of all together comes to `steep`. */
+static void Field(float *out, float least, float most, float steep)
+{
+    enum { kMany = 30 };
+    Ripples r[kMany];
+    float sum = 0;
+    for (int k = 0; k < kMany; k++) {
+        const float f = least + (most - least) * Chance(), way = 0.35f + (Chance() + Chance() + Chance() - 1.5f) * 1.5f;
+        r[k] = (Ripples){ (int)lroundf(f * cosf(way)), (int)lroundf(f * sinf(way)), 0, 1 / (f + 2), 6.2831853f * Chance() };
+        const float slope = r[k].high * 6.2831853f * f / kWaves;
+        sum += slope * slope / 2;
+    }
+    for (int k = 0; k < kMany; k++) r[k].high *= steep / sqrtf(sum);
+    Sum(out, r, kMany);
+}
+
+/* The net: rays through a small field of waves, bent by its slopes, counted where they meet the bed. */
+static Ripples s_lens[14];
+static void Net(int band, int bands, void *unused)
+{
+    static const float kFocus = 1.05f;
+    (void)unused;
+    float *room = malloc((2 * kNet * kNet + 4 * kNet) * sizeof(float));
+    if (!room) return;
+    float *hit = room, *soft = hit + kNet * kNet, *gx = soft + kNet * kNet, *gy = gx + 2 * kNet;
+    for (int f = kNets * band / bands; f < kNets * (band + 1) / bands; f++) {
+        memset(hit, 0, kNet * kNet * sizeof *hit);
+        for (int v = 0; v < 2 * kNet; v++) {
+            memset(gx, 0, 4 * kNet * sizeof *gx);
+            for (int k = 0; k < 14; k++) {
+                const Ripples *r = &s_lens[k];
+                const float step = 3.14159265f * (float)r->x / kNet, a = 3.14159265f * (float)(r->y * v) / kNet + 6.2831853f * (float)(r->turn * f) / kNets + r->start, cs = cosf(step), sn = sinf(step);
+                float now_s = r->high * sinf(a), now_c = r->high * cosf(a);
+                for (int u = 0; u < 2 * kNet; u++) {
+                    gx[u] += now_c * (float)r->x, gy[u] += now_c * (float)r->y;
+                    const float next = now_s * cs + now_c * sn;
+                    now_c = now_c * cs - now_s * sn, now_s = next;
+                }
+            }
+            for (int u = 0; u < 2 * kNet; u++) {
+                const float x = (float)u * 0.5f + kFocus * gx[u] + kNet, y = (float)v * 0.5f + kFocus * gy[u] + kNet;
+                const int ix = (int)x, iy = (int)y;
+                const float tx = x - (float)ix, ty = y - (float)iy;
+#define HIT(i, j) hit[((iy + (j)) & (kNet - 1)) * kNet + ((ix + (i)) & (kNet - 1))]
+                HIT(0, 0) += (1 - tx) * (1 - ty), HIT(1, 0) += tx * (1 - ty), HIT(0, 1) += (1 - tx) * ty, HIT(1, 1) += tx * ty;
+#undef HIT
+            }
+        }
+        for (int i = 0; i < kNet * kNet; i++) {
+            const int x = i & (kNet - 1), y = i / kNet, l = (x - 1) & (kNet - 1), r = (x + 1) & (kNet - 1), u = ((y - 1) & (kNet - 1)) * kNet, d = ((y + 1) & (kNet - 1)) * kNet;
+            soft[i] = 0.5f * hit[i] + 0.125f * (hit[y * kNet + l] + hit[y * kNet + r] + hit[u + x] + hit[d + x]);
+        }
+        for (int i = 0; i < kNet * kNet; i++) s_net[f][i] = (uint8_t)M3dClamp(soft[i] / 4 * 64, 0, 255);      /* four rays a dot */
+    }
+    free(room);
+}
+
+static void FillWaves(void)
+{
+    static int done;
+    if (done) return;
+    done = 1;
+    const uint32_t seed = s.seed;
+    s.seed = 20;
+    Field(s_long, 4, 11, 0.026f), Field(s_short, 12, 30, 0.024f);
+    float bent = 0;
+    for (int k = 0; k < 14; k++) {
+        const float f = 3 + 6 * Chance(), way = 6.2831853f * Chance();
+        s_lens[k] = (Ripples){ (int)lroundf(f * cosf(way)), (int)lroundf(f * sinf(way)), Chance() < 0.5f ? 1 : f > 6 ? 2 : -1, 1 / (f * f), 6.2831853f * Chance() };
+        const float curve = s_lens[k].high * f * f * 6.2831853f / kNet;
+        bent += curve * curve / 2;
+    }
+    for (int k = 0; k < 14; k++) s_lens[k].high /= sqrtf(bent);
+    M3dParallel(Net, NULL);
+    s.seed = seed;
+}
+
+/* How much light the net throws on the bed at a map pixel, 1 is what falls on it without waves. Two nets of different size take turns from place to
+ * place, or one would see that they repeat. */
+static float Noise(float along, float across);
+static float NetAt(int x, int y)
+{
+    const unsigned t = s.time, f = t / kNetHold, g = (t + kNetHold * 11) / (kNetHold + 3);
+    const float part = (float)(t % kNetHold) / kNetHold, part2 = (float)((t + kNetHold * 11) % (kNetHold + 3)) / (kNetHold + 3), two = M3dClamp(0.5f + 2.2f * Noise((float)x * 0.031f, (float)y * 0.031f), 0, 1);
+    const int a = (y & (kNet - 1)) * kNet + (x & (kNet - 1)), b = ((x * 3 / 4 + 37) & (kNet - 1)) * kNet + ((y * 3 / 4 + 91) & (kNet - 1));
+    float net = 0;
+    if (two < 1) net += (1 - two) * ((float)s_net[f % kNets][a] * (1 - part) + (float)s_net[(f + 1) % kNets][a] * part);
+    if (two > 0) net += two * ((float)s_net[g % kNets][b] * (1 - part2) + (float)s_net[(g + 1) % kNets][b] * part2);
+    return net / 64;
+}
+
+/* The two fields drift over the pool at their own speeds, the long one a second time across it: what comes of it never looks the same. */
 static void Breeze(int band, int bands, void *unused)
 {
-    static const struct { float x, y, turn, high; } kWave[kBreezes] = {
-        { 0.21f, 0.13f, 0.043f, 0.080f }, { -0.11f, 0.29f, 0.052f, 0.070f }, { 0.36f, -0.17f, 0.061f, 0.048f },
-        { -0.31f, -0.24f, 0.037f, 0.048f }, { 0.05f, 0.47f, 0.071f, 0.036f }, { 0.52f, 0.19f, 0.066f, 0.028f },
-    };
+    static const struct { float x, y, much; } kWay[3] = { { 0.31f, 0.13f, 1 }, { -0.12f, 0.23f, 0.7f }, { 0.17f, -0.06f, 1 } };
     int from, to;
     (void)unused;
     Rows(band, bands, &from, &to);
+    const float high = s_sort.breeze * (1 + 0.6f * M3dSkyNow()->storm + 0.3f * M3dSkyNow()->rain);
     for (int y = from; y < to; y++) {
         float *z = s.z + y * s.w;
+        const uint8_t *sunk = s.sunk + y * s.w;
         for (int x = s.x0; x < s.x1; x++) z[x] = s.high[y * s.w + x];
-        for (int k = 0; k < kBreezes; k++) {
-            /* A sine without a call per pixel: each is the last one turned a little. */
-            const float a = kWave[k].x * (float)s.x0 + kWave[k].y * (float)y + fmodf(kWave[k].turn * (float)s.time, 6.2831853f);
-            const float turn_c = cosf(kWave[k].x), turn_s = sinf(kWave[k].x);
-            float now_s = kWave[k].high * sinf(a), now_c = kWave[k].high * cosf(a);
+        for (int k = 0; k < 3; k++) {
+            const float *f = k == 2 ? s_short : s_long, ox = fmodf(kWay[k].x * (float)s.time, kWaves), oy = fmodf(kWay[k].y * (float)s.time, kWaves);
+            const float ax = floorf(-ox), ay = floorf(-oy), tx = -ox - ax, ty = -oy - ay, much = kWay[k].much * high;
+            const float w00 = (1 - tx) * (1 - ty) * much, w10 = tx * (1 - ty) * much, w01 = (1 - tx) * ty * much, w11 = tx * ty * much;
+            const int ix = (int)ax + 4 * kWaves, iy = y + (int)ay + 4 * kWaves;
             for (int x = s.x0; x < s.x1; x++) {
-                z[x] += s.sunk[y * s.w + x] ? 0.3f * now_s : now_s;      /* below its rim it lies out of the wind */
-                const float next = now_s * turn_c + now_c * turn_s;
-                now_c = now_c * turn_c - now_s * turn_s, now_s = next;
+                int a = (x + ix) & (kWaves - 1), b = iy & (kWaves - 1), c = (a + 1) & (kWaves - 1), d = (b + 1) & (kWaves - 1);
+                const float v = k == 1 ? w00 * f[a * kWaves + b] + w10 * f[c * kWaves + b] + w01 * f[a * kWaves + d] + w11 * f[c * kWaves + d]
+                                       : w00 * f[b * kWaves + a] + w10 * f[b * kWaves + c] + w01 * f[d * kWaves + a] + w11 * f[d * kWaves + c];
+                z[x] += sunk[x] ? 0.3f * v : v;                  /* below its rim it lies out of the wind */
             }
         }
     }
@@ -517,31 +670,48 @@ static uint32_t Tar(const Painting *p, int x, int y)
     return out;
 }
 
+/* Swell on a shore: every few seconds a low crest comes in, breaks into foam and runs out in a thin line that stays a while. */
+static float Swell(int x, int y, float rim)
+{
+    if (rim > 26) return 0;
+    const float far = 0.9f * Noise((float)x * 0.045f, (float)y * 0.045f), torn = Noise((float)x * 0.21f + (float)s.time * 0.006f, (float)y * 0.21f) + 0.6f * Noise((float)x * 0.47f, (float)y * 0.47f + (float)s.time * 0.01f);
+    const float t = (float)s.time / 300 + 0.45f * far, part = t - floorf(t), at = 24 * (1 - part) * (1 - part) - 1, off = rim - at;
+    /* Steep towards the shore, a veil of foam behind. */
+    const float crest = off < 0 ? expf(-off * off / 1.6f) : expf(-off / (2 + 5 * part)), grown = M3dSmoothstep(part * 1.7f) * (1 - M3dSmoothstep((part - 0.86f) / 0.14f));
+    const float edge = 0.80f * expf(-(rim - 1) / (1.2f + 1.6f * grown)) * M3dClamp(0.70f + 0.8f * torn, 0, 1);
+    return M3dClamp(crest * grown * M3dClamp(0.62f + 1.2f * torn, 0, 1) + edge, 0, 1);
+}
+
 static uint32_t Dot(const Painting *p, int x, int y)
 {
-    static const float kWhite[3] = { 214, 236, 255 };
+    static const float kWhite[3] = { 214, 236, 255 }, kAbyss[3] = { 0.50f, 0.66f, 0.80f };
     const int i = y * s.w + x, wide = s.w;
     const float gx = (Z(i, i + 1) - Z(i, i - 1)) / 2, gy = (Z(i, i + wide) - Z(i, i - wide)) / 2;
     /* A crest is a lens: it gathers light on the bed below it, a trough spreads it. */
     float lens = 0;
-    if (s.rim[i] > 3) lens = (4 * s.z[i] - s.z[i - 3] - s.z[i + 3] - s.z[i - 3 * wide] - s.z[i + 3 * wide]) * 0.55f;
-    const float half = M3dClamp(0.5f + lens * 4.2f, 0, 1), caustic = half * half * half * 2.4f;
-    const float rim = (float)s.rim[i], deep = fminf(1, rim / kDeep), from_shore = (float)(y - s.shore[i]);
-    const float dark = Mix(0.42f, 1, M3dClamp((rim - 0.5f) / 7, 0, 1)) * Mix(0.6f, 1, fminf(1, from_shore / 11));
+    if (s.rim[i] > 3) lens = s.run ? (4 * s.z[i] - s.z[i - 3] - s.z[i + 3] - s.z[i - 3 * wide] - s.z[i + 3 * wide]) * 0.55f
+                                         : (4 * s.high[i] - s.high[i - 3] - s.high[i + 3] - s.high[i - 3 * wide] - s.high[i + 3 * wide]) * 0.55f;      /* waves something made; the wind's have the net */
+    const float half = M3dClamp(0.5f + lens * 4.2f, 0, 1), rings = half * half * half * 2.4f - 0.30f;
+    const float rim = (float)(s_sort.foam > 0 ? s.beach[i] : s.rim[i]), deep = fminf(1, rim / kDeep), abyss = M3dSmoothstep((rim - 10) / 70), from_shore = (float)(y - s.shore[i]);
+    const float dark = Mix(s_sort.foam > 0 ? 0.80f : 0.42f, 1, M3dClamp((rim - 0.5f) / 7, 0, 1)) * Mix(s_sort.foam > 0 ? 0.85f : 0.6f, 1, fminf(1, from_shore / 11));
     const int bx = x + (int)floorf(gx * 30 + 0.5f), by = y + (int)floorf(gy * 30 + 0.5f) - 2;
     const uint32_t slope = Below(p, bx, by), bed = slope ? slope : p->bed[(by & (kBed - 1)) * kBed + (bx & (kBed - 1))];
+    const float net = NetAt(x + (int)floorf(gx * 46 + 0.5f), y + (int)floorf(gy * 46 + 0.5f)) - 0.95f, light = 0.95f + s_sort.net * (1 - 0.6f * abyss) * 0.62f * fmaxf(-0.35f, fminf(net, 1.9f)) + 0.85f * fmaxf(rings, -0.2f);
     /* The mirror: a slope of a few degrees moves what one sees in it by many pixels, more the further away it stands. */
     const float reach = 46 + from_shore * 0.9f;
-    const float up = (float)s.shore[i] - 1 - from_shore * 0.85f - gy * reach;
+    /* The shore it stands on is looked for where the slope leads to, or its picture would end in a straight line. */
+    const int aside = (int)floorf(gx * reach * 1.6f + 0.5f), there = x + aside >= 0 && x + aside < wide && s.pool[i + aside] ? i + aside : i, shore = s.shore[there];
+    const float off = (float)(y - shore), up = (float)shore - 1 - off * 0.85f - gy * reach;
     const uint32_t figure = Figure(x, y, gx, gy);
-    const uint32_t art = figure ? figure : s.shore[i] && up < (float)s.shore[i] ? Art(p, x + (int)floorf(gx * reach + 0.5f), (int)floorf(up)) : 0;
-    const float see = figure ? 1 : art ? M3dClamp(1 - from_shore / kFar, 0, 1) : 0, mirror = M3dClamp((figure ? 0.55f : 0.36f) - gy * 3.4f, figure ? 0.30f : 0.10f, 0.78f);
+    const uint32_t art = figure ? figure : shore && up < (float)shore ? Art(p, x + (int)floorf(gx * reach + 0.5f), (int)floorf(up)) : 0;
+    const float see = figure ? 1 : art ? M3dClamp(1 - off / (kFar * (1 - 0.65f * s_sort.foam)), 0, 1) : 0, mirror = M3dClamp((figure ? 0.55f : 0.36f) + s_sort.mirror - gy * 3.4f, figure ? 0.30f : 0.10f, 0.78f);
     const float flank = M3dClamp((-gx * 0.75f - gy * 1.25f - 0.115f) * 9, 0, 1) * 0.42f;
-    const float foam = s.run && (s.run[2 * i] || s.run[2 * i + 1]) ? M3dClamp((s.z[i] - 0.13f) * 3.2f, 0, 0.6f) : 0;      /* torn off the crests */
+    const float foam = s.run && (s.run[2 * i] || s.run[2 * i + 1]) ? M3dClamp((s.z[i] - 0.13f) * 3.2f, 0, 0.6f)      /* torn off the crests */
+                     : s_sort.foam > 0 && !s.sunk[i] ? 0.88f * s_sort.foam * Swell(x, y, rim) : 0;
     uint32_t out = 0xFF000000u;
     for (int c = 0; c < 3; c++) {
         const int shift = 16 - 8 * c;
-        float v = (float)(bed >> shift & 255) * Mix(p->shallow[c], p->deepest[c], deep) * (0.78f + caustic * 0.85f) * dark + fmaxf(p->mean[c] * 0.55f, p->own[c] * 0.8f * p->bright) * deep;
+        float v = (float)(bed >> shift & 255) * Mix(p->shallow[c], p->deepest[c], deep) * Mix(1, kAbyss[c], abyss) * light * dark + fmaxf(p->mean[c] * 0.55f, p->own[c] * 0.8f * p->bright) * deep;
         const float sky = fmaxf(p->mean[c], p->sky[c] * p->bright);
         v = Mix(v, Mix(sky, (float)(art >> shift & 255) * 0.92f, see), mirror);
         v = Mix(v, kWhite[c] * p->bright, flank);

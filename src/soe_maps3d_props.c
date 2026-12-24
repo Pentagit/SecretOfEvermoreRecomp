@@ -371,6 +371,14 @@ void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     }
 }
 
+int M3dFlower(int any, float *x, float *row, float *ground)
+{
+    if (!s_flowers) return 0;
+    const int n = any % s_flowers;
+    *x = (float)(s_flower[n].x0 + s_flower[n].x1 + 1) / 2, *row = (float)s_flower[n].y1, *ground = s_flower[n].ground;
+    return 1;
+}
+
 int M3dPropsFlowers(void) { return s_blossoms; }
 
 /* Is this dot of the room in the outline of column n? */
