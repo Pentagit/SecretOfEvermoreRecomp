@@ -94,6 +94,8 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **Shapes on a lifted roof are lifted too, and follow the painted outline.** Roof and dormer share one sheet: a later shape without `lift` takes the
   lift from the dots below it, and a rectangle round a dormer bends the roof beside it.
 - **Describe the wall behind a lifted house.** The guess loses it, and from the terrace above one sees the gap.
+- **A light beam that runs down at a slant is the top of a slab square to the wall**, and what is below it its face: read the plane off its foot (`0x4E`: 64 wide, 96 high,
+  every 128 rows). Split it where it leaves the wall: over the wall `lift`, over the floor none. The same for a rope from wall to wall.
 
 ## Working with agents
 
