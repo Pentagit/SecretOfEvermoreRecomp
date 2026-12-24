@@ -3,7 +3,7 @@ id = "soe.practice.room_tour"
 version = "1.0.0"
 name = "Room tour"
 author = "r-bin"
-description = "Look at all 127 rooms in the order one plays them: the ^ key (left of 1) goes to the next, Shift held walks through walls. The rooms are empty: no scenes, nobody there. Changes the game; use a save slot you can spare."
+description = "Look at all 127 rooms, or the ones you tick, in the order one plays them or shuffled: the ^ key (left of 1) goes to the next, Shift held walks through walls. The rooms are empty: no scenes, nobody there. Changes the game; use a save slot you can spare."
 license = "MIT"
 resolver = "declarative"
 save_compatibility = "shared"
@@ -22,3 +22,1073 @@ default_enabled = false
 [[plugin]]
 feature = "room_tour"
 id = "soe.room_tour"
+
+[[option]]
+feature = "room_tour"
+id = "shuffle"
+label = "Shuffle"
+description = "A new random order each time round; every ticked room comes once before any comes again. Off: the order one plays them."
+group = "Order"
+type = "boolean"
+default = false
+
+[[option]]
+feature = "room_tour"
+id = "act_0"
+label = "Whole act"
+description = "Off leaves out every room of Podunk, whatever is ticked below."
+group = "Act 0: Podunk"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_15"
+label = "Test room: Brian's room (0x15)"
+group = "Act 0: Podunk"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_61"
+label = "Opening: over the machine (0x61)"
+group = "Act 0: Podunk"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_31"
+label = "Podunk: town, 1965 (0x31)"
+group = "Act 0: Podunk"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_02"
+label = "Podunk: mansion grounds, 1965 (0x02)"
+group = "Act 0: Podunk"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_32"
+label = "Podunk: town, 1995 (0x32)"
+group = "Act 0: Podunk"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_03"
+label = "Podunk: mansion grounds, 1995 (0x03)"
+group = "Act 0: Podunk"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "act_1"
+label = "Whole act"
+description = "Off leaves out every room of Prehistoria, whatever is ticked below."
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_38"
+label = "Jungle: south, where the game starts (0x38)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_33"
+label = "Strong Heart's hut: outside (0x33)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_34"
+label = "Strong Heart's hut: inside (0x34)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_5c"
+label = "Jungle: raptors (0x5C)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_25"
+label = "Fire Eyes' village: village (0x25)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_51"
+label = "Fire Eyes' village: huts and Blimp's hut (0x51)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_26"
+label = "Jungle: west, where Defend is (0x26)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_5b"
+label = "Jungle: east (0x5B)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_59"
+label = "Quicksand Field: desert (0x59)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_67"
+label = "Bugmuck: outside (0x67)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_16"
+label = "Bugmuck: first chamber (0x16)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_17"
+label = "Bugmuck: second chamber (0x17)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_18"
+label = "Bugmuck: Thraxx's chamber (0x18)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_5a"
+label = "Quicksand Field: Acid Rain giver (0x5A)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_41"
+label = "Jungle: north (0x41)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_27"
+label = "Mammoth graveyard: graveyard (0x27)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_69"
+label = "Volcano: path (0x69)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_52"
+label = "Volcano: top (0x52)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_50"
+label = "Volcano: sky above (0x50)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_66"
+label = "Swamp: west (0x66)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_65"
+label = "Swamp: main (0x65)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_01"
+label = "Blimp's hut: outside (0x01)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_3c"
+label = "Volcano: first chamber (0x3C)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_3b"
+label = "Volcano: second chamber (0x3B)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_3d"
+label = "Volcano: pipe maze (0x3D)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_3e"
+label = "Volcano: pipe maze side rooms (0x3E)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_3f"
+label = "Volcano: boss chamber (0x3F)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_36"
+label = "Fire pits: both pits (0x36)"
+group = "Act 1: Prehistoria"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "act_2"
+label = "Whole act"
+description = "Off leaves out every room of Antiqua, whatever is ticked below."
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_53"
+label = "Arrival in Antiqua: opening scene (0x53)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_6a"
+label = "Arrival in Antiqua: waterfall scene (0x6A)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_0a"
+label = "Nobilia: market (0x0A)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_08"
+label = "Nobilia: square (0x08)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_09"
+label = "Nobilia: square, Aegis fight (0x09)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_1e"
+label = "Nobilia Colosseum: holding room (0x1E)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_1d"
+label = "Nobilia Colosseum: arena, Vigor fight (0x1D)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_4c"
+label = "Nobilia: fountain and snake statues (0x4C)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_0b"
+label = "Nobilia: palace grounds (0x0B)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_4d"
+label = "Nobilia: inside the palace, Horace scene (0x4D)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_3a"
+label = "Nobilia: fire pit (0x3A)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_0c"
+label = "Nobilia: inn (0x0C)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_1c"
+label = "Nobilia: north of the market (0x1C)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_1b"
+label = "Antiqua desert: Desert of Doom (0x1B)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_6b"
+label = "Waterfall: waterfall (0x6B)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_05"
+label = "Antiqua desert: between the pyramid and the halls (0x05)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_07"
+label = "Crustacia: west shore (0x07)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_4f"
+label = "Crustacia: east shore (0x4F)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_2e"
+label = "Blimp's cave: cave (0x2E)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_68"
+label = "Crustacia: outside (0x68)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_30"
+label = "Crustacia: inside the pirate ship (0x30)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_04"
+label = "Crustacia: fire pit (0x04)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_2f"
+label = "Horace's camp: camp (0x2F)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_06"
+label = "Pyramid: outside (0x06)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_64"
+label = "Pyramid: cave entrance below (0x64)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_55"
+label = "Pyramid: bottom level, the Dog starts (0x55)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_56"
+label = "Pyramid: top level, the Boy starts (0x56)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_57"
+label = "Pyramid: basement, Tiny (0x57)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_58"
+label = "Pyramid: boss room, Rimsala (0x58)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_2b"
+label = "Halls of Collosia: outside (0x2B)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_29"
+label = "Halls of Collosia: main hall (0x29)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_23"
+label = "Halls of Collosia: south-west (0x23)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_24"
+label = "Halls of Collosia: north-west (0x24)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_2c"
+label = "Halls of Collosia: south-east (0x2C)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_2d"
+label = "Halls of Collosia: north-east (0x2D)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_28"
+label = "Halls of Collosia: collapsing bridge (0x28)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_2a"
+label = "Halls of Collosia: boss room (0x2A)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_4b"
+label = "Oglin cave: cave (0x4B)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_6d"
+label = "Aquagoth: chamber (0x6D)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_35"
+label = "Caves: quicksand, Bugmuck and volcano caves; west alchemist cave (0x35)"
+group = "Act 2: Antiqua"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "act_3"
+label = "Whole act"
+description = "Off leaves out every room of Gothica, whatever is ticked below."
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_12"
+label = "Ebon Keep: sewers (0x12)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_13"
+label = "Ebon Keep: sewer exit to the forest and swamp (0x13)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_40"
+label = "Swamp: south of Gomi's tower (0x40)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_37"
+label = "Gomi's tower: tower (0x37)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_20"
+label = "Dark Forest: Timberdrake clearing (0x20)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_1f"
+label = "Dark Forest: doubles clearing (0x1F)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_22"
+label = "Dark Forest: forest (0x22)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_21"
+label = "Dark Forest: entrance, save point (0x21)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_6c"
+label = "Ivor Tower: south-east, the well (0x6C)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_76"
+label = "Ivor Tower: south gate (0x76)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_7b"
+label = "Ebon Keep and Ivor Tower: outside, lower half (0x7B)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_7c"
+label = "Ebon Keep and Ivor Tower: outside, upper half (0x7C)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_7d"
+label = "Ebon Keep and Ivor Tower: inside (0x7D)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_4e"
+label = "Ivor Tower: west alley, market (0x4E)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_62"
+label = "Ivor Tower: west square, trailers (0x62)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_63"
+label = "Ivor Tower: inside the trailers (0x63)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_19"
+label = "Chessboard: board (0x19)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_1a"
+label = "Chessboard: below the board (0x1A)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_74"
+label = "Ebon Keep and Ivor Tower: dungeon and pipe room (0x74)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_0d"
+label = "Ebon Keep: stair hall behind Verminator (0x0D)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_0f"
+label = "Ebon Keep: west room (Naris) (0x0F)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_11"
+label = "Ebon Keep: queen's room (0x11)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_10"
+label = "Ebon Keep: stained-glass hallway (0x10)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_14"
+label = "Ebon Keep: Tinker's room (0x14)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_39"
+label = "Ebon Keep: fire pit (0x39)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_0e"
+label = "Ebon Keep: dining room (0x0E)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_5d"
+label = "Ebon Keep: courtyard south of Verminator (0x5D)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_5e"
+label = "Ebon Keep: front room, Verminator (0x5E)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_5f"
+label = "Ebon Keep: side rooms by Verminator (0x5F)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_60"
+label = "Ebon Keep: storage room (0x60)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_6e"
+label = "Ivor Tower: hall (0x6E)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_6f"
+label = "Ivor Tower: dining room (0x6F)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_70"
+label = "Ivor Tower: outside bridges and balconies (0x70)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_71"
+label = "Ivor Tower: east room and kitchen (0x71)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_72"
+label = "Ivor Tower: east upper floor (0x72)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_73"
+label = "Ivor Tower: Dog maze below (0x73)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_75"
+label = "Ivor Tower: stairwell to the dungeon (0x75)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_79"
+label = "Ivor Tower: sewers (0x79)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_7a"
+label = "Ivor Tower: sewer outlet, landing spot (0x7A)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_78"
+label = "Ivor Tower: queen's room (0x78)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_77"
+label = "Ivor Tower: puppet show, Mungola (0x77)"
+group = "Act 3: Gothica"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "act_4"
+label = "Whole act"
+description = "Off leaves out every room of Omnitopia, whatever is ticked below."
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_46"
+label = "Omnitopia: Professor's lab and ship (0x46)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_48"
+label = "Omnitopia: Metroplex tunnels (0x48)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_44"
+label = "Omnitopia: greenhouse (0x44)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_00"
+label = "Omnitopia: alarm room (0x00)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_43"
+label = "Omnitopia: control room (0x43)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_45"
+label = "Omnitopia: secret boss room (0x45)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_47"
+label = "Omnitopia: storage room (0x47)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_42"
+label = "Omnitopia: reactor and reactor control (0x42)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_54"
+label = "Omnitopia: shops (0x54)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_7e"
+label = "Omnitopia: jail (0x7E)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_49"
+label = "Junkyard: landing spot (0x49)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true
+
+[[option]]
+feature = "room_tour"
+id = "room_4a"
+label = "Omnitopia: final boss room (0x4A)"
+group = "Act 4: Omnitopia"
+type = "boolean"
+default = true

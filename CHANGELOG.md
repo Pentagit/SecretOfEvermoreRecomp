@@ -68,7 +68,7 @@ One section per release, newest first; the release page shows it. `VERSION` name
 - 3D maps: see-through floors and shades (the palace, the arena) look as in the game.
 - God mode: press Start in the field to take off in the Windwalker from anywhere. Hold B over a fire pit to land.
 - Not measured yet: the small pack's speed on slow machines, above all with widescreen and 3D maps.
-- **New mod, *Room tour*:** look at all 127 rooms in the order one plays them. The ^ key (left of 1) goes to the next, Shift held walks through
+- **New mod, *Room tour*:** look at all 127 rooms, or only those you tick, in the order one plays them or shuffled. The ^ key (left of 1) goes to the next, Shift held walks through
   walls. The rooms are empty: no scenes, nobody there. Off by default; a reset or a loaded save state brings the normal game back.
 
 ## 0.1.0

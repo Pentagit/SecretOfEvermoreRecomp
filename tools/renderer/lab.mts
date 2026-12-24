@@ -1,7 +1,7 @@
 // The 3D maps lab: build the mod apart from everyone else's build, walk into any room headless, look at it, compare, replay.
 // How to work with it: .agents/skills/maps3d/SKILL.md. Everything lands in out/renderer/lab/ (ignored: pictures hold the game's art).
 //
-//   node tools/renderer/lab.mts build                        # clone of build/ once, then only src/soe_maps3d*.c, ~5 s
+//   node tools/renderer/lab.mts build                        # clone of build/ once, then only src/soe_maps3d*.c, ~5 s, and what others committed since
 //   node tools/renderer/lab.mts go <room ...> --from <everscript>       # a save state in each room, through the script of a door
 //        [--wait 700]: frames after the door. A room whose enter script sends the Boy on needs fewer
 //        [--door 1]: that one of its doors, with what its script sets first. A map of several huts or caves shows the one the door names
@@ -72,6 +72,11 @@ function build(): void {
     const src = join(REPO, 'src'), ours = readdirSync(src).filter(f => f.startsWith('soe_maps3d')), time = (f: string): number => existsSync(f) ? statSync(f).mtimeMs : 0;
     const shared = Math.max(...ours.filter(f => !f.endsWith('.c')).map(f => time(join(src, f))));
     const old = ours.filter(f => f.endsWith('.c')).filter(f => { const o = time(join(BUILD, OBJECTS, 'src', `${f}.o`)); return fresh || o <= time(join(src, f)) || o <= shared; });
+    // The other files of src/ are as old as the copy: `play` once gave the owner a room tour from before its fix. Committed changes join, half-done ones do not.
+    const made = (f: string): number => time(join(fresh ? join(REPO, 'build') : BUILD, OBJECTS, 'src', `${f}.o`));
+    const others = readdirSync(src).filter(f => f.endsWith('.c') && !ours.includes(f) && made(f) && made(f) <= time(join(src, f)));
+    const half = others.length ? execFileSync('git', ['diff', '--name-only', 'HEAD', '--', ...others.map(f => `src/${f}`)], { cwd: REPO, encoding: 'utf8' }).split('\n') : [];
+    old.push(...others.filter(f => !half.includes(`src/${f}`)));
     // One shell runs them side by side; `wait` hides their exit codes, so each leaves a mark when it fails.
     const failed = join(BUILD, 'failed');
     rmSync(failed, { force: true });
@@ -86,7 +91,7 @@ function build(): void {
         // The runs of the program before this one: each holds on to its 180 MB. The sheets lie beside them and stay.
         rmSync(join(LAB, 'runs'), { recursive: true, force: true });
     }
-    clone(join(REPO, 'mods/preloaded/packages/soe.enhancement.maps3d'), join(BUILD, 'mods/preloaded/packages/soe.enhancement.maps3d'));
+    clone(join(REPO, 'mods/preloaded/packages'), join(BUILD, 'mods/preloaded/packages'));
     console.log(old.length ? `built: ${old.join(' ')}` : 'nothing to do');
 }
 
@@ -248,10 +253,10 @@ async function sync(): Promise<void> {
 
 /** The owner's copy: beside whatever build/ holds, swapped in one step so that a running game keeps its own file. */
 function play(): void {
-    const to = join(REPO, 'build', `${GAME}-3d`), next = join(REPO, 'build', '.new-3d'), pack = 'mods/preloaded/packages/soe.enhancement.maps3d';
+    const to = join(REPO, 'build', `${GAME}-3d`), next = join(REPO, 'build', '.new-3d'), packs = 'mods/preloaded/packages';
     copyFileSync(EXE, next, constants.COPYFILE_FICLONE);
     renameSync(next, to);
-    clone(join(REPO, pack), join(REPO, 'build', pack));
+    clone(join(BUILD, packs), join(REPO, 'build', packs));
     console.log(to);
 }
 

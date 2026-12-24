@@ -2,7 +2,8 @@
  * Room tour (docs/mods/room-tour.md). This CHANGES the game: an ordinary plugin, active only while the launcher's
  * "Room tour" feature is on, and the game is untouched until the first press.
  *
- * The ^ key (left of 1) goes to the next of the game's 127 rooms at (10, 10); Shift held is no clip.
+ * The ^ key (left of 1) goes to the next of the ticked rooms at (10, 10), all 127 unless some are unticked, in the
+ * order one plays them or shuffled; Shift held is no clip.
  *
  * The way there is a script of the mod's own in a script slot: fade out, free the party, load the room. From the first
  * press on every room's enter script is the one the ROM's own end with: the standard fade-in (global script 0x36,
@@ -11,13 +12,15 @@
  * the ROM changes; it is put back when the game is reset or a save state is loaded.
  *
  * SOE_ROOM_TOUR=0 switches it off, =1 on without the launcher. SOE_ROOM_TOUR_KEYS=<first>-<last>:<n|c>,... holds a key
- * in a run without a keyboard: n next room, c no clip, in field ticks since the start. SOE_ROOM_TOUR_FIRST=<1-127> begins the tour there.
+ * in a run without a keyboard: n next room, c no clip, in field ticks since the start. SOE_ROOM_TOUR_FIRST=<n> begins with the
+ * n-th room of the list; SOE_ROOM_TOUR_SEED=<n> makes the shuffle repeatable.
  */
 #include "soe_room_tour.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "common_rtl.h"
 #include "desktop/sdl_compat.h"
@@ -25,7 +28,8 @@
 #include "snes_osd.h"
 #include "soe_start_script.h"
 
-/* Every room once, act 0 to act 4, each act in the order of the rooms list in the everscript extension. */
+/* Every room once, act 0 to act 4, each act in the order of the rooms list in the everscript extension.
+ * The launcher's checkboxes are the manifest's options act_<n> and room_<hex>; tests/room-tour.test.mts holds the two together. */
 static const uint8_t kRooms[] = {
     0x15, 0x61, 0x31, 0x02, 0x32, 0x03,
 
@@ -54,11 +58,17 @@ enum {
     kFadeOut = 0x27, kSleep = 0xA7, kUnfreezeParty = 0xC1, kLoadMap = 0x22, kFadeTicks = 16,
 };
 _Static_assert(sizeof kRooms == 127, "every room once");
+static const uint8_t kActRooms[] = { 6, 28, 40, 41, 12 };   /* how many of kRooms each act has */
+
+static const char kModPackage[] = "soe.practice.room_tour", kModFeature[] = "room_tour";
 
 static int s_on;
 static struct {
     int started, wanted, noclip_held;
-    int position;                       /* rooms visited, 0 to kRoomCount */
+    uint8_t list[kRoomCount];           /* the ticked rooms, in the order they come */
+    int count, shuffle;
+    uint32_t random;
+    int position;                       /* rooms of the list visited, 0 to count */
     int key_next;
     uint32_t ticks, own_ticks;
     uint8_t clip_before[2];             /* the flag as the game had it when Shift went down */
@@ -97,20 +107,41 @@ static void NoticeOtherGame(void)
     if (step < -8 || step > 8) { GiveRoomsBack(); s_tour.wanted = 0; }
 }
 
+static uint32_t Random(uint32_t below)
+{
+    s_tour.random ^= s_tour.random << 13; s_tour.random ^= s_tour.random >> 17; s_tour.random ^= s_tour.random << 5;
+    return s_tour.random % below;
+}
+
+/* A new order for the next time round. It does not begin with the room the last one ended with. */
+static void Shuffle(void)
+{
+    uint8_t *list = s_tour.list;
+    const int n = s_tour.count, last = n ? list[n - 1] : 0;
+    for (int i = n - 1; i > 0; i--) {
+        const int j = (int)Random((uint32_t)i + 1);
+        const uint8_t was = list[i];
+        list[i] = list[j]; list[j] = was;
+    }
+    if (n > 1 && list[0] == last) { list[0] = list[n - 1]; list[n - 1] = (uint8_t)last; }
+}
+
 static void NextRoom(void)
 {
-    const uint8_t room = kRooms[s_tour.position % kRoomCount];
-    const uint8_t script[] = { kFadeOut, kSleep, kFadeTicks, kUnfreezeParty, kLoadMap, kX, kY, room, 0 };
+    if (!s_tour.count) { snes_osd_push("Room tour: no room is ticked", 0); s_tour.wanted = 0; return; }
     const uint32_t slot = SoeStartScript(0);
     if (!slot) return;                                  /* still wanted: the next tick tries again */
+    if (s_tour.position == s_tour.count) { s_tour.position = 0; if (s_tour.shuffle) Shuffle(); }
+    const uint8_t room = s_tour.list[s_tour.position];
+    const uint8_t script[] = { kFadeOut, kSleep, kFadeTicks, kUnfreezeParty, kLoadMap, kX, kY, room, 0 };
     const uint32_t at = slot + kScriptLocals;
     memcpy(&g_ram[at], script, sizeof script);
     g_ram[slot] = (uint8_t)at; g_ram[slot + 1] = (uint8_t)(at >> 8); g_ram[slot + 2] = 0x7E;
     EmptyRooms();
-    s_tour.position = s_tour.position % kRoomCount + 1;
+    s_tour.position++;
     s_tour.wanted = 0;
     char say[48];
-    snprintf(say, sizeof say, "Room %d of %d: 0x%02X", s_tour.position, kRoomCount, room);
+    snprintf(say, sizeof say, "Room %d of %d: 0x%02X", s_tour.position, s_tour.count, room);
     snes_osd_push(say, 0);
 }
 
@@ -165,13 +196,40 @@ static void ModReset(void)
     s_on = 0;
 }
 
+static int Ticked(const char *id, int dflt)
+{
+    char v[16];
+    if (!snes_mod_runtime_feature_option_value_c(kModPackage, kModFeature, id, v, sizeof v)) return dflt;
+    return !strcmp(v, "true");
+}
+
+static void ReadList(void)
+{
+    const uint8_t *room = kRooms;
+    char id[16];
+    s_tour.count = 0;
+    for (int act = 0; act < (int)sizeof kActRooms; act++) {
+        snprintf(id, sizeof id, "act_%d", act);
+        const int whole = Ticked(id, 1);
+        for (int i = 0; i < kActRooms[act]; i++, room++) {
+            snprintf(id, sizeof id, "room_%02x", *room);
+            if (whole && Ticked(id, 1)) s_tour.list[s_tour.count++] = *room;
+        }
+    }
+    const char *seed = getenv("SOE_ROOM_TOUR_SEED");
+    s_tour.random = (seed ? (uint32_t)strtoul(seed, NULL, 0) : (uint32_t)time(NULL)) * 2654435761u | 1;
+    s_tour.shuffle = Ticked("shuffle", 0);
+    if (s_tour.shuffle) Shuffle();
+}
+
 static void ModActivate(void)
 {
     const char *off = getenv("SOE_ROOM_TOUR");
     const char *first = getenv("SOE_ROOM_TOUR_FIRST");
     s_on = !(off && !strcmp(off, "0"));
     if (s_on) (void)snes_mod_register_frame_callback(NoticeOtherGame);
-    if (first && atoi(first) >= 1 && atoi(first) <= kRoomCount) s_tour.position = atoi(first) - 1;
+    ReadList();
+    if (first && atoi(first) >= 1 && atoi(first) <= s_tour.count) s_tour.position = atoi(first) - 1;
 }
 
 /* Changes the game: registered as an ordinary plugin. */
