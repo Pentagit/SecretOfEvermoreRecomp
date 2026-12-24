@@ -16,6 +16,8 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Terraces: levels, ramps, equally tall cliffs, walkways and pipes one passes under | `0x07` `0x25` `0x3B` `0x3D` `0x3F` `0x59` `0x5B` `0x65` `0x67` `0x69` | [terraces](../renderer/terraces.md) |
 | A giant one walks through, tar as a liquid | `0x67` | [giants](../renderer/giants.md) |
 | Gourds, raptor bushes, crystals, flowers, mushrooms and fire pits stand on their own, in every room | works | [props](../renderer/props.md) |
+| Painted people flat like the Boy; statues, buttresses and trees from flat pieces | people in every room; the rest in `0x08` | [panels](../renderer/panels.md) |
+| Halls of act 2 stamped into stone | `0x24` `0x29` `0x2D` | [halls](../renderer/halls.md) |
 | Smoke over fire pits and hearths, simulated | works | [smoke](../renderer/smoke.md) |
 | Living water: waves, mirror images, shores | works where water is described | [water](../renderer/water.md) |
 | Painted shadows replaced by real ones | in `0x0A` `0x0C` `0x3E`; everywhere else both show | [tiles](tiles.md) |
@@ -134,6 +136,7 @@ Faults of one room are in the table. These show in many:
 | | "Boneyard" | Crystals and pits of `0x27`; the crowns of the great ferns |
 | | "Volcano and bare rock" | Tunnels, ramps and pipes in `0x3B` `0x3D`; pits of lava as lamps; upright rock in `0x59` `0x67`; the walkways of `0x65`; the bushes of `0x5C`; soft shadows; height maps of every room |
 | | "Ghost shadows" | Lamps shine beneath crowns, walkways and through ribs, no combs beside slopes; even reeds in `0x66`, even rock in `0x5B`; lilies float in the water |
+| | "Panels and halls" | People as flat cards in every room; buttresses, statue and trees of `0x08` as [panels](../renderer/panels.md); `0x24` `0x29` `0x2D` cut into stone ([halls](../renderer/halls.md)); house sides without holes |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

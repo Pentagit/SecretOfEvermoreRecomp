@@ -35,10 +35,10 @@ const M3dRough *M3dRoughOf(int room, int *next)
 
 /* ---- the space of a room ---------------------------------------------------------------------- */
 
-enum { kFloorAt, kPoolAt, kWallOn, kRampAlong, kBankUp, kDomeOver, kConeOver, kEmpty, kThingOn };
+enum { kFloorAt, kPoolAt, kWallOn, kRampAlong, kBankUp, kDomeOver, kConeOver, kEmpty, kThingOn, kPanelOn };
 
 /* One entry of a shape.json. `v`: floor, pool: height; wall: base, height; ramp: x, y, height of both ends; bank: height;
- * dome and cone: x and y of the peak, base, top; an upright thing: base, the row of its foot, how high it is.
+ * dome and cone: x and y of the peak, base, top; an upright thing: base, the row of its foot, how high it is; a panel: as a ramp, and in `feet` how far it bows.
  * `layers`: 1 BG1, 2 BG2, 4 a tree's crown, 8 painted on BG2 but no ground, 16 an animal or a person, 32 a roof someone stands on. A wall's further numbers: how deep the block behind it
  * is, how high at its back, 1 for a top nobody painted. */
 typedef struct Described { uint8_t room, kind, layers; uint16_t area, areas, foot, feet; float v[6]; } Described;
@@ -130,7 +130,7 @@ int M3dShapeRoom(M3dWorld *w, int room)
     int any = 0;
     for (size_t k = 0; k < sizeof kDescribed / sizeof *kDescribed; k++) {
         const Described *d = &kDescribed[k];
-        if (d->room != room || d->kind == kBankUp) continue;      /* a bank is what the general rule makes anyway */
+        if (d->room != room || d->kind == kBankUp || d->kind == kPanelOn) continue;      /* a bank is what the general rule makes anyway */
         if (!any) for (int i = 0; i < n; i++) w->said[0][i] = w->said[1][i] = NAN, w->meant[i] = 0, w->beside[i] = 0;
         any = 1;
         int box[4];
@@ -139,6 +139,7 @@ int M3dShapeRoom(M3dWorld *w, int room)
             const int i = (box[1] + at / (box[2] - box[0])) * w->nodes_w + box[0] + at % (box[2] - box[0]);
             const float h = HeightAt(d, (float)(i % w->nodes_w * kM3dNode + kM3dNode / 2), (float)(i / w->nodes_w * kM3dNode + kM3dNode / 2));
             if (isnan(h)) continue;
+            if (d->kind == kThingOn && d->layers & 16 && !isnan(w->said[1][i])) continue;      /* it sits on what is said already: a roof goes on under a dove */
             if (d->kind == kThingOn) {
                 /* Its outline is generous: only what no tile calls ground belongs to it. A crown (4) is one piece, on its
                  * own tree's foot, also where its tiles would hang at the usual height. */
@@ -205,6 +206,24 @@ int M3dShapeBlock(int room, int *next, M3dBlock *b)
         if (d->room != room || d->kind != kWallOn || d->v[2] <= 0 || d->feet < 2) continue;
         const int16_t *p = kPoints + d->foot * 2, *q = p + (d->feet - 1) * 2;
         *b = (M3dBlock){ p[0], q[0], p[1], d->v[0], d->v[1], d->v[2], d->v[3], d->v[4] > 0 };
+        *next = (int)k + 1;
+        return 1;
+    }
+    return 0;
+}
+
+int M3dShapePanel(int room, int *next, M3dPanel *p)
+{
+    for (size_t k = (size_t)*next; k < sizeof kDescribed / sizeof *kDescribed; k++) {
+        const Described *d = &kDescribed[k];
+        const int alive = d->kind == kThingOn && d->layers & 16;
+        if (d->room != room || !(alive || d->kind == kPanelOn)) continue;
+        *p = (M3dPanel){ .layers = d->layers & 3, .points = d->areas, .point = kPoints + d->area * 2, .bow = alive ? 0 : d->feet, .alive = alive };
+        if (alive) p->at[1] = d->v[1], p->at[2] = d->v[0], p->up[1] = -1;
+        else {
+            const float dx = d->v[3] - d->v[0], dy = d->v[4] - d->v[1], n = (d->v[5] - d->v[2]) / (dx * dx + dy * dy);
+            p->at[0] = d->v[0], p->at[1] = d->v[1], p->at[2] = d->v[2], p->up[0] = dx * n, p->up[1] = dy * n;
+        }
         *next = (int)k + 1;
         return 1;
     }

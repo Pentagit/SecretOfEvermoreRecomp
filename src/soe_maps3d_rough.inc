@@ -214,3 +214,7 @@
 { 0x65, kRoughRamp, 920, 872, 968, 1016, 64, 0 },
 { 0x65, kRoughRamp, 968, 280, 1016, 406, 64, 0 },
 { 0x65, kRoughRamp, 616, 1248, 664, 1396, 64, 0 },
+{ 0x24, kRoughHall, 0, 0, 1136, 592, 64 },   /* halls stamped into stone; between them a chasm under open sky */
+{ 0x24, kRoughHall, 0, 784, 1136, 1600, 64 },
+{ 0x29, kRoughHall, 0, 288, 672, 1120, 104 },
+{ 0x2D, kRoughHall, 0, 0, 0, 0, 104 },

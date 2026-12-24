@@ -36,6 +36,8 @@ Never write a room number into the C code to repair one room. The only two rooms
 | `src/soe_maps3d_terrace.c` | floors, ramps and cliffs without stairs, heights by colour, grass one can cut | [terraces.md](../../../docs/renderer/terraces.md) |
 | `src/soe_maps3d_body.c` | the giant bug of `0x67` and the rocks round it, by colour | [giants.md](../../../docs/renderer/giants.md) |
 | `src/soe_maps3d_props.c` | gourds, flowers, mushrooms, fire pits: drawings taken off the sheets | [props.md](../../../docs/renderer/props.md) |
+| `src/soe_maps3d_panel.c` | flat pieces on a plane of their own: people, buttresses, statues, trees | [panels.md](../../../docs/renderer/panels.md) |
+| `src/soe_maps3d_hall.c` | rooms stamped into one block of stone | [halls.md](../../../docs/renderer/halls.md) |
 | `src/soe_maps3d_smoke.c` | smoke over the fires | [smoke.md](../../../docs/renderer/smoke.md) |
 | `src/soe_maps3d_water.c` | waves, mirror, bed | [water.md](../../../docs/renderer/water.md) |
 | `src/soe_maps3d_raster.c`, `src/soe_maps3d_model.h` | triangles with a depth buffer, on up to four threads | [renderer/README.md](../../../docs/renderer/README.md) |

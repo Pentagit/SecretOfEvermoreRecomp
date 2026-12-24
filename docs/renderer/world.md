@@ -53,6 +53,7 @@ the Boy stands on.
 | Indoors, a BG1 drawing that ends on the floor and reaches over the wall behind (`StandOnFloor`) | upright before the wall, up to 96 px; a candlestick's arms stand with its stem |
 | Leaves on the ground (`Beds`) | one soft mound, at most 10 px. Gourds, flowers and fire pits: [props.md](props.md) |
 | Grass one can cut | ground whose leaves rise up to 4 px: [terraces.md](terraces.md) |
+| Painted animals and people | one upright flat card each: [panels.md](panels.md) |
 | Hanging | 44 px above the floor |
 | BG1 that scrolls at another speed than BG2 (the jungle `0x38`: 1.25 times) | one flat sheet at canopy height, moved by the difference |
 | Scroll that changes down the screen (`0x52`: clouds and mist drift, the peaks stand still) | each layer's row is read with its band's scroll, the shape stays. The bands are an interrupt's list (`$90:9C3B`, pointer `$1518`): first lines, at +`$0C` BG1's scroll, at +`$18` BG2's; the first line only starts the list. The scroll registers still hold the last band's values when the frame begins |
@@ -108,6 +109,7 @@ cheaper than a real description. Such a line never changes a room that has a sha
 | `Drop` | what blocks the way is a hole: it falls that deep below the floor's edge |
 | `Low` | it lies that far below the floor: a swamp. With `colours`: only what has these palettes, a pit with upright edges ([terraces.md](terraces.md)) |
 | `Face` | the whole rectangle is one upright front, its foot at the lower edge: a street of houses, a sky |
+| `Hall` | rooms cut into one block of stone this deep: upright sides, hidden passages inside the wall ([halls.md](halls.md)) |
 | `Sky` | everything beyond the floors is far below, and floors have one level: towers drawn from the front |
 | `Sparks` | everything lies level, whatever blocks the way, and bright yellow marks shine: the makers' test map |
 | `Picture` | left as the game draws it: no floor to stand a room on (a skyline, a waterfall) |

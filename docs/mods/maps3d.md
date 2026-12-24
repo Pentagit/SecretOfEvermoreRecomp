@@ -158,3 +158,4 @@ Not checked: a real window (all runs were headless), a long dialogue, a longer f
 | 2026-12-24 | Crystals and pits of `0x27`, by eye in 9 places, lamps on; `flat` there and in `0x3B` `0x3C` `0x5C` | good; 0.29 to 0.62 % in `0x27`, the others as before |
 | 2026-12-24 | Fern crowns in `0x5C` `0x38` `0x41`, by eye; `flat` there and in `0x25` | good; 0.00 to 0.26 % |
 | 2026-12-24 | Ghost shadows, reeds, even rock, lilies: `0x06` `0x25` `0x3C` `0x3D` `0x3E` `0x5B` `0x65` `0x66` `0x07` `0x2F` `0x04` `0x05` by eye in still pictures, lamps on; `flat` in 25 places of these and `0x0D` `0x27` `0x33` `0x38` `0x3B` `0x59` `0x67` | good; 0.00 to 0.56 % |
+| 2026-12-24 | Panels and halls: `0x08` `0x0A` `0x24` `0x29` `0x2D` `0x23` by eye; `flat` in 8 places of these | good; 0.03 to 0.18 %; `lab.mts sync` four of four, `ctest` 16 of 16 |

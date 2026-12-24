@@ -34,7 +34,9 @@ export interface Shape extends Area {
 }
 /** rest 'form': what no thing covers belongs to a form of shape.json (a bush, a heap), so its tiles say nothing about ground elsewhere. */
 export interface ThingsFile { room: string; things: Thing[]; fills?: Fill[]; rest?: 'form'; notes?: string[] }
-export interface ShapeFile { room: string; shapes: Shape[]; things?: Thing[]; notes?: string[] }
+/** A piece of the drawing on a plane of its own: an upright card (foot, base) or a slope from `a` to `b` (each x, y, height). */
+export interface Panel { id: string; layers?: '1' | '2' | '12'; at?: Rect; poly?: Point[]; repeat?: Point[]; foot?: number; base?: number; a?: [number, number, number]; b?: [number, number, number]; bow?: number }
+export interface ShapeFile { room: string; shapes: Shape[]; things?: Thing[]; panels?: Panel[]; notes?: string[] }
 export interface Placed { thing: Thing; dx: number; dy: number; mask: number[]; hidden: number[]; foot: number; base: number }   // hidden: its BG2 dots behind another thing on BG1
 export interface Model {
     plate: Uint8Array; ground: Float32Array;      /** the room without its things */

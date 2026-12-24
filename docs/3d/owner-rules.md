@@ -61,6 +61,10 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | The bushes of the raptors (`0x5C`) are big round bushes; the big ferns pop out too, but make no huge bulge | [props.md](../renderer/props.md) |
 | The crystals of `0x27` are huge bodies; its pits have 90° walls, and the spikes in them are only decoration | `kRoughPit`, [terraces.md](../renderer/terraces.md) |
 | Most of the overworld is flat: whatever sticks out of a room's height map is a cliff or a fault | [heights/](heights/README.md) |
+| Painted people and animals are flat 2D planes like the Boy, in the market too | [panels.md](../renderer/panels.md) |
+| A house fills its corner up to the wall and has no holes | `0x08`, `Lends` in `src/soe_maps3d_world.c` |
+| Buttresses are smooth; a statue is split into segments; a tree's crown stands a little before its trunk | `panels` in [shape-language.md](shape-language.md) |
+| Rooms of act 2 are stamped into brick: stone up to the ceiling, 90° sides, mostly one depth, the hidden passage inside the wall | [halls.md](../renderer/halls.md) |
 | The makers' test map `0x15` is flat; its yellow marks shine | `Sparks` in [world §4](../renderer/world.md) |
 | The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |
 

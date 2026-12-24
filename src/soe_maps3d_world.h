@@ -48,6 +48,12 @@ typedef struct M3dBlock { int x0, x1, foot; float base, height, deep, ridge; int
 void M3dShapeStands(struct M3dWorld *w, int room);        /* the roofs a scene puts someone on, where nobody can walk */
 int M3dShapeAlive(int room, float x, float y);      /* an animal or a person is painted at this map pixel */
 int M3dShapeBlock(int room, int *next, M3dBlock *b);
+/* A piece of the drawing on a plane of its own: its outline (x, y), a place (x, y, height), what the height gains per pixel, how far it bows. */
+typedef struct M3dPanel { int layers, points; const int16_t *point; float at[3], up[2]; int bow, alive; } M3dPanel;
+int M3dHalls(struct M3dWorld *w, int room, uint8_t *hangs);      /* once the heights are found: rooms stamped into stone. 0: this is none */
+void M3dHallSides(const struct M3dWorld *w, M3dModel *m, int texture, float tall);      /* the stone's upright sides, of the paint of a front */
+void M3dHallGaps(const struct M3dWorld *w, M3dModel *m, int texture, float dark);      /* dark: a column of the texture */
+int M3dShapePanel(int room, int *next, M3dPanel *p);
 
 /* What a room nobody described is like, by rectangles (soe_maps3d_rough.inc): walls this high; what one cannot walk on lies this far
  * below the floor it touches, or level and only so much lower; a front that stands upright on y1; the game's flat picture;
@@ -66,10 +72,11 @@ int M3dShapeBlock(int room, int *next, M3dBlock *b);
  * A pipe that crosses under another: from both ends of its longer side it sinks by so much towards the middle, where the other one runs level.
  * Who is on the collision plane `colours` walks this high here, whatever rock lies over them; on a ramp only where one passes beneath it.
  * A pit so deep, of these colours: its northern wall is painted, the others stand upright too.
+ * Rooms stamped into a block of stone, so deep (soe_maps3d_hall.c).
  * `colours`: the line speaks only of cells painted with these palettes, bit 0 the first; 0: of all. */
 enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks, kRoughFlat,
        kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest, kRoughRampNorthEast,
-       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit,
+       kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit, kRoughHall,
        kRoughStone, kRoughGiant, kRoughShell, kRoughLeg, kRoughLimb };      /* soe_maps3d_body.c */
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; uint8_t colours; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
@@ -94,6 +101,7 @@ typedef struct M3dWorld {
     uint8_t *meant;              /* per node, 1 for BG1 and 2 for BG2: that entry knows better than the tile; 4: BG2 is drawn with BG1;
                                   * 8: only for that is there a cover here; 16: a shadow is painted here */
     int *beside;                 /* per node with 4 or 16: how many nodes away the same ground lies bare */
+    int halls;                   /* rooms stamped into one block of stone (soe_maps3d_hall.c) */
     int terraces;                /* its floors lie on different heights, with cliffs between them (soe_maps3d_terrace.c) */
     int described;               /* somebody did in this room */
     int huts;                    /* round huts, all of one drawing (docs/renderer/huts.md): */

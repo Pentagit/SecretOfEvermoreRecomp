@@ -81,6 +81,17 @@ More fields, for the game (the model pictures of the tools ignore them):
 
 `layers` `"1"` or `"2"` limits a shape to what that layer draws. `"1"` also beats what a tile's own entry says (a gate's repeated bars).
 
+`panels` in this file are flat pieces cut out along their outline, each on one plane ([panels.md](../renderer/panels.md)). They keep straight edges where the net of 4 px
+makes steps: buttresses, statues in several parts, a tree's crown before its trunk.
+
+| Field | Meaning |
+|---|---|
+| `id`, `layers` | name; the layers whose dots it takes: `"1"`, `"2"` or `"12"` |
+| `at` or `poly` | the outline in the drawing; `repeat` puts copies elsewhere |
+| `foot`, `base` | upright: the row it stands on and the height there |
+| `a`, `b` | instead: two points `[x, y, h]`, the plane leans from one to the other |
+| `bow` | pixels it bends towards the viewer in the middle |
+
 `things` in this file replace things of the same `id`, or add some: for a height the modeller knows better.
 
 ## Rules of thumb
@@ -93,9 +104,7 @@ More fields, for the game (the model pictures of the tools ignore them):
 - **A walled place is two outlines** (the owner's rule): the inner one is the floor, the outer one the walls' top edge; the sides lean from one to
   the other, the back wall stands on the inner outline and fills everything up to its top. Never cut a wall off lower than it is drawn.
 - **A diagonal beam in a corner or along a side wall is a buttress**, a slab square to that wall: its small foot lies on the floor, the light beam is its
-  sloping top, the dark triangle below it its face. Nobilia's are 64 x 112 with a foot 16 deep and a wall 96 high. For a left wall with its
-  top edge at x = 16 and the slab's front at y = z: `ramp`, layers `"1"`, `poly` [16,z-112] [80,z-16] [80,z] [16,z-96], `a` [80,0,0], `b` [16,0,96];
-  `wall`, layers `"1"`, `foot` [16,z] [80,z], `height` 96, `poly` [16,z-96] [80,z] [48,z].
+  sloping top, the dark triangle below it its face. Describe both as `panels`, not as `ramp` and `wall`: their slanted edges came out as steps.
 - **A gate** stands flush in its wall: a `wall` on layers `"1"` with the wall's foot line, frame included. What one sees between the bars is the ground
   behind: a `floor` on layers `"2"` over the opening.
 - **An opening** (door, gate, arch) shows what lies behind: `floor` at the floor's height inside the wall, laid after the wall.
