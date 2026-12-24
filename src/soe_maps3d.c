@@ -16,7 +16,7 @@
  * Anything else (menus with other modes, Mode 7, a room being loaded, a room that does not look as its profile says) is left
  * as the game draws it. Test overrides: SOE_MAPS3D=0|1, SOE_MAPS3D_DEPTH=2d|subtle|normal|strong (2d, or flat: the game's own
  * projection: with SOE_MAPS3D_LIGHT=off it must equal the vanilla picture), SOE_MAPS3D_LIGHT=off|soft|dramatic,
- * SOE_MAPS3D_DEBUG=1 (the keys), SOE_MAPS3D_VIEW=game|grid|shape, SOE_MAPS3D_LAMPS=on, SOE_MAPS3D_KEYS=<frame>:<key>,...,
+ * SOE_MAPS3D_DEBUG=1 (the keys), SOE_MAPS3D_VIEW=game|grid|shape|bones, SOE_MAPS3D_LAMPS=on, SOE_MAPS3D_KEYS=<frame>:<key>,...,
  * SOE_MAPS3D_ROOMS=every|handmade, SOE_MAPS3D_SCALE=1..4 (dots per game pixel), SOE_MAPS3D_LOG=1|2,
  * SOE_MAPS3D_SHOT=<dir> with SOE_MAPS3D_SHOT_FRAMES=<n,n,...>: <n>-{game,field,window,present}-<width>.bgrx.
  */
@@ -37,6 +37,7 @@
 #include "soe_maps3d_lava.h"
 #include "soe_maps3d_light.h"
 #include "soe_maps3d_beam.h"
+#include "soe_maps3d_bones.h"
 #include "soe_maps3d_smoke.h"
 #include "soe_maps3d_model.h"
 #include "soe_maps3d_water.h"
@@ -158,13 +159,13 @@ static const char *DebugOption(const char *id, const char *env, char *buffer, si
     return Debugging() && snes_mod_runtime_feature_option_value_c(kModPackage, "debug", id, buffer, size) ? buffer : "";
 }
 
-/* The room by what each surface is taken for: kM3dArt, lines over the art, or filled. Shows where the general rule is wrong. */
+/* The room by what each surface is taken for: kM3dArt, lines over the art, filled, or its bones alone. Shows where the general rule is wrong. */
 static int View(void)
 {
     char b[16];
     if (s_debug.view >= 0) return s_debug.view;
     const char *v = DebugOption("view", "SOE_MAPS3D_VIEW", b, sizeof b);
-    return !strcmp(v, "shape") ? kM3dShape : !strcmp(v, "grid") ? kM3dGrid : kM3dArt;
+    return !strcmp(v, "bones") ? kM3dBones : !strcmp(v, "shape") ? kM3dShape : !strcmp(v, "grid") ? kM3dGrid : kM3dArt;
 }
 
 /* The Boy and the Dog carry lamps. */
@@ -197,8 +198,8 @@ static void DebugKeys(unsigned number)
     const unsigned keys = KeysDown(number), pressed = keys & ~s_debug.keys;
     s_debug.keys = keys;
     if (pressed & 1) {
-        static const char *const kSay[3] = { "3D grid: off", "3D grid: lines", "3D grid: surfaces" };
-        s_debug.view = (View() + 1) % 3;
+        static const char *const kSay[kM3dViews] = { "3D grid: off", "3D grid: lines", "3D grid: surfaces", "3D grid: skeleton" };
+        s_debug.view = (View() + 1) % kM3dViews;
         snes_osd_push(kSay[s_debug.view], 0);
     }
     if (pressed & 2) {
@@ -454,7 +455,7 @@ static int UpdateModel(void)
                       M3dWorldUpdate(&s_world, s_now.room, g_ram, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.shift_x, s_now.shift_y) &&
                       GridIsShown(s_world.bg1, s_world.bg2, s_world.cells_w, s_world.cells_h);
     s_lightable = world && light;
-    s_world.view = View();
+    s_world.view = View() == kM3dBones ? kM3dArt : View();      /* the bones are found in what is shown otherwise */
     if (s_world.view == kM3dArt && !((level || (every && M3dProfileOf(s_now.room) && M3dProfileOf(s_now.room)->outdoor)) && world) && UpdateHandmade()) return 1;
     if (!world || (!every && !level && s_world.view == kM3dArt)) {
         static int told = -1;
@@ -1123,6 +1124,27 @@ static float ViewLevel(void)
     return level;
 }
 
+/* The lines of the model that is shown instead of its paint, under the characters. */
+static void DrawBones(const M3dCamera *camera, int w, int h)
+{
+    const int known = s_world.room == s_now.room && s_world.measured;
+    uint64_t stamp = s_shown == &s_model ? s_built.hash : s_world.built;
+    const int part[] = { s_now.room, s_shown == &s_model, s_shown->vertices, known, s_world.built_x, s_world.built_y, s_world.built_flat };
+    for (size_t i = 0; i < sizeof part / sizeof *part; i++) stamp = (stamp ^ (uint64_t)(uint32_t)part[i]) * 0x100000001B3u;
+    static uint64_t told;
+    const uint64_t start = SDL_GetPerformanceCounter();
+    const int lines = M3dBonesFind(s_shown, known ? &s_world : NULL, s_shown == &s_model, stamp);
+    if (Log() && told != stamp)
+        fprintf(stderr, "[maps3d] room $%02X: %d triangles, %d lines of its skeleton in %.1f ms\n", s_now.room, s_shown->vertices / 3, lines,
+                1000.0 * (double)(SDL_GetPerformanceCounter() - start) / (double)SDL_GetPerformanceFrequency());
+    M3dBonesDraw(s_window, s_depth, w, h, s_drawn_scale, camera, (float)s_now.brightness[31] / 255);
+    const M3dFaults *f = M3dBonesFaults();
+    if (Log() && told != stamp)
+        fprintf(stderr, "[maps3d] room $%02X faults: %d dots see through, %d tears (first at %d,%d), %d jumps (worst %.0f px at %d,%d)\n", s_now.room, f->dots,
+                f->tears, f->tear_x, f->tear_row, f->jumps, (double)f->worst, f->x, f->row);
+    told = stamp;
+}
+
 void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
 {
     DebugKeys(number);
@@ -1145,6 +1167,8 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
                                (float)w / 2, (float)h / 2, ViewLevel() };
     M3dDraw(s_shown, &camera, distance > 0 && (s_shown == &s_model || s_world.terraces), s_back, s_window, s_depth, w, h);
     memset(s_id, kM3dRoom, (size_t)w * (size_t)h);
+    const int bones = View() == kM3dBones, painted = !bones && s_world.view != kM3dShape;
+    if (bones) DrawBones(&camera, w, h);
     Took(kTimeDraw);
     NameRoom();
     FindHole();
@@ -1152,12 +1176,12 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     DrawSprites(&camera, w, h);
     for (size_t i = 0; i < (size_t)w * (size_t)h; i++) s_window[i] |= 0xFF000000u;      /* from here on it is a picture */
     Took(kTimeSprites);
-    if (s_lightable && s_world.view != kM3dShape) LightUp(&camera, w, h);
-    if (s_world.smoke && s_world.view != kM3dShape && s_world.room == s_now.room) DrawSmoke(&camera, w, h);
-    if (s_lightable && !s_world.flat && s_world.view != kM3dShape && s_world.room == s_now.room) M3dBeamsDraw(s_window, s_depth, w, h, s_drawn_scale, &camera, (float)s_now.brightness[31] / 255);
-    if (s_now.veil && !s_hole.on) DrawVeil(w);
+    if (s_lightable && painted) LightUp(&camera, w, h);
+    if (s_world.smoke && painted && s_world.room == s_now.room) DrawSmoke(&camera, w, h);
+    if (s_lightable && !s_world.flat && painted && s_world.room == s_now.room) M3dBeamsDraw(s_window, s_depth, w, h, s_drawn_scale, &camera, (float)s_now.brightness[31] / 255);
+    if (s_now.veil && !s_hole.on && !bones) DrawVeil(w);
     Took(kTimeLight);
-    if (s_lightable && s_world.view != kM3dArt) MarkLights(&camera, w, h);
+    if (s_lightable && View() != kM3dArt) MarkLights(&camera, w, h);
     if (s_lightable) LogLights(number);
     KeepWindows(px, hud_line, w, h);
     Shrink(px, s_scale);

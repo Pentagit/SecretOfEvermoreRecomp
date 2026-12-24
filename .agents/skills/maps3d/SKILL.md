@@ -38,6 +38,7 @@ Never write a room number into the C code to repair one room. The only two rooms
 | `src/soe_maps3d_props.c` | gourds, flowers, mushrooms, fire pits: drawings taken off the sheets | [props.md](../../../docs/renderer/props.md) |
 | `src/soe_maps3d_panel.c` | flat pieces on a plane of their own: people, buttresses, statues, trees | [panels.md](../../../docs/renderer/panels.md) |
 | `src/soe_maps3d_hall.c` | rooms stamped into one block of stone | [halls.md](../../../docs/renderer/halls.md) |
+| `src/soe_maps3d_bones.c` | the skeleton view, for debugging: the edges of the shape without its paint | [bones.md](../../../docs/renderer/bones.md) |
 | `src/soe_maps3d_smoke.c` | smoke over the fires | [smoke.md](../../../docs/renderer/smoke.md) |
 | `src/soe_maps3d_water.c` | waves, mirror, bed | [water.md](../../../docs/renderer/water.md) |
 | `src/soe_maps3d_raster.c`, `src/soe_maps3d_model.h` | triangles with a depth buffer, on up to four threads | [renderer/README.md](../../../docs/renderer/README.md) |
@@ -55,7 +56,7 @@ node tools/renderer/lab.mts build                               # only the mod's
 node tools/renderer/lab.mts go 57 --from <everscript>           # once per room: a save state in it
 node tools/renderer/lab.mts empty 15 61@200,300                 # no door leads there, or its script leads on: teleport, only fade in
 node tools/renderer/lab.mts look 06 06@400,960 57 --out before  # one sheet of several places: open the PNG
-node tools/renderer/lab.mts look 06@400,960 --view shape        # the heights as bodies; --view grid: the cells
+node tools/renderer/lab.mts look 06@400,960 --view shape        # the heights as bodies; --view grid: the cells; --view bones: only the edges, holes and jumps marked
 ```
 
 1. Take the picture **before** the change, from the place where the fault was seen.

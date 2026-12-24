@@ -95,7 +95,7 @@ enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, 
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; uint8_t colours; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
 
-enum { kM3dArt, kM3dGrid, kM3dShape };
+enum { kM3dArt, kM3dGrid, kM3dShape, kM3dBones, kM3dViews };      /* bones: the lines of the shape alone (soe_maps3d_bones.c); the room itself is painted as art */
 
 /* A place in the room whose graphic keeps changing and has the colours of fire or magic. */
 enum { kM3dStone = 1, kM3dShining = 2, kM3dBeam = 4 };      /* stone of a hall's block (M3dHalls); a lamp or a display; the painted beam that is left out */

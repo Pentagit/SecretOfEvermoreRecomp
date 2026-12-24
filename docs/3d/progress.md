@@ -18,6 +18,7 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Gourds, raptor bushes, crystals, flowers, mushrooms and fire pits stand on their own, in every room | works | [props](../renderer/props.md) |
 | Painted people flat like the Boy; statues, buttresses and trees from flat pieces; temples and mazes from exact blocks | people in every room; the rest in `0x08` `0x1C` `0x1D`; blocks in `0x2B` `0x55` `0x56` `0x57` | [panels](../renderer/panels.md) |
 | Halls of act 2 stamped into stone | `0x24` `0x29` `0x2D` | [halls](../renderer/halls.md) |
+| Skeleton view for debugging: the edges of a room instead of its paint | works, key 1 | [bones](../renderer/bones.md) |
 | Smoke over fire pits and hearths, simulated | works | [smoke](../renderer/smoke.md) |
 | Living water: waves, mirror images, shores | works where water is described | [water](../renderer/water.md) |
 | Painted shadows replaced by real ones | in `0x0A` `0x0C` `0x3E`; everywhere else both show | [tiles](tiles.md) |

@@ -7,7 +7,7 @@
 //        [--door 1]: that one of its doors, with what its script sets first. A map of several huts or caves shows the one the door names
 //   node tools/renderer/lab.mts empty <room[@x,y] ...>        # the same without the room's own script: teleport, fade in, nobody there.
 //        For rooms no door leads into, or whose script leads on. What the script would set (palette, objects) is missing
-//   node tools/renderer/lab.mts look <room[@x,y] ...> [--out name] [--frame 280] [--cols 3] [--view grid|shape] [--script file]
+//   node tools/renderer/lab.mts look <room[@x,y] ...> [--out name] [--frame 280] [--cols 3] [--view grid|shape|bones] [--script file]
 //   node tools/renderer/lab.mts flat <room[@x,y] ...>        # the flat picture against a run without the mod
 //   node tools/renderer/lab.mts sync                         # the recorded replays, each plain and with widescreen + 3D
 //   node tools/renderer/lab.mts play                         # checked: copies the lab's program to build/, as ...-3d
@@ -219,6 +219,8 @@ async function look(places: string[], opt: Record<string, string>): Promise<void
         pics[n] = { width: +shot.match(/-(\d+)\.bgrx/)![1], data: readFileSync(join(dir, 'shot', shot)) };
         console.log(`${p.name}: ${readFileSync(join(dir, 'run.log'), 'utf8').match(/[\d.]+ ms a frame, worst [\d.]+/g)?.at(-1) ?? 'no time'}`);
     });
+    // The skeleton view says what is wrong with the net: docs/renderer/bones.md.
+    for (const p of opt.view === 'bones' ? at : []) console.log(readFileSync(join(WORK, 'runs', `look-${p.name}`, 'run.log'), 'utf8').match(/room \$.. faults: .*/g)?.at(-1) ?? `${p.name}: no faults measured`);
     const file = join(WORK, `${opt.out ?? 'look'}.png`), seen = at.filter((_, n) => pics[n]);
     if (!seen.length) return;
     sheet(file, pics.filter(Boolean), +(opt.cols ?? 3));

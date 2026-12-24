@@ -23,7 +23,7 @@ presentation_only = true
 [[feature]]
 id = "debug"
 name = "3D debugging"
-description = "Keys while you play: 1 grid (off, lines, coloured surfaces), 2 the Boy and the Dog glow as lamps, 3 light (off, soft, dramatic), 4 flat or 3D. With the debug overlay on, hold Shift: it uses the same keys. The options say how it starts."
+description = "Keys while you play: 1 grid (off, lines, coloured surfaces, skeleton), 2 the Boy and the Dog glow as lamps, 3 light (off, soft, dramatic), 4 flat or 3D. With the debug overlay on, hold Shift: it uses the same keys. The options say how it starts."
 group = "Display"
 default_enabled = false
 presentation_only = true
@@ -126,7 +126,7 @@ id = "soe.maps3d"
 feature = "debug"
 id = "view"
 label = "Grid (key 1)"
-description = "Lines draws the mesh over the art, coloured by what the mod takes each surface for. Surfaces fills them: blue floor, yellow stairs, cyan liquid, green bush, red wall, orange thing, purple decoration, light green hanging, pink creature, white glowing. Crosses are lights."
+description = "Lines draws the mesh over the art, coloured by what the mod takes each surface for. Surfaces fills them: blue floor, yellow stairs, cyan liquid, green bush, red wall, orange thing, purple decoration, light green hanging, pink creature, white glowing. Skeleton leaves the art out and draws only the edges of the shape in these colours, hidden ones dashed, holes magenta, sudden jumps in height yellow to red. Crosses are lights."
 type = "choice"
 default = "grid"
 [[option.choice]]
@@ -138,6 +138,9 @@ label = "Lines"
 [[option.choice]]
 value = "shape"
 label = "Surfaces"
+[[option.choice]]
+value = "bones"
+label = "Skeleton"
 
 [[option]]
 feature = "debug"

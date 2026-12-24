@@ -23,12 +23,12 @@ exactly as without it. How a picture becomes a shape: [renderer/world.md](../ren
 
 | Key | Does | Starts as (option) |
 |---|---|---|
-| 1 | Grid: off, lines over the art, coloured surfaces ([colours](../renderer/world.md)); crosses mark the lights | Lines |
+| 1 | Grid: off, lines over the art, coloured surfaces ([colours](../renderer/world.md)), [skeleton](../renderer/bones.md): only the edges of the shape, hidden ones dashed, with holes in magenta and violent jumps in yellow to red; crosses mark the lights | Lines |
 | 2 | The Boy carries a warm lamp and the Dog a blue one: walk around to see light and shadows fall | Off |
 | 3 | Light: off, soft, dramatic | the Light option |
 | 4 | Rooms flat or 3D | the Depth option |
 
-The debug overlay uses the number keys too: while it is on, hold **Shift** for these. With the grid on, the huts show the general shape,
+The debug overlay uses the number keys too: while it is on, hold **Shift** for these. With the lines or surfaces on, the huts show the general shape,
 not their hand-made one.
 
 Characters, HUD, dialogue and menus stay flat pictures. The camera never turns.
@@ -63,7 +63,7 @@ through the host's `present_frame` at up to 3x, with whatever the other mods dre
 a frame, `present_frame` returns 0 and the host takes its normal path.
 
 Writes no guest state. Switches: `SOE_MAPS3D=0|1` (off, or on without the launcher),
-`SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_WATER=0|1`, `SOE_MAPS3D_CLOUDS=0|1`, `SOE_MAPS3D_SMOKE=0|1`, `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
+`SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_WATER=0|1`, `SOE_MAPS3D_CLOUDS=0|1`, `SOE_MAPS3D_SMOKE=0|1`, `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape|bones`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
 keys in a run without a keyboard), `SOE_MAPS3D_SCALE=1..4` (dots per game pixel), `SOE_MAPS3D_LOG=1` (builds,
 time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_SHOT=<dir>` with `SOE_MAPS3D_SHOT_FRAMES=<n,...>` (the game's picture, ours, the window's).
 `2d` (or `flat`) with `SOE_MAPS3D_LIGHT=off` is the game's own projection, unlit: the check that nothing is misplaced.
@@ -164,3 +164,5 @@ Not checked: a real window (all runs were headless), a long dialogue, a longer f
 | 2026-12-24 | Shrines: `0x2A` `0x2C` by eye in still pictures; `flat` in 14 places of these and `0x24` `0x28` `0x29` `0x2B` `0x2D` `0x3B` `0x55` `0x57`; `lab.mts sync` (before the last rails, which only draw) | good; 0.00 to 0.80 %; four of four in sync |
 | 2026-12-24 | Castle, wood and well: `0x0E` `0x0F` `0x10` `0x14` `0x19` `0x1F` `0x20` `0x21` `0x22` `0x62` `0x6D` `0x76` by eye in still pictures; `flat` in these and `0x0C` `0x2A` `0x2C`; `lab.mts sync`; `ctest` | good; 0.00 to 0.65 %, hedges 1.6 to 1.7 (blades of grass at their feet); sync four of four and 16 of 16 (before the wood's heights reached the light, which only draws; the tests up to `replay_01` again after it) |
 | 2026-12-24 | Acts 3 and 4: `0x00` `0x0D` `0x0F` `0x10` `0x11` `0x42` to `0x47` `0x54` `0x62` `0x6E` `0x71` `0x72` `0x73` `0x75` `0x78` `0x7D` `0x7E` by eye in still pictures; `flat` in 36 places of these and `0x0E` `0x14` `0x24` `0x29` `0x2D`; stained glass in `0x0E` `0x10` `0x72` and the street `0x31` by eye | good; 0.00 to 0.59 %, the last four at most 0.25; left over: see docs/3d/progress.md |
+| 2026-12-24 | Skeleton view (key 1): every room measured at one place ([list](../renderer/bones.md)), about 20 by eye, 14 of them beside the painted or the *Surfaces* view; key 1 pressed three times by `SOE_MAPS3D_KEYS`; `flat` in `0x25` `0x29` `0x33` | lines and faults where they are seen; 0.03 to 0.19 % |
+| 2026-12-24 | Skeleton view, time in `0x25` `0x0F` `0x67` (widescreen, 3x, other runs beside it, so all values are high) | 16 to 18 ms a frame against 32 to 45 ms for the painted view; finding the lines 4 to 30 ms, once per shape |
