@@ -30,7 +30,22 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **What one climbs behind windows needs the height of the front it is painted on,** or the camera stays below (`0x39`): a ramp of 1:1 with `stand` for the
   climber, and the dark sheet a little behind it.
 
+- **What stands over black is described, not guessed.** Bridges, stairs between pillars, cabins on legs: every rule that lets the black fall away beside a path tears the path's own rim.
+  The recipe is in [panels.md](../renderer/panels.md), *Bridges and platforms over a dark depth*. Four such rooms held a quarter of all jumps in the game.
+- **Large rooms are one drawing repeated: find the piece, then write a program.** `0x48` is one cabin sixteen times, `0x17` is mirrored, `0x16` uses `0x17`'s tiles. Give each cell a word (floor, face, fringe,
+  teeth), let the graphics carry the words to the next room, and make the pieces from the words. A mirror axis is worth measuring: 8 pixels off, and everything on the right side is one cell wrong.
+- **Name what stands, not what lies.** `0x49` looked like it needed a line per girder. One level floor for all of it and lines for three machines did more.
+- **What hangs and what stands on one edge look alike in the drawing** (a fringe of webs, a row of teeth). Ask which way the tips point. Teeth described as level became a pattern on the water.
+
 ## Changing the renderer
+
+- **A limit that drops the rest without a word costs an hour.** 605 pieces, room for 512: the last 93 were missing and looked like wrong heights. Whoever writes a table checks it
+  against the limit of whoever reads it.
+- **The skeleton finds the place, the paint decides.** Leaves at the height of the canopy were perfect lines and terrible paint: steep and even is still a paint pulled long. Look at both before
+  keeping a number.
+- **A clean net is not a good room.** `0x4F` `0x69` and `0x6B` have no hole and no tear, and a player still sees a fault at once. The survey says where to look, never that a room is done.
+- **Filling holes is wrong where the hole is meant.** Speck and gap filling copied scraps of the bridges into the abyss below them. A room says how deep its dark begins (`kAbyss`).
+- **Try a rule for all rooms on all rooms, and only then keep it.** The bank of leaves was right in `0x27` at the first try; 54 other outdoor rooms had to show less than 0.1 % of change before it stayed.
 
 - **Never build while another run of the same lab goes on.** It copies a program that is half written ("Unknown system error -88") or measures two programs in one
   go. Long comparisons get a lab of their own: `SOE_LAB=compare`, `freeze`.
@@ -79,6 +94,16 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **A light on a corner counts only where the painter is told so.** Dark sides did nothing for a long time: `M3dDraw`'s `lit` was off for ordinary rooms.
 - **A straight cut through a person is a rule about their feet,** no thing that stands there: a roof on the floor hid all that is 12 pixels above them and lower.
 
+## Measuring (2026-12-24)
+
+- **The survey names the work:** `survey.mts` measures the net of every room in half a minute. Seven rooms held more than a third of all jumps; done first, they took the game from 451,000 to 288,000.
+- **Tears and jumps are two illnesses.** A tear is a floor and a wall that do not share their points (pits, `0x27`). A jump is one sheet over two heights (rock, machines). Closing halls cured tears, cutting pieces
+  out cures jumps.
+- **Stand where the fault is, and wait for the camera.** It follows slowly: at frame 130 it was still on its way in long rooms, and pictures "of" a place showed another. 300 is safe.
+- **`flat` is the test for a description too.** Over 1 % means a piece covers another or is one row off. The picture of the difference shows which at once.
+- **Start one run alone after a build,** then several: three programs that start at the same moment on a new file failed with "Unknown system error -88".
+- **Look at both layers apart, with each cell's palette and whether one can stand there,** before writing a line. Nearly every wrong line came from taking BG1 for BG2.
+
 ## Heights, found with the maps (2026-12-24)
 
 - **A map of the heights shows in a second what twenty pictures of a room hide.** Look at it before and after a change.
@@ -100,6 +125,10 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
   every 128 rows). Split it where it leaves the wall: over the wall `lift`, over the floor none. The same for a rope from wall to wall.
 
 ## Working with agents
+
+- **A tester needs about two minutes and 40,000 tokens a room** (six to twelve places, paint and skeleton): two of them rated 9 rooms in ten minutes. The 57 rooms without a rating would take four testers half an hour.
+- **Give each tester a lab of its own** (`SOE_LAB=va`, `lab.mts freeze`), or the next build changes the program under it in the middle of a room.
+- **A tester who names the cause and one line to try is worth more than one who describes.** Ask for places in map pixels and for the line in `src/soe_maps3d_rough.inc`; they are guesses all the same until tried.
 
 - **The judge earns its place:** both failures of the pilot were real and had been called done by the separator.
 - **Agents see little in a large picture.** They missed a magnifier; `zoom` is one ([pipeline.md](pipeline.md)).

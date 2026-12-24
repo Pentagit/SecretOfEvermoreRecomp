@@ -45,6 +45,7 @@ The owner drew these; the full list with places is [owner-rules.md](../../../doc
 
 ## Traps
 
+- **Never edit a `shape.json` that has a generator beside it** (`0x16` `0x17` `0x1A` `0x48`): a program writes it. Change the program, run it, then the tables.
 - **Regenerating the tables without all descriptions deletes rooms** from the game. `status` must list every room the progress page lists.
 - **BG1 rectangles may be generous, BG2 ones not:** they take the floor along and leave holes.
 - **A plain one-coloured tile** is water here and the void there; it counts as water only beside water.

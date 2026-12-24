@@ -79,7 +79,7 @@ More fields, for the game (the model pictures of the tools ignore them):
 | `lid: true` | wall with `deep` | the block has a level top |
 | `thick` | floor, in a room with `planes` | a slab in the air this thick: its back ends there |
 | `sides` | ramp with `at`, in a room with `planes` | the height of its two upright side faces, for stairs that stand free |
-| `stand: true` | floor | a scene puts someone up here where nobody can walk (the arena's gatehouses) |
+| `stand: true` | floor, ramp | somebody stands at this height: where a scene puts one and nobody can walk (the arena's gatehouses), and on every raised way of a room with `planes`, or the Boy walks far below it |
 
 `layers` `"1"` or `"2"` limits a shape to what that layer draws. Said for one layer alone it also beats what a
 tile's own entry says (a gate's repeated bars, a torch on a wall).
@@ -101,6 +101,9 @@ makes steps: buttresses, statues in several parts, a tree's crown before its tru
 
 `clean` in this file names ground nobody sees in the game and 3D does: `{ "to": [x,y,w,h], "from": [x,y] }` paints those cells of BG2 like others (the carpet of `0x0F` is painted too long under its pillars). With
 `"behind": true` it is the ground behind lifted walls, all of it like the one cell `from`: black where a castle's wall has nothing behind it.
+
+**A room over a dark depth** (bridges, stairs between pillars, cabins on legs) has its own recipe, with the order of the shapes: [panels.md](../renderer/panels.md), *Bridges and platforms over a dark depth*.
+Large repeated rooms are written by a small program that puts out `shape.json`; 1024 raised pieces a room is the limit.
 
 `things` in this file replace things of the same `id`, or add some: for a height the modeller knows better.
 

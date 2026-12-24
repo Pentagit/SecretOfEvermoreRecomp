@@ -53,6 +53,7 @@ the Boy stands on.
 | Indoors, blocked ground that BG2 paints like walked floor (`M3dLaid`) | floor, under a chest or a barrel: the thing stands on it. Before, the floor rose to a wedge there |
 | Indoors, a BG1 drawing that ends on the floor and reaches over the wall behind (`StandOnFloor`) | upright before the wall, up to 96 px; a candlestick's arms stand with its stem |
 | Leaves on the ground (`Beds`) | one soft mound, at most 10 px. Gourds, flowers and fire pits: [props.md](props.md) |
+| Leaves that end in the dark of a wood (`Woods`) | one gentle bank up to 18 px: [props.md](props.md) |
 | Grass one can cut | ground whose leaves rise up to 4 px: [terraces.md](terraces.md) |
 | Painted animals and people | one upright flat card each: [panels.md](panels.md) |
 | Hanging | 44 px above the floor |
@@ -102,7 +103,7 @@ lowest priorities stays hidden where the game hides it. Only the picture is conc
 ## 4. What the rule cannot know
 
 `src/soe_maps3d_rough.inc` is one hand-written line per fact: a room or a rectangle in it, a kind, a number of pixels. It is far
-cheaper than a real description. Such a line never changes a room that has a shape.
+cheaper than a real description. Such a line never changes a room that has a shape, except for its light (`Shine` `Window` `Beam`).
 
 | Kind | Meaning |
 |---|---|
@@ -116,7 +117,7 @@ cheaper than a real description. Such a line never changes a room that has a sha
 | `Sparks` | everything lies level, whatever blocks the way, and bright yellow marks shine: the makers' test map |
 | `Window` | panes with daylight behind them ([light.md](light.md)) |
 | `Well` | a round opening in the ceiling: the place on the floor right below it |
-| `Shine` `Beam` `Acid` | a lamp, display or heater; a lifting beam; a lake that glows green ([light.md](light.md)) |
+| `Shine` `Beam` `Acid` | a lamp, display or heater; a lifting beam; a lake that glows green ([light.md](light.md)). `Shine` with `colours` set says the opposite: nothing shines in this rectangle (the white claws and bubbles of `0x16` were taken for lamps) |
 | `Tree` | a tree in its palette, upright; with a number a wood in rows ([props.md](props.md)) |
 | `Block` `Card` `Tube` | a cuboid, an upright cutout, a round pipe ([props.md](props.md)) |
 | `Body` `Grate` | a part of a creature that rises from the water, a grating level above it ([props.md](props.md)) |

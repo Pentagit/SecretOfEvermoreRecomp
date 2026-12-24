@@ -10,15 +10,15 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Part | State | Page |
 |---|---|---|
 | Every room in 3D by a general rule and a line per room where it fails | 123 of 127 rooms; shapes are guesses. `0x50` `0x53` `0x61` `0x6A` stay flat: single pictures without a floor to build on | [world](../renderer/world.md) |
-| Rooms described by agents and by hand | 36 of 127 tell their things; 36 their space | below |
+| Rooms described by agents and by hand | 40 of 127 tell their things; 45 their space | below |
 | Light: flames, glowing and bubbling lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
 | Shadows of clouds outdoors | works | [light](../renderer/light.md) |
 | Weather, sun, fog, sunbeams, sand, small animals | works, without sound | [weather](../renderer/weather.md) |
 | Terraces: levels, ramps, equally tall cliffs, walkways and pipes one passes under | `0x07` `0x25` `0x3B` `0x3D` `0x3F` `0x59` `0x5B` `0x65` `0x67` `0x69` | [terraces](../renderer/terraces.md) |
 | A giant one walks through, tar as a liquid | `0x67` | [giants](../renderer/giants.md) |
 | Gourds, raptor bushes, crystals, flowers, mushrooms and fire pits stand on their own, in every room | works | [props](../renderer/props.md) |
-| Painted people flat like the Boy; statues, buttresses and trees from flat pieces; temples and mazes from exact blocks | people in every room; the rest in `0x08` `0x1C` `0x1D`; blocks in `0x2B` `0x55` `0x56` `0x57` | [panels](../renderer/panels.md) |
-| Halls of act 2 stamped into stone | `0x24` `0x29` `0x2D` | [halls](../renderer/halls.md) |
+| Painted people flat like the Boy; statues, buttresses and trees from flat pieces; temples and mazes from exact blocks | people in every room; the rest in `0x08` `0x1C` `0x1D`; blocks in `0x2A` `0x2B` `0x2C` `0x55` `0x56` `0x57`; bridges and platforms over a dark depth in `0x16` `0x17` `0x1A` `0x48` | [panels](../renderer/panels.md) |
+| Halls, caves, castles and stations stamped into stone | 38 rooms | [halls](../renderer/halls.md) |
 | Skeleton view for debugging: the edges of a room instead of its paint | works, key 1 | [bones](../renderer/bones.md) |
 | Smoke over fire pits and hearths, simulated | works | [smoke](../renderer/smoke.md) |
 | Living water: waves, mirror images, shores | works where water is described | [water](../renderer/water.md) |
@@ -33,7 +33,10 @@ The owner's five notes of 2026-12-23 and those of 2026-12-24 are done: Magmar's 
 the bug of `0x67`. **Left of them:** short dark lines beside the doors of the houses in `0x0A` (around 700,480). They show only with light on, and not from every place of
 the camera; neither the shape tables nor the light of `a6dd5a9` cause them. Thin slits in the paving beside a house's left wall were not found again.
 
-Next is the tester's list, [bugs.md](bugs.md): 66 rooms tested, it goes on at `0x3C`. Largest cause: blocked ground gets its height tile by tile from its
+**Not every room is good yet.** Next are the *Ratings* below and [bugs.md](bugs.md): first the rooms with a look of 2, then those nobody rated. The testing goes on at `0x54` and `0x6C`.
+Quick ones from the last testers, a line each and not tried yet: a second `Flat` line in `0x66` (bug 146), a `Tree` line in `0x4F` (144), the clean sample for the walls of `0x51` (145). Larger ones that want a description: the ship in
+`0x68` (130), the eastern stairwell of `0x0D` (34 44), the round huts of `0x51`. Seen on the sheets by the repairer and not in the list yet: strong fog in `0x21` `0x37` `0x40` `0x44` `0x45` `0x48` `0x49` `0x1A` hides
+much of the room since the weather came; it is for the owner to say whether it stays that thick. Largest cause: blocked ground gets its height tile by tile from its
 paint (15 16 36 44 62 63 65 68). Where a room has cliffs, lines for terraces cure it, as in `0x07` and `0x69`. Second cause: a tall thing (pillar, statue, column) gets several heights
 on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera still moves at frame 130: use `--frame 300` in `0x37`, 420 in the east of `0x2D`.
 
@@ -45,9 +48,10 @@ on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera s
 |---|---|---|---|
 | before halls became closed bodies ([sides.md](../renderer/sides.md)) | 51,352 | 571,360 | 26,748 |
 | after, with 18 more rooms as halls | 7,478 | 451,191 | 23,931 |
+| after the seven worst of the rest: `0x16` `0x17` `0x1A` `0x27` `0x28` `0x48` `0x49` | 7,493 | 288,281 | 16,856 |
 
-The halls alone: 30,503 tears became 1,588 and 74,095 jumps 11,482. Left are tears in `0x59` `0x67`, and jumps in rooms that are no halls: `0x48` 50,478, `0x1A` 33,646,
-`0x7C` 21,500, `0x16` 20,990, `0x27` 19,781, `0x49` 19,661, `0x3C` 18,308, `0x28` 12,774, `0x0D` 10,365. (The 170,927 jumps in the message of commit 4586a41 are wrong:
+The halls alone: 30,503 tears became 1,588 and 74,095 jumps 11,482. **Most jumps now:** `0x7C` 21,500, `0x3C` 18,308, `0x0D` 10,365, `0x62` 9,593, `0x70` 8,068, `0x22` 8,032, `0x69` 7,953, `0x7B` 7,728,
+`0x37` 7,409, `0x4E` 6,758. **Most tears:** `0x3B` 1,808, `0x67` 1,049, `0x59` 1,013, `0x3F` 748, `0x27` 412. (The 170,927 jumps in the message of commit 4586a41 are wrong:
 they were counted while an experiment hid the smears.)
 
 ## Next, in this order
@@ -89,6 +93,7 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 | `0x08` `0x0B` `0x1C` `0x1D` `0x1E` Nobilia | ✅ | ✅ | – | `0x08`: the opening in the square's right wall has ragged edges |
 | `0x0A` the market | ✅ | ✅ | 4 4 4 | passed in the second round; small stains at 48,1084 and 96,944 |
 | `0x0C` the inn | ✅ | ✅ | 5 4 4 | a dark square above the jug |
+| `0x16` `0x17` inside Bugmuck; `0x1A` below the Chessboard; `0x48` the Metroplex tunnels | – | ✅ | – | written by a program each: pieces over a dark depth |
 | `0x20` the forest clearing | ✅ | ✅ | – | |
 | `0x23` the dark cellar | ✅ | ✅ | – | |
 | `0x25` the village | ✅ | – | 4 4 4 | its huts are bodies; second round; 73 cells where the ground still differs from the picture; terraces |
@@ -126,6 +131,12 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 By the tester ([how](../../.agents/agents/map-3d-tester.md)): *net* is the [skeleton](../renderer/bones.md), *look* the painted room; 5 nothing to do, 3 faults one sees while playing, 1 worse than 2D.
 The numbers are those of the worst place looked at.
 
+**70 of 127 rooms are rated.** Look: 5 or 4 in 12, 3 in 41, 2 in 17. 7 were repaired after their rating or never had one; their row holds the survey's numbers for the whole
+room, and nobody but the repairer has judged them. Not rated: `0x02` `0x03` `0x1D` `0x1F` `0x30` `0x32` `0x3C` `0x41` `0x4A` `0x4B` `0x4D` `0x53` `0x54` `0x55` `0x56`
+`0x57` `0x58` `0x59` `0x5A` `0x5B` `0x5C` `0x5D` `0x5E` `0x5F` `0x60` `0x62` `0x63` `0x64` `0x65` `0x67`
+`0x6A` `0x6C` `0x6D` `0x6E` `0x6F` `0x70` `0x71` `0x72` `0x73` `0x74` `0x75` `0x76` `0x77` `0x78` `0x79`
+`0x7A` `0x7B` `0x7C` `0x7D` `0x7E`.
+
 | Room | Date | Places | Holes | Tears | Jumps, highest | Net | Look | Open bugs, why |
 |---|---|---|---|---|---|---|---|---|
 | `0x00` | 2026-12-24 | – | – | – | – | 2 | 3 | 35: the pipes and side walls end in the air, black wedges beside every stairwell |
@@ -148,11 +159,11 @@ The numbers are those of the worst place looked at.
 | `0x13` | 2026-12-24 | 8 | 0 | 0 | 2457, 75 (36,180) | 3 | 2 | 15 19 20: the bridge's beams bend and its stones curl into the air, rock in the east pulled into fans |
 | `0x14` | 2026-12-24 | 12 | 0 (1252 at the rim) | 0 | 5064, 108 (108,176) | 2 | 2 | 40 44: walls beside the throne stairs hang in folds, the globe is a smear with a red lid behind it (268,176), stairwell rims jump |
 | `0x15` | 2026-12-24 | 12 | 0 | 0 | 0, 0 | 5 | 5 | nothing |
-| `0x16` | 2026-12-24 | 12 | 6 (623 at the rim) | 0 | 6738, 88 (716,304) | 2 | 2 | 45 46: every rib of the web jumps by 60 to 88, ledges shredded, almost black |
-| `0x17` | 2026-12-24 | 12 | 0 (795 at the rim) | 0 | 6149, 101 (128,516) | 2 | 2 | 45: the front ledge is one red fan (101 at 128,516), all columns fray |
+| `0x16` | 2026-12-24 | net only | – | 0 | 2271, 90 | – | – | **rate again:** was 2 2. Repaired since: bridges level over black, arches hang, teeth stand. Left: jumps at the gate and the claws |
+| `0x17` | 2026-12-24 | net only | – | 0 | 0, 0 | – | – | **rate again:** was 2 2. Repaired since: all of it exact pieces |
 | `0x18` | 2026-12-24 | 10 | 0 (4 at the rim) | 0 | 2562, 83 (16,176) | 3 | 3 | 2: the creature stands well; its wings and the dark ledges behind jump by 83 (16,176), dark squares in the web floor |
 | `0x19` | 2026-12-24 | 12 | 0 | 0 | 448, 72 (1196,464) | 3 | 3 | 4 11: hedges and chess board clean; the Boy beside a hedge is cut to a strip (400,624), underside of the western bridge and the eastern ruins torn (72) |
-| `0x1A` | 2026-12-24 | 12 | 219 (16737 at the rim) | 0 | 6414, 149 (388,960) | 2 | 2 | 43 44 135: floors and shafts of the upper storeys are pulled over the walls (149 at 388,960), whole columns are red fans |
+| `0x1A` | 2026-12-24 | net only | – | 0 | 96, 222 | – | – | **rate again:** was 2 2. Repaired since: built from its landings and flights |
 | `0x1B` | 2026-12-24 | 12 | 0 | 0 | 256, 48 (500,204) | 3 | 3 | 48 52: seven black bars beyond the western border, visible from 156,428 to 116,696; pebbles of every stump stand up like wings (35) |
 | `0x1C` | 2026-12-24 | 12 | 0 | 0 | 1455, 121 (1032,256) | 3 | 3 | 29 49: the northern gate jumps by 68 and its floor is 128 off (480 to 540,0), hidden behind the pillars; the lamp's light on the pool is cut at an upright line; capital at 911,202 fans out |
 | `0x1E` | 2026-12-24 | 7 | 0 | 0 | 1036, 68 (32,80) | 3 | 3 | 128: western and eastern side walls jump by 68 (32,80), the dresser rows there are smeared; candle light and the lamp's shadows good |
@@ -163,7 +174,8 @@ The numbers are those of the worst place looked at.
 | `0x24` | 2026-12-24 | 12 | 800 (1065 at the rim) | 637 (624,992) | 147, 85 (1140,732) | 2 | 3 | 44 86 90 136: the net is torn along nearly every pillar and block (637 tears), 800 dots of holes inside at 1128,526; black wedges beside blocks (440,1110); light good |
 | `0x25` | 2026-12-24 | 12 | 0 | 0 | 790, 53 (636,596) | 3 | 3 | 3 12: palm crowns bent over and smeared (red spikes, 53 at 636,596); the ground beside the terrace edge 24 to 28 off (384,384; 636,512); fires and the lamp's shadows good |
 | `0x26` | 2026-12-24 | 5 | 0 | 0 | 1620, 33 (292,36) | 3 | 3 | 138: a square piece of the leaves is missing beside the southern gourd, the dog is cut there (170,250); rims of the gourds jump a little |
-| `0x27` | 2026-12-24 | 12 | 107 (584 at the rim) | 501 (588,228) | 7221, 87 (164,732) | 2 | 3 | 51 133 139: the rim of every pit is a tear (501), slits beside their western sides up to 107 dots (636,340); the leaves along the northern border are pulled into fans of 72; southern exit 402,766 hides the Boy |
+| `0x27` | 2026-12-24 | net only | – | 412 | 572, 46 | – | – | **rate again:** was 2 3. Repaired since: the wood is one bank, the ribs lie flat. Left: 139, the rims of the pits |
+| `0x28` | 2026-12-24 | net only | – | 10 | 294, 112 | – | – | **rate again:** never rated. A hall now, its pillars whole |
 | `0x29` | 2026-12-24 | 12 | 914 (8347 at the rim) | 3428 (108,0) | 802, 56 (108,-96) | 2 | 3 | 92 136: the chasm's sides and both side walls are open (3428 tears, 914 dots of holes inside from 338,82, a black gap across the whole hall before the parapet at 290); lamps' niches bend; halls in the south good |
 | `0x2A` | 2026-12-24 | 12 | 18 (124 at the rim) | 0 | 1540, 108 (444,492) | 2 | 3 | 4 40: holes in the net at the foot of the southern gate (576,548, 18 dots); walls round the middle room jump by 108 (444,492; 796,492), partly hidden; the Boy behind a pillar at 576,548 is a strip, 2D shows him whole; fire bowls and columns very good |
 | `0x2B` | 2026-12-24 | 12 | 0 | 0 | 1358, 174 (156,-96) | 3 | 3 | 7 15 90 133: sheets of leaves at the western and eastern borders jump by 82 (1108,496), a black strip stands beside the great plinth (828,-96 to 200); at the northern and southern exits the Boy leaves the picture |
@@ -191,9 +203,21 @@ The numbers are those of the worst place looked at.
 | `0x45` | 2026-12-24 | 12 | 740 (1553 at the rim) | 1024 (48,44) | 490, 48 (-92,172) | 2 | 2 | 94 136: a black gap lies right across the head of the stairs (190,250; seen from 152,208), 740 dots of holes, stair rails torn (1024 tears), black wedges beside walls |
 | `0x46` | 2026-12-24 | 12 | 260 (478 at the rim) | 1300 (448,448) | 0, 0 | 2 | 3 | 136: the scene holds the camera, one view: every pipe and console torn (1300 tears), 260 dots of holes in the corners; light and screens good |
 | `0x47` | 2026-12-24 | 12 | 53 (347 at the rim) | 684 (432,64) | 0, 0 | 2 | 3 | 94 136: side walls and the frame of the beam torn (684 tears), 53 dots of holes in the corners, dark as in 2D; seats and the lamp's shadows good |
-| `0x48` | 2026-12-24 | 12 | 16 (882 at the rim) | 0 | 5919, 128 (1072,1192) | 2 | 2 | 117: decks, arms and tubes of the walkers are red fans of 104 (240,768) to 128 (1072,1192), a grey tube is pulled out like a board at 700,130; 16 dots of holes at the eastern rim |
+| `0x48` | 2026-12-24 | net only | – | 0 | 0, 0 | – | – | **rate again:** was 2 2. Repaired since: sixteen equal cabins on legs, the ground far below |
+| `0x49` | 2026-12-24 | net only | – | 5 | 523, 112 | – | – | **rate again:** never rated. One level floor, only the machines, their pipes and the lifting beam stand |
 | `0x4C` | 2026-12-24 | 11 | 0 | 0 | 2051, 94 (348,4) | 3 | 3 | 15 141: the wooden side walls of both corners have jagged black slits where they meet the wall (90,120; 270,170), the arch behind the gate jumps by 72 to 94 (148,32); statues, guards and light very good |
 | `0x4E` | 2026-12-24 | 12 | 0 | 0 | 1953, 94 (-60,1596) | 4 | 4 | 94: walls, buttresses, pennants and light very good; the walls' feet show small teeth and jump by up to 20 |
+| `0x4F` | 2026-12-24 | 12 | 0 | 0 | 2610, 74 (232,152) | 3 | 3 | 6 15 144: the tree becomes a box with a slab of ground on its crown as soon as one stands north of it; saw teeth of black and pale stone along the near edge of the ravine; blue flowers thin stalks. Cave mouths, urns, stumps, the ravine wall, water and lamps very good; the edges and exits were not walked |
+| `0x50` | 2026-12-24 | 1 | – | – | – | 5 | 5 | nothing: a sky, flat as wanted, the game's own picture is shown |
+| `0x51` | 2026-12-24 | 6 (all show one hut) | 135 | 44 (696,116) | 98, 96 (804,172) | 2 | 2 | 145 21 22: the round hut has become a box: tall plank boards with black jagged holes at both sides, four thin dark upright seams in the back wall, flagstones outside the round floor; fire pit, pots and gourds very good |
+| `0x52` | 2026-12-24 | 2 (one view, the scene holds the camera) | 0 | 0 | 1142, 88 (-92,148) | 3 | 2 | 65 57: the lamps draw a bright shaft with an upright edge on the sky and burn the mist white; beside the picture strips with foreign rubble and stretched beams where 2D is black; peaks, lava and pot good |
+| `0x53` | 2026-12-24 | 1 | – | – | – | – | – | not rated: the mod draws nothing, as wanted, but the saved state shows a black picture, so the river was not seen |
+| `0x61` | 2026-12-24 | 1 | – | – | – | 5 | 5 | nothing: a skyline, flat as wanted, the game's own picture is shown |
+| `0x66` | 2026-12-24 | 10 | 0 | 0 | 775, 66 (256,144) | 3 | 3 | 146: the reeds and the plank gates of both western meadows stand up as black torn walls (240,176; 290,480), the gourd at 300,120 is torn in half; water, lilies, reeds and the east very good |
+| `0x68` | 2026-12-24 | 6 | 0 | 0 | 1846, 96 (160,-76) | 3 | 2 | 32 64 130 147 148: the ship's cabin front, rails and yard are bent (64 at 356,180), the barrel pyramid at 720,400 is pulled out into a board, the lamp bleaches the sea to white; beach, crates, ladders and paths good |
+| `0x69` | 2026-12-24 | 9 | 0 | 0 | 1863, 96 (728,48) | 3 | 3 | 78 85 149 150: a square lid stands out above every window of the temple, foreign ground and teeth along the upper terrace's rim, the bark post at 620,690 is still there; the winding path, ladder, caves, gourds and leaves good |
+| `0x6A` | 2026-12-24 | 3 | – | – | – | – | – | flat by its line in rough.inc, as wanted: the mod draws nothing at all three places, so there is nothing to rate |
+| `0x6B` | 2026-12-24 | 6 | 0 | 0 | 3156, 96 (176,560) | 3 | 2 | 15 137: the white fall beside the ledge became a blue pond with a hard rainbow on it, nearly every rock along the path is a fan with black slits; path and tree crowns good; the eastern half has wrong tiles in 2D too and was not judged |
 
 ## Known faults
 
@@ -240,6 +264,7 @@ Faults of one room are in the table. These show in many:
 | | "Exact pieces" | The maze, the temple's outside and the arena from exact flat pieces with backs ([panels](../renderer/panels.md)); the ravine `0x4F`, dug holes in `0x2F`; urns, tiny pyramids, tufts; who wades stands in the water; the teleporter glows, a lamp lights the Oglin tunnel; the chasms and the great columns of the halls |
 | | "Castle, wood and well" | `0x0F` from exact walls with doors cut in; hedges, trees, pipes, slab, table and the boss of `0x6D` as bodies; windows named by the room, green fire, daylight down a well ([props](../renderer/props.md)) |
 | | "Sideways stairs" | Stairs that run sideways are even flights in all rooms; `0x11` `0x39` `0x78` from their measurements; the shape table is made in 0.4 s instead of 19 s when one room changes |
+| | `f969ffa` `4ae90fb` `0ae1c5f` `9a1c94f` | The worst nets first: one level floor in `0x49`, sixteen equal cabins in `0x48`, stairs and landings of `0x1A`, `0x28` as a hall, the bone bridges of `0x16` `0x17`, the bank of leaves round a wood. 451,191 jumps became 288,281 |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

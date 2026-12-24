@@ -95,6 +95,8 @@ wish; never in git). Commit by path, push, then `node tools/renderer/lab.mts pla
 - **`CMakeLists.txt` touched = everything compiled again,** many minutes. A new file of the mod is worth it, a rename is not.
 - **Compare with a run without the mod** (`flat` does), never with the shot named `game`: it can hold our own picture.
 - **Fast-forward moves animations by a frame or two.** `flat` runs without it.
+- **Bridges, stairs or cabins over black** need a description, no rule: [panels.md](../../../docs/renderer/panels.md) has the recipe. At most 1024 raised pieces a room.
+- **A clean net is no good room:** judge the paint too, from six places at least, and let somebody else rate it.
 - **A shape asked for every dot** froze the game for a second at a room change: ask only inside its box (`Reach`).
 - **What the game draws changes with its script.** A room entered by `go` can look other than in play (night, a missing gate).
 - **Everything read from the game is one frame old or being rewritten** during a room change: the gate in `src/soe_maps3d.c` decides, do not weaken it.

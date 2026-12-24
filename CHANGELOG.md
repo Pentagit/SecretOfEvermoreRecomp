@@ -33,6 +33,9 @@ One section per release, newest first; the release page shows it. `VERSION` name
   the pyramid, the ramparts of Ivor Tower, the volcano's pipe caves and its top, the swamp hut, the ledge over the river, a dark
   cellar, a forest clearing and a dark machine hall.
   Other rooms still get guessed walls.
+- 3D maps, over the dark: the bone bridges inside Bugmuck lie level over a black depth, their arches hang and their teeth stand. The cabins of the Metroplex tunnels stand on their legs high above the ground,
+  the junkyard has an even floor under its girders, and below the Chessboard and at the collapsing bridge in the Halls of Collosia walls, pillars and stairs are straight. The wood round the mammoth graveyard rises
+  as one gentle bank of leaves. Many other rooms still have torn edges.
 - **3D maps have weather now.** Clouds, rain with puddles, thunderstorms and snow come and go, each where it belongs; the sun can stand at morning, noon, evening or night, or a whole day passes in
   twenty minutes. Windows show what is going on outside. Lightning is gentle unless you ask for more.
 - 3D maps, surroundings: mist, fireflies that light the ground, bubbles and gnats over the swamp, fog in the dark forest, sunbeams through the jungle's leaves, ants, butterflies, bees and beetles, sandstorms, sparks and

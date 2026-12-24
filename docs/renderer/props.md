@@ -31,6 +31,11 @@ that is not the hole's two darks is the face. By the game's own animation list i
 **A bed of leaves is one low mound** (`Beds` in `src/soe_maps3d_world.c`): leaves rise gently from their edge to at most 10 pixels. Before, each row
 of leaves rose like a wall of its own: the bulges and sails in the village and the jungle. This runs outdoors, and wherever these flowers grow.
 
+**The wood round a clearing is one bank** (`Woods`, same file). There a bright band of leaves ends in the dark of the wood. Guessed cell by cell it was a hill in steps, up to 96 pixels, with its paint
+hanging in blades (`0x27`: 19,781 jumps, now 572). Now it rises gently from the open ground to 18 pixels where the dark begins. Leaves on BG1 lie on that bank, one whole drawing at a time, unless a
+twentieth of the drawing hangs over floor: that is a crown one walks under. It runs outdoors, in rooms nobody described, without cliffs.
+Two numbers matter: the slope (`kBank`, 0.45) and the height (`kWood`, 18). As high as the canopy, 44, it looked right in the skeleton and wrong in paint: a bank that steep pulls every leaf long.
+
 **Leaves under a canopy.** BG2 often goes on below the leaves of BG1, with drawings nobody was meant to see. With depth one sees past the edge of
 the canopy, so what lies there is painted as dark leaves. Not in the flat picture, where nothing slides.
 
