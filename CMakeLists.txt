@@ -102,6 +102,8 @@ add_executable(SecretOfEvermoreSNESRecomp
     src/soe_maps3d_stone.c
     src/soe_maps3d_hall.c
     src/soe_maps3d_terrace.c
+    src/soe_maps3d_hidden.c
+    src/soe_maps3d_weather.c src/soe_maps3d_air.c src/soe_maps3d_motes.c src/soe_maps3d_fauna.c src/soe_maps3d_sand.c
     src/soe_debug_overlay.c
     src/soe_anim_walk.c
     src/soe_combat_rng.c
@@ -111,7 +113,8 @@ add_executable(SecretOfEvermoreSNESRecomp
 # 3D maps draws every dot itself: worth optimising in the quick build too, which is -O1.
 if(NOT MSVC)
     set_source_files_properties(src/soe_maps3d.c src/soe_maps3d_scene.c src/soe_maps3d_raster.c src/soe_maps3d_world.c src/soe_maps3d_class.c
-        src/soe_maps3d_light.c src/soe_maps3d_water.c src/soe_maps3d_lava.c src/soe_maps3d_body.c src/soe_maps3d_props.c src/soe_maps3d_hedge.c src/soe_maps3d_block.c src/soe_maps3d_wood.c src/soe_maps3d_boss.c src/soe_maps3d_panel.c src/soe_maps3d_smoke.c src/soe_maps3d_bones.c src/soe_maps3d_beam.c src/soe_maps3d_stone.c src/soe_maps3d_hall.c src/soe_maps3d_terrace.c PROPERTIES COMPILE_OPTIONS "-O2;-fno-math-errno")
+        src/soe_maps3d_light.c src/soe_maps3d_water.c src/soe_maps3d_lava.c src/soe_maps3d_body.c src/soe_maps3d_props.c src/soe_maps3d_hedge.c src/soe_maps3d_block.c src/soe_maps3d_wood.c src/soe_maps3d_boss.c src/soe_maps3d_panel.c src/soe_maps3d_smoke.c src/soe_maps3d_bones.c src/soe_maps3d_beam.c src/soe_maps3d_stone.c src/soe_maps3d_hall.c src/soe_maps3d_terrace.c src/soe_maps3d_hidden.c
+        src/soe_maps3d_weather.c src/soe_maps3d_air.c src/soe_maps3d_motes.c src/soe_maps3d_fauna.c src/soe_maps3d_sand.c PROPERTIES COMPILE_OPTIONS "-O2;-fno-math-errno")
 endif()
 
 # Routines replaced with reconstructed C (src/soe_bindings.c, docs/game-rtl.md 4b). src/bound-c/ is an imported copy:
@@ -185,12 +188,20 @@ endif()
 
 # Tests (docs/testing.md). compare_units needs node only; the others your own ROM: -DSOE_TEST_ROM=/path/to/rom.sfc.
 enable_testing()
+# The weather of the 3D maps by itself: no ROM, no framework (docs/renderer/weather.md)
+add_executable(maps3d_weather_test tests/maps3d_weather_test.c src/soe_maps3d_weather.c)
+target_include_directories(maps3d_weather_test PRIVATE src)
+if(UNIX)
+    target_link_libraries(maps3d_weather_test PRIVATE m)
+endif()
+add_test(NAME maps3d_weather COMMAND maps3d_weather_test)
 find_program(SOE_NODE node)
 if(SOE_NODE)
     add_test(NAME compare_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/compare-units.test.mts)
     add_test(NAME import_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/import.test.mts)
     add_test(NAME renderer_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/renderer.test.mts)
     add_test(NAME rooms_3d_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/rooms-3d.test.mts)
+    add_test(NAME maps3d_options COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/maps3d-options.test.mts)
     add_test(NAME room_tour_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/room-tour.test.mts)
     add_test(NAME release_units COMMAND ${SOE_NODE} ${CMAKE_SOURCE_DIR}/tests/release.test.mts)
     # AGENTS.md and .agents/: loadable, small, and every path and switch they name exists

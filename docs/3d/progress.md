@@ -13,6 +13,7 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Rooms described by agents and by hand | 36 of 127 tell their things; 36 their space | below |
 | Light: flames, glowing and bubbling lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
 | Shadows of clouds outdoors | works | [light](../renderer/light.md) |
+| Weather, sun, fog, sunbeams, sand, small animals | works, without sound | [weather](../renderer/weather.md) |
 | Terraces: levels, ramps, equally tall cliffs, walkways and pipes one passes under | `0x07` `0x25` `0x3B` `0x3D` `0x3F` `0x59` `0x5B` `0x65` `0x67` `0x69` | [terraces](../renderer/terraces.md) |
 | A giant one walks through, tar as a liquid | `0x67` | [giants](../renderer/giants.md) |
 | Gourds, raptor bushes, crystals, flowers, mushrooms and fire pits stand on their own, in every room | works | [props](../renderer/props.md) |
@@ -57,7 +58,7 @@ pixel (from the 3D shape); a relief per tile would tilt it before the lights are
 the tile's own brightness (dark joints low, bright faces high) and is kept per graphic. Traps: painted light is no relief (a tile drawn with
 a shadow would be lit twice), dithering must be smoothed first, leaves need less than stone. Strength per class; an option.
 
-Ideas without a date: light shafts through the jungle canopy, a slowly moving sun, a glow per spell element, light as a shader on the GPU
+Ideas without a date: a glow per spell element, light as a shader on the GPU
 ([light](../renderer/light.md)).
 
 ## Rooms

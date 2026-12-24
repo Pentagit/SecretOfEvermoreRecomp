@@ -82,7 +82,7 @@ middle alone, furniture cut the patch on the floor into black blocks and stripes
 foot or in the wall behind. Only the wall itself reaches the ceiling, not the furniture before it; otherwise each candlestick threw a shadow up to the ceiling.
 
 **Clouds** (`Cloud`, option *Cloud shadows*): smooth noise in two sizes drifts over the room at 0.14 pixels a frame and takes up to 55 % of the
-sun. A place is dark where its way to the sun crosses a cloud, so a shadow climbs a cliff correctly. Asked for by the owner instead of the
+sun. Weather can close them, move the sun and colour its light: [weather.md](weather.md). A place is dark where its way to the sun crosses a cloud, so a shadow climbs a cliff correctly. Asked for by the owner instead of the
 bright patches there were outdoors: water, pale sand and window tiles taken for lamps. Outdoors only warm colours are fire, and pale sand is none.
 
 **A wall does not darken itself** (`skin`): the last 40 pixels before a steep face count as the wall it belongs to. Asked of a single spot, it
@@ -112,8 +112,8 @@ rings that leave its foot. What stands before it covers it, who is carried stand
 
 ## Next: what should shine
 
-Asked for by the owner (2026-12-23), open: god rays through the jungle's canopy (outdoors weather comes first, see Clouds), a glow
-per spell element where the particles are too small to see, a sun that moves slowly.
+Asked for by the owner (2026-12-23), open: a glow per spell element where the particles are too small to see. Done on 2026-12-24: god rays
+through the jungle's canopy and a sun that moves ([weather.md](weather.md)).
 
 ## Next: a shader
 

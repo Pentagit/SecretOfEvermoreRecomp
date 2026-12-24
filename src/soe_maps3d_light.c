@@ -9,6 +9,7 @@
 #include "soe_maps3d_props.h"
 #include "soe_maps3d_lava.h"
 #include "soe_maps3d_water.h"
+#include "soe_maps3d_weather.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -23,6 +24,9 @@
 
 static M3dLight s_light[kM3dMaxLights];
 static int s_lights, s_room = -1;
+static float s_day[3] = { 1, 1, 1 };
+
+void M3dLightsDay(const float day[3]) { memcpy(s_day, day, sizeof s_day); }
 
 void M3dLightsBegin(int room)
 {
@@ -208,7 +212,7 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
         /* A flame hangs in front of its wall; a liquid shines from its surface. */
         if (window) {
             const float most = fmaxf(r, fmaxf(g, b)) / 1.05f;          /* the wall's texture dims it: only its hue counts */
-            M3dLightSeen(0x80000 + e->id, kLightWindow, x, h, y + h, r / most, g / most, b / most, 190);
+            M3dLightSeen(0x80000 + e->id, kLightWindow, x, h, y + h, r / most * s_day[0], g / most * s_day[1], b / most * s_day[2], 190);
             M3dLightSize(0x80000 + e->id, 0, 1.6f * sqrtf(fmaxf(1, xx / n - x * x)), 1.3f * sqrtf(fmaxf(1, yy / n - y * y)));
             M3dLightOver(0x80000 + e->id, w->level[node], 0);
             for (int k = 0; k < s_lights; k++) if (s_light[k].id == 0x80000 + e->id) s_light[k].glass = Glass(w, e, vram, tiles1, tiles2, cgram, x, y);
@@ -252,11 +256,13 @@ typedef struct Job {
     float *full;                 /* r, g, b of the latter, unblurred */
     float *plain;                /* light no shadow touches, and what the place shines by itself, r, g, b each */
     uint8_t *kind;               /* kPersonDot; kLoneDot, no light to blur; kRoomDot; kDimDot, in a shadow */
+    float *lies;                 /* what lies on the ground: up to 1 snow, below 0 a puddle */
     uint8_t *dim;                /* per block of kBlock pixels: a shadow falls in it or beside it */
     const M3dLight *light;
     int lights;
 } Job;
 enum { kPersonDot, kLoneDot, kRoomDot, kDimDot, kBlock = 8 };
+#define kOnWater 2.0f             /* in Job.lies: water, neither snow nor a puddle */
 
 /* The camera's formula (M3dProject) backwards. */
 static Point Place(const M3dCamera *c, float sx, float sy, float depth)
@@ -532,6 +538,7 @@ static void Rays(int band, int bands, void *data)
             lit[3] = lit[4] = lit[5] = 0;
             for (int k = 0; k < kWayParts; k++) way[k] = plain[k] = 0;
             plain[0] = -1;                       /* `lit` says it all */
+            j->lies[i] = 0;
             j->kind[i] = id == kM3dRoom ? kLoneDot : kPersonDot;
             if (j->sample_depth[i] >= 1e8f || id >= kM3dGlowing) continue;
             Point p = j->at[i], nrm = { 0, 0.6f, 0.8f };        /* a character faces us */
@@ -556,6 +563,15 @@ static void Rays(int band, int bands, void *data)
                 const float len = 1 / sqrtf(nrm.x * nrm.x + 1 + nrm.z * nrm.z);
                 nrm.x *= len, nrm.y *= len, nrm.z *= len;
             }
+            /* Sand: footprints, ripples (soe_maps3d_sand.c). `sand` is how much of the light from everywhere its hollows keep. */
+            float sand = 1, deep = 0;
+            const int grains = id == kM3dRoom && !water && nrm.y > 0.6f && M3dSandSlope(p.x, p.z - p.y, &across, &down, &deep);
+            if (grains) {
+                nrm = (Point){ nrm.x - 1.5f * across, nrm.y, nrm.z - 1.5f * down };
+                const float len = 1 / sqrtf(nrm.x * nrm.x + nrm.y * nrm.y + nrm.z * nrm.z);
+                nrm.x *= len, nrm.y *= len, nrm.z *= len;
+                sand = (1 - 0.34f * deep) * M3dClamp(1 + 0.22f * (nrm.x * sx + nrm.z * (sz - 0.2f)), 0.8f, 1.2f);
+            }
             /* What lies below the floor (a sunken pool) gets the light of its rim: the heights that stop rays know no pits. */
             if (p.y < 0) p.y = 0;
             /* Off the surface, or it shades itself. */
@@ -568,21 +584,32 @@ static void Rays(int band, int bands, void *data)
             }
             /* The face of a wall lies a little inside what blocks the way: that much of the wall does not darken itself. */
             const float skin = id == kM3dRoom && ((nrm.y < 0.6f && shut > 0) || M3dWorldTop(l->world, from.x, from.z) > p.y + 2) ? 40 : kRing;
-            const float ambient = l->ambient * (1 - 0.07f * shut);
+            const float ambient = l->ambient * (1 - 0.07f * shut) * sand;
             const float heat = M3dLavaHeat(p.x, p.y, p.z) * l->power * 0.75f;
-            float r = ambient + heat * (green ? 0.40f : 1), g = ambient + heat * (green ? 0.9f : 0.42f), b = ambient + heat * 0.10f, own_r = 0, own_g = 0, own_b = 0;
+            float r = ambient * l->sky_rgb[0] + heat * (green ? 0.40f : 1), g = ambient * l->sky_rgb[1] + heat * (green ? 0.9f : 0.42f), b = ambient * l->sky_rgb[2] + heat * 0.10f, own_r = 0, own_g = 0, own_b = 0;
 #define ARRIVES(all, clear, cr, cg, cb) { const float a_ = (all), c_ = a_ * (clear); way[0] += c_ * (cr), way[1] += c_ * (cg), way[2] += c_ * (cb), way[3] += a_ * (cr), way[4] += a_ * (cg), way[5] += a_ * (cb); }
             if (l->sun > 0) {
                 const float facing = nrm.x * sx + nrm.y * sy + nrm.z * sz;
                 if (facing > 0) {
-                    const float s = l->sun * (1 - l->clouds * Cloud(p.x - p.y * sx / sy + l->wind_x, p.z - p.y * sz / sy + l->wind_z)) * fminf(1, facing * 1.25f),
+                    const float s = l->sun * (1 - l->clouds * Cloud(p.x - p.y * sx / sy + l->wind_x, p.z - p.y * sz / sy + l->wind_z)) * fminf(grains ? 1.4f : 1, facing * 1.25f),
                                 clear = Clear(l->world, from, sx, sy, sz, 130) * PastCasters(l, p, id, 0, sx, sy, sz, 130);
-                    ARRIVES(s, clear, 1, 0.97f, 0.88f)
+                    ARRIVES(s, clear, l->sun_rgb[0], l->sun_rgb[1], l->sun_rgb[2])
                     if (water) {
                         const float back = s * clear * Glint(across, down, sx, sy, sz) * 0.5f;
-                        lit[3] += back, lit[4] += back * 0.97f, lit[5] += back * 0.88f;
+                        lit[3] += back * l->sun_rgb[0], lit[4] += back * l->sun_rgb[1], lit[5] += back * l->sun_rgb[2];
                     }
                 }
+            }
+            if (l->flash > 0) {
+                /* Lightning lights what faces its side of the sky; the rest gets what the clouds throw back. */
+                const float s = l->flash * (0.35f + 0.95f * fmaxf(0, nrm.x * l->flash_x * 0.62f + nrm.y * 0.55f + nrm.z * 0.56f)) * (1 - 0.15f * shut);
+                r += 0.80f * s, g += 0.92f * s, b += 1.15f * s;
+                if (water) { const float back = l->flash * Glint(across, down, l->flash_x * 0.4f, 0.8f, 0.45f); lit[3] += back * 0.7f, lit[4] += back * 0.85f, lit[5] += back; }
+            }
+            if (water) j->lies[i] = kOnWater;
+            else if (id == kM3dRoom) {
+                if (l->snow > 0) j->lies[i] = M3dSnowOn(l->world, p.x, p.y, p.z, nrm.y);
+                else if (l->wet > 0) j->lies[i] = -M3dPuddle(l->world, p.x, p.y, p.z, nrm.y);
             }
             for (int k = 0; k < j->lights; k++) {
                 const M3dLight *a = &j->light[k];
@@ -706,6 +733,21 @@ static void Dim(Job *j)
     }
 }
 
+/* Snow is white whatever it lies on, and takes the light that falls there. Rain darkens the ground, and a puddle shows the sky. */
+static void Lies(const M3dLighting *l, float much, const Point *p, float *lit)
+{
+    if (much > 0 && much < kOnWater) {
+        const float soft = 0.93f + 0.13f * M3dDrift(p->x * 1.1f + 60, p->z * 1.5f);      /* it lies in low waves */
+        for (int c = 0; c < 3; c++) lit[3 + c] += much * soft * (c == 2 ? 1.02f : 0.95f) * fminf(1.12f, lit[c]), lit[c] *= 1 - much;
+        return;
+    }
+    if (l->wet <= 0 || much == kOnWater) return;
+    const float dark = 1 - l->wet * (0.16f + 0.24f * -much);
+    /* What a puddle mirrors: the clouds, never quite still. */
+    const float sky = -much * l->wet * (0.17f + 0.05f * M3dDrift(p->x * 0.8f + (float)(M3dSkyNow()->time % 4096) * 0.25f, p->z * 1.6f));
+    for (int c = 0; c < 3; c++) lit[3 + c] += sky * (l->ambient * l->sky_rgb[c] * (c == 2 ? 1.25f : c ? 1.05f : 0.9f) + 2.2f * l->flash) + 0.05f * l->wet * l->flash, lit[c] *= dark;
+}
+
 /* What a place gets altogether. */
 static void Gather(int band, int bands, void *data)
 {
@@ -723,7 +765,9 @@ static void Gather(int band, int bands, void *data)
              * The room takes more, but never without end: where many lights meet it nears kMost and keeps its drawing. */
             const float k = most <= kEasy ? 1 : id != kM3dRoom ? (most > 1.45f ? 1.45f / most : 1) : (kEasy + (kMost - kEasy) * (1 - expf((kEasy - most) / (kMost - kEasy)))) / most;
             const float room = id == kM3dRoom && k * most > l->ambient ? Room(l->world, j->at[i].x, j->at[i].z - j->at[i].y) : 1;
-            for (int c = 0; c < 3; c++) lit[c] = l->ambient + (v[c] * k - l->ambient) * room;
+            for (int c = 0; c < 3; c++) { const float base = l->ambient * l->sky_rgb[c]; lit[c] = base + (v[c] * k - base) * room; }
+            if (id == kM3dRoom) Lies(l, j->lies[i], &j->at[i], lit);
+            if (l->air) M3dAirOver(j->at[i].x, j->at[i].y, j->at[i].z, l->sun <= 0 ? 0.8f : full[1] > 1e-3f ? way[1] / fmaxf(way[4], 1e-3f) : 0, j->lies[i] == kOnWater, lit);
         }
 }
 
@@ -844,11 +888,11 @@ void M3dTrace(const M3dLighting *l, uint32_t *px, const float *depth, const uint
     static size_t size;
     const size_t n = (size_t)(w / scale) * (size_t)(h / scale);
     if (n > size) {
-        free(j.at); free(j.sample_depth); free(j.lit); free(j.way); free(j.soft); free(j.plain); free(j.full); free(j.kind); free(j.dim);
+        free(j.at); free(j.sample_depth); free(j.lit); free(j.way); free(j.soft); free(j.plain); free(j.full); free(j.kind); free(j.dim); free(j.lies);
         j.at = malloc(n * sizeof *j.at), j.sample_depth = malloc(n * sizeof(float)), j.lit = malloc(n * kParts * sizeof(float));
         j.way = malloc(n * kWayParts * sizeof(float)), j.soft = malloc(n * kWayParts * sizeof(float)), j.plain = malloc(n * kWayParts * sizeof(float)), j.full = malloc(n * 3 * sizeof(float));
-        j.kind = malloc(n), j.dim = malloc(n);
-        size = j.at && j.sample_depth && j.lit && j.way && j.soft && j.plain && j.full && j.kind && j.dim ? n : 0;
+        j.kind = malloc(n), j.dim = malloc(n), j.lies = malloc(n * sizeof(float));
+        size = j.at && j.sample_depth && j.lit && j.way && j.soft && j.plain && j.full && j.kind && j.dim && j.lies ? n : 0;
         if (!size) return;
     }
     j.l = l, j.px = px, j.depth = depth, j.id = id, j.w = w, j.h = h, j.scale = scale, j.gw = w / scale, j.gh = h / scale;

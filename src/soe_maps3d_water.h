@@ -22,6 +22,8 @@ typedef struct M3dFigures {
     uint32_t colour[256];
     M3dFigure figure[kM3dMaxWaders];
 } M3dFigures;
+/* Something small falls on the water at a map pixel, `hard` as a push; 0: one sees no water there. */
+int M3dWaterDrop(float x, float row, float hard);
 /* How deep someone stands in the water at a map pixel, 0 beside it or above it. sure: they are there even where the game lets nobody stand. */
 float M3dWaterWade(const M3dWorld *w, float x, float row, int sure);
 void M3dWaterFigures(const M3dFigures *f);          /* for the next paint; the caller keeps it */

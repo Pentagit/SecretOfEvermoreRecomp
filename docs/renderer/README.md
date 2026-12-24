@@ -3,7 +3,7 @@
 Can the recomp draw Evermore's 2D rooms in 3D? **Yes, for rooms like these, and most of the work is already in the
 ROM.** A prototype turns two rooms into models: Strong Heart's hut from outside (`0x33`) and inside (`0x34`). It writes
 still pictures; the mod [3D maps](../mods/maps3d.md) draws the same two rooms in the running game (§9), and every other room by a general rule
-([world.md](world.md)), with ray-traced light ([light.md](light.md)), living water ([water.md](water.md)), a skeleton view for debugging ([bones.md](bones.md)), terraces ([terraces.md](terraces.md)), a giant bug and tar ([giants.md](giants.md)), standing gourds and flowers ([props.md](props.md)), flat people, statues and trees ([panels.md](panels.md)), halls cut into stone ([halls.md](halls.md)) and smoke ([smoke.md](smoke.md)). What does not come for free is shape: each kind of room needs a small
+([world.md](world.md)), with ray-traced light ([light.md](light.md)), living water ([water.md](water.md)), a skeleton view for debugging ([bones.md](bones.md)), terraces ([terraces.md](terraces.md)), a giant bug and tar ([giants.md](giants.md)), standing gourds and flowers ([props.md](props.md)), flat people, statues and trees ([panels.md](panels.md)), halls cut into stone ([halls.md](halls.md)), smoke ([smoke.md](smoke.md)), and weather, fog, sand and small animals ([weather.md](weather.md)). What does not come for free is shape: each kind of room needs a small
 profile.
 
 Where all 3D work stands: [3d/progress.md](../3d/progress.md). Decisions and faults of the two huts: [progress.md](progress.md). Code: `tools/renderer/`.

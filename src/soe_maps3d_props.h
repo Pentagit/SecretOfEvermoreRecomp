@@ -11,6 +11,7 @@
 void M3dPropsFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);
 /* Once per frame, before painting: what the game redrew of the live ones, a mushroom that grows, a face in a hole. */
 void M3dPropsLook(const uint16_t *vram, uint32_t tiles2);
+int M3dFlower(int any, float *x, float *row, float *ground);      /* one of them, for insects: its blossom on the map; 0: there are none */
 int M3dPropsFlowers(void);       /* how many flowers: where they grow there are beds of leaves, even under a roof of trees */
 /* A gourd's nodes: 0 none; 1 the wall may be behind it; 2 its foot, where the floor goes on. */
 int M3dVesselNode(const M3dWorld *w, int node);

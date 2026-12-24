@@ -17,6 +17,7 @@
  * as the game draws it. Test overrides: SOE_MAPS3D=0|1, SOE_MAPS3D_DEPTH=2d|subtle|normal|strong (2d, or flat: the game's own
  * projection: with SOE_MAPS3D_LIGHT=off it must equal the vanilla picture), SOE_MAPS3D_LIGHT=off|soft|dramatic,
  * SOE_MAPS3D_DEBUG=1 (the keys), SOE_MAPS3D_VIEW=game|grid|shape|bones, SOE_MAPS3D_LAMPS=on, SOE_MAPS3D_KEYS=<frame>:<key>,...,
+ * SOE_MAPS3D_WEATHER, _SUN, _THUNDER and so on: one for each option of the weather and the air (Wish), SOE_MAPS3D_SEED=<n> the same weather each time,
  * SOE_MAPS3D_ROOMS=every|handmade, SOE_MAPS3D_SCALE=1..4 (dots per game pixel), SOE_MAPS3D_LOG=1|2,
  * SOE_MAPS3D_SHOT=<dir> with SOE_MAPS3D_SHOT_FRAMES=<n,n,...>: <n>-{game,field,window,present}-<width>.bgrx.
  */
@@ -41,6 +42,7 @@
 #include "soe_maps3d_smoke.h"
 #include "soe_maps3d_model.h"
 #include "soe_maps3d_water.h"
+#include "soe_maps3d_weather.h"
 #include "soe_maps3d_world.h"
 
 #define kModPackage "soe.enhancement.maps3d"
@@ -62,14 +64,14 @@ enum {
 
 static struct { int on, debug; } s_mod;
 /* What the keys of the debugging feature chose; -1: nothing yet, the options hold. */
-static struct { int view, lamps, light, flat; unsigned keys; } s_debug = { -1, -1, -1, -1, 0 };
+static struct { int view, lamps, light, flat, weather, sun; unsigned keys; } s_debug = { -1, -1, -1, -1, -1, -1, 0 };
 
 static void ModActivate(void) { s_mod.on = 1; }
 static void DebugActivate(void) { s_mod.debug = 1; }
 static void ModReset(void)
 {
     s_mod.on = s_mod.debug = 0;
-    s_debug.view = s_debug.lamps = s_debug.light = s_debug.flat = -1;
+    s_debug.view = s_debug.lamps = s_debug.light = s_debug.flat = s_debug.weather = s_debug.sun = -1;
 }
 
 SNES_MOD_CONSTRUCTOR(soe_register_maps3d_plugin)
@@ -127,20 +129,51 @@ static int Water(void)
     return strcmp(v, "false") != 0 && strcmp(v, "0") != 0;
 }
 
-/* Shadows of clouds drift over the ground wherever the sun shines. */
-static int Clouds(void)
-{
-    char b[16];
-    const char *v = Option("clouds", "SOE_MAPS3D_CLOUDS", b, sizeof b);
-    return strcmp(v, "false") != 0 && strcmp(v, "0") != 0;
-}
-
 /* Fires smoke (soe_maps3d_smoke.c). */
 static int Smoke(void)
 {
     char b[16];
     const char *v = Option("smoke", "SOE_MAPS3D_SMOKE", b, sizeof b);
     return strcmp(v, "false") != 0 && strcmp(v, "0") != 0;
+}
+
+/* Which of the words an option has; the first one where it has none of them. */
+static int Choice(const char *id, const char *env, const char *const *word, int words, int otherwise)
+{
+    char b[16];
+    const char *v = Option(id, env, b, sizeof b);
+    for (int i = 0; i < words; i++) if (word[i] && !strcmp(v, word[i])) return i;
+    return otherwise;
+}
+
+static int Yes(const char *id, const char *env)
+{
+    char b[16];
+    const char *v = Option(id, env, b, sizeof b);
+    return strcmp(v, "false") != 0 && strcmp(v, "0") != 0 && strcmp(v, "off") != 0;
+}
+
+/* The weather and the air the player wants (soe_maps3d_weather.c). Asked for twice a second: it is a long list. */
+static const M3dWish *Wish(void)
+{
+    static const char *const kWeather[kWeathers] = { "off", "changing", "clear", "cloudy", "rain", "storm", "snow" }, *const kSun[kSuns] = { "drawn", "day", "morning", "noon", "evening", "night" },
+                      *const kThunder[] = { "off", "gentle", "full" }, *const kSand[] = { "off", "sometimes", "always" };
+    static M3dWish wish;
+    static int wait;
+    if (--wait <= 0) {
+        wait = 30;
+        wish = (M3dWish){
+            .weather = (M3dWeatherKind)Choice("weather", "SOE_MAPS3D_WEATHER", kWeather, kWeathers, kWeatherChanging), .sun = (M3dSunKind)Choice("sun", "SOE_MAPS3D_SUN", kSun, kSuns, kSunDrawn),
+            .thunder = Choice("thunder", "SOE_MAPS3D_THUNDER", kThunder, 3, kThunderGentle), .sandstorm = Choice("sandstorm", "SOE_MAPS3D_SANDSTORM", kSand, 3, kSandAtTimes),
+            .clouds = Yes("clouds", "SOE_MAPS3D_CLOUDS"), .rain = Yes("rain", "SOE_MAPS3D_RAIN"), .snow = Yes("snow", "SOE_MAPS3D_SNOW"),
+            .fog = Yes("fog", "SOE_MAPS3D_FOG"), .swamp = Yes("swamp", "SOE_MAPS3D_SWAMP"), .bog = Yes("bog", "SOE_MAPS3D_BOG"), .beams = Yes("godrays", "SOE_MAPS3D_GODRAYS"),
+            .fireflies = Yes("fireflies", "SOE_MAPS3D_FIREFLIES"), .ants = Yes("ants", "SOE_MAPS3D_ANTS"), .insects = Yes("insects", "SOE_MAPS3D_INSECTS"),
+            .machines = Yes("machines", "SOE_MAPS3D_MACHINES"), .sand = Yes("sand", "SOE_MAPS3D_SAND"),
+        };
+    }
+    if (s_debug.weather >= 0) wish.weather = (M3dWeatherKind)s_debug.weather;
+    if (s_debug.sun >= 0) wish.sun = (M3dSunKind)s_debug.sun;
+    return &wish;
 }
 
 /* ---- debugging: keys while playing ------------------------------------------------------------ */
@@ -177,17 +210,17 @@ static int Lamps(void)
     return !strcmp(v, "on") || !strcmp(v, "1");
 }
 
-/* Keys 1 to 4. SOE_MAPS3D_KEYS=<frame>:<key>,... presses them in a run without a keyboard. */
+/* Keys 1 to 6. SOE_MAPS3D_KEYS=<frame>:<key>,... presses them in a run without a keyboard. */
 static unsigned KeysDown(unsigned number)
 {
-    static const int kKeys[4] = { SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4 };
+    static const int kKeys[6] = { SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4, SDL_SCANCODE_5, SDL_SCANCODE_6 };
     const uint8_t *keyboard = snesrecomp_sdl_get_keyboard_state();
     unsigned keys = 0;
     if (keyboard && (!SoeDebugOn() || keyboard[SDL_SCANCODE_LSHIFT] || keyboard[SDL_SCANCODE_RSHIFT]))
-        for (int i = 0; i < 4; i++) keys |= keyboard[kKeys[i]] ? 1u << i : 0;
+        for (int i = 0; i < 6; i++) keys |= keyboard[kKeys[i]] ? 1u << i : 0;
     for (const char *p = getenv("SOE_MAPS3D_KEYS"); p && *p; p = strchr(p, ',') ? strchr(p, ',') + 1 : NULL) {
         unsigned frame, key;
-        if (sscanf(p, "%u:%u", &frame, &key) == 2 && frame == number && key >= 1 && key <= 4) keys |= 1u << (key - 1);
+        if (sscanf(p, "%u:%u", &frame, &key) == 2 && frame == number && key >= 1 && key <= 6) keys |= 1u << (key - 1);
     }
     return keys;
 }
@@ -214,6 +247,16 @@ static void DebugKeys(unsigned number)
     if (pressed & 8) {
         s_debug.flat = s_debug.flat != 1;
         snes_osd_push(s_debug.flat ? "Rooms: flat" : "Rooms: 3D", 0);
+    }
+    if (pressed & 16) {
+        static const char *const kSay[kWeathers] = { "Weather: off", "Weather: changing", "Weather: clear", "Weather: cloudy", "Weather: rain", "Weather: storm", "Weather: snow" };
+        s_debug.weather = ((int)Wish()->weather + 1) % kWeathers;
+        snes_osd_push(kSay[s_debug.weather], 0);
+    }
+    if (pressed & 32) {
+        static const char *const kSay[kSuns] = { "Sun: as drawn", "Sun: a day passes", "Sun: morning", "Sun: noon", "Sun: evening", "Sun: night" };
+        s_debug.sun = ((int)Wish()->sun + 1) % kSuns;
+        snes_osd_push(kSay[s_debug.sun], 0);
     }
 }
 
@@ -872,14 +915,51 @@ static void LogLights(unsigned number)
                 l[i].kind, l[i].x, l[i].y, l[i].z, l[i].vx, l[i].vy, l[i].vz, l[i].r, l[i].g, l[i].b);
 }
 
-/* The lights as this frame's sprites and tiles show them. Before the sprites are drawn: it says which of them shine. */
-static void FindLights(void)
+/* ---- weather and air ---------------------------------------------------------------------------- */
+
+/* Anything of it at all: it needs the light, and the heights of this room. */
+static int Airy(void) { return s_lightable && Light() != kLightOff && s_world.room == s_now.room && s_world.view == kM3dArt && View() != kM3dBones; }
+
+/* The sky a frame further, and what falls, flies and crawls under it; between the lights' begin and end, for some of it shines. */
+static void StepAir(const M3dCamera *camera)
 {
+    const M3dSky *sky = M3dSkyNow();
+    static struct { float x, y; } was[kMaxOwners];
+    M3dWalker walker[kMaxOwners];
+    int n = 0;
+    if (!Airy()) return;
+    M3dSandStep(sky, &s_world, camera, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram);
+    for (int i = 0; i < s_now.owners.count; i++) {
+        const Owner *o = &s_now.owners.o[i];
+        const float x = o->x, y = o->y, vx = x - was[i].x, vy = y - was[i].y;
+        was[i].x = x, was[i].y = y;
+        if (o->shot || o->stand_in || !o->body) continue;
+        walker[n++] = (M3dWalker){ x, y, fabsf(vx) < 8 ? vx : 0, fabsf(vy) < 8 ? vy : 0 };
+        if (!o->z) M3dSandTread(&s_world, i, x, y, i == 1);
+    }
+    M3dMotesStep(sky, &s_world, camera);
+    M3dFaunaStep(sky, &s_world, camera, walker, n);
+}
+
+static void DrawAir(const M3dCamera *camera, int w, int h)
+{
+    const M3dCanvas canvas = { s_window, s_depth, w, h, s_drawn_scale, camera, M3dSkyNow() };
+    M3dFaunaDraw(&canvas);
+    M3dMotesDraw(&canvas);
+}
+
+/* The lights as this frame's sprites and tiles show them. Before the sprites are drawn: it says which of them shine. */
+static void FindLights(const M3dCamera *camera)
+{
+    static const float kDay[3] = { 1, 1, 1 };
+    const M3dSky *sky = M3dWeatherStep(Wish(), Airy() ? s_now.room : -1, s_now.veil, (float)s_now.brightness[31] / 255);
+    M3dLightsDay(sky->busy ? sky->day : kDay);
     M3dLightsBegin(s_now.room);
     M3dLightsOfRoom(&s_world, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.scroll_x, s_now.scroll_y, (s_drawn_w - 256) / 2, M3dGlows(&s_now.colours, 1));
     M3dBeamsFind(&s_world, s_now.vram, s_now.tiles2, s_now.cgram);
     M3dLavaLamps(s_now.scroll_x, s_now.scroll_y, (s_drawn_w - 256) / 2);
     MovingLights();
+    StepAir(camera);
     M3dLightsEnd();
 }
 
@@ -906,10 +986,12 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     /* Clouds: the sun's light only, so what lies in their shadow keeps the light of the sky. */
     static float wind;
     wind = fmodf(wind + 0.14f, 2048 * 5);
-    l.clouds = Clouds() ? 0.55f : 0, l.wind_x = wind, l.wind_z = wind * 0.4f;
+    l.clouds = Wish()->clouds && Wish()->weather != kWeatherClear ? 0.55f : 0, l.wind_x = wind, l.wind_z = wind * 0.4f;
     l.ambient = sun ? 1.02f - l.sun : dramatic ? 0.88f - 0.38f * mood.dark : 0.96f - 0.18f * mood.dark;
     l.power = dramatic ? 1.25f : 0.8f;
     if (s_hole.on) l.sun = 0, l.ambient = 0.035f, l.power = 1.25f;
+    M3dSkyLight(&l);
+    l.air = !s_world.flat && M3dAirFind(M3dSkyNow(), &s_world, camera, &l);
     s_grey = 0.62f * (l.ambient + 0.5f * l.sun);
     l.sheen = 18.0f * (float)s_now.brightness[31] / 255;
     for (int i = 0; i < s_now.owners.count && l.casters < kM3dMaxCasters; i++) {
@@ -1172,13 +1254,14 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     Took(kTimeDraw);
     NameRoom();
     FindHole();
-    if (s_lightable) FindLights();
+    if (s_lightable) FindLights(&camera);
     DrawSprites(&camera, w, h);
     for (size_t i = 0; i < (size_t)w * (size_t)h; i++) s_window[i] |= 0xFF000000u;      /* from here on it is a picture */
     Took(kTimeSprites);
     if (s_lightable && painted) LightUp(&camera, w, h);
     if (s_world.smoke && painted && s_world.room == s_now.room) DrawSmoke(&camera, w, h);
     if (s_lightable && !s_world.flat && painted && s_world.room == s_now.room) M3dBeamsDraw(s_window, s_depth, w, h, s_drawn_scale, &camera, (float)s_now.brightness[31] / 255);
+    if (Airy()) DrawAir(&camera, w, h);
     if (s_now.veil && !s_hole.on && !bones) DrawVeil(w);
     Took(kTimeLight);
     if (s_lightable && View() != kM3dArt) MarkLights(&camera, w, h);

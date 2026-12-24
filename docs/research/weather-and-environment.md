@@ -1,5 +1,7 @@
 # Weather and Environmental Effects Across All 127 Maps
 
+**Built on 2026-12-24.** What exists now, room by room, and what is still open: [renderer/weather.md](../renderer/weather.md). This page is the research before it.
+
 Date: 2026-12-24. Research and architecture proposal for adding atmospheric weather and biome-specific environmental
 effects to the [3D maps](../mods/maps3d.md) renderer in `SecretOfEvermoreRecomp`, inspired by *World of Warcraft: Forever*'s
 weather overhaul.

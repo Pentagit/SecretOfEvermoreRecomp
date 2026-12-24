@@ -33,6 +33,8 @@ ctest --test-dir build --output-on-failure        # about 3 minutes on an M-seri
 | `compare_units` | node | the compare tool's logic, on synthetic data; the committed replays hold input and settings only |
 | `import_units` | node | `tools/import.mts`, `tools/bindings.mts` and `tools/annotate.mts`, on synthetic folders |
 | `renderer_units` | node | the 3D rooms' geometry, on synthetic data |
+| `maps3d_weather` | nothing | the weather of the 3D maps, hours of it in a second: what each place gets, nothing jumps or flickers, the light untouched when off |
+| `maps3d_options` | node | the options of the 3D maps in the launcher are those the code asks for |
 | `release_units` | node | every license in the tree is in `THIRD_PARTY_NOTICES.md`, one place for the generation switches, CI's version numbers ([releasing.md](releasing.md)) |
 | `ai_context` | node | the files agents load (`AGENTS.md`, `.agents/`): valid frontmatter, a size budget, and every path, script, switch and link they name exists |
 | `bindings_generated` | node | the generated bindings (`src/soe_leaves.*`, the `hle` block) match `recomp/bindings.txt` and the imported manifest |

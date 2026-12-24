@@ -1,6 +1,6 @@
 ---
 name: maps3d
-description: Change or debug the 3D maps mod (src/soe_maps3d*) and see it in the game. Use for its geometry, light, shadows, water, clouds or speed, or when a 3D room looks wrong.
+description: Change or debug the 3D maps mod (src/soe_maps3d*) and see it in the game. Use for its geometry, light, shadows, water, weather, sand, animals or speed, or when a 3D room looks wrong.
 ---
 
 # Skill: the 3D maps mod
@@ -41,6 +41,7 @@ Never write a room number into the C code to repair one room. The only two rooms
 | `src/soe_maps3d_bones.c` | the skeleton view, for debugging: the edges of the shape without its paint | [bones.md](../../../docs/renderer/bones.md) |
 | `src/soe_maps3d_smoke.c` | smoke over the fires | [smoke.md](../../../docs/renderer/smoke.md) |
 | `src/soe_maps3d_water.c` | waves, mirror, bed | [water.md](../../../docs/renderer/water.md) |
+| `src/soe_maps3d_weather.c` (sky, sun, kind of place per room), `src/soe_maps3d_air.c` (fog, beams, snow, puddles), `src/soe_maps3d_motes.c` (rain, sparks, fireflies), `src/soe_maps3d_sand.c`, `src/soe_maps3d_fauna.c` | weather and air. For pictures: `SOE_MAPS3D_WEATHER=storm`, `SOE_MAPS3D_SUN=night`, `SOE_MAPS3D_SEED=7` | [weather.md](../../../docs/renderer/weather.md) |
 | `src/soe_maps3d_raster.c`, `src/soe_maps3d_model.h` | triangles with a depth buffer, on up to four threads | [renderer/README.md](../../../docs/renderer/README.md) |
 | `src/soe_maps3d_interior.c`, `src/soe_maps3d_outdoor.c` | the two huts of the prototype | [renderer/README.md](../../../docs/renderer/README.md) |
 | `src/soe_maps3d_tiles.inc`, `src/soe_maps3d_shapes.inc` | **generated** from the descriptions: never edit, never regenerate without all descriptions (skill `rooms-3d`) | [tiles.md](../../../docs/3d/tiles.md) |
