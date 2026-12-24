@@ -42,7 +42,7 @@ chairs. **Left of them:** the wood of purple trees in `0x76` tears; in `0x6D` th
 
 **The owner's third list of 2026-12-24 (acts 3 and 4 "are not very polished yet") is done:** lamps, displays, laser gates, heaters and vents are lights, windows have rays, flags and armour stand before the wall, giant
 pipes and wall pipes are round, the lift's platform is a step higher, the lifting beams stand free, the acid glows. **Left of it:** the vents' painted glow, for a bump map; the small screens of `0x54`; the staircase in
-the north-west of `0x6E` is still torn (stand at 300,300), `0x54` shows a planter's paint on the sides of its walls; `0x6F` could not be seen, one leaves it at once, so it has no windows yet.
+`0x54` shows a planter's paint on the sides of its walls; `0x6F` could not be seen, one leaves it at once, so it has no windows yet.
 
 **Asked by the owner on 2026-12-24, still open:** the halls inside the temple (`0x24` `0x28` `0x29` `0x2D`; `0x2A` and `0x2C` are done) as plain cuboids like its outside, which also holds the bugs 86 and 88 to 95 (the chasms are done); a root bank among ferns that bulges too much (room not found yet: one of `0x38` `0x41` `0x5B` `0x5C` `0x25` `0x26` `0x36`); the legs of the bug in `0x67`, and who walks beneath them still pops up at times; the mouth of the arch in
 `0x59` at 700,250; upright sides also in `0x5B` `0x69` `0x07` `0x25`. Then the suspicious [height maps](heights/README.md): `0x06` `0x0D` `0x19` `0x1D` `0x28` `0x69` `0x76`.
@@ -115,7 +115,7 @@ Faults of one room are in the table. These show in many:
 - Seen while looking through all of them: very dark in `0x22` `0x47`, spiky pillars at the
   southern edge of `0x64`, black pillar tops in `0x0F`, a hard edge of light and square cells by the fire of `0x2E`, dark square cells in `0x36`, a torn gorge in `0x67`,
   a dark wedge at the right of `0x72`, a strip where waterfall and pool of `0x21` meet, furniture at the lower edge of `0x14`.
-- Walls of several storeys bulge at the sides: `0x6E`, and the right wall of `0x54`.
+- Walls of several storeys bulge at the sides: the right wall of `0x54`.
 - The dark blob the game draws under people shows beside their real shadow.
 - Behind the pyramid's lowest rim (`0x06`) lies a strip of still water; only someone flying north of it sees it.
 

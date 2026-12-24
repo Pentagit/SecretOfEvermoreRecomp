@@ -302,7 +302,6 @@
 { 0x0E, kRoughCard, 352, 176, 368, 207, 0 },
 { 0x0E, kRoughCard, 368, 176, 384, 207, 0 },
 // Castles of act 3 and the station of act 4: halls between upright walls, v = the wall's height in px.
-{ 0x6E, kRoughHall, 0, 0, 0, 0, 120 },
 { 0x71, kRoughHall, 0, 0, 0, 0, 112 },
 { 0x72, kRoughHall, 0, 0, 0, 0, 160 },
 { 0x73, kRoughHall, 0, 0, 0, 0, 40 },

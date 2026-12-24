@@ -63,7 +63,7 @@ a clean patch of that size is repeated over `to`. Holes without a fill get the n
 | Kind | Fields | Heights |
 |---|---|---|
 | `floor`, `liquid` | `h` | level. Water that is a thing of form `water` needs its surface's height here |
-| `wall` | `foot` (a line of points, left to right), `base`, `height`; `poly` or `at` cuts it to an outline | from `base` at the foot, one per row up to `height`. A curved foot makes a round tower |
+| `wall` | `foot` (a line of points, left to right, as **rows of the picture**: with `base` 48 the foot is drawn 48 rows above its place on the ground), `base`, `height`; `poly` or `at` cuts it to an outline | from `base` at the foot, one per row up to `height`. A curved foot makes a round tower |
 | `ramp` | `a` and `b`, each `[x, y, height]` | from `a` to `b` in a straight line, level across it. Stairs, slopes, roofs, side walls drawn at an angle |
 | `bank` | `height`, `base` | rises from the nearest walkable dot, one per dot, up to `height`: undergrowth, rocks around a clearing |
 | `dome`, `cone` | `peak` `[x, y]`, `top`, `base` | highest at the peak, `base` at the outline: straw roofs, tents, hills |
@@ -81,7 +81,8 @@ More fields, for the game (the model pictures of the tools ignore them):
 | `sides` | ramp with `at`, in a room with `planes` | the height of its two upright side faces, for stairs that stand free |
 | `stand: true` | floor | a scene puts someone up here where nobody can walk (the arena's gatehouses) |
 
-`layers` `"1"` or `"2"` limits a shape to what that layer draws. `"1"` also beats what a tile's own entry says (a gate's repeated bars).
+`layers` `"1"` or `"2"` limits a shape to what that layer draws. Said for one layer alone it also beats what a
+tile's own entry says (a gate's repeated bars, a torch on a wall).
 
 `panels` in this file are flat pieces cut out along their outline, each on one plane ([panels.md](../renderer/panels.md)). They keep straight edges where the net of 4 px
 makes steps: buttresses, statues in several parts, a tree's crown before its trunk.

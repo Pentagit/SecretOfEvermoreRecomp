@@ -86,6 +86,9 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **Compare `flat` with nothing else set.** Widescreen or lamps in the shell gave 80 to 97 % in every room.
 - **About one start in a hundred of the headless program hung** before its first line of output, in any room; 456 starts later it had not come back. Cause unknown:
   `heights.mts` stops such a run after 8 s and starts it once more.
+- **Storeys above each other need no true heights.** In the stair tower of `0x6E` the picture says 64 a landing; with that every landing floats far before the wall
+  below it, and depth tears them apart. A landing that is as high as the face painted below it (48, 72, 96, 128) ends exactly on the next floor: nothing tears, and the flat picture is the same.
+- **A line that guesses for the whole room (`Hall`) goes when the room gets a description:** it went on hanging the north wall's pennants on the sides.
 
 ## Working with agents
 
