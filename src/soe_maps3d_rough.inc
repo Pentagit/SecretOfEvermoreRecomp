@@ -29,9 +29,6 @@
 { 0x5D, kRoughTall, 0, 0, 0, 0, 120 },   /* the gate */
 { 0x60, kRoughTall, 0, 0, 0, 0, 130 },   /* cellar */
 { 0x61, kRoughPicture, 0, 0, 0, 0, 0 },   /* a skyline */
-{ 0x62, kRoughTall, 0, 0, 0, 0, 120 },   /* the ramparts */
-{ 0x7B, kRoughTall, 0, 0, 0, 0, 120 },
-{ 0x7C, kRoughTall, 0, 0, 0, 0, 120 },
 { 0x64, kRoughTall, 0, 0, 0, 0, 128 },   /* cave under a cliff */
 { 0x66, kRoughFlat, 290, 0, 768, 608, 0 },   /* swamp from here on: grass and water are even, only reeds stand */
 { 0x67, kRoughLow, 0, 180, 1376, 1168, 0 },   /* the ground among the tar */
@@ -514,8 +511,6 @@
 { 0x11, kRoughCard, 240, 320, 272, 368, -1 },
 { 0x78, kRoughCard, 192, 320, 224, 368, -1 },
 { 0x78, kRoughCard, 272, 320, 304, 368, -1 },
-{ 0x62, kRoughCard, 608, 352, 640, 400, -1 },
-{ 0x62, kRoughCard, 704, 352, 736, 400, -1 },
 { 0x0D, kRoughCard, 112, 608, 144, 656, 0 },
 { 0x0D, kRoughCard, 384, 608, 416, 656, 0 },
 { 0x0D, kRoughCard, 448, 608, 480, 656, 0 },

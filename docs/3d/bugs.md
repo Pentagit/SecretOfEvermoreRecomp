@@ -73,7 +73,7 @@ An entry:
 - **Likely cause:** the search for flames takes the moving yellow blossom for fire
 
 ### 11. Autumn trees lose their form: crowns smear into slanting streaks, trunks lie down  (A)
-- **Where:** `0x05` at 60,700, 430,640, 490,330, 640,640, 200,470 (stand at 392,800, 312,360, 212,604); `0x04` crowns in the east, 300,190 and 260,370 (stand at 280,324); `0x19` crowns at 650,110 and 470,120: strips of grass show through them (stand at 688,152); `0x2F` all trees: 830,650, 900,650, 800,360, 900,450 (stand at 824,740, 832,576, 332,760): crowns fall into square blocks with sand in the gaps; `0x76` nearly all crowns: 80 to 330,250 to 440, 320,300 (stand at 400,232, 136,352, 484,776), 300 to 520,900 to 1010 (stand at 388,1012); grass at the foot of the leaves is pulled into rays, e.g. 330,290; the chests at 84,330 and 316,1030 have a tail of smeared wood; trunk curled at 590,790; `0x5D` all four crowns 60,330, 260,330, 70,480, 260,480 (stand at 36,308, 150,300, 160,560): streaks of leaves, black splinters over the plant boxes at 60,400 and 260,400
+- **Where:** `0x05` at 60,700, 430,640, 490,330, 640,640, 200,470 (stand at 392,800, 312,360, 212,604); `0x04` crowns in the east, 300,190 and 260,370 (stand at 280,324); `0x19` crowns at 650,110 and 470,120: strips of grass show through them (stand at 688,152); `0x2F` all trees: 830,650, 900,650, 800,360, 900,450 (stand at 824,740, 832,576, 332,760): crowns fall into square blocks with sand in the gaps; `0x76` nearly all crowns: 80 to 330,250 to 440, 320,300 (stand at 400,232, 136,352, 484,776), 300 to 520,900 to 1010 (stand at 388,1012); grass at the foot of the leaves is pulled into rays, e.g. 330,290; the chests at 84,330 and 316,1030 have a tail of smeared wood; trunk curled at 590,790; `0x5D` all four crowns 60,330, 260,330, 70,480, 260,480 (stand at 36,308, 150,300, 160,560): streaks of leaves, black splinters over the plant boxes at 60,400 and 260,400; `0x6B` crowns 40,100, 40,330, 230,80 (stand at 156,468, 176,244)
 - **2D shows / 3D shows:** round crowns on upright trunks / long yellow streaks towards the camera's edge, trunks end in the leaves or lie flat
 - **Proof:** sheets 05-a-p, 05-a-p-2, z2
 - **Likely cause:** the crown is a sheet from the ground to its height within one tile; crown and trunk are no thing here
@@ -97,7 +97,7 @@ An entry:
 - **Likely cause:** one tile of the bush keeps the ground's height, or is shaded by the tiles around it
 
 ### 15. Rock that one cannot walk on is torn into fans, spikes and slits  (B)
-- **Where:** `0x05` at 310,190 (stand at 368,92); `0x67` at 180,230, 420,420, 580,500 (thorns); `0x04` upright streaks in the cliff at 190,60 and 270,60; `0x27` the rims of all pits: 330,300 to 400,250, 540,330 to 650,300 (stand at 188,504, 400,252, 536,644): cut into squares, brown splinters stand up from them; leaves at the west border become blades; `0x13` slope below the terrace at 279,191 and right of the pipe at 324,131 (stand at 168,196, 244,80, 200,300); `0x30` rock at 372,318 (stand at 280,250): stretched, with black holes; `0x35` one black slit in the wall at 285,135 (stand at 200,212, 240,150); `0x76` eastern rock 690 to 750,620 to 760 (stand at 684,704): black wedges to the south and east; `0x74` rock 70 to 160,570 to 700, 250,600 (stand at 352,740, 100,560): black holes at the path's edge, stones stretched; `0x75` the wall beside all sideways stairs, 200 to 330,130 to 240 (stand at 148,148, 288,240): bricks pulled into a fan; `0x7A` rock in the east 200 to 272,20 to 330 (stand at 136,124, 120,224): black holes, a slab like a wing; `0x40` cliffs 128 to 170 and 250 to 352,440 to 500 (stand at 164,404), 270 to 350,480 to 560 with a loose green strip at 265,505 (stand at 200,580); `0x4F` edge of the lower ground 300 to 430,170 to 190 (stand at 308,60): saw teeth; ledge beside the urns 480,400; `0x5A` eastern side of the upper cliff 60 to 95,30 to 110 (stand at 104,164): a fringe of teeth
+- **Where:** `0x05` at 310,190 (stand at 368,92); `0x67` at 180,230, 420,420, 580,500 (thorns); `0x04` upright streaks in the cliff at 190,60 and 270,60; `0x27` the rims of all pits: 330,300 to 400,250, 540,330 to 650,300 (stand at 188,504, 400,252, 536,644): cut into squares, brown splinters stand up from them; leaves at the west border become blades; `0x13` slope below the terrace at 279,191 and right of the pipe at 324,131 (stand at 168,196, 244,80, 200,300); `0x30` rock at 372,318 (stand at 280,250): stretched, with black holes; `0x35` one black slit in the wall at 285,135 (stand at 200,212, 240,150); `0x76` eastern rock 690 to 750,620 to 760 (stand at 684,704): black wedges to the south and east; `0x74` rock 70 to 160,570 to 700, 250,600 (stand at 352,740, 100,560): black holes at the path's edge, stones stretched; `0x75` the wall beside all sideways stairs, 200 to 330,130 to 240 (stand at 148,148, 288,240): bricks pulled into a fan; `0x7A` rock in the east 200 to 272,20 to 330 (stand at 136,124, 120,224): black holes, a slab like a wing; `0x40` cliffs 128 to 170 and 250 to 352,440 to 500 (stand at 164,404), 270 to 350,480 to 560 with a loose green strip at 265,505 (stand at 200,580); `0x4F` edge of the lower ground 300 to 430,170 to 190 (stand at 308,60): saw teeth; ledge beside the urns 480,400; `0x5A` eastern side of the upper cliff 60 to 95,30 to 110 (stand at 104,164): a fringe of teeth; `0x64` cave walls 0 to 60,40 to 200 and 280 to 336,40 to 200 (stand at 164,200); `0x6B` rocks on both sides of the path 60 to 110,240 to 500 and 180 to 260,280 to 500 (stand at 156,468, 176,244): fans, black slits at 200,350 and 70,350
 - **2D shows / 3D shows:** a rough rock face / stretched stones, black slits, thin spikes along the path
 - **Proof:** sheets 07-a-p, 07-a-p-2, 05-a-p-2, 69-a-p-2, 67-a-p-2
 - **Likely cause:** general rule: blocked ground gets its height tile by tile from the paint, and one sheet spans the steps. A line for cliffs as in 0x59 is missing
@@ -193,7 +193,7 @@ An entry:
 - **Likely cause:** light: full shade of the awning on a person. A floor for people's brightness would keep them readable
 
 ### 32. Stacked barrels and crates lean and buckle  (C)
-- **Where:** `0x0C` barrels at the windows' wall (views from the inn's middle and right part); `0x32` the two crates on top of the fence at 280,48 (stand at 132,160): only slanting streaks are left; `0x7B` crates at 370,650 (stand at 308,592); `0x4E` broken baskets 100,1000 and 300,160 (stand at 92,924, 216,116)
+- **Where:** `0x0C` barrels at the windows' wall (views from the inn's middle and right part); `0x32` the two crates on top of the fence at 280,48 (stand at 132,160): only slanting streaks are left; `0x7B` crates at 370,650 (stand at 308,592); `0x4E` broken baskets 100,1000 and 300,160 (stand at 92,924, 216,116); `0x68` pyramid of barrels 690 to 750,370 to 430 (stand at 720,368): pulled out to three times its depth, only the lowest row is round; heap 500 to 560,570 to 640 (stand at 680,540) leans
 - **2D shows / 3D shows:** upright stacks / the topmost barrel leans off its stack, crates have bent edges
 - **Proof:** sheet 0c-a-p
 - **Likely cause:** the stack spans several heights and is drawn as one sheet over them
@@ -343,7 +343,7 @@ An entry:
 - **Likely cause:** the green pot is painted on BG2 and not known as a thing, so it is ground that climbs with the rock. The brown pot beside it is known and stands well
 
 ### 64. Rings spread in the river where nobody touches it  (C)
-- **Where:** `0x2F` at 602,488, 692,482, 640,411, 681,296 (stand at 632,540, 632,668, 468,376); `0x40` at 100,320 and 230,330 (stand at 244,256, 164,404); `0x4F` the whole southern shore (stand at 404,608): the pattern of rings is so strong that it draws the eye, the sea of the 2D picture is dark and calm
+- **Where:** `0x2F` at 602,488, 692,482, 640,411, 681,296 (stand at 632,540, 632,668, 468,376); `0x40` at 100,320 and 230,330 (stand at 244,256, 164,404); `0x4F` the whole southern shore (stand at 404,608): the pattern of rings is so strong that it draws the eye, the sea of the 2D picture is dark and calm; `0x68` the shore (stand at 636,716): hard rings like a fingerprint; `0x6D` pools in the north-west and north-east 70,300 and 340,300 (stand at 192,300)
 - **2D shows / 3D shows:** steady current / rings like those of a falling stone, from both shores
 - **Proof:** frames 130 and 300, from three places; no entity stands within 60 px of them in WRAM; sheets 2f-c, 2f-b, 2f-a
 - **Likely cause:** water: a tile at the shore counts as a jet or as feet. Not found which
@@ -575,28 +575,35 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** light off: black as in 2D; sheet 5f
 - **Likely cause:** the paint is nearly black but not flat, and the floor takes the full light. The room may want no lamp, or only on the pieces that the game itself shows
 
-### 126. The courtyard's walls melt into cloth where they run at a slant  (A)
-- **Where:** `0x62` 480 to 640,370 to 480 and 700 to 770,360 to 480 (stand at 412,340, 632,336, 692,520); south of it 480 to 620,480 to 608 the brick tops turn to stripes; western wall 40 to 100,150 to 300 (stand at 160,270)
-- **2D shows / 3D shows:** a wide wall with a light edge, its corner cut at a slant / folds, holes and long points, one cannot see where the way to the south lies
-- **Proof:** light off: still there; sheet 62
-- **Likely cause:** as bug 121: a slanting wall top is not known, so its rows take many heights
-
-### 127. The stage and the wooden stairs of the market wagons are warped  (B)
-- **Where:** `0x62` stage 160 to 380,350 to 540 (stand at 272,430, 272,500), stairs 140 to 180,240 to 330 (stand at 160,270) and 600 to 650,240 to 330 (stand at 632,336)
-- **2D shows / 3D shows:** a straight platform with two posts, straight steps with two rails / the western post falls over and ends in a lump, the front edge waves, the left rail of every stair winds like a snake; the posts of the wagons are bows
-- **Proof:** light off: still there; sheet 62
-- **Likely cause:** steps, rails and front share one sheet; the platform has no height of its own. Only the right rails are straight
-
 ### 128. The small sleeping room swells round its furniture  (B)
 - **Where:** `0x63` 540 to 680,60 to 290 (stand at 596,232, 604,140)
 - **2D shows / 3D shows:** a straight room, straight windows / the eastern wall bulges out beside the table (660,200) and jumps at 670,250, the back wall has humps, the windows lean
 - **Proof:** light off: still there; sheet 60 (rows 5 to 7)
 - **Likely cause:** furniture that touches the wall gives the wall its own height. Straight wall lines, as repaired in other rooms, would hold it
 
+### 129. In the southern half of the well's garden everybody sinks into the ground up to the neck  (A)
+- **Where:** `0x6C` the whole width south of about y 350 (stand at 400,392, 330,430, 120,420); half sunk at 76,348; at 150,340 nothing yet
+- **2D shows / 3D shows:** the Boy stands on grass and stone / only his head looks out, the man at the well has no legs; beside it square pieces of grass and earth lie in the wrong place (60 to 160,360 to 440, 290,350)
+- **Proof:** light off: the same; grid: south of a straight line a second, yellow sheet lies over the blue floor from edge to edge; sheets 6c2, 64
+- **Likely cause:** the rectangle that lifts the well and its frame takes the whole ground with it, as a thing. It should hold only frame, stone ring and steps
+
+### 130. The ship in the cave is bent: deck, rails, yard and cabin  (B)
+- **Where:** `0x68` deck 270 to 480,270 to 400 and cabin 300 to 420,230 to 330 (stand at 384,308, 368,250); yard 130 to 640,165 (stand at 368,168 and 140,172); stern 270 to 480,390 to 440
+- **2D shows / 3D shows:** straight planks, posts, a level beam / the deck curves up like a bowl, posts splay outwards, the cabin's front has rolled ends, the yard hangs in waves, chains lose their links, grey triangles stand beside the hull at 265,320 and 500,320
+- **Proof:** light off: still there; sheets 68, 68b
+- **Likely cause:** general rule for all of it. Wants flat pieces: deck, upper deck, cabin front, yard and mast as one upright plane each
+
+### 131. The shell of the boss is cut off flat when one stands behind it  (B)
+- **Where:** `0x6D` 160 to 256,320 to 345 (stand at 192,300)
+- **2D shows / 3D shows:** a round dome / a straight upper edge with corners, and two horns curl out at its sides
+- **Proof:** light off: still there; sheet 6d, second row. From the south, east and west it stands well
+- **Likely cause:** the uppermost rows of the shell are missing in the lifted piece or lie on the floor behind it
+
 ## Repaired
 
 | Bug | Commit |
 |---|---|
+| 126. and 127. The market yard `0x62`: walls, wagons, stage | the one of 2026-12-24, "Market yard" |
 | 121. The old town `0x4E`: walls, slabs, bridges and pennants (the slanting parapets of `0x7B` and `0x7C` are still torn: bug 23) | the one of 2026-12-24, "Old town" |
 | 39. The pipes of `0x12`: one walks inside them, between blocks of stone | the one of 2026-12-24, "Pipe maze" |
 | 110. The half-timbered houses of `0x7B` and `0x7C` | the one of 2026-12-24, "Town houses" |
@@ -744,3 +751,9 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 | `0x61` | 2026-12-24 6b45488 | flat as wanted: the mod draws nothing |
 | `0x62` | 2026-12-24 6b45488 | bugs 126 127; people, straw, pennants, barrels good |
 | `0x63` | 2026-12-24 6b45488 | bugs 36 128; the half with the curtains was not seen, the scene keeps the camera in the small room |
+| `0x64` | 2026-12-24 6b45488 | bug 15; little pyramids, pillars, disc and pot good |
+| `0x68` | 2026-12-24 6b45488 | bugs 32 64 130; cliffs, ways, ladders, caves, beach and lift good |
+| `0x6A` | 2026-12-24 6b45488 | flat as wanted: the mod draws nothing |
+| `0x6B` | 2026-12-24 6b45488 | bugs 11 15; path and falling water good. The eastern half has wrong tiles in the 2D picture as well, so this state cannot judge it |
+| `0x6C` | 2026-12-24 6b45488 | bug 129; hedges, well and frame good, the northern half clean |
+| `0x6D` | 2026-12-24 6b45488 | bugs 64 131; the boss stands out, the grating is flat above the water. The water is far brighter green than the near black of 2D. The daylight from above was not on any screen one can walk to in this state |
