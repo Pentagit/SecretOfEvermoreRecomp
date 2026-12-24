@@ -144,3 +144,6 @@ Not checked: a real window (all runs were headless), a long dialogue, a longer f
 | 2026-12-23 | The volcano `0x3B` `0x3C` `0x3D` `0x3E` `0x3F`: upright rock and walls, level lava, pits, currents, by eye in still pictures in 15 places, dramatic; `0x3B` also without light | good; left over: dark patches in cave mouths, a small orange corner on a wall's foot |
 | 2026-12-23 | The same build: `flat` in 5 rooms, 6 places; the build before its last edit in 7 more | 0.00 to 0.17 %; 0.00 to 0.22 % |
 | 2026-12-23 | Its cost (widescreen, 3x; `0x3B` at 600,900, headless, load 9): this build and the one before, one after the other | 14.1 to 21.1 and 13.3 to 16.6 ms a frame, single frames up to 160 and 70. Too noisy for a verdict |
+| 2026-12-24 | Magmar's pipes in `0x3F`, stalls and houses in `0x0A`, the bug, rocks and tar in `0x67`, by eye in still pictures, about 20 places in `0x67`, dramatic; `0x08` `0x1C` `0x4C` for damage | good; left over: short dark lines beside doors in `0x0A`, ragged rock west of the bug's head |
+| 2026-12-24 | The same build: `flat` in 10 rooms, 12 places | 0.00 to 0.35 % |
+| 2026-12-24 | The same build: `lab.mts sync` | four of four in sync, with and without the mod |

@@ -45,7 +45,12 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Grass one can cut is flat ground with small bumps, one per tuft; on a ramp it follows the ramp | [terraces.md](../renderer/terraces.md) |
 | A cliff is a cliff: upright, flat on top, all of one room equally tall, 3 tiles in `0x5B` and the canyon `0x59` | [terraces.md](../renderer/terraces.md) |
 | The volcano `0x3B`: grey rock 3 tiles high and upright, crust and lava one level; the wall at the back 4 to 5 tiles, 90° | [terraces.md](../renderer/terraces.md), *By colour* |
-| Magmar's cave `0x3F`: lava and crust are one flat level, the grid of pipes lies level above it, we stand on the pipes; the pipes have volume (the last two still to do, [progress.md](progress.md)); the wall is 4 to 5 tiles, 90° | the same |
+| Magmar's cave `0x3F`: lava and crust are one flat level, the grid of pipes lies level above it, we stand on the pipes; the pipes and Magmar have volume; the wall is 4 to 5 tiles, 90° | the same |
+| Walls the game never shows from the side (the volcano) have the pattern of the north wall | [terraces.md](../renderer/terraces.md) |
+| A house has no roof tiles on its side: without other information it looks the same all round | [world.md](../renderer/world.md) |
+| An awning leaves no copy of itself on the floor; the side bars of a stall are level with the bar in front | `0x0A` |
+| The great bug in Bugmuck (`0x67`) pops out of the map and looks stunning; its legs are hollow, one walks in them sideways and under them only north and south | [giants.md](../renderer/giants.md) |
+| Bugmuck's upper level is a plateau 3 tiles above the ground; along the north wall lies a higher one nobody can walk on | [giants.md](../renderer/giants.md) |
 | Small lava pools (`0x3C`) are pits, very full, with 90° edges | the same |
 | The makers' test map `0x15` is flat; its yellow marks shine | `Sparks` in [world §4](../renderer/world.md) |
 | The pyramid is a stepped pyramid with plateaus; its cracks are paint | `0x06` |
@@ -75,6 +80,7 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Calm, idyllic, never twitching; a sea is one surface, not cut by tiles | [water.md](../renderer/water.md) |
 | Ripples only where something touches it; water below a rim stays still | [water.md](../renderer/water.md) |
 | It mirrors characters and buildings, and ripples break the mirror image | [water.md](../renderer/water.md) |
+| Bugmuck's tar is a liquid too, though black and still | [giants.md](../renderer/giants.md) |
 | Light plays on it | [water.md](../renderer/water.md) |
 | In the pipes it rushes as fast as it carries the Boy | [water.md](../renderer/water.md), *A current streams* |
 

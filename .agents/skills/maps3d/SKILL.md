@@ -34,6 +34,7 @@ Never write a room number into the C code to repair one room. The only two rooms
 | `src/soe_maps3d_light.c` | sun, lights, ray-traced shadows, clouds | [light.md](../../../docs/renderer/light.md) |
 | `src/soe_maps3d_lava.c` | where lava lies, its glow and bubbles, its warmth | [light.md](../../../docs/renderer/light.md) |
 | `src/soe_maps3d_terrace.c` | floors, ramps and cliffs without stairs, heights by colour, grass one can cut | [terraces.md](../../../docs/renderer/terraces.md) |
+| `src/soe_maps3d_body.c` | the giant bug of `0x67` and the rocks round it, by colour | [giants.md](../../../docs/renderer/giants.md) |
 | `src/soe_maps3d_props.c` | gourds, flowers, mushrooms, fire pits: drawings taken off the sheets | [props.md](../../../docs/renderer/props.md) |
 | `src/soe_maps3d_smoke.c` | smoke over the fires | [smoke.md](../../../docs/renderer/smoke.md) |
 | `src/soe_maps3d_water.c` | waves, mirror, bed | [water.md](../../../docs/renderer/water.md) |

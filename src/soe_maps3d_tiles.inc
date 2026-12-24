@@ -1107,7 +1107,7 @@
 { 0x64D28429, kM3dFloor, kStays, 0, 0, 0 },
 { 0x651A5408, kM3dFloor, kStays, 0, 0, 0 },
 { 0x65236D88, kM3dDecor, kStands, 46, 46, 0 },
-{ 0x652B4BB0, kM3dDecor, kStands, 64, 64, 0 },
+{ 0x652B4BB0, kM3dDecor, kStands, 64, 16, 0 },
 { 0x653A23EF, kM3dFloor, kStays, 0, 0, 0 },
 { 0x653F58A7, kM3dFloor, kStays, 0, 0, 0 },
 { 0x65423191, kM3dFloor, kStays, 0, 0, 0 },

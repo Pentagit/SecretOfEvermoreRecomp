@@ -35,6 +35,7 @@ typedef struct M3dTile {
     uint8_t shines;
 } M3dTile;
 extern const M3dTile kM3dShoreTile;      /* water and shore in one tile, found and not described */
+extern const M3dTile kM3dTarTile;        /* the same for tar: a liquid only where it has the tar's colour */
 const M3dTile *M3dTileOf(uint32_t graphic);   /* NULL: nobody did */
 
 struct M3dWorld;
@@ -55,10 +56,16 @@ int M3dShapeBlock(int room, int *next, M3dBlock *b);
  * (x0, y0) lies this high; a painted ramp that climbs this much to the north, the east or the west,
  * or (NorthWest) from corner to corner; the room's first so many kinds of cells are
  * grass that can be cut; what has these colours is the top of a rock, as high as the cliffs; what has these
- * colours stands upright by itself, all of it with its foot in this row.
+ * colours stands upright by itself, all of it with its foot in this row; pipes one walks on, round, their middle this high over the ground;
+ * the part of such a thing in this rectangle has its foot in this row, and what lies between two such parts bends from one to the other.
+ * the flat colour of this palette (v) on BG2 is tar.
+ * A giant (soe_maps3d_body.c) painted with palette x0, among rocks painted with the palettes y0 (as bits) whose plateau lies this high; a part of its body,
+ * domed so high; a hollow leg, its floor this high; a slanting limb that climbs so high from its western end to its eastern one.
  * `colours`: the line speaks only of cells painted with these palettes, bit 0 the first; 0: of all. */
 enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks,
-       kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest };
+       kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest,
+       kRoughPipe, kRoughFoot, kRoughTar,
+       kRoughGiant, kRoughShell, kRoughLeg, kRoughLimb };      /* soe_maps3d_body.c */
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; uint8_t colours; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
 
@@ -90,9 +97,15 @@ typedef struct M3dWorld {
     uint8_t hut_layer[kM3dHutCells * kM3dHutCells];     /* on which layer; 0: nowhere */
     uint8_t *pit;                /* per node: a pit with upright edges, so many pixels deep; not part of `low` */
     int pits;                    /* there are any */
-    uint8_t *edged;              /* per node of a room whose colours say its heights: 1 a wall, 2 what stands by itself, 3 a rock's top */
+    uint8_t *edged;              /* per node of a room whose colours say its heights: 1 a wall, 2 what stands by itself, 3 a rock's top, 4 a pipe, 6 the empty corner beside its bend */
+    float *relief;               /* per node's upper left corner: how far a pipe or a thing is rounded there */
     int edges;                   /* it is one */
+    struct { int x, n, tall; int16_t foot[64]; } face;       /* in such a room: the columns of nodes where the largest wall shows its front, and the
+                                  * row of its foot in each: what the sides nobody painted look like */
+    uint8_t *tinted;             /* per node of a described room: a coloured detail, not a wall's plain stone */
+    int pipes;                   /* one walks on pipes there, over what BG2 paints below them */
     uint8_t *grass;              /* per cell: grass that can be cut, and is not */
+    uint8_t *roofed;             /* per cell: a cloth or a thatch hangs there, no leaves: the ground below it is worth showing */
     uint8_t *hutted;             /* per cell, 1 BG1 and 2 BG2: that is paint of a hut, no ground */
     int *hut_bare;               /* per cell: the cell whose ground is shown there instead */
     float *top;                  /* per 4x4 of the ground (x, z): how high something stands there; what stops a ray */
@@ -114,6 +127,7 @@ typedef struct M3dWorld {
     int flat;                    /* seen from straight above, as the game draws it: nothing unpainted may show */
     int shadows;                 /* the light throws its own: painted ones are left out */
     int smoke;                   /* fires smoke by themselves (soe_maps3d_smoke.c): the smoke painted on a cold one goes */
+    int tar;                     /* the dot that is tar in this room: black, thick and still; 0: none */
     int water, had_water;        /* known water moves and mirrors (soe_maps3d_water.c); as it was when measured */
     int x, y, view_w, view_h;    /* the piece of the room the model covers now */
     unsigned measured, built;    /* counts the measurings; the one the model was built from, and for which place */
@@ -140,12 +154,13 @@ int M3dBehindRim(const M3dWorld *w, int node);
 int M3dTerraceWalls(M3dWorld *w, float tall, const uint8_t *leaves);
 void M3dTerraceRims(M3dWorld *w, const uint8_t *leaves);
 /* What a room's colours say (lines with `colours`): per node what BG2 paints, and in the high half what one sees: one of these. 0: no such lines. */
-enum { kPaintWall, kPaintGround, kPaintRock, kPaintThing };
+enum { kPaintWall, kPaintGround, kPaintRock, kPaintThing, kPaintPipe };
 int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, uint8_t *paint);
 void M3dPaintLevels(M3dWorld *w, int room, uint8_t *paint);      /* the floors' heights, instead of M3dTerraces */
-void M3dPaintSheets(M3dWorld *w, int room, const uint8_t *paint);      /* the heights of both layers, at the end */
+void M3dPaintSheets(M3dWorld *w, int room, const uint8_t *paint, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);      /* the heights of both layers, at the end */
 void M3dGrassBumps(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
 void M3dClassify(M3dWorld *w, const uint8_t *liquid, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
+int M3dGiant(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *hangs);      /* soe_maps3d_body.c */
 void M3dClassifyCover(M3dWorld *w, const uint8_t *hangs);
 void M3dRims(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram, uint8_t *rim);
 /* Blocked ground that BG2 paints as floor: something of BG1 stands on it, and no wall. It gets the level of the floor it belongs to. */
@@ -173,7 +188,9 @@ static inline int M3dWorldShines(const M3dWorld *w, float x, float row)
 {
     if (x < 0 || row < 0 || (int)x >= w->w || (int)row >= w->h) return 0;
     const int c = ((int)row >> 4) * w->cells_w + ((int)x >> 4);
-    return (w->tile1[c] && w->tile1[c]->shines) || (w->tile2[c] && w->tile2[c]->shines);
+    if (w->tile1[c] && w->tile1[c]->shines) return 1;
+    /* Not lava under a pipe. */
+    return w->tile2[c] && w->tile2[c]->shines && !(w->edges && w->cover[(int)row / kM3dNode * w->nodes_w + (int)x / kM3dNode]);
 }
 static inline float M3dWorldTop(const M3dWorld *w, float x, float z) { return M3dWorldAt(w, w->top, x, z); }
 

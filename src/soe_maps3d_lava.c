@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { kPool = 28, kLeast = 12, kSpread = 3, kBehind = 2 };       /* pixels: the place of one bubble; cells: a smaller lake is a painted stone; how far its light reaches */
+enum { kPool = 28, kLeast = 12, kSpread = 3, kBehind = 2, kCovered = 9 };       /* pixels: the place of one bubble; cells: a smaller lake is a painted stone; how far its light reaches */
 #define kReach 64.0f             /* pixels above the lava where its light ends */
 
 typedef struct Bubble { float x, y, wide, ring, bright; } Bubble;       /* in its place; the bubble's radius, the radius of its burst ring, how bright that is */
@@ -93,19 +93,20 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
     s.bubble = calloc((size_t)(s.places_w * s.places_h), sizeof *s.bubble);
     if (!s.dot || !s.heat || !s.next || !s.bubble) { Forget(); return 0; }
     for (int c = 0; c < cells; c++) {
-        int near = 0, dots = 0;
+        int near = 0, dots = 0, below = 0;
         for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
             const int cx = c % s.cells_w + x, cy = c / s.cells_w + y;
             near |= cx >= 0 && cy >= 0 && cx < s.cells_w && cy < s.cells_h && s.cell[cy * s.cells_w + cx];
         }
-        if (!near) continue;
+        if (!near && !w->pipes) continue;
         /* On its shore only the dots of the lake's own colour; in it the painted bubbles too. */
         for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
             const int d = DotOf(w, vram, tiles1, tiles2, c, x, y, &over), pit = w->pits && w->pit[(c / s.cells_w * 4 + (y >> 2)) * w->nodes_w + c % s.cells_w * 4 + (x >> 2)];
             const int lava = pit ? Molten(cgram[d]) : !over && !w->pits && (fill[d & 127] || (s.cell[c] && Molten(cgram[d])));
-            s.dot[(size_t)(c / s.cells_w * 16 + y) * (size_t)s.w + (size_t)(c % s.cells_w * 16 + x)] = (uint8_t)lava, dots += lava;
+            s.dot[(size_t)(c / s.cells_w * 16 + y) * (size_t)s.w + (size_t)(c % s.cells_w * 16 + x)] = (uint8_t)(lava ? 1 : over && w->pipes && fill[M3dWorldDot(vram, tiles2, w->bg2[c], x, y) & 127] ? kCovered : 0), dots += lava;
+            below += w->pipes && over ? fill[M3dWorldDot(vram, tiles2, w->bg2[c], x, y) & 127] ? 3 : 2 : 0;
         }
-        s.heat[c] = (float)dots / 256;
+        s.heat[c] = ((float)dots + 0.25f * (float)below) / 256;      /* between pipes it shines through */
     }
     for (int pass = 0; pass < 2; pass++) {
         Spread(s.heat, s.next, s.cells_h, s.cells_w, s.cells_w, 1);
@@ -117,6 +118,12 @@ int M3dLavaFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
 
 void M3dLavaBehind(const M3dWorld *w)
 {
+    /* Under what stands or hangs free the lava goes on; under what lies on it one never sees any. */
+    for (int i = 0; s.any && s.dot && i < s.w * s.h; i++) {
+        if (s.dot[i] != kCovered) continue;
+        const int edged = w->edged[i / s.w / kM3dNode * w->nodes_w + i % s.w / kM3dNode];
+        s.dot[i] = edged == 2 || edged & 4 ? kBehind : 0;
+    }
     for (int i = 0; s.any && w->edges && i < w->nodes_w * (w->nodes_h - 1); i++) {
         const int south = i + w->nodes_w, y = i / w->nodes_w * kM3dNode + kM3dNode, far = (int)(w->high[south] - w->low[i]);
         if (w->edged[i] || !(w->edged[south] & 1) || far < kM3dNode) continue;

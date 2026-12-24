@@ -34,9 +34,24 @@
 { 0x7C, kRoughTall, 0, 0, 0, 0, 120 },
 { 0x64, kRoughTall, 0, 0, 0, 0, 128 },   /* cave under a cliff */
 { 0x66, kRoughLow, 290, 0, 768, 608, 6 },   /* swamp from here on */
-{ 0x67, kRoughLow, 0, 180, 1376, 1168, 6 },   /* swamp */
-{ 0x67, kRoughTall, 810, 60, 1180, 1040, 96 },   /* the tower in it */
-{ 0x67, kRoughTall, 0, 0, 440, 620, 64 },   /* cliffs */
+{ 0x67, kRoughLow, 0, 180, 1376, 1168, 0 },   /* the ground among the tar */
+{ 0x67, kRoughTar, 0, 0, 0, 0, 1 },
+{ 0x67, kRoughCliff, 0, 0, 0, 0, 48 },
+{ 0x67, kRoughLevel, 560, 740, 0, 0, 0 },
+{ 0x67, kRoughRamp, 48, 16, 160, 208, 48 },   /* sand, down from the plateau */
+{ 0x67, kRoughLevel, 48, 0, 160, 16, 48 },
+{ 0x67, kRoughLevel, 256, 0, 304, 64, 48 },
+{ 0x67, kRoughGiant, 7, 1 << 4 | 1 << 6, 1, 1, 48 },   /* the great bug: */
+{ 0x67, kRoughShell, 912, 72, 1072, 192, 76 },   /* its head, */
+{ 0x67, kRoughShell, 864, 192, 1136, 640, 104 },   /* what bears the legs, */
+{ 0x67, kRoughShell, 816, 640, 1168, 976, 128 },   /* and the rest */
+{ 0x67, kRoughLeg, 624, 368, 928, 464, 48 },
+{ 0x67, kRoughLeg, 624, 448, 928, 548, 48 },
+{ 0x67, kRoughLeg, 720, 544, 928, 616, 48 },
+{ 0x67, kRoughLeg, 1056, 368, 1312, 464, 48 },
+{ 0x67, kRoughLeg, 1056, 448, 1312, 548, 48 },
+{ 0x67, kRoughLeg, 1056, 544, 1312, 640, 48 },
+{ 0x67, kRoughLimb, 592, 548, 736, 720, 48 },   /* the one leg that reaches the ground */
 { 0x68, kRoughTall, 0, 0, 0, 0, 128 },   /* ship before a cliff */
 { 0x6A, kRoughPicture, 0, 0, 0, 0, 0 },   /* a waterfall one falls down */
 { 0x6D, kRoughTall, 0, 0, 0, 0, 176 },   /* the waterfall behind the grating */
@@ -98,9 +113,18 @@
 { 0x3B, kRoughRamp, 872, 680, 1024, 800, 48, 0 },
 { 0x3F, kRoughCliff, 0, 0, 0, 0, 72, 0 },
 { 0x3F, kRoughLow, 0, 0, 0, 0, 0, 1 << 2 },   /* lava and crust */
-{ 0x3F, kRoughLow, 0, 240, 384, 592, 0, 1 << 1 },   /* the pipes, not the one who sits on them */
 { 0x3F, kRoughLow, 0, 480, 384, 592, 0, 0 },   /* the black in front */
+{ 0x3F, kRoughPipe, 0, 240, 384, 592, 24, 1 << 1 },   /* the grid of pipes one walks on, over the lava */
 { 0x3F, kRoughThing, 80, 0, 304, 240, 184, 1 << 1 },   /* Magmar */
-{ 0x3F, kRoughLow, 176, 160, 208, 240, 0, 1 << 1 },
+{ 0x3F, kRoughThing, 116, 200, 132, 236, 236, 1 << 2 },   /* the black shafts of his feet */
+{ 0x3F, kRoughThing, 252, 200, 268, 236, 236, 1 << 2 },
+{ 0x3F, kRoughThing, 88, 156, 104, 184, 186, 1 << 2 },
+{ 0x3F, kRoughThing, 280, 156, 296, 184, 186, 1 << 2 },
+{ 0x3F, kRoughFoot, 144, 0, 240, 168, 184, 0 },   /* his body, */
+{ 0x3F, kRoughFoot, 84, 160, 108, 192, 186, 0 },   /* the feet behind, */
+{ 0x3F, kRoughFoot, 276, 160, 300, 192, 186, 0 },
+{ 0x3F, kRoughFoot, 108, 200, 144, 240, 236, 0 },   /* the feet in front */
+{ 0x3F, kRoughFoot, 240, 200, 276, 240, 236, 0 },
+{ 0x3F, kRoughPipe, 182, 160, 202, 240, 24, 1 << 1 },   /* the way up to him */
 /* Small pits of lava, full to four pixels below their edge. */
 { 0x3C, kRoughLow, 0, 0, 0, 0, 4, 1 << 7 },

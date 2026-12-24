@@ -61,6 +61,8 @@ In `src/soe_maps3d_light.c`, for every light of the frame (lamps, fires, shots, 
 - **Glint**: the mirror image of the light itself, a narrow bright one in a wide faint one, broken by the slopes. It is added, so a
   dark bed does not dim it, and it fades with a fade.
 
+Tar is a liquid of its own: [giants.md](giants.md).
+
 ## 5. Limits
 
 - Water lies level with the floor round it unless the room's space is described ([3d/shape-language.md](../3d/shape-language.md)); `0x4C`'s lies 16 lower.

@@ -112,6 +112,11 @@ cheaper than a real description. Such a line never changes a room that has a sha
 | `Sparks` | everything lies level, whatever blocks the way, and bright yellow marks shine: the makers' test map |
 | `Picture` | left as the game draws it: no floor to stand a room on (a skyline, a waterfall) |
 
+`Giant`, `Shell`, `Leg`, `Limb` and `Tar` are in [giants.md](giants.md), those of a room with terraces in [terraces.md](terraces.md).
+
+**The side of a house** nobody painted gets the clean front stone nearest to that corner: no door, no drain, no roof. Where a stall hides
+it, the best front of the room does (`CleanRun`, `FindFront`). **Under an awning** BG2 shows the paving, not a copy of the cloth (`BelowRoof`).
+
 ## Known faults
 
 - Heights are a guess: a pit no line of §4 names rises like a wall, a table is a block, stairs are a ramp, curtains are wavy.

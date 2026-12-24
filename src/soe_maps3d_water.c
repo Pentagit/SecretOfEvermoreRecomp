@@ -18,6 +18,8 @@ enum { kPriority = 0x2000, kSteps = 3, kBreezes = 6, kBed = 32, kMaxFalls = 32, 
 #define kStiff 0.085f            /* how fast waves run */
 #define kLoss 0.982f             /* what a step leaves of their speed */
 #define kDeep 9.0f               /* pixels from the rim to full depth */
+#define kTarStiff 0.022f         /* tar: a push sinks back slowly, and no wave runs far */
+#define kTarLoss 0.90f
 #define kCurrent 2.0f            /* pixels a frame, as fast as it carries the Boy */
 #define kFar 88.0f               /* the mirror fades out this far from the shore */
 
@@ -43,6 +45,7 @@ static struct {
     struct { float x, y; int known; } wader[kM3dMaxWaders];
     uint32_t seed;
     unsigned time;
+    int tar;                     /* the liquid is tar: thick, no wind on it, nothing to see through it */
 } s;
 
 static float Chance(void) { s.seed = s.seed * 1664525u + 1013904223u; return (float)(s.seed >> 8) / 16777216.0f; }
@@ -54,8 +57,9 @@ void M3dWaterForget(void)
 }
 
 static int IsWater(const M3dTile *t) { return t && t->stands == kWater; }
+static int IsShore(const M3dTile *t) { return t == &kM3dShoreTile || t == &kM3dTarTile; }
 /* The same for one dot of the tile: a found shore is water only where it has the water's colours. */
-static int Wet(const M3dWorld *w, const M3dTile *t, int dot) { return IsWater(t) && (t != &kM3dShoreTile || w->wet[dot & 0x7F]); }
+static int Wet(const M3dWorld *w, const M3dTile *t, int dot) { return IsWater(t) && (!IsShore(t) || w->wet[dot & 0x7F]); }
 
 /* The commonest 2 x 2 cells of level floor: what a pool's floor looks like, if anything in the room says it. */
 static void FindBed(const M3dWorld *w)
@@ -96,6 +100,18 @@ static int CurrentOf(const M3dWorld *w, int cx, int cy, float *x, float *y)
     return 1;
 }
 
+/* Smooth noise that repeats: the ripples of a current, the skin of tar. */
+static void FillNoise(void)
+{
+    static float raw[kNoise * kNoise];
+    for (int i = 0; i < kNoise * kNoise; i++) raw[i] = Chance() * 2 - 1;
+    for (int i = 0; i < kNoise * kNoise; i++) {
+        float sum = 0;
+        for (int k = 0; k < 9; k++) sum += raw[((i / kNoise + k / 3) & (kNoise - 1)) * kNoise + ((i + k % 3) & (kNoise - 1))] * (float)((k % 3 == 1 ? 2 : 1) * (k / 3 == 1 ? 2 : 1));
+        s.noise[i] = sum / 6;
+    }
+}
+
 /* Smooth round the corners: between the middles of the cells that have a current. */
 static void FindCurrent(const M3dWorld *w)
 {
@@ -116,14 +132,7 @@ static void FindCurrent(const M3dWorld *w)
             }
             if (all > 0) s.run[2 * (y * s.w + x)] = (signed char)(sx * 10 / all), s.run[2 * (y * s.w + x) + 1] = (signed char)(sy * 10 / all);
         }
-    /* Smooth noise that repeats: the ripples. */
-    static float raw[kNoise * kNoise];
-    for (int i = 0; i < kNoise * kNoise; i++) raw[i] = Chance() * 2 - 1;
-    for (int i = 0; i < kNoise * kNoise; i++) {
-        float sum = 0;
-        for (int k = 0; k < 9; k++) sum += raw[((i / kNoise + k / 3) & (kNoise - 1)) * kNoise + ((i + k % 3) & (kNoise - 1))] * (float)((k % 3 == 1 ? 2 : 1) * (k / 3 == 1 ? 2 : 1));
-        s.noise[i] = sum / 6;
-    }
+    FillNoise();
 }
 
 /* BG1 draws something in this cell. Its graphic moves, or the water's under it does. */
@@ -150,12 +159,12 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
         s.any = 1;
     }
     memset(s.dots, 0, sizeof s.dots);
-    for (int c = 0; c < cells; c++) for (int k = 0; IsWater(w->tile2[c]) && w->tile2[c] != &kM3dShoreTile && k < 64; k++) s.dots[M3dWorldDot(vram, tiles2, w->bg2[c], k % 8 * 2, k / 8 * 2)]++;
+    for (int c = 0; c < cells; c++) for (int k = 0; IsWater(w->tile2[c]) && !IsShore(w->tile2[c]) && k < 64; k++) s.dots[M3dWorldDot(vram, tiles2, w->bg2[c], k % 8 * 2, k / 8 * 2)]++;
     for (int y = 0; y < s.h; y++)
         for (int x = 0; x < s.w; x++) {
             const int cell = (y >> 4) * w->cells_w + (x >> 4), i = y * s.w + x;
             const int one = w->apart || M3dSunken(w, cell) ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y), above = one && Wet(w, w->tile1[cell], one);
-            const int under = IsWater(w->tile2[cell]) && (w->tile2[cell] != &kM3dShoreTile || Wet(w, w->tile2[cell], M3dWorldDot(vram, tiles2, w->bg2[cell], x, y)));
+            const int under = IsWater(w->tile2[cell]) && (!IsShore(w->tile2[cell]) || Wet(w, w->tile2[cell], M3dWorldDot(vram, tiles2, w->bg2[cell], x, y)));
             const int open = above || (under && (!one || w->moving[cell]));     /* nothing stands here */
             s.pool[i] = (uint8_t)(above || under);
             const int node = (y / kM3dNode) * w->nodes_w + x / kM3dNode;
@@ -172,12 +181,14 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     }
     /* What falls into a pool lands in the lowest of its cells. Only what somebody named falls: foam on a shore moves too. */
     s.falls = 0;
-    for (int c = 0; c < cells && s.falls < kMaxFalls; c++) {
+    for (int c = 0; c < cells && !w->tar && s.falls < kMaxFalls; c++) {
         const int below = c + w->cells_w;
         const int falls = !w->apart && IsWater(w->tile2[c]) && w->moving[c] && Drawn(w, vram, tiles1, c) && w->tile1[c] && !IsWater(w->tile1[c]);
         const int more = below < cells && IsWater(w->tile2[below]) && w->moving[below] && Drawn(w, vram, tiles1, below) && !IsWater(w->tile1[below]);
         if (falls && !more) s.fall[s.falls].x = c % w->cells_w * 16, s.fall[s.falls++].y = c / w->cells_w * 16;
     }
+    s.tar = w->tar;
+    if (s.tar) { memset(s.dots, 0, sizeof s.dots), s.dots[s.tar] = 1, s.bed_x = -1; FillNoise(); return; }
     FindBed(w);
     FindCurrent(w);
 }
@@ -253,7 +264,7 @@ static void Pull(int band, int bands, void *unused)
                     if (k != 4 && nx >= 0 && ny >= 0 && nx < s.w && ny < s.h && s.pool[ny * s.w + nx]) pull += kPull[!(k & 1)] * (s.high[ny * s.w + nx] - h);
                 }
             }
-            s.speed[i] = (s.speed[i] + kStiff * pull) * kLoss;
+            s.speed[i] = (s.speed[i] + (s.tar ? kTarStiff : kStiff) * pull) * (s.tar ? kTarLoss : kLoss);
         }
 }
 
@@ -321,6 +332,27 @@ static float Ripple(int x, int y)
         sum += (1 - fabsf(2 * (float)(at % kStream) / kStream - 1)) * now;
     }
     return sum;
+}
+
+/* The same without an edge from one point of the noise to the next. */
+static float Soft(float x, float y)
+{
+    const float a = floorf(x), b = floorf(y), ta = x - a, tb = y - b;
+    return Noise(a + ta * ta * (3 - 2 * ta), b + tb * tb * (3 - 2 * tb));
+}
+
+/* The skin of tar: it hangs together in long low folds that never move, and only what was pushed shows on it. */
+static void Skin(int band, int bands, void *unused)
+{
+    int from, to;
+    (void)unused;
+    Rows(band, bands, &from, &to);
+    for (int y = from; y < to; y++)
+        for (int x = s.x0; x < s.x1; x++) {
+            const int i = y * s.w + x;
+            const float px = (float)x, py = (float)y;
+            s.z[i] = s.high[i] + (s.pool[i] ? 1.1f * Soft(px * 0.035f, py * 0.05f) + 0.3f * Soft(px * 0.08f + 17, py * 0.11f + px * 0.02f + 5) : 0);
+        }
 }
 
 static void Stream(int band, int bands, void *unused)
@@ -451,6 +483,28 @@ static void Tint(Painting *p)
     }
 }
 
+/* Tar: nothing shows through it. It keeps the game's colour and mirrors what stands behind it, dark and unbroken. */
+static uint32_t Tar(const Painting *p, int x, int y)
+{
+    static const float kSheen[3] = { 92, 96, 122 };
+    const int i = y * s.w + x;
+    const float gx = (Z(i, i + 1) - Z(i, i - 1)) / 2, gy = (Z(i, i + s.w) - Z(i, i - s.w)) / 2, from_shore = (float)(y - s.shore[i]);
+    const float up = (float)s.shore[i] - 1 - from_shore * 0.85f - gy * 60;
+    const uint32_t figure = Figure(x, y, gx, gy);
+    const uint32_t art = figure ? figure : s.shore[i] && up < (float)s.shore[i] ? Art(p, x + (int)floorf(gx * 60 + 0.5f), (int)floorf(up)) : 0;
+    const float see = figure ? 0.55f : art ? 0.42f * M3dClamp(1 - from_shore / kFar, 0, 1) : 0;
+    const float sheen = M3dClamp((-gx * 0.75f - gy * 1.25f) * 5, 0, 1);
+    uint32_t out = 0xFF000000u;
+    for (int c = 0; c < 3; c++) {
+        const int shift = 16 - 8 * c;
+        float v = p->mean[c] * 0.8f;
+        v = Mix(v, (float)(art >> shift & 255) * 0.8f, see);
+        v += kSheen[c] * p->bright * sheen * 0.45f;
+        out |= (uint32_t)M3dClamp(v, 0, 255) << shift;
+    }
+    return out;
+}
+
 static uint32_t Dot(const Painting *p, int x, int y)
 {
     static const float kWhite[3] = { 214, 236, 255 };
@@ -494,7 +548,7 @@ static void Show(int band, int bands, void *data)
             const int rx = x + w->x, ry = y + w->y, i = ry * s.w + rx, cell = (ry >> 4) * w->cells_w + (rx >> 4);
             const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;
             s.seen[i] = 0;
-            if (!s.pool[i]) continue;
+            if (!s.pool[i] || (s.tar && s.rim[i] < 2)) continue;       /* the last dots of tar keep the game's edge */
             uint32_t *over = &p->m->texture[1].argb[o], *under = &p->m->texture[0].argb[o];
             if (M3dSunken(w, cell)) *over = 0;
             const int above = *over && Wet(w, w->tile1[cell], w->tile1[cell] == &kM3dShoreTile ? M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], rx, ry) : 0);
@@ -502,7 +556,7 @@ static void Show(int band, int bands, void *data)
             /* Near its edge the field has no neighbours: it stays as it is drawn. */
             if (rx < 3 || ry < 3 || rx >= s.w - 3 || ry >= s.h - 3) continue;
             if (w->view == kM3dGrid && (!(rx & 15) || !(ry & 15))) continue;      /* its lines stay */
-            const uint32_t leaf = p->leaves ? Leaf(p, rx, ry) : 0, c = leaf ? leaf : Dot(p, rx, ry);
+            const uint32_t leaf = p->leaves ? Leaf(p, rx, ry) : 0, c = leaf ? leaf : s.tar ? Tar(p, rx, ry) : Dot(p, rx, ry);
             if (above) *over = c;
             if (IsWater(w->tile2[cell])) *under = c;
         }
@@ -517,7 +571,7 @@ void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_
     s.time++;
     Falls();
     for (int k = 0; k < kSteps; k++) { Drops(); M3dParallel(Pull, NULL); M3dParallel(Move, NULL); }
-    M3dParallel(Breeze, NULL);
+    M3dParallel(s.tar ? Skin : Breeze, NULL);
     if (s.run) M3dParallel(Stream, NULL);
 
     static Painting p;

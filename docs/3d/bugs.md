@@ -192,12 +192,6 @@ An entry:
 - **Proof:** sheet 08-a-p
 - **Likely cause:** water: the mirrored strip under the wall and the free water have different brightness
 
-### 30. Awnings show a second sheet beside themselves  (B)
-- **Where:** `0x0A` stall at 340,300 (stand at 212,336), 740,860 (stand at 568,776), 530,170 (stand at 156,548), 590,450 (stand at 492,420)
-- **2D shows / 3D shows:** one cloth / a pale strip of the same cloth sticks out behind its left edge, lower, like a doubled picture
-- **Proof:** sheets 0a-a-p, 0a-a-p-2
-- **Likely cause:** the cloth's side or back is drawn with the cloth's own picture
-
 ### 31. Traders under awnings are nearly black  (C)
 - **Where:** `0x0A` all stalls, 330,340, 200,540, 640,900
 - **2D shows / 3D shows:** traders are the brightest thing in the stall / faces hardly seen
@@ -370,6 +364,7 @@ An entry:
 
 | Bug | Commit |
 |---|---|
+| 30. Awnings show a second sheet beside themselves (`0x0A`) | the one of 2026-12-24, "The great bug" |
 
 ## Rooms tested
 

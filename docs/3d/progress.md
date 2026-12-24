@@ -13,7 +13,8 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Rooms described by agents and by hand | 36 of 127 tell their things, 28 of them their space too | below |
 | Light: flames, glowing and bubbling lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
 | Shadows of clouds outdoors | works | [light](../renderer/light.md) |
-| Terraces: levels, ramps, equally tall cliffs where the game has no stairs | `0x25` `0x59` `0x5B`; next `0x67` `0x69` | [terraces](../renderer/terraces.md) |
+| Terraces: levels, ramps, equally tall cliffs where the game has no stairs | `0x25` `0x59` `0x5B`; next `0x69` | [terraces](../renderer/terraces.md) |
+| A giant one walks through, tar as a liquid | `0x67` | [giants](../renderer/giants.md) |
 | Gourds, flowers, mushrooms and fire pits stand on their own, in every room | works | [props](../renderer/props.md) |
 | Smoke over fire pits and hearths, simulated | works | [smoke](../renderer/smoke.md) |
 | Living water: waves, mirror images, shores | works where water is described | [water](../renderer/water.md) |
@@ -21,21 +22,13 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Speed at 3x, the owner's settings | 4 to 16 ms a frame of the 16.6 there are | [checks](../mods/maps3d.md) |
 | Seen by us | still pictures from headless runs only; the owner plays it in a window | |
 
-## Start here: the owner's notes on `a6dd5a9` (2026-12-23), nothing of them begun
+## Start here
 
-1. **Magmar's cave `0x3F`, the ground is too flat.** It has three layers, one above the other: lava, then the grid of pipes, then us. The
-   pipes lie level, but *above* the lava, which shows below and between them. Today `src/soe_maps3d_rough.inc` puts lava, crust and pipes
-   all at height 0; that was our reading of "the pipes are flat".
-2. **`0x3F`, the machine:** "decent attempt", but at the very least its base, what one walks on, must be modelled: the pipes
-   need volume (round, not a painted sheet) and perspective. Seen in the picture too: black gaps beside the platform's
-   upper corners and below the pipes at both sides.
-3. **Most tents have a second copy on the floor**, beside the awning that stands right. Probably bug 30 in [bugs.md](bugs.md).
-4. **A house has holes:** thin dark slits in the paving beside its left wall and dark red-brown patches in the wall under the roof's edge.
-   Grey stone paving, a roof of yellow and red tiles. Room not named by the owner; find it first (the town of the tents is the first guess).
-5. **Side bars beside a person must be level with the bar in front of her.** A dark room; the bars left of her bend upwards in steps while
-   the one in front lies flat. Room not named; find it first, or ask.
+The owner's five notes of 2026-12-23 and those of 2026-12-24 are done: Magmar's pipes, awnings, level counters, stone on the sides of houses, tar, and
+the bug of `0x67`. **Left of them:** short dark lines beside the doors of the houses in `0x0A` (around 700,480). They show only with light on, and not from every place of
+the camera; neither the shape tables nor the light of `a6dd5a9` cause them. Thin slits in the paving beside a house's left wall were not found again.
 
-Then the tester's list, [bugs.md](bugs.md): the dark fill on cliff sides (1) and the torn blocked rock (15) touch the most rooms. The volcano
+Next is the tester's list, [bugs.md](bugs.md): the dark fill on cliff sides (1) and the torn blocked rock (15) touch the most rooms. The volcano
 rooms `0x3B` to `0x3F` were left out of the test and need a run with a newly frozen program.
 The tester stopped after `0x2C` (54 rooms, 58 open bugs, 10 of them A); it goes on at `0x2D`. Second cause to repair: a tall thing (pillar,
 statue, column) gets several heights on one sheet and buckles (33 42 44 45 49 54).

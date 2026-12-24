@@ -38,12 +38,17 @@ own. A line whose last number `colours` is set (bit 0: palette 0) speaks only of
 | `kRoughRock` | this is the top of a rock, as high as the cliffs; ramps and `kRoughLevel` rectangles say where it is not |
 | `kRoughTall` | walls of these colours may go up so far: the wall at the back |
 | `kRoughThing` | this stands upright by itself, its foot in the row the number names: Magmar |
+| `kRoughPipe` | pipes one walks on: round, their middle so high over the ground, which goes on below them |
+| `kRoughFoot` | the part of a `Thing` in this rectangle has its foot in this row; what lies between two such parts bends from one to the other: Magmar's legs |
 | `kRoughRampNorthWest` | a path that climbs from the rectangle's south-eastern corner to the north-western one |
 | `kRoughLow` with more than 0, in a room without cliffs | a pit with upright edges, so deep: the lava pools of `0x3C`, full to 4 pixels below the rim |
 
 All other colours are wall: upright from the ground south of it, up to the rock above it. `M3dPaints` reads the colours, `M3dPaintSheets` makes the heights.
 Such a room has edges of 90°: its sheets are cut where neighbours differ by more than 10 pixels, the rock gets dark sides (`Sides`), and the ground goes
 on behind it (`Under`), or one would look past its edge into nothing. `node tools/renderer/rooms/facts.mts <room>` lists a room's palettes.
+
+What is round is painted round, so the paint gives the form of pipes and things: dark is their edge, the brightest line their middle (`Round`).
+Walls that run north and south show the front of the largest wall in the room, mirrored (`FindFace`, `FaceSides`): the game never shows them.
 
 ## Grass one can cut
 
@@ -60,4 +65,4 @@ room's list of cell kinds, where those of the grass come first. Rooms: `0x05` `0
 
 - `0x59`: a small black wedge west of (330,760), a dark strip on a few rock faces, and stones stretched on slopes in the north.
 - `0x25`: narrow dark strips beside two palms, where the ground drops next to a ramp.
-- `0x67` and `0x69` have cliffs too and no lines yet.
+- `0x69` has cliffs too and no lines yet. `0x67` is in [giants.md](giants.md).

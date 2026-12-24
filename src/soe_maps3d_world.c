@@ -58,7 +58,7 @@ static void Release(M3dWorld *w)
 {
     free(w->bg1); free(w->bg2); free(w->collision); free(w->moving);
     free(w->level); free(w->ground); free(w->over);
-    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->edged); free(w->grass); free(w->hutted); free(w->hut_bare);
+    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->edged); free(w->relief); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
     free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->near_top);
     memset(w, 0, sizeof *w);
     w->room = -1;
@@ -78,8 +78,8 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->tile1 = calloc(cells, sizeof *w->tile1), w->tile2 = calloc(cells, sizeof *w->tile2);
     w->said[0] = malloc(nodes * sizeof(float)), w->said[1] = malloc(nodes * sizeof(float));
     w->meant = malloc(nodes), w->beside = calloc(nodes, sizeof *w->beside);
-    w->pit = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->grass = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
-    if (w->pit && w->edged && w->grass && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
+    w->pit = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
+    if (w->pit && w->edged && w->relief && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->near_top) return 1;
     Release(w);
     return 0;
 }
@@ -184,7 +184,7 @@ static void NameTiles(M3dWorld *w, int room, const uint16_t *vram, uint32_t tile
     WaterBeside(w, w->tile2);
 }
 
-const M3dTile kM3dShoreTile = { 0, kM3dFixture, kWater, 0, 0, 0 };
+const M3dTile kM3dShoreTile = { 0, kM3dFixture, kWater, 0, 0, 0 }, kM3dTarTile = { 0, kM3dFixture, kWater, 0, 0, 0 };
 
 /* Nothing that stands or shines: the ground of some room, or nobody said. */
 static int Plain(const M3dTile *t) { return !t || (!t->shines && (t->stands == kStays || t->stands == kLies)); }
@@ -237,10 +237,32 @@ static void SpreadWater(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
 #undef BLUE
 }
 
+/* A line of soe_maps3d_rough.inc knows the palette the tar is painted with. The tar is that palette's colour that fills whole
+ * tiles; a bubble in it and a bank beside it keep their own dots. */
+static void FindTar(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles2)
+{
+    int next = 0, palette = -1, plain[128] = { 0 };
+    w->tar = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughTar) palette = l->v;
+    if (palette < 0) return;
+    for (int pass = 0; pass < 2; pass++) {
+        for (int i = 0; i < w->cells_w * w->cells_h; i++) {
+            if ((w->bg2[i] >> 10 & 7) != palette) continue;
+            int first = M3dWorldDot(vram, tiles2, w->bg2[i], 0, 0), same = 0, tar = 0;
+            for (int k = 0; k < 256; k++) { const int dot = M3dWorldDot(vram, tiles2, w->bg2[i], k & 15, k >> 4); same += dot == first, tar += dot == w->tar; }
+            if (!pass && same == 256 && first) plain[first]++;
+            if (pass && tar >= 8) w->tile2[i] = &kM3dTarTile;
+        }
+        for (int d = 1; !pass && d < 128; d++) if (plain[d] > plain[w->tar]) w->tar = d;
+        if (!w->tar) return;
+    }
+    w->wet[w->tar] = 1;
+}
+
 /* BG1 behind the water, seen through it: a slope under the surface, the water's bed there. */
 int M3dSunken(const M3dWorld *w, int cell)
 {
-    return w->water && !w->apart && w->tile2[cell] && w->tile2[cell]->stands == kWater && (w->bg2[cell] & kPriority) && !(w->bg1[cell] & kPriority);
+    return w->water && !w->apart && w->tile2[cell] && w->tile2[cell]->stands == kWater && w->tile2[cell] != &kM3dTarTile && (w->bg2[cell] & kPriority) && !(w->bg1[cell] & kPriority);
 }
 
 static int Shines(const M3dWorld *w, int cell)
@@ -689,7 +711,7 @@ static void Known(M3dWorld *w, uint8_t *hangs, int terraces)
             if (k && !(terraces && t->stands == kStays)) hangs[i] = t->stands == kHangs;
         }
         /* Ground drawn over water is its shore: it lies as low as the water. */
-        if (w->cover[i] && two && two->stands == kWater && (!one || one->stands == kStays) && !(w->described && !isnan(w->said[1][i]))) w->high[i] = w->level[i], hangs[i] = 0;
+        if (w->cover[i] && two && two->stands == kWater && two != &kM3dTarTile && (!one || one->stands == kStays) && !(w->described && !isnan(w->said[1][i]))) w->high[i] = w->level[i], hangs[i] = 0;
         if (!w->cover[i]) w->high[i] = w->low[i];
         /* The ground under a thing never rises above it: it would hide a low one (a ring of stones round a fire). */
         else if (one && one->stands == kStands) w->low[i] = fminf(w->low[i], w->high[i]);
@@ -863,7 +885,7 @@ static void Occupy(M3dWorld *w, const uint8_t *hangs, const uint8_t *ledge)
         for (int x = 0; x < gw; x++) {
             const int i = y * gw + x, cell = (y >> 2) * w->cells_w + (x >> 2);
             /* A jet that falls into water is no wall to the light. */
-            const int jet = w->moving[cell] && w->tile2[cell] && w->tile2[cell]->stands == kWater;
+            const int jet = w->moving[cell] && w->tile2[cell] && w->tile2[cell]->stands == kWater && !w->tar;
             for (int k = 0; k < 2; k++) {
                 if (k && (jet || body[cell])) continue;
                 const float h = k ? w->high[i] : w->low[i];
@@ -923,7 +945,7 @@ static int Seen(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
 {
     const int one = M3dSunken(w, cell) ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y), dot = one ? one : M3dWorldDot(vram, tiles2, w->bg2[cell], x, y);
     const M3dTile *t = one ? w->tile1[cell] : w->tile2[cell];
-    return t && t->stands == kWater && (t != &kM3dShoreTile || w->wet[dot]) ? 0 : dot;
+    return t && t->stands == kWater && ((t != &kM3dShoreTile && t != &kM3dTarTile) || w->wet[dot]) ? 0 : dot;
 }
 
 /* Ground one walks on elsewhere in the room is level where the way is blocked too: a beach that ends at the sea is no wall.
@@ -1097,6 +1119,10 @@ static void StandOnFloor(M3dWorld *w, const uint8_t *laid, const uint8_t *rim, u
             }
 }
 
+static void FindFace(M3dWorld *w);
+static void FindFront(M3dWorld *w);
+static void FindTints(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
+
 static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
 {
     const int gw = w->nodes_w, gh = w->nodes_h, cw = w->cells_w;
@@ -1114,6 +1140,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     NameTiles(w, room, vram, tiles1, tiles2);
     w->outdoors = kOpenSky[room >> 5 & 3] >> (room & 31) & 1;
     SpreadWater(w, vram, tiles1, tiles2, cgram);
+    FindTar(w, room, vram, tiles2);
     /* A waterfall stands: what a line calls an upright front is no pool, however it moves. */
     for (int i = 0; rough.any && i < cw * w->cells_h; i++)
         if (rough.kind[(i / cw * 4 + 1) * gw + i % cw * 4 + 1] == kRoughFace + 1) w->tile1[i] = w->tile2[i] = NULL, w->moving[i] = 0;
@@ -1209,12 +1236,16 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     for (int i = 0; !w->apart && i < gw * gh; i++) if (w->cover[i] && (!w->described || !isnan(w->said[1][i])) && w->low[i] > w->high[i]) w->low[i] = w->high[i];
     for (int i = 0; i < gw * gh; i++) if (under[i] || front[i] || rough.kind[i] == kRoughSparks + 1) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
     if ((w->outdoors || M3dPropsFlowers()) && !w->veil) Beds(w, vram, tiles1, tiles2, cgram, hangs, cliff ? leaves : NULL);
-    if (painted) M3dPaintSheets(w, room, paint), memset(hangs, 0, (size_t)(gw * gh));
+    if (painted) M3dPaintSheets(w, room, paint, vram, tiles1, tiles2, cgram), memset(hangs, 0, (size_t)(gw * gh));
     else if (cliff) M3dTerraceRims(w, leaves);
     for (int i = 0; w->pits && i < gw * gh; i++) if (w->pit[i]) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
+    for (int i = 0; i < cw * w->cells_h; i++) w->roofed[i] = w->tile1[i] && w->tile1[i]->stands == kHangs && !Leafy(vram, tiles1, w->bg1[i], cgram);
+    FindFace(w);
+    if (w->described) FindTints(w, vram, tiles1, tiles2, cgram), FindFront(w);
     M3dLavaBehind(w);
     M3dGrassBumps(w, vram, tiles1, tiles2, cgram);
     M3dPropsRings(w);
+    M3dGiant(w, room, vram, tiles1, tiles2, cgram, hangs);
     FindLedges(w, ledge);
     Occupy(w, hangs, ledge);
     OccupyHuts(w);
@@ -1359,7 +1390,7 @@ static void Sides(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVerte
     const float kIn = 3.5f;
     for (int k = 0; k < 3; k++) {
         const int nx = gx + kSides[k].dx, ny = gy + kSides[k].dy, n = ny * w->nodes_w + nx;
-        if (nx < 0 || nx >= w->nodes_w || ny >= w->nodes_h) continue;
+        if (nx < 0 || nx >= w->nodes_w || ny >= w->nodes_h || (w->face.n && kSides[k].dx)) continue;      /* FaceSides */
         const float low = w->cover[n] ? w->high[n] : w->low[n];
         if (w->high[gy * w->nodes_w + gx] - low <= kEdge) continue;
         M3dVertex up_a = v[kSides[k].a], up_b = v[kSides[k].b];
@@ -1373,11 +1404,101 @@ static void Sides(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVerte
     }
 }
 
+/* A room with upright edges has walls that run north and south, and the game never shows their sides. They are of the same rock as the wall in the
+ * back: its front, column by column from its foot up, mirrored back and forth for as long as the room is. */
+enum { kFaceTall = 128 };
+
+static void FindFace(M3dWorld *w)
+{
+    const int gw = w->nodes_w, gh = w->nodes_h;
+    int best = 0;
+    w->face.n = 0;
+    for (int half = 0; w->edges && half < gh; half++) {
+        /* A run of columns whose foot lies in this row or near the one before. */
+        for (int x = 0; x < gw; x++) {
+            int16_t foot[64];
+            int n = 0, tall = kFaceTall, y = half;
+            for (; x + n < gw && n < 64; n++) {
+                int at = -1;
+                for (int d = 0; d < 5 && at < 0; d++) {
+                    const int r = y + (d & 1 ? (d + 1) / 2 : -d / 2);
+                    if (r > 0 && r < gh && !w->edged[r * gw + x + n] && w->edged[(r - 1) * gw + x + n] == 1) at = r;
+                }
+                if (at < 0 || (!n && at != half)) break;
+                int up = 0;
+                while (at - 1 - up >= 0 && w->edged[(at - 1 - up) * gw + x + n] == 1 && up < kFaceTall / kM3dNode) up++;
+                if (up * kM3dNode < 40) break;
+                y = at, foot[n] = (int16_t)(at * kM3dNode), tall = up * kM3dNode < tall ? up * kM3dNode : tall;
+            }
+            if (n * tall > best && n >= 6) best = n * tall, w->face.x = x, w->face.n = n, w->face.tall = tall, memcpy(w->face.foot, foot, sizeof foot);
+            if (n > 1) x += n - 1;
+        }
+    }
+}
+
+static void PaintFace(const M3dWorld *w, M3dTexture *t, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c)
+{
+    static uint8_t *dots;
+    static size_t size;
+    static unsigned read;
+    const size_t n = (size_t)t->w * (size_t)t->h;
+    const int used = w->edges || t->w < 192 ? t->w : 192;      /* a house is not deeper than that */
+    if (!w->face.n) return;
+    if (n > size) free(dots), dots = malloc(n), size = dots ? n : 0, read = 0;
+    if (!size) return;
+    if (read != w->measured)
+        for (int y = 0; y < t->h; y++)
+            for (int x = 0; x < used; x++) {
+                const int wide = w->face.n * kM3dNode, a = x % (2 * wide), px = a < wide ? a : 2 * wide - 1 - a;
+                const int b = (t->h - 1 - y) % (2 * w->face.tall), up = b < w->face.tall ? b : 2 * w->face.tall - 1 - b;
+                const int rx = w->face.x * kM3dNode + px, ry = w->face.foot[px / kM3dNode] - 1 - up, cell = (ry >> 4) * w->cells_w + (rx >> 4);
+                int dot = M3dWorldDot(vram, tiles1, w->bg1[cell], rx & 15, ry & 15);
+                if (!dot) dot = M3dWorldDot(vram, tiles2, w->bg2[cell], rx & 15, ry & 15);
+                dots[(size_t)y * (size_t)t->w + (size_t)x] = (uint8_t)(dot & 127);
+            }
+    read = w->measured;
+    uint32_t colour[128];
+    const uint8_t *b = c->brightness;
+    for (int i = 0; i < 128; i++) {
+        const uint16_t v = c->cgram[i];
+        colour[i] = M3dAs(0xFF000000u | (uint32_t)b[v & 31] << 16 | (uint32_t)b[v >> 5 & 31] << 8 | b[v >> 10 & 31], kM3dIsGround);
+    }
+    for (int y = 0; y < t->h; y++) for (int x = 0; x < used; x++) t->argb[(size_t)y * (size_t)t->w + (size_t)x] = colour[dots[(size_t)y * (size_t)t->w + (size_t)x]];
+}
+
+static void FaceSides(const M3dWorld *w, M3dModel *m, int texture)
+{
+    const int gw = w->nodes_w;
+    if (w->flat || !w->edges || !w->face.n) return;
+    M3dBeginMesh(m, texture, 0);
+    for (int gy = w->y / kM3dNode; gy < (w->y + w->view_h) / kM3dNode; gy++)
+        for (int gx = w->x / kM3dNode; gx < (w->x + w->view_w) / kM3dNode; gx++) {
+            const int own = gy * gw + gx;
+            if (!(w->edged[own] & 1)) continue;
+            for (int s = -1; s <= 1; s += 2) {
+                const int nx = gx + s, n = own + s;
+                if (nx < 0 || nx >= gw) continue;
+                const float low = w->cover[n] ? w->high[n] : w->low[n];
+                if (w->high[own] - low <= kEdge) continue;
+                const int cx = gx + (s > 0);
+                M3dVertex q[4];
+                for (int k = 0; k < 4; k++) {
+                    const int cy = gy + (k == 1 || k == 2), down = k >= 2;
+                    const float v = (float)(cy * kM3dNode), h = down ? low : Corner(w, w->high, NULL, cx, cy, w->high[own]);
+                    /* A wall's side runs back to the wall beside it, a rock's falls straight. */
+                    const float z = down && w->edged[own] != 1 ? v + Corner(w, w->high, NULL, cx, cy, w->high[own]) : v + h;
+                    q[k] = (M3dVertex){ (float)(cx * kM3dNode), h, z, z, fmaxf(0, kFaceTall - h), 0.9f };
+                }
+                M3dQuad(m, q[0], q[1], q[2], q[3]);
+            }
+        }
+}
+
 /* Behind a rock the ground goes on, or one looks past the rock's edge into nothing: its last rows again, mirrored. */
 static void Under(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVertex v[4])
 {
     const int gw = w->nodes_w, own = gy * gw + gx, south = own + gw;
-    if (gy + 1 >= w->nodes_h || !(w->edged[south] & 1)) return;
+    if (gy + 1 >= w->nodes_h || !(w->edged[south] & 1 || w->edged[south] & 4)) return;
     const float far = w->high[south] - w->low[own];
     if (far <= kEdge) return;
     int rows = 1;
@@ -1388,6 +1509,44 @@ static void Under(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVerte
         M3dVertex a0 = a, b0 = b, a1 = a, b1 = b;
         a0.z += z, b0.z += z, a1.z += z + long_, b1.z += z + long_, a1.v -= long_, b1.v -= long_;
         M3dQuad(m, a0, b0, b1, a1);
+    }
+}
+
+/* A corner of a pipe or of a thing that stands by itself: rounded, and whole among its own. */
+static float Rounded(const M3dWorld *w, int cx, int cy, int own)
+{
+    const int gw = w->nodes_w, is = w->edged[own];
+    const float round = cx < gw && cy < w->nodes_h ? w->relief[cy * gw + cx] : 0;
+    if (is & 4) return w->high[own] + round;
+    float sum = 0;
+    int n = 0;
+    for (int y = cy - 1; y <= cy; y++)
+        for (int x = cx - 1; x <= cx; x++) {
+            const int i = y * gw + x;
+            if (x < 0 || y < 0 || x >= gw || y >= w->nodes_h || w->edged[i] != is || fabsf(w->high[i] - w->high[own]) > 2 * kEdge) continue;
+            sum += w->high[i] + (y < cy ? -kM3dNode / 2 : kM3dNode / 2), n++;
+        }
+    return fmaxf(0, n ? sum / (float)n : w->high[own]) + round;
+}
+
+/* The lower half of a pipe, which no picture shows: it curls in under its edge and ends there. Below it is air. */
+static void PipeSides(const M3dWorld *w, M3dModel *m, int gx, int gy, const M3dVertex v[4])
+{
+    static const struct { int dx, dy, a, b; } kSides[3] = { { -1, 0, 3, 0 }, { 1, 0, 1, 2 }, { 0, 1, 2, 3 } };
+    static const struct { float down, in, light; } kCurl[3] = { { 0, 0, 0.55f }, { 5, 1, 0.38f }, { 8, 5, 0.2f } };
+    for (int k = 0; k < 3; k++) {
+        const int nx = gx + kSides[k].dx, ny = gy + kSides[k].dy;
+        if (nx < 0 || nx >= w->nodes_w || ny >= w->nodes_h || w->edged[ny * w->nodes_w + nx] == 4) continue;
+        const float dx = (float)kSides[k].dx, dy = (float)kSides[k].dy;
+        for (int s = 0; s < 2; s++) {
+            M3dVertex q[4] = { v[kSides[k].a], v[kSides[k].b], v[kSides[k].b], v[kSides[k].a] };
+            for (int c = 0; c < 4; c++) {
+                const int step = s + (c >= 2);
+                q[c].y -= kCurl[step].down, q[c].x -= dx * kCurl[step].in, q[c].z -= dy * kCurl[step].in, q[c].light = kCurl[step].light;
+                q[c].u -= dx * (3 + 2 * (float)step), q[c].v -= dy * (3 + 2 * (float)step);
+            }
+            M3dQuad(m, q[0], q[1], q[2], q[3]);
+        }
     }
 }
 
@@ -1405,7 +1564,9 @@ static void Sheet(const M3dWorld *w, M3dModel *m, int texture, const float *heig
                 const float px = (float)(cx * kM3dNode), py = (float)(cy * kM3dNode), h = Corner(w, all ? w->high : height, all ? NULL : only, cx, cy, height[gy * w->nodes_w + gx]);
                 v[k] = (M3dVertex){ px, h, py + h, px, py, 1 };
             }
-            if (w->edges && !w->flat && w->edged[gy * w->nodes_w + gx] == 2 && height[gy * w->nodes_w + gx] > 0) for (int k = 0; k < 4; k++) v[k].y = height[gy * w->nodes_w + gx] + (k < 2 ? kM3dNode / 2 : -kM3dNode / 2), v[k].z = v[k].v + v[k].y;
+            const int edged = w->edges && !w->flat && (all || fabsf(height[gy * w->nodes_w + gx] - w->high[gy * w->nodes_w + gx]) < 1) ? w->edged[gy * w->nodes_w + gx] : 0;
+            if (edged == 2 || edged & 4) for (int k = 0; k < 4; k++) v[k].y = Rounded(w, gx + (k == 1 || k == 2), gy + (k >= 2), gy * w->nodes_w + gx), v[k].z = v[k].v + v[k].y;
+            if (edged == 4 && all) PipeSides(w, m, gx, gy, v);
             if (all && !w->flat && w->edged[gy * w->nodes_w + gx] & 1) Sides(w, m, gx, gy, v);
             if (all && !w->flat && !w->edged[gy * w->nodes_w + gx]) Under(w, m, gx, gy, v);
             const int pit = !w->flat && w->pits && w->pit[gy * w->nodes_w + gx];
@@ -1469,6 +1630,75 @@ static void BlockQuad(const M3dWorld *w, M3dModel *m, const M3dVertex v[4])
     M3dQuad(m, v[0], v[1], v[2], v[3]);
 }
 
+/* How many pixels of a block's front, from one of its ends inwards, show that front and nothing else: no door, no stall before it, not the roof
+ * of the next house. */
+static int CleanRun(const M3dWorld *w, const M3dBlock *b, int side)
+{
+    const int gw = w->nodes_w, first = side ? b->x1 / kM3dNode - 1 : (b->x0 + kM3dNode - 1) / kM3dNode, step = side ? -1 : 1;
+    int n = 0;
+    for (int x = first; x >= 0 && x < gw && x * kM3dNode >= b->x0 && (x + 1) * kM3dNode <= b->x1; x += step, n++)
+        for (int row = b->foot - (int)b->height + 2; row < b->foot && row < w->h; row += kM3dNode) {
+            const int i = row / kM3dNode * gw + x;
+            const float h = w->cover[i] ? w->high[i] : w->low[i];
+            if (row >= 0 && fabsf(h - b->base - (float)(b->foot - row)) > 6) return n * kM3dNode;
+            if (w->tinted[i] && n) return n * kM3dNode;       /* a drain hole, a flower pot */
+        }
+    return n * kM3dNode;
+}
+
+enum { kLeastRun = 12 };
+
+static void FindTints(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
+{
+    for (int i = 0; i < w->nodes_w * w->nodes_h; i++) {
+        const int x = i % w->nodes_w, y = i / w->nodes_w, cell = (y >> 2) * w->cells_w + (x >> 2);
+        int strong = 0;
+        for (int k = 0; k < 16; k++) {
+            const int px = (x & 3) * 4 + (k & 3), py = (y & 3) * 4 + (k >> 2);
+            int dot = M3dWorldDot(vram, tiles1, w->bg1[cell], px, py);
+            if (!dot) dot = M3dWorldDot(vram, tiles2, w->bg2[cell], px, py);
+            const int c = cgram[dot], r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31, most = r > g ? (r > b ? r : b) : g > b ? g : b, least = r < g ? (r < b ? r : b) : g < b ? g : b;
+            strong += most >= 5 && 2 * (most - least) >= most;
+        }
+        w->tinted[i] = strong >= 4;
+    }
+}
+
+/* The best front of the room, for the houses whose own is hidden. */
+static void FindFront(M3dWorld *w)
+{
+    M3dBlock b;
+    int best = 0;
+    for (int next = 0; M3dShapeBlock(w->room, &next, &b);)
+        for (int side = 0; side < 2; side++) {
+            const int run = CleanRun(w, &b, side);
+            if (run < kLeastRun || run <= best || b.height > kFaceTall || b.foot > w->h) continue;
+            best = run, w->face.n = run / kM3dNode < 64 ? run / kM3dNode : 64, w->face.tall = (int)b.height;
+            w->face.x = side ? b.x1 / kM3dNode - w->face.n : (b.x0 + kM3dNode - 1) / kM3dNode;
+            for (int k = 0; k < w->face.n; k++) w->face.foot[k] = (int16_t)b.foot;
+        }
+}
+
+/* A block's side: the front's own stone, mirrored into the depth. Where too little of that front is to be seen, another house's. */
+static void BlockSide(const M3dWorld *w, M3dModel *m, const M3dBlock *b, int side, int own)
+{
+    const float front = (float)b->foot + b->base, step = 8, x = (float)(side ? b->x1 : b->x0), inward = side ? -1 : 1;
+    const float from = side ? (float)(b->x1 / kM3dNode * kM3dNode) : (float)((b->x0 + kM3dNode - 1) / kM3dNode * kM3dNode);
+    if (x <= 0 || x >= (float)w->w) return;
+    for (float t = 0; t < b->deep; t += step) {
+        const float t1 = fminf(t + step, b->deep), h0 = b->height + (b->ridge - b->base - b->height) * t / b->deep, h1 = b->height + (b->ridge - b->base - b->height) * t1 / b->deep;
+        const float u0 = own ? from + inward * (0.5f + Fold(t, (float)own - 1)) : t, u1 = own ? from + inward * (0.5f + Fold(t1, (float)own - 1)) : t1;
+        for (float e = 0; e < 1; e += 0.125f) {
+            const float e1 = e + 0.125f, foot = own ? (float)b->foot : kFaceTall, most = b->height;
+            const M3dVertex v[4] = {
+                { x, b->base + h0 * e1, front - t, u0, foot - fminf(h0, most) * e1, kSide }, { x, b->base + h1 * e1, front - t1, u1, foot - fminf(h1, most) * e1, kSide },
+                { x, b->base + h1 * e, front - t1, u1, foot - fminf(h1, most) * e, kSide }, { x, b->base + h0 * e, front - t, u0, foot - fminf(h0, most) * e, kSide } };
+            if (own) BlockQuad(w, m, v);
+            else M3dQuad(m, v[0], v[1], v[2], v[3]);
+        }
+    }
+}
+
 static void Blocks3d(const M3dWorld *w, M3dModel *m, int texture)
 {
     M3dBlock b;
@@ -1476,18 +1706,8 @@ static void Blocks3d(const M3dWorld *w, M3dModel *m, int texture)
     for (int next = 0; !w->flat && M3dShapeBlock(w->room, &next, &b);) {
         const float front = (float)b.foot + b.base, wide = (float)(b.x1 - b.x0), step = 8;
         for (int side = 0; side < 2; side++) {
-            const float x = (float)(side ? b.x1 : b.x0), inward = side ? -1 : 1;
-            if (x <= 0 || x >= (float)w->w) continue;
-            for (float t = 0; t < b.deep; t += step) {
-                const float t1 = fminf(t + step, b.deep), h0 = b.height + (b.ridge - b.base - b.height) * t / b.deep, h1 = b.height + (b.ridge - b.base - b.height) * t1 / b.deep;
-                const float u0 = x + inward * (0.5f + Fold(t, wide - 1)), u1 = x + inward * (0.5f + Fold(t1, wide - 1));
-                for (float e = 0; e < 1; e += 0.125f) {
-                    const float e1 = e + 0.125f;
-                    BlockQuad(w, m, (M3dVertex[4]){
-                        { x, b.base + h0 * e1, front - t, u0, (float)b.foot - fminf(h0, b.height) * e1, kSide }, { x, b.base + h1 * e1, front - t1, u1, (float)b.foot - fminf(h1, b.height) * e1, kSide },
-                        { x, b.base + h1 * e, front - t1, u1, (float)b.foot - fminf(h1, b.height) * e, kSide }, { x, b.base + h0 * e, front - t, u0, (float)b.foot - fminf(h0, b.height) * e, kSide } });
-                }
-            }
+            const int run = CleanRun(w, &b, side), lends = w->face.n && run < kLeastRun && b.height <= kFaceTall && b.x1 - b.x0 >= kLeastRun - 4 && fabsf(b.height - (float)w->face.tall) < 12;
+            if (!lends) BlockSide(w, m, &b, side, run >= kM3dNode ? run : b.x1 - b.x0);
         }
         for (float t = 0; b.lid && t < b.deep; t += step)
             for (float x = 0; x < wide; x += step) {
@@ -1497,6 +1717,11 @@ static void Blocks3d(const M3dWorld *w, M3dModel *m, int texture)
                                                 { (float)b.x0 + x1, y, front - t, (float)b.x0 + x1, v0, 1 }, { (float)b.x0 + x, y, front - t, (float)b.x0 + x, v0, 1 } });
             }
     }
+    if (w->flat || !w->face.n) return;
+    M3dBeginMesh(m, 4, 0);
+    for (int next = 0; M3dShapeBlock(w->room, &next, &b);)
+        for (int side = 0; side < 2; side++)
+            if (CleanRun(w, &b, side) < kLeastRun && b.height <= kFaceTall && b.x1 - b.x0 >= kLeastRun - 4 && fabsf(b.height - (float)w->face.tall) < 12) BlockSide(w, m, &b, side, 0);
 }
 
 /* Behind a wall at the map's southern end the floor goes on for a while: its last row again. */
@@ -1576,6 +1801,19 @@ static int Beside(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, int 
     return 0;
 }
 
+/* The ground below an awning: what BG2 paints there, or where it paints nothing the paving some cells further on. */
+static int BelowRoof(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, int x, int y)
+{
+    static const signed char kWay[8][2] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }, { -2, 0 }, { 2, 0 }, { 0, -2 }, { 0, 2 } };
+    for (int k = 0; k < 8; k++) {
+        const int cx = (x >> 4) + kWay[k][0], cy = (y >> 4) + kWay[k][1];
+        if (cx < 0 || cy < 0 || cx >= w->cells_w || cy >= w->cells_h || !w->walk[(cy * 4 + 1) * w->nodes_w + cx * 4 + 1]) continue;
+        const int dot = M3dWorldDot(vram, tiles2, w->bg2[cy * w->cells_w + cx], x & 15, y & 15) & 0x7F;
+        if (dot) return dot;
+    }
+    return 0;
+}
+
 static void Paint(int band, int bands, void *data)
 {
     const Painting *p = data;
@@ -1643,7 +1881,8 @@ static void Paint(int band, int bands, void *data)
             if (over && w->smoke) { const int bare = M3dPitDot(w, cell, rx, ry, one); if (bare != one) cover = colour[bare]; }
             /* The artist hid things under the leaves that hang over the room: halves of bushes, bare edges. With depth one looks a little
              * under the leaves, and finds more leaves. */
-            if (over && !w->flat && !w->apart && w->tile1[cell] && w->tile1[cell]->stands == kHangs) ground = 0xFF000000u | (cover >> 1 & 0x7F7F7F) + (cover >> 2 & 0x3F3F3F);
+            if (over && !w->flat && !w->apart && w->tile1[cell] && w->tile1[cell]->stands == kHangs && w->roofed[cell]) { if (!two && (two = BelowRoof(w, vram, tiles2, rx, ry))) ground = colour[two]; }
+            else if (over && !w->flat && !w->apart && w->tile1[cell] && w->tile1[cell]->stands == kHangs) ground = 0xFF000000u | (cover >> 1 & 0x7F7F7F) + (cover >> 2 & 0x3F3F3F);
             const int lifted = Lifted(w, rx, ry);
             if (lifted && !over) cover = ground;
             if (lifted || Shaded(w, rx, ry)) ground = colour[Bare(w, vram, tiles2, rx, ry)];
@@ -1695,14 +1934,16 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     if (y1 > w->h) y1 = w->h;
     if (x1 <= x0 || y1 <= y0) return 0;
     w->x = x0, w->y = y0, w->view_w = x1 - x0, w->view_h = y1 - y0;
-    if (m->textures != 4 || m->texture[0].w != w->view_w || m->texture[0].h != w->view_h) {
+    if (m->textures != 5 || m->texture[4].w != w->h + kFaceTall || m->texture[0].w != w->view_w || m->texture[0].h != w->view_h) {
         M3dFreeModel(m);
         M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
         M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
         M3dAddTexture(m, 0, 0, kM3dHutTexture, kM3dHutSize);
         M3dAddTexture(m, x0, y0, w->view_w, w->view_h);
+        M3dAddTexture(m, 0, 0, w->h + kFaceTall, kFaceTall);
         if (m->failed) { M3dFreeModel(m); return 0; }
     }
+    PaintFace(w, &m->texture[4], vram, tiles1, tiles2, c);
     if (w->huts) PaintHut(w, &m->texture[2], vram, tiles1, tiles2, c);
     m->texture[0].x = m->texture[1].x = m->texture[3].x = x0, m->texture[0].y = m->texture[1].y = m->texture[3].y = y0;
     Painting p = { w, m, vram, tiles1, tiles2, c };
@@ -1718,6 +1959,7 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     Sheet(w, m, 0, w->low, NULL);
     Border(w, m, 0, w->low, NULL);
     if (w->described) Blocks3d(w, m, 1), Apron(w, m, 0);
+    FaceSides(w, m, 4);
     M3dPropsModel(w, m, 3);
     for (int n = 0; !w->flat && n < w->huts; n++)
         if (w->hut[n].x < x1 && w->hut[n].x + kM3dHutSize > x0 && w->hut[n].y < y1 && w->hut[n].y + kM3dHutSize > y0)
