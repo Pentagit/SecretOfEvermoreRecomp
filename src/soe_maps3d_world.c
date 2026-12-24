@@ -1221,7 +1221,8 @@ static void StandOnFloor(M3dWorld *w, const uint8_t *laid, const uint8_t *rim, u
             }
 }
 
-static void FindFace(M3dWorld *w, int room);
+static void FindFace(M3dWorld *w, int room, int bare);
+static void HungUp(M3dWorld *w, int room);
 static void FindFront(M3dWorld *w);
 static void FindTints(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);
 
@@ -1380,8 +1381,11 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     M3dHalls(w, room, hangs);
     for (int i = 0; i < gw * gh; i++) if (OnPlate(w, i)) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
     M3dGaps(w, room, hangs);
-    FindFace(w, room);
-    if (w->described) FindTints(w, vram, tiles1, tiles2, cgram), FindFront(w);
+    if (w->described || w->halls) FindTints(w, vram, tiles1, tiles2, cgram);
+    if (w->halls) HungUp(w, room);
+    FindFace(w, room, w->halls);
+    if (w->halls && !w->face.n) FindFace(w, room, 0);
+    if (w->described) FindFront(w);
     M3dLavaBehind(w);
     M3dGrassBumps(w, vram, tiles1, tiles2, cgram);
     M3dWood(w, vram, tiles2, cgram);
@@ -1639,7 +1643,19 @@ static int InFace(const M3dWorld *w, int i, int rocks)
         && w->over[i] != kM3dFoliage && (!t || t->stands == kStays);
 }
 
-static void FindFace(M3dWorld *w, int room)
+/* What hangs on a hall's wall is no stone: a pennant, a window, a torch. Marked in tinted. */
+static void HungUp(M3dWorld *w, int room)
+{
+    int next = 0;
+    for (int i = 0; i < w->nodes_w * w->nodes_h; i++) w->tinted[i] |= w->moving[(i / w->nodes_w >> 2) * w->cells_w + (i % w->nodes_w >> 2)] != 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
+        if (l->kind != kRoughCard && l->kind != kRoughWindow) continue;
+        for (int y = l->y0 / kM3dNode; y < (l->y1 + kM3dNode - 1) / kM3dNode && y < w->nodes_h; y++)
+            for (int x = l->x0 / kM3dNode; x < (l->x1 + kM3dNode - 1) / kM3dNode && x < w->nodes_w; x++) w->tinted[y * w->nodes_w + x] = 1;
+    }
+}
+
+static void FindFace(M3dWorld *w, int room, int bare)
 {
     const int gw = w->nodes_w, gh = w->nodes_h;
     int next = 0, rocks = 0xFF;
@@ -1659,7 +1675,7 @@ static void FindFace(M3dWorld *w, int room)
                 }
                 if (at < 0 || (!n && at != half)) break;
                 int up = 0;
-                while (at - 1 - up >= 0 && InFace(w, (at - 1 - up) * gw + x + n, rocks) && up < kFaceTall / kM3dNode) up++;
+                while (at - 1 - up >= 0 && InFace(w, (at - 1 - up) * gw + x + n, rocks) && !(bare && w->tinted[(at - 1 - up) * gw + x + n]) && up < kFaceTall / kM3dNode) up++;
                 if (up * kM3dNode < 40) break;
                 y = at, foot[n] = (int16_t)(at * kM3dNode), tall = up * kM3dNode < tall ? up * kM3dNode : tall;
             }

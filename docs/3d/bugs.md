@@ -455,12 +455,6 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 - **Proof:** grid: only grey stone round the Boy, at 1048 a line of floor one node wide; sheets 2d-hx, 2d-g2x
 - **Likely cause:** 16 px wide and 104 deep, seen at a slant: the near side covers the floor. Lower stone beside such a passage would show it
 
-### 97. The unpainted sides of a hall wear the picture of the north wall: pennants and windows, pulled long  (B)
-- **Where:** `0x71` store room 632,1400 (stand at 820,1500), 440,900 and 1650,900 (stand at 768,968, 1560,960); `0x72` all eight chambers and both corridors: 64,200, 224,200, 720,480 (stand at 124,190, 848,176, 104,740, 332,810)
-- **2D shows / 3D shows:** plain pillars or black at the side / a row of blue pennants or of tall white windows, squeezed to stripes, in the brightest colours of the picture. One looks for doors and windows that do not exist. In `0x71` sides without a pennant are a fine grey fur
-- **Proof:** grid: the side is a plain wall; light off: still there; sheets 6e2, 6e3, 71b, 71c, 72
-- **Likely cause:** the side of a wall takes the dots of the north wall at the same height. Right for bare rock (volcano), wrong here: things that hang on the wall must not be copied, only its stone or its pillars
-
 ### 99. The black round a room is a thing one can see: lit in brown, in two shades, with steps  (C)
 - **Where:** `0x6F` south of the hall 100,390 and 380,390 (stand at 240,420); `0x71` between all rows of chambers, e.g. 500,230, 700,620 (stand at 604,168, 756,568); `0x72` 480,600 (stand at 332,640)
 - **2D shows / 3D shows:** one even black / the lights of the hall throw a brown haze on it that ends in squares; with the light off a darker shape with steps of 8 px lies in the grey
@@ -519,7 +513,8 @@ rows at the height of the floor one stands on. The lamp hangs 20 above the floor
 
 | Bug | Commit |
 |---|---|
-| 98. The landings and 97. the sides of `0x6E` | the one of 2026-12-24, "The stair tower" |
+| 97. Pennants and windows on the sides of halls (`0x6E` `0x71` `0x72`) | the one of 2026-12-24, "Bare stone" |
+| 98. The landings of `0x6E` | the one of 2026-12-24, "The stair tower" |
 | 43. Sideways stairs, in every room that has some; 68. the bridge and 69. the clock tower of `0x39`; 40. the foreground of `0x11` | the one of 2026-12-24, "Sideways stairs" |
 | 38. The carpet of `0x0F`; 50. the platform of `0x1F`; 36. the table of `0x0E`; 40. the pipes of `0x14`; 56. dull stained glass in `0x10` | the one of 2026-12-24, "Castle, wood and well" |
 | 55. Great fire bowls that lit nothing; 36. balustrades and lintels of `0x2A` | the one of 2026-12-24, "Shrines" |
