@@ -12,7 +12,9 @@ plumes), and [owner-rules.md](../3d/owner-rules.md).
 Generated comparison renders (local only, gitignored — never committed) live under `out/renderer/weather-research/`:
 `cmp-01-jungle-38.png`, `cmp-02-village-25.png`, `cmp-03-swamp-65.png`, `cmp-04-desert-1b.png`,
 `cmp-05-nobilia-4c.png`, `cmp-06-darkforest-22.png`, `cmp-07-castle-7b.png`, `cmp-08-hut-34.png`,
-`cmp-09-volcano-3b.png`, and `cmp-10-omnitopia-44-49.png`.
+`cmp-09-volcano-3b.png`, `cmp-10-omnitopia-44-49.png`, `cmp-11-lightning-types.png`,
+`cmp-12-jungle-godrays-clouds.png`, `cmp-13-microfauna-ants-bugs.png`, `cmp-14-sun-dawn-shifts.png`,
+`cmp-15-swamp-light-colors.png`, `cmp-16-volcano-exterior-embers.png`, and `cmp-17-water-fluid-properties.png`.
 
 ---
 
@@ -372,3 +374,195 @@ Add under the existing [3D maps](../mods/maps3d.md) mod manifest (`soe.enhanceme
 4. **Phase 4 — Audio & GPU fast path:** Implement interior-muffled ambient weather audio (Option A secondary SDL stream
    or Option B upstream `snesrecomp` `mix_audio` hook). Migrate fog, lighting, god rays, and particle passes to the GPU
    path (`render_hd_surface` / `present_hd`) alongside the shader plan in [light.md](../renderer/light.md).
+
+---
+
+## Part II — Atmospheric Physics, Micro-Fauna, Time of Day & Fluid Properties
+
+Sections 7–13 extend the core plan with deeper physical models for lightning, canopy god rays, volumetric cloud
+shadows, sun color shifts, biome light palettes (including swamps/bogs), exterior volcano embers, ambient insects, and
+per-fluid water behavior. Local comparison renders: `cmp-11` through `cmp-17`.
+
+---
+
+## 7. Atmospheric Lightning Physics & Regimes (`cmp-11-lightning-types.png`)
+
+Full-screen white flashes look synthetic and fatigue the eyes. Atmospheric lightning works best as **three distinct
+physical regimes**, each decaying exponentially (`I(t) = peak * exp(-t / tau)` with occasional double-strike
+re-ignition after 80–160 ms):
+
+| Regime | Frequency | Visual Behavior | Lighting & Surface Interaction |
+|---|---|---|---|
+| **Distant sheet lightning** | Common during `kWeatherStorm` | Broad, muted cool-indigo pulse across upper cloud bank (`cmp-11`, left) | Diffuse sky ambient lift only (+12–22% blue-slate), soft rain sheen, no sharp crest shadows |
+| **Overhead fork-bounce** | Periodic during heavy storms | Directional blue-white sky light from upper NW or NE (`cmp-11`, center) | Wide-kernel gradient on `M3dWorld.top` highlights roof ridges, cliffs, gargoyles, and canopy rims while leeward faces stay shadowed |
+| **Close strike + wet flash** | Rare climax (`1–2` per minute in peak storm) | Crisp electric white-cyan spike (`#D7F6FF`) with optional jagged bolt silhouette at sky margin (`cmp-11`, right) | Bright specular flash across wet walkable stone (`wetness * walk[]`) and water surfaces (`Glint()`), followed by brief eye-adaptation dip |
+
+- **Thunder delay curve:** Compute apparent strike distance (`0.3–4.0 km`), delay audio rumble by `distance * 0.6 s`
+  (game-tuned, faster than real `3 s/km` so gameplay stays responsive), and apply a low-pass filter when the player is
+  in a `CLOSED` or `SEMI_OPEN` room.
+- **Accessibility:** When `lightning = off`, swap close strikes and sharp spikes for gentle, slow sheet-glow modulation
+  capped below 15% luminance delta.
+
+---
+
+## 8. Jungle Canopy God Rays & Voluminous Cloud Shadows (`cmp-12-jungle-godrays-clouds.png`)
+
+### Canopy-cut god rays
+
+`src/soe_maps3d_light.c` already computes volumetric shafts and dust motes for indoor windows (`Beam()`, `Dust()`).
+Outdoors in jungle biomes (`0x26`, `0x36`, `0x38`, `0x41`, `0x5B`, `0x5C`), reuse that same model against `M3dWorld.cover`
+and `kM3dCanopy`:
+
+1. For each pixel `(x, y)` at `1×` game resolution, march 4–6 sparse samples diagonally upward along the sun direction
+   `(sun_x, sun_y)` (24–144 room pixels), averaging `(1 - shelter)` with bilinear smoothing.
+2. Modulate by low-frequency sinusoidal shaft bands drifted slowly by the wind vector so individual beams breathe and
+   shift as overhead branches and clouds move.
+3. Warm the shafts (`#FFE894`) during clear/golden hours, cool them slightly under overcast breaks, and suppress them
+   when `Cloud()` covers that screen region.
+4. Illuminate drifting pollen/dust motes **only where shaft openness > 0.35**, making light volumes feel genuinely 3D.
+
+### Voluminous cloud shadows (upgrading `Cloud()`)
+
+Currently `Cloud()` in `src/soe_maps3d_light.c` multiplies scalar `l.sun` by a single noise layer (`0..55%`). To make
+cloud shadows read as **voluminous** floating weather overhead:
+
+- **Two altitude layers:** Low cumulus (`z = 180 px`, drifting faster, soft crispness) blended with high cirrus
+  (`z = 320 px`, wider, softer, slightly offset wind direction).
+- **Cool shadow interiors:** Inside a cloud shadow, reduce warm direct sunlight **and shift ambient fill slightly
+  cool blue-teal** (`#86A8C8`) to represent open sky scatter — never pure grey dimming.
+- **Silver-lining penumbra:** Along the narrow cloud transition rim (`cloud ∈ [0.40, 0.50]`), add a subtle warm-ivory
+  boost (`+8–12%`) paired with warm golden sunlit clearings. The warm/cool border makes clouds feel thick and high.
+- **Cliff climbing:** Keep the existing sun-ray projection (`p.x - p.y * sx / sy + wind_x`) so shadows climb terraces
+  and hut roofs accurately.
+
+---
+
+## 9. Sun Dawn & Time-of-Day Color Shifts (`cmp-14-sun-dawn-shifts.png`)
+
+Driving `l.sun_x`, `l.sun_y`, `l.sun_z`, sun RGB, and ambient fill RGB through four smooth keyframes transforms every
+outdoor room without modifying a single ROM tile:
+
+| Phase | Approx. Color Temp | Sun Vector `(x, y, z)` | Sun Multiplier RGB | Ambient Fill RGB | Visual Signature |
+|---|---|---|---|---|---|
+| **Dawn** | ~3200K rose-gold | `(+0.68, 0.42, 0.60)` (low East) | `(1.08, 0.88, 0.94)` | `(0.34, 0.28, 0.38)` | Peach-rose grazing light, long cool lavender shadows, pale morning mist |
+| **Midday** | ~5800K warm ivory | `(-0.35, 0.84, 0.42)` (high) | `(1.04, 1.03, 0.99)` | `(0.40, 0.42, 0.44)` | Crisp natural colors, compact shadows matching vanilla SNES lighting |
+| **Golden Hour** | ~3000K amber-ochre | `(-0.74, 0.40, 0.54)` (low West) | `(1.18, 0.90, 0.64)` | `(0.30, 0.26, 0.36)` | Rich amber glow, deep violet-blue shade, warm glints on water |
+| **Dusk / Twilight** | ~7500K indigo-silver | `(-0.45, 0.72, 0.52)` (moon/sky) | `(0.32, 0.38, 0.68)` | `(0.22, 0.26, 0.46)` | Cool indigo darkness; torches, campfires, hearths, and lamps dominate |
+
+- **Practical preservation:** Always evaluate fire, hearth, lava, and spell emitters at full warmth independent of the
+  time-of-day grade, so Dusk in Fire Eyes' Village (`0x25`, `cmp-14` bottom-right) pops with cinematic hearth warmth.
+- **Player control:** Option `time_of_day`: `Static` (default, respects vanilla mood per act), `Slow Cycle` (e.g. 20
+  real minutes per full day), or `Dawn` / `Midday` / `Golden` / `Dusk` fixed preview.
+
+---
+
+## 10. Per-Biome Atmospheric Light Colors — Swamp/Bog Deep Dive (`cmp-15-swamp-light-colors.png`)
+
+Choosing the right ambient tint matters more than particle density. Swamps and bogs are the easiest biome to ruin:
+a **naive neon green wash** (`cmp-15`, left) flattens pixel art, turns skin tones and the Boy's orange vest radioactive,
+and kills depth separation between water and land.
+
+### Recommended swamp / bog lighting model
+
+- **Daylight swamp (`cmp-15`, center):** Use **desaturated humid olive-amber** (`(0.94, 0.96, 0.76)`) for sunlight on
+  raised grassy banks and walkways, paired with **cool damp bog-slate / muted teal** (`#6C8880`) mist strictly in low
+  basins (`M3dWorld.level`). Sprites stay warm and crisp while the air feels thick and swampy.
+- **Dusk swamp (`cmp-15`, right):** Shift to deep **humid teal-indigo** (`(0.46, 0.64, 0.72)`) with low teal fog and
+  warm **chartreuse-gold fireflies** (`#E8FF76` / `#FFD456`) supplying localized point accents.
+
+### Complete biome ambient color reference
+
+| Biome | Direct Light RGB | Shadow / Mist Fill | Accent Emitter Color | Why It Works |
+|---|---|---|---|---|
+| `JUNGLE` | `(1.06, 1.04, 0.90)` warm gold | `(0.36, 0.46, 0.42)` mossy jade | `#FFEE94` pollen/god rays | Keeps foliage lush without neon bleed |
+| `PREHISTORIA_VILLAGE` | `(1.04, 0.98, 0.88)` warm earth | `(0.34, 0.36, 0.48)` storm slate | `#FF8C28` fire pits | Classic fire-vs-storm contrast |
+| `SWAMP` (Day) | `(0.94, 0.96, 0.76)` olive-amber | `(0.42, 0.53, 0.50)` bog slate | `#B8D670` drifting spores | Humid without radioactive green tint |
+| `SWAMP` (Dusk) | `(0.46, 0.64, 0.72)` teal-indigo | `(0.24, 0.38, 0.42)` deep teal | `#E8FF76` fireflies | Bioluminescent warmth pops off cool fog |
+| `VOLCANO` | `(1.06, 0.88, 0.74)` hot amber | `(0.44, 0.24, 0.18)` cinder umber | `#FFC640` rising embers | Separates dark basalt rock from magma |
+| `DESERT` | `(1.14, 0.94, 0.66)` bleached ochre | `(0.62, 0.48, 0.34)` dusty tan | `#FFE49C` sun glare | Sun-baked heat without clipping highlights |
+| `COASTAL_OASIS` | `(1.02, 1.02, 1.06)` crisp daylight | `(0.40, 0.50, 0.64)` marine blue | `#DCF0FF` wave glints | Clean Mediterranean clarity |
+| `DARK_FOREST` | `(0.52, 0.62, 0.82)` cold moonlight | `(0.28, 0.36, 0.48)` misty slate | `#A6CCFF` distant lightning | Readable eerie silhouettes |
+| `GOTHIC_EXT` | `(0.76, 0.82, 0.96)` overcast pewter | `(0.36, 0.42, 0.54)` wet stone | `#FFE09A` lanterns / torches | Moody medieval contrast |
+| `GOTHIC_INT` | `(0.86, 0.74, 0.60)` hearth-warm | `(0.34, 0.32, 0.38)` cool draft | `#FFA040` / `#78B8FF` window | Strong cozy shelter contrast |
+| `OMNITOPIA_DOME` | `(0.95, 1.06, 0.96)` filtered cyan-green | `(0.48, 0.58, 0.58)` glass mist | `#E1FFE1` skylight shafts | Sterile biodome humidity |
+| `OMNITOPIA_STATION` | `(0.76, 0.84, 0.96)` cold steel blue | `(0.30, 0.36, 0.46)` steel haze | `#7DE8FF` electrical arcs | Industrial sci-fi tension |
+
+---
+
+## 11. Exterior Volcanic Embers & Ash Near the Volcano (`cmp-16-volcano-exterior-embers.png`)
+
+Volcanic atmosphere should not stop abruptly at the cave door (`0x3B`–`0x3F`). Outdoor maps around the caldera form a
+smooth **distance-graded fallout zone** sharing the global wind vector:
+
+| Map ID | Map Name | Distance Tier | Embers | Ash Flakes | Caldera Rim Glow | Notes |
+|:---:|:---|:---|:---|:---|:---|:---|
+| `0x52` | Top of Volcano | At rim | Heavy (rising + blowing) | Heavy | Strong orange-red | Layers smoothly with existing HDMA heat-ripple & sky bands |
+| `0x69` | Volcano path | Close (`cmp-16`) | Moderate-heavy diagonal streams | Moderate | Warm glow from upper north edge | Trails scale with height/proximity toward the peak |
+| `0x50` | Sky above Volcano | Airborne | Moderate drifting sparks | Heavy | Soft thermal horizon wash | Flat cutscene overlay (`CUTSCENE_SKY`) |
+| `0x27` | Mammoth Graveyard | Mid-far | None (or rare cold spark) | Light drifting grey flakes | None | Subtle reminder of the nearby volcano |
+| `0x59` | Quick sand desert | Far edge | None | Rare specks near north rim | None | Blends into desert dust during sandstorms |
+
+---
+
+## 12. Ambient Micro-Fauna (`src/soe_maps3d_fauna.c`, `cmp-13-microfauna-ants-bugs.png`)
+
+A small, purely visual micro-fauna layer brings quiet outdoor rooms to life — and **`src/soe_maps3d_props.c` already
+extracts every individual flower blossom** into `s_flower[kMaxFlowers]` (`{ x0, y0, x1, y1, ground }`).
+
+Expose a read-only `M3dFlowers()` accessor and add a lightweight fixed-pool simulation (~40–60 tiny critters total,
+no heap allocations, **< 0.15 ms CPU/frame**):
+
+| Critter | Biomes | Navigation & Behavior | Visual Scale (3×) |
+|---|---|---|---|
+| **Ants** | Jungle, Village, Desert edges, Podunk | Follow curved pheromone trails strictly along `w->walk` dirt paths; scatter slightly when Boy/Dog (`s_now.owners`) step within 16 px; cast 1 px contact shadows | 3–5 px 3-segment dark-brown body |
+| **Beetles / Ladybugs** | Jungle, Village, Swamp edges | Crawl slowly across actual `s_flower[]` blossom boxes, pausing to feed; take wing if stepped on | 4–6 px bright red/gold shell w/ dark spots |
+| **Bees** | Jungle, Village, Greenhouse (`0x44`) | Hop in short arcs between nearby `s_flower[]` coordinates, hovering briefly over petals | 5–7 px striped body + translucent wing flutter |
+| **Butterflies** | Jungle, Coastal Oasis, Village | Lazy sinusoidal drift between flowers/clearings with a grounded wing shadow offset below | 8–12 px golden/cyan/amber wing pairs |
+| **Dragonflies** | Swamp (`0x01`, `0x65`), River (`0x07`, `0x6B`) | Dart rapidly between `kWater` shoreline pixels, hovering cleanly above the surface | 8–10 px iridescent teal dart |
+| **Moths** | Dusk/Night outdoors & `GOTHIC_INT` | Orbit `kLightFlame` torches and campfires in noisy spiral loops | 3–5 px pale flutter caught in flame light |
+
+**Safety rules:** Hide critters automatically in heavy rain/sandstorms (shelter realism!), clip them by the depth buffer
+behind foreground walls/props, and suppress them strictly before `KeepWindows()`.
+
+---
+
+## 13. Fluid Properties Matrix: Bog, Swamp, Coast & Fountains (`cmp-17-water-fluid-properties.png`)
+
+Currently `src/soe_maps3d_water.c` distinguishes only two modes: generic water and `s.tar` (using `kStiff = 0.085`,
+`kLoss = 0.982`, `Breeze()`, `Skin()`, `Stream()`, `Tint()`, `Dot()`, and `Tar()`). Generalizing `s.tar` into an
+`M3dFluidProfile` struct lets every water archetype reflect and move the way players expect:
+
+```c
+typedef struct M3dFluidProfile {
+    float stiffness;        /* wave propagation speed (kStiff) */
+    float damping;          /* velocity retention per step (kLoss) */
+    float mirror_strength;  /* 0..1 reflection opacity of art/figures */
+    float mirror_blur;      /* 0..1 vertical smear / turbidity blur */
+    float bed_clarity;      /* 0..1 visibility of floor & caustics */
+    float breeze_amp;       /* ambient non-directional wind ripple scale */
+    float swell_amp;        /* directional rolling shore swell (coasts) */
+    float foam_shore;       /* shore-edge white surf foam (from s.rim) */
+    float bubble_rate;      /* methane/tar/boiling bubble spawns per sec */
+    uint8_t mode;           /* calm, swell, stream, drip, viscous */
+} M3dFluidProfile;
+```
+
+| Fluid Archetype | Rooms | Reflect Images? | Move? | How It Moves & Looks | `stiff` / `damp` | `mirror` / `clarity` |
+|---|---|---|---|---|---|---|
+| **Fountain / Canal** (`cmp-17`, top-left) | `0x4C`, `0x0B` | **Yes — crisp & bright** (statues, columns, sprites, sky) | **Yes — gentle & lively** | Fast concentric spout rings from `s.fall[]`, light breeze, vivid turquoise caustics | `0.105` / `0.985` | `0.62` / `0.90` |
+| **Coast / Bay** (`cmp-17`, top-right) | `0x04`, `0x05`, `0x06`, `0x07`, `0x4F`, `0x68` | **Partial — wave-torn** (sky + bright shoreline glints) | **Yes — rhythmic swells** | Directional rolling swells aimed along `s.rim` gradient into shore, frothy white aerated surf foam, crisp sun sparkle | `0.090` / `0.980` | `0.38` / `0.65` |
+| **River / Waterfall / Pipes** | `0x07`, `0x21`, `0x3D`, `0x3E`, `0x5A`, `0x6B`, `0x6D` | **Low — streaked** (smeared by flow speed) | **Yes — strong advection** | Uses existing `s.run` current vector (`kCurrent = 2.0 px/frame`), stretched crest foam, heavy impact ripples at base of falls | `0.095` / `0.975` | `0.22` / `0.45` |
+| **Swamp** (`cmp-17`, bottom-left) | `0x01`, `0x40`, `0x65`, `0x66` | **Dim & blurry** (dark silhouettes only, no sharp sky) | **Slow & sluggish** | Heavy damping kills long ripples quickly, very faint breeze, floating scum/leaves rock slowly, occasional methane bubbles | `0.045` / `0.945` | `0.26` / `0.18` |
+| **Deep Bog / Mud** | `0x67` shallow mud edges | **Barely** (faint sheen only) | **Minimal** | Only wakes right behind wading entities; thick slow-closing dents, periodic thick mud bubbles | `0.028` / `0.910` | `0.12` / `0.00` |
+| **Bugmuck Tar** (`cmp-17`, bottom-right) | `0x67` tar pits | **Yes — dark obsidian mirror** (sharp oily silhouette, e.g. skeleton!) | **No wind; heaves locally** | Static viscous folds (`Skin()`), zero transparency, slow-sinking entity dents, large glossy slow-doming tar bubbles w/ crisp crescent specular highlight | `0.022` / `0.900` | `0.50` / `0.00` |
+| **Sewers / Cisterns** | `0x12`, `0x6C`, `0x74`, `0x79` | **Medium — torch glints** (orange point lights pop sharply) | **Calm + ceiling drips** | Mirror-still surface broken by sparse randomized ceiling drip rings (`M3dWaterTouch`), subtle murky tint | `0.075` / `0.982` | `0.44` / `0.35` |
+
+### Summary: direct answers to the core water questions
+
+- **Which should reflect images?** Fountains/canals (`0x4C`, `0x0B`), calm sewers/cisterns (especially torchlight),
+  and Bugmuck tar (`0x67`, dark oily silhouettes) get the strongest reflections. Coasts mirror sky and bright crests
+  broken by swells. Rivers smear reflections along the current. Swamps reflect dim, blurred shadows only.
+- **Which should move, and how?** Fountains ripple radially from spouts. Coasts push directional swells toward `s.rim`
+  with white surf foam. Rivers and pipes advect stretched ripples along `s.run`. Swamps stay sluggish and heavily damped
+  with slow methane bubbles. Tar never moves from wind — it only dents slowly and heaves glossy dome bubbles.
+
