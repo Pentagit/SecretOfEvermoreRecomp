@@ -10,7 +10,7 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Part | State | Page |
 |---|---|---|
 | Every room in 3D by a general rule and a line per room where it fails | 123 of 127 rooms; shapes are guesses. `0x50` `0x53` `0x61` `0x6A` stay flat: single pictures without a floor to build on | [world](../renderer/world.md) |
-| Rooms described by agents and by hand | 36 of 127 tell their things, 28 of them their space too | below |
+| Rooms described by agents and by hand | 36 of 127 tell their things; 36 their space | below |
 | Light: flames, glowing and bubbling lava, spells, windows, act 4 weapons; ray-traced shadows | works | [light](../renderer/light.md) |
 | Shadows of clouds outdoors | works | [light](../renderer/light.md) |
 | Terraces: levels, ramps, equally tall cliffs, walkways and pipes one passes under | `0x07` `0x25` `0x3B` `0x3D` `0x3F` `0x59` `0x5B` `0x65` `0x67` `0x69` | [terraces](../renderer/terraces.md) |
@@ -32,7 +32,7 @@ the bug of `0x67`. **Left of them:** short dark lines beside the doors of the ho
 the camera; neither the shape tables nor the light of `a6dd5a9` cause them. Thin slits in the paving beside a house's left wall were not found again.
 
 Next is the tester's list, [bugs.md](bugs.md): 66 rooms tested, it goes on at `0x3C`. Largest cause: blocked ground gets its height tile by tile from its
-paint (15 16 36 44 62 63 65 68). Where a room has cliffs, lines for terraces cure it, as in `0x07` and `0x69`; next for that are the wooden bridge and the clock tower of `0x39` (68 69). Second cause: a tall thing (pillar, statue, column) gets several heights
+paint (15 16 36 44 62 63 65 68). Where a room has cliffs, lines for terraces cure it, as in `0x07` and `0x69`. Second cause: a tall thing (pillar, statue, column) gets several heights
 on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera still moves at frame 130: use `--frame 300` in `0x37`, 420 in the east of `0x2D`.
 
 ## Next, in this order
@@ -42,7 +42,7 @@ chairs. **Left of them:** the wood of purple trees in `0x76` tears; in `0x6D` th
 
 **The owner's third list of 2026-12-24 (acts 3 and 4 "are not very polished yet") is done:** lamps, displays, laser gates, heaters and vents are lights, windows have rays, flags and armour stand before the wall, giant
 pipes and wall pipes are round, the lift's platform is a step higher, the lifting beams stand free, the acid glows. **Left of it:** the vents' painted glow, for a bump map; the small screens of `0x54`; the staircase in
-the north-west of `0x6E` is still torn (stand at 300,300), so are the galleries of `0x11` and `0x78`; `0x54` shows a planter's paint on the sides of its walls; `0x6F` could not be seen, one leaves it at once, so it has no windows yet.
+the north-west of `0x6E` is still torn (stand at 300,300), `0x54` shows a planter's paint on the sides of its walls; `0x6F` could not be seen, one leaves it at once, so it has no windows yet.
 
 **Asked by the owner on 2026-12-24, still open:** the halls inside the temple (`0x24` `0x28` `0x29` `0x2D`; `0x2A` and `0x2C` are done) as plain cuboids like its outside, which also holds the bugs 86 and 88 to 95 (the chasms are done); a root bank among ferns that bulges too much (room not found yet: one of `0x38` `0x41` `0x5B` `0x5C` `0x25` `0x26` `0x36`); the legs of the bug in `0x67`, and who walks beneath them still pops up at times; the mouth of the arch in
 `0x59` at 700,250; upright sides also in `0x5B` `0x69` `0x07` `0x25`. Then the suspicious [height maps](heights/README.md): `0x06` `0x0D` `0x19` `0x1D` `0x28` `0x69` `0x76`.
@@ -81,6 +81,8 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 | `0x2B` the temple of act 2, outside | – | ✅ | – | exact blocks |
 | `0x0F` | ✅ | ✅ | – | the castle's hall from exact walls; the rubble in the south-west lies flat |
 | `0x2C` | ✅ | ✅ | 4 4 4 | exact blocks; its shafts stay dark patches in the floor |
+| `0x11` `0x78` the two throne halls | – | ✅ | – | one plan, by hand: entry 0, hall 42, landings 78, gallery 152. `0x11` was seen from its scene's place only |
+| `0x39` courtyard and clock tower | – | ✅ | – | by hand; the Boy climbs behind the tower's windows, the camera goes with him |
 | `0x31` the street of the first scene | ✅ | ✅ | – | by hand after the owner's notes: awnings at 45° with their striped side panels, leaning roofs, dormers, the cinema. Until 2026-12-24 the game showed it flat: a description was dropped where BG1 scrolls by itself (the bushes). Left: the cinema's west edge is smeared towards the alley |
 | `0x32` the same street later | ✅ | ✅ | – | by hand: fence, heap, meters, hydrant, dustbins; the cinema glows |
 | `0x34` Strong Heart's hut, inside | ✅ | ✅ | – | |
@@ -148,6 +150,7 @@ Faults of one room are in the table. These show in many:
 | | "Panels and halls" | People as flat cards in every room; buttresses, statue and trees of `0x08` as [panels](../renderer/panels.md); `0x24` `0x29` `0x2D` cut into stone ([halls](../renderer/halls.md)); house sides without holes |
 | | "Exact pieces" | The maze, the temple's outside and the arena from exact flat pieces with backs ([panels](../renderer/panels.md)); the ravine `0x4F`, dug holes in `0x2F`; urns, tiny pyramids, tufts; who wades stands in the water; the teleporter glows, a lamp lights the Oglin tunnel; the chasms and the great columns of the halls |
 | | "Castle, wood and well" | `0x0F` from exact walls with doors cut in; hedges, trees, pipes, slab, table and the boss of `0x6D` as bodies; windows named by the room, green fire, daylight down a well ([props](../renderer/props.md)) |
+| | "Sideways stairs" | Stairs that run sideways are even flights in all rooms; `0x11` `0x39` `0x78` from their measurements; the shape table is made in 0.4 s instead of 19 s when one room changes |
 
 Pictures of each step, faults included, are on the owner's machine in `out/renderer/archive/<date>-<topic>/` (the game's art, never in git).
 

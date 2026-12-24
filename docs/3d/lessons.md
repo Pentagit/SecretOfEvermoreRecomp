@@ -25,7 +25,15 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **Regular buildings are better computed than traced.** The pyramid read off point by point looked warped; from its few measurements (inner
   outline, wall height, mitred corners) every wall came out straight.
 
+- **A drawing's measurements check each other.** In `0x78` the walls below both landings, both flights and the hall came out on one plane, with the heights
+  the stairs give. When the numbers do not meet like that, one of them was read wrongly.
+- **What one climbs behind windows needs the height of the front it is painted on,** or the camera stays below (`0x39`): a ramp of 1:1 with `stand` for the
+  climber, and the dark sheet a little behind it.
+
 ## Changing the renderer
+
+- **Never build while another run of the same lab goes on.** It copies a program that is half written ("Unknown system error -88") or measures two programs in one
+  go. Long comparisons get a lab of their own: `SOE_LAB=compare`, `freeze`.
 
 - **A comparison with oneself always passes.** The shot named `game` can hold our own picture when a frame is shown twice. Compare the frame
   dump of a run with the mod against one without. For the same reason a tool deletes old dumps first: a run that never started once "passed".

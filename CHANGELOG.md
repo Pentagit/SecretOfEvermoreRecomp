@@ -19,6 +19,8 @@ One section per release, newest first; the release page shows it. `VERSION` name
   cross, small lava pits that light the cave. The canyon and the bug's plain have plateaus with upright sides, and the sand runs out into the mud. In the
   swamp the wooden walkways stand on their trees and one passes beneath them. The raptors' bushes are round, great ferns bow out of their beds, and among the bones the crystals stand tall over pits with upright walls. Shadows have soft edges instead of squares,
   and lamps shine beneath trees and walkways.
+- 3D maps, castles: stairs that run sideways are even flights now, no heaps of planks. The two throne halls have their four levels, and the clock tower
+  stands before its sky, with a level bridge that leads to its door.
 - 3D maps, living water: the pools before the temple in Nobilia and the bay at Crustacia's fire pit have waves. They bend the bed and the mirror image, and torches, spells and glowing
   characters glitter on them. Whoever stands behind the water or on a bridge is mirrored in it, and only who really stands in water makes
   ripples. Option *Living water*; more places follow.

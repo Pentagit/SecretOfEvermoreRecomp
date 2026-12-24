@@ -17,9 +17,15 @@ enum { kAlwaysOpen = 0x2000, kFar = 0x7FFF };
 /* 0 no stairs, 1 straight, 2 rises to the east, 3 rises to the west. */
 static int StairsOf(uint16_t word) { return (word & kAlwaysOpen) && (word & 15) <= 2 ? 1 + (word & 15) : 0; }
 
+/* A flight that runs sideways has edges of 45 degrees: cells half blocked, which carry no stair bit though half of them is steps. As level floor
+ * they joined the steps crosswise, and the flight fell to splinters. */
 static int Stairs(const M3dWorld *w, int node)
 {
-    return StairsOf(w->collision[(node / w->nodes_w >> 2) * w->cells_w + (node % w->nodes_w >> 2)]);
+    const int cw = w->cells_w, cx = node % w->nodes_w >> 2, cy = node / w->nodes_w >> 2, cell = cy * cw + cx, own = StairsOf(w->collision[cell]), shape = w->collision[cell] & 15;
+    if (own || shape == 0 || shape == 15) return own;
+    const int near[4] = { cx ? cell - 1 : cell, cx + 1 < cw ? cell + 1 : cell, cy ? cell - cw : cell, cy + 1 < w->cells_h ? cell + cw : cell };
+    for (int k = 0; k < 4; k++) { const int kind = StairsOf(w->collision[near[k]]); if (kind > 1) return kind; }
+    return 0;
 }
 
 /* The climb from a node to its neighbour (dx, dy). */

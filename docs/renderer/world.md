@@ -29,7 +29,8 @@ every light.
 stairs 444 join plane 1 to plane 1. Planes say who can meet whom, not who is higher.
 
 **Stairs do.** The mod walks through the room: a floor is level, straight stairs climb half a pixel per pixel up the screen (the
-other half is depth), side stairs climb one pixel per pixel towards the side their drift nibble names. Where two ways to a floor
+other half is depth), side stairs climb one pixel per pixel towards the side their drift nibble names. Their edges run at 45 degrees
+through cells that are half blocked and carry no stair bit; beside side stairs such a cell counts as steps too (`Stairs`), or the flight falls to splinters. Where two ways to a floor
 disagree, the first wins and a step shows. A room without stairs has one level. A patch of floor
 under 32 nodes that nothing leads to (the gap behind a chest) says nothing and takes the room's usual level. The picture is drawn at its own size on the level
 the Boy stands on.

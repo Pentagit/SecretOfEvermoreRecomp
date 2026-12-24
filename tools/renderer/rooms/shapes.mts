@@ -2,7 +2,8 @@
 //   node tools/renderer/rooms/shapes.mts --from <everscript>
 // With it every upright thing of these rooms (things.json) with its own foot: the table of tiles knows only the usual one.
 // Outlines and heights only, as the game's table of tiles: no name, no text, no picture.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { openDecoder } from '../decoder.mts';
 import { loadRoom } from './room.mts';
@@ -89,9 +90,31 @@ function planes(id: string, file: ShapeFile): void {
     }
 }
 
+/* What a room gives stays the same while its files and these tools do: kept in out/, by their hash. Points are counted from the room's own first one. */
+const CACHE = join(ROOT, 'out/renderer/rooms/.shapes'), tools = createHash('sha256');
+for (const f of ['shapes.mts', 'shape.mts', 'room.mts', '../decoder.mts', '../scene.mts']) tools.update(readFileSync(join(import.meta.dirname, f)));
+const toolsHash = tools.digest('hex');
+type Kept = { points: number[]; lines: string[]; clean: string[]; unmatched: number };
+/** `{ room, kind, layers, area, areas, foot, feet, ...`: the two places in the list of points move by `by`; a place nobody uses stays 0. */
+const moved = (line: string, by: number): string => line.replace(/^(\{ \w+, \w+, \d+, )(\d+), (\d+), (\d+), (\d+)/, (_, a, area, areas, foot, feet) => `${a}${line.includes('kBackOn') || line.includes('kSideOn') ? area : +area + by}, ${areas}, ${USES_FOOT.test(line) ? +foot + by : foot}, ${feet}`);
+const USES_FOOT = /, k(FloorAt|PoolAt|WallOn|RampAlong|BankUp|DomeOver|ConeOver|Empty), /;
+
 for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'shape.json'))).sort()) {
-    const file = JSON.parse(readFileSync(join(OUT, id, 'shape.json'), 'utf8')) as ShapeFile;
+    const text = readFileSync(join(OUT, id, 'shape.json'), 'utf8'), things_ = join(OUT, id, 'things.json');
+    const key = createHash('sha256').update(toolsHash).update(decoder.rom).update(text).update(existsSync(things_) ? readFileSync(things_) : '').digest('hex'), kept = join(CACHE, `${id}-${key.slice(0, 16)}.json`);
     rooms++;
+    if (existsSync(kept)) {
+        const k = JSON.parse(readFileSync(kept, 'utf8')) as Kept, by = points.length / 2;
+        points.push(...k.points), lines.push(...k.lines.map(l => moved(l, by))), clean.push(...k.clean), unmatched += k.unmatched;
+        continue;
+    }
+    const from = { points: points.length, lines: lines.length, clean: clean.length, unmatched };
+    describe(id, JSON.parse(text) as ShapeFile);
+    mkdirSync(CACHE, { recursive: true });
+    writeFileSync(kept, JSON.stringify({ points: points.slice(from.points), lines: lines.slice(from.lines).map(l => moved(l, -from.points / 2)), clean: clean.slice(from.clean), unmatched: unmatched - from.unmatched } satisfies Kept));
+}
+
+function describe(id: string, file: ShapeFile): void {
     for (const s of file.shapes) {
         const area: Point[] = s.poly ?? (s.at ? corners(s.at) : []);
         const line = [...(s.foot ?? [])].sort((a, b) => a[0] - b[0]);
@@ -113,7 +136,7 @@ for (const id of readdirSync(OUT).filter(d => existsSync(join(OUT, d, 'shape.jso
         const [from, to] = p.a && p.b ? [p.a, p.b] : [[0, foot, base], [0, foot - 100, base + 100]];
         lines.push(`{ 0x${id.toUpperCase()}, kPanelOn, ${p.layers === '2' ? 2 : p.layers === '12' ? 3 : 1}, ${a}, ${an}, 0, ${p.round ? kColumn + p.round : p.bow ?? 0}, { ${[from[0] + dx, from[1] + dy, from[2], to[0] + dx, to[1] + dy, to[2]].map(number).join(', ')} } },`);
     }
-    if (!existsSync(join(OUT, id, 'things.json'))) continue;
+    if (!existsSync(join(OUT, id, 'things.json'))) return;
     const r = loadRoom(decoder, parseInt(id, 16)), things = JSON.parse(readFileSync(join(OUT, id, 'things.json'), 'utf8')) as ThingsFile, m = buildModel(r, things, file);
     shades(r, m, things.things);
     for (const p of m.placed) {

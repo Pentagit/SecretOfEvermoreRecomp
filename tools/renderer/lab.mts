@@ -70,8 +70,10 @@ function build(): void {
     }
     const flags = readFileSync(join(BUILD, OBJECTS, 'flags.make'), 'utf8'), flag = (k: string): string => flags.match(new RegExp(`^${k} = (.*)$`, 'm'))?.[1] ?? '';
     const src = join(REPO, 'src'), ours = readdirSync(src).filter(f => f.startsWith('soe_maps3d')), time = (f: string): number => existsSync(f) ? statSync(f).mtimeMs : 0;
-    const shared = Math.max(...ours.filter(f => !f.endsWith('.c')).map(f => time(join(src, f))));
-    const old = ours.filter(f => f.endsWith('.c')).filter(f => { const o = time(join(BUILD, OBJECTS, 'src', `${f}.o`)); return fresh || o <= time(join(src, f)) || o <= shared; });
+    // A header concerns every file, a table (.inc) only the one that includes it.
+    const shared = Math.max(...ours.filter(f => f.endsWith('.h')).map(f => time(join(src, f)))), tables = ours.filter(f => f.endsWith('.inc'));
+    const newest = (f: string): number => { const text = readFileSync(join(src, f), 'utf8'); return Math.max(shared, time(join(src, f)), ...tables.filter(t => text.includes(`"${t}"`)).map(t => time(join(src, t)))); };
+    const old = ours.filter(f => f.endsWith('.c')).filter(f => fresh || time(join(BUILD, OBJECTS, 'src', `${f}.o`)) <= newest(f));
     // The other files of src/ are as old as the copy: `play` once gave the owner a room tour from before its fix. Committed changes join, half-done ones do not.
     const made = (f: string): number => time(join(fresh ? join(REPO, 'build') : BUILD, OBJECTS, 'src', `${f}.o`));
     const others = readdirSync(src).filter(f => f.endsWith('.c') && !ours.includes(f) && made(f) && made(f) <= time(join(src, f)));
