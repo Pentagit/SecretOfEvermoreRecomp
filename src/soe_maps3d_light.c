@@ -541,7 +541,7 @@ static float SeesWindow(const M3dLighting *l, const uint8_t *near, const M3dLigh
 enum { kKept = 512, kLayers = 2, kSlots = kKept * kKept * kLayers, kPanesKept = 6, kTurns = 32 };
 typedef struct Kept { uint32_t tag; float y, shut; uint8_t clear, turn, what; } Kept;
 typedef struct Pane { uint32_t tag; float y; uint16_t at, dust[3], tint[3]; uint8_t open[5]; } Pane;
-enum { kInWall = 1, kIsLit = 2, kIsLamp = 4 };         /* Kept.what: lies in what blocks the way; M3dWorldShines; described as shining */
+enum { kInWall = 1, kIsLit = 2, kIsLamp = 4, kIsHeaven = 8, kMaybeHeaven = 16 };         /* Kept.what: lies in what blocks the way; M3dWorldShines; described as shining; painted sky; where it is of the sky's colours */
 #define kSameHeight 1.5f           /* down a wall a map pixel is a pixel of height */
 #define kTint 4096.0f
 
@@ -557,10 +557,15 @@ static struct {
 } s_keep;
 
 static uint32_t TagOf(unsigned epoch, int x, int row) { return (epoch & 0xFFFF) << 16 | (uint32_t)(row / kKept) << 8 | (uint32_t)(x / kKept); }
+/* A dot this high belongs to the upper of the two sheets. */
+static int IsOver(const M3dWorld *w, int x, int row, float y)
+{
+    const int node = row / kM3dNode * w->nodes_w + x / kM3dNode;
+    return w->cover[node] && fabsf(w->high[node] - y) < fabsf(w->low[node] - y);
+}
 static size_t SlotOf(const M3dWorld *w, int x, int row, float y)
 {
-    const int node = row / kM3dNode * w->nodes_w + x / kM3dNode, over = w->cover[node] && fabsf(w->high[node] - y) < fabsf(w->low[node] - y);
-    return ((size_t)over * kKept + (size_t)(row & (kKept - 1))) * kKept + (size_t)(x & (kKept - 1));
+    return ((size_t)IsOver(w, x, row, y) * kKept + (size_t)(row & (kKept - 1))) * kKept + (size_t)(x & (kKept - 1));
 }
 
 /* A new room, a wall that opened: nothing kept is true any more. Epoch 0 is what empty places have. */
@@ -620,7 +625,8 @@ static const Kept *KeptAt(const M3dLighting *l, Point p, Point from, int x, int 
         static const float kAround[4][2] = { { 7, 0 }, { -7, 0 }, { 0, 7 }, { 0, -7 } };
         k->shut = 0;
         for (int i = 0; i < 4; i++) k->shut += M3dClamp((M3dWorldTop(w, from.x + kAround[i][0], from.z + kAround[i][1]) - p.y) / 24, 0, 1);
-        k->what = (uint8_t)((M3dWorldTop(w, from.x, from.z) > p.y + 2 ? kInWall : 0) | (M3dWorldShines(w, p.x, (float)row) ? kIsLit : 0) | (M3dWorldMark(w, p.x, (float)row, kM3dShining) ? kIsLamp : 0));
+        k->what = (uint8_t)((M3dWorldTop(w, from.x, from.z) > p.y + 2 ? kInWall : 0) | (M3dWorldShines(w, p.x, (float)row) ? kIsLit : 0) | (M3dWorldMark(w, p.x, (float)row, kM3dShining) ? kIsLamp : 0) |
+                            (M3dWorldMark(w, p.x, (float)row, kM3dHeaven) && !IsOver(w, x, row, p.y) ? kIsHeaven : 0) | (M3dWorldMark(w, p.x, (float)row, kM3dMaybeHeaven) ? kMaybeHeaven : 0));
         k->y = p.y, k->tag = tag;
     }
     k->turn = (uint8_t)(turn - 1);
@@ -856,6 +862,13 @@ static void Daylight(const Job *j, Run *r, const M3dLight *a, const uint8_t *nea
     }
 }
 
+/* Light blue, or the white of a cloud; `fade`: how bright the whole picture is now. */
+static int SkyBlue(uint32_t c, float fade)
+{
+    const float r = (float)(c >> 16 & 255), g = (float)(c >> 8 & 255), b = (float)(c & 255);
+    return (b >= 100 * fade && b >= 1.25f * r && g >= 1.15f * r) || (r >= 130 * fade && g >= 0.97f * r && b >= 0.80f * r && g >= 0.97f * b);
+}
+
 static void LightRun(const Job *j, int x, int y, int n)
 {
     const M3dLighting *l = j->l;
@@ -908,6 +921,12 @@ static void LightRun(const Job *j, int x, int y, int n)
         p.y = M3dMost(p.y, 0);
         r.fx[k] = p.x + r.nx[k] * 3, r.fy[k] = p.y + r.ny[k] * 2 + 1, r.fz[k] = p.z + r.nz[k] * 5;
         still[k] = KeptAt(l, p, (Point){ r.fx[k], r.fy[k], r.fz[k] }, col[k], row[k], &spare[k]);
+        if (id == kM3dRoom && still[k]->what & (kIsHeaven | kMaybeHeaven) && (still[k]->what & kIsHeaven || SkyBlue(j->px[dot + (size_t)(k * scale)], l->sheen / 18))) {
+            /* As bright as the hour: the sun is always on it. */
+            for (int c = 0; c < 3; c++) lit[c] = l->ambient * l->sky_rgb[c] + l->sun * l->sun_rgb[c];
+            r.live[k] = 0;
+            continue;
+        }
         /* The face of a wall lies a little inside what blocks the way: that much of the wall does not darken itself. */
         r.skin[k] = id == kM3dRoom && ((r.ny[k] < 0.6f && still[k]->shut > 0) || still[k]->what & kInWall) ? 40 : kRing;
         const float ambient = l->ambient * (1 - 0.07f * still[k]->shut) * (sand[k] >= 0 ? sand[k] : 1), heat = j->lava ? M3dLavaHeat(p.x, p.y, p.z) * l->power * 0.75f : 0;

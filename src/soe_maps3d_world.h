@@ -98,19 +98,20 @@ int M3dShapeBack(int room, int *next, float v[6]);
  * A lifting beam (soe_maps3d_beam.c): what is painted, down to its foot. A lake that glows as lava does (soe_maps3d_lava.c), but green.
  * A tree in the colours of `colours` (soe_maps3d_tree.c), crown and trunk, upright on y1; with v a wood, its rows so high.
  * A shine whose `colours` are not 0 is none: bubbles or white bone that the rules take for a lamp.
+ * Painted sky or a painted far country: it stays as bright as it is, no lamp lights it and no shadow falls on it (its shape other lines say).
  * `colours`: the line speaks only of cells painted with these palettes, bit 0 the first; 0: of all. */
 enum { kRoughTall, kRoughDrop, kRoughLow, kRoughFace, kRoughPicture, kRoughSky, kRoughSparks, kRoughFlat,
        kRoughCliff, kRoughLevel, kRoughRamp, kRoughRampEast, kRoughRampWest, kRoughGrass, kRoughRock, kRoughThing, kRoughRampNorthWest, kRoughRampNorthEast,
        kRoughPipe, kRoughFoot, kRoughTar, kRoughPost, kRoughPlane, kRoughShade, kRoughDip, kRoughPit, kRoughHall, kRoughSide, kRoughCut, kRoughEdge, kRoughGap, kRoughWindow, kRoughBlock, kRoughCard, kRoughBody, kRoughGrate, kRoughWell, kRoughTube,
        kRoughStone, kRoughGiant, kRoughShell, kRoughLeg, kRoughLimb,
-       kRoughShine, kRoughBeam, kRoughAcid, kRoughTree };      /* soe_maps3d_body.c */
+       kRoughShine, kRoughBeam, kRoughAcid, kRoughTree, kRoughHeaven };      /* soe_maps3d_body.c */
 typedef struct M3dRough { uint8_t room, kind; int16_t x0, y0, x1, y1, v; uint8_t colours; } M3dRough;
 const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this room after *next (start at 0), or NULL */
 
 enum { kM3dArt, kM3dGrid, kM3dShape, kM3dBones, kM3dViews };      /* bones: the lines of the shape alone (soe_maps3d_bones.c); the room itself is painted as art */
 
 /* A place in the room whose graphic keeps changing and has the colours of fire or magic. */
-enum { kM3dStone = 1, kM3dShining = 2, kM3dBeam = 4 };      /* stone of a hall's block (M3dHalls); a lamp or a display; the painted beam that is left out */
+enum { kM3dStone = 1, kM3dShining = 2, kM3dBeam = 4, kM3dHeaven = 8, kM3dMaybeHeaven = 16 };      /* stone of a hall's block (M3dHalls); a lamp or a display; the painted beam that is left out; painted sky, which no lamp lights and no shadow falls on; the same, but only its light blue and white dots */
 enum { kEmitFlame, kEmitLiquid, kEmitStill, kEmitWindow, kEmitSpark, kEmitPane, kEmitWell, kEmitShine, kEmitBeam };   /* still: a fire that is painted once and never moves; pane, well: a window and an opening in the ceiling a room line names */
 typedef struct M3dEmitter { int id, x0, y0, x1, y1, kind, v; } M3dEmitter;   /* room pixels, exclusive; v: of a shine, its line's */
 

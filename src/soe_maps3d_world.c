@@ -1338,6 +1338,15 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
             for (int y = l->y0 / kM3dNode; y < l->y1 / kM3dNode && y < gh; y++)
                 for (int x = l->x0 / kM3dNode; x < l->x1 / kM3dNode && x < gw; x++) w->marks[y * gw + x] |= beam ? kM3dBeam : kM3dShining;
         }
+        /* Painted sky. A line names it; round towers that stand over one (`Sky`) it is what is light blue or white between them: which dots, the light sees. Collision
+         * leaves much of a sky open, for nobody can get there. */
+        next = 0;
+        for (const M3dRough *l; (l = M3dRoughOf(room, &next));)
+            for (int i = 0; l->kind == kRoughHeaven && i < gw * gh; i++) {
+                const int x = i % gw * kM3dNode, y = i / gw * kM3dNode, cell = (y >> 4) * cw + (x >> 4);
+                if ((!l->x1 || (x >= l->x0 && x < l->x1 && y >= l->y0 && y < l->y1)) && (!l->colours || l->colours >> (w->bg2[cell] >> 10 & 7) & 1)) w->marks[i] |= kM3dHeaven;
+            }
+        for (int i = 0; rough.any && i < gw * gh; i++) if (rough.kind[i] == kRoughSky + 1) w->marks[i] |= kM3dMaybeHeaven;
         if (rough.any && rough.kind[0] == kRoughSparks + 1) {
             w->emitters = 0;
             for (int y = 0; y < w->cells_h; y += 2) for (int x = 0; x < cw && w->emitters < kM3dMaxEmitters; x += 2)

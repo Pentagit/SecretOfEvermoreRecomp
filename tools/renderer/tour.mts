@@ -4,6 +4,7 @@
 //   node tools/renderer/tour.mts [room ...]        # needs `lab.mts build` and states (`lab.mts go`); a sheet and its places for each room in out/renderer/lab/tour/
 //        [--places 9]: how many; the borders come first        [--at x,y;x,y]: these instead, for one room
 //        [--view game]: or bones, shape, grid                 [--half 2]: a sheet shows every second dot, 1 all of them
+//        [--like tour]: the places of that folder again: before and after a change, or the flat picture (SOE_MAPS3D_DEPTH=2d), which has no heights to find places by
 //        [--part 1/4]: a share of the rooms                    [--out name]: another folder beside tour/
 //   The picture is what the environment says (SOE_MAPS3D_*, SOE_WIDESCREEN), as with `lab.mts look`.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -47,7 +48,11 @@ async function main(argv: string[]): Promise<void> {
     await each(rooms, async room => {
         let at: At[];
         if (opt.at) at = opt.at.split(';').map(p => { const [x, y] = p.split(',').map(Number); return { x, y }; });
-        else {
+        else if (opt.like) {
+            const file = join(LAB, opt.like, `${room}.txt`);
+            if (!existsSync(file)) { console.log(`${room}: not in ${opt.like}`); return; }
+            at = [...readFileSync(file, 'utf8').matchAll(/^\d+\. (\d+),(\d+)/gm)].map(p => ({ x: +p[1], y: +p[2] }));
+        } else {
             const m = await measure(room, 40) ?? await measure(room, 120);
             if (!m) { console.log(`${room}: draws nothing`); return; }
             const border = places(m, 256, true), n = +(opt.places ?? 9), edge = spread(border, Math.min(border.length, Math.floor(n / 3)));

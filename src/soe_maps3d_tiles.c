@@ -61,7 +61,7 @@ static int ReadLines(const char *file)
     static const char *const kName[] = {
     "Tall", "Drop", "Low", "Face", "Picture", "Sky", "Sparks", "Flat", "Cliff", "Level", "Ramp", "RampEast", "RampWest", "Grass", "Rock", "Thing",
     "RampNorthWest", "RampNorthEast", "Pipe", "Foot", "Tar", "Post", "Plane", "Shade", "Dip", "Pit", "Hall", "Side", "Cut", "Edge", "Gap", "Window",
-    "Block", "Card", "Body", "Grate", "Well", "Tube", "Stone", "Giant", "Shell", "Leg", "Limb", "Shine", "Beam", "Acid", "Tree"
+    "Block", "Card", "Body", "Grate", "Well", "Tube", "Stone", "Giant", "Shell", "Leg", "Limb", "Shine", "Beam", "Acid", "Tree", "Heaven"
     };
     static M3dRough tried[kLines + kTried];
     char text[512];
