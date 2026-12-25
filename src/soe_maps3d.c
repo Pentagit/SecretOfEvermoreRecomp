@@ -974,6 +974,23 @@ static void FindLights(const M3dCamera *camera)
     M3dLightsEnd();
 }
 
+/* Palettes on their way to white (lightning, a charm, the battle of 0x20): no colour is dark any more. 0 to 1. The first palette is the HUD's and stays. */
+static float Whitened(void)
+{
+    int darkest = 31;
+    for (int palette = 1; palette < 8; palette++) {
+        int least = 31, any = 0;
+        for (int i = palette * 16 + 1; i < palette * 16 + 16; i++) {
+            const uint16_t c = s_now.cgram[i];
+            const int r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31, most = r > g ? (r > b ? r : b) : g > b ? g : b;
+            any |= most;
+            if (most < least) least = most;
+        }
+        if (any && least < darkest) darkest = least;
+    }
+    return M3dSmoothstep((float)(darkest - 3) / 12);
+}
+
 /* How bright grey smoke is: as the room, darker where fires are its only light. */
 static float s_grey = 0.6f;
 
@@ -1017,6 +1034,9 @@ static void LightUp(const M3dCamera *camera, int w, int h)
      * one small lamp burns on the roof) was drawn dark enough, and hardly anything was left of it. */
     if (!s_hole.on) l.ambient = fmaxf(l.ambient, (mood.lone * 0.95f - 0.5f * l.sun) / fmaxf(l.sky_rgb[0], fmaxf(l.sky_rgb[1], l.sky_rgb[2])));
     l.air = !s_world.flat && M3dAirFind(M3dSkyNow(), &s_world, camera, &l);
+    /* What is white already gets no lamp on top: the flash burned everything round the Boy away. */
+    const float white = Whitened();
+    if (white > 0) l.power *= 1 - 0.9f * white, l.sun *= 1 - white, l.ambient += (1 - l.ambient) * white;
     s_grey = 0.62f * (l.ambient + 0.5f * l.sun);
     l.sheen = 18.0f * (float)s_now.brightness[31] / 255;
     for (int i = 0; i < s_now.owners.count && l.casters < kM3dMaxCasters; i++) {
