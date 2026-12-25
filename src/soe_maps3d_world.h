@@ -186,6 +186,7 @@ typedef struct M3dWorld {
     int nodes;                   /* every node of the ground has an edge of its own, for the bones; else level ground is in long pieces */
 } M3dWorld;
 
+int M3dMoves(uint32_t tiles, uint16_t word);     /* this graphic was seen to change: 0, kM3dStirs or more */
 int M3dSunken(const M3dWorld *w, int cell);      /* BG1 lies under this cell's water */
 
 /* Reads the room; 0 when WRAM holds none. Shapes are measured again when the grid or the set of moving graphics changed. */

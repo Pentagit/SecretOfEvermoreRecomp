@@ -116,7 +116,7 @@ static int WatchTiles(const M3dWorld *w, int room, const uint16_t *vram, uint32_
     return news;
 }
 
-static int Moves(uint32_t tiles, uint16_t word)
+int M3dMoves(uint32_t tiles, uint16_t word)
 {
     int most = 0;
     for (int t = 0; t < 4; t++) {
@@ -175,9 +175,9 @@ static void NameTiles(M3dWorld *w, int room, const uint16_t *vram, uint32_t tile
             const uint16_t word = k ? w->bg2[i] : w->bg1[i], slot = word & 0x3FF;
             if (!looked[k][slot]) {
                 const M3dTile *t = M3dTileOf(M3dGraphicHash(vram, k ? tiles2 : tiles1, word));
-                if (t || !Moves(k ? tiles2 : tiles1, word)) known[k][slot] = t;
+                if (t || !M3dMoves(k ? tiles2 : tiles1, word)) known[k][slot] = t;
                 looked[k][slot] = 1;
-                if (!known[k][slot] && s_unnamed_n < 64 && Moves(k ? tiles2 : tiles1, word)) s_unnamed[s_unnamed_n].tiles = k ? tiles2 : tiles1, s_unnamed[s_unnamed_n++].word = word;
+                if (!known[k][slot] && s_unnamed_n < 64 && M3dMoves(k ? tiles2 : tiles1, word)) s_unnamed[s_unnamed_n].tiles = k ? tiles2 : tiles1, s_unnamed[s_unnamed_n++].word = word;
             }
             (k ? w->tile2 : w->tile1)[i] = k || !w->apart ? known[k][slot] : NULL;
         }
@@ -207,7 +207,7 @@ static void SpreadWater(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
 {
     static const M3dTile water = { 0, kM3dFixture, kWater, 0, 0, 0 };
     const int cw = w->cells_w, n = cw * w->cells_h;
-    int used[128] = { 0 }, all = 0;
+    int used[128] = { 0 }, all = 0, pale = 0;
     uint8_t blue[128];
     memset(w->wet, 0, sizeof w->wet);
     for (int i = 0; i < 128; i++) {
@@ -219,6 +219,9 @@ static void SpreadWater(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
         for (int k = 0; w->tile2[i] && w->tile2[i]->stands == kWater && k < 64; k++) used[M3dWorldDot(vram, tiles2, w->bg2[i], k % 8 * 2, k / 8 * 2)]++, all++;
     for (int i = 0; i < 128; i++) w->wet[i] = blue[i] && used[i] * 250 > all;
     if (!all) return;
+    /* A fall that ends in the pool is blue too, but pale with foam: as water it lay there like a pond, and nothing fell any more. */
+    for (int i = 0; i < 128; i++) if (used[i] * 50 > all && (cgram[i] & 31) > pale) pale = cgram[i] & 31;
+    for (int i = 0; i < 128; i++) blue[i] &= (cgram[i] & 31) <= pale + 3;
     for (int more = 1; more;) {
         more = 0;
         for (int i = 0; i < n; i++) {
@@ -1290,7 +1293,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     ReadRough(w, room, &rough);
     FindBorder(w, vram, tiles1, tiles2);
     for (int i = 0; i < cw * w->cells_h; i++) {
-        const int one = w->apart ? 0 : Moves(tiles1, w->bg1[i]), two = Moves(tiles2, w->bg2[i]);
+        const int one = w->apart ? 0 : M3dMoves(tiles1, w->bg1[i]), two = M3dMoves(tiles2, w->bg2[i]);
         w->moving[i] = (uint8_t)(one > two ? one : two);
         if (!w->moving[i] && Hot(vram, tiles2, w->bg2[i], cgram)) w->moving[i] = kM3dStirs;
     }
@@ -1519,13 +1522,16 @@ int M3dWorldUpdate(M3dWorld *w, int room, const uint8_t *wram, const uint16_t *v
     const int parted = !w->apart && (shift_x || shift_y || w->veil);
     w->apart |= parted;
     /* A room's animations show up one by one while it fades in. Measuring takes the time of several frames, so they are gathered. */
-    enum { kGather = 12, kPatience = 96 };       /* frames. The longer it goes on, the less any one of them matters, and each measuring is a frame that comes late */
+    /* Frames. A graphic somebody named counts at once: water sleeps until it is known. One that merely moves matters less the longer it goes on, and each
+     * measuring is a frame that comes late. */
+    enum { kGather = 12, kPatience = 96, kMoved = 1, kNamed = 2 };
     static int gather;
     if (w->room != room) w->news = 0, w->waited = 0, gather = kGather;
-    w->news |= WatchTiles(w, room, vram, tiles1, tiles2) | Named(vram);
+    w->news |= (WatchTiles(w, room, vram, tiles1, tiles2) ? kMoved : 0) | (Named(vram) ? kNamed : 0);
     if (w->waited < gather) w->waited++;
-    if (w->room == room && w->hash == hash && w->had_water == w->water && !parted && !(w->news && w->waited >= gather)) return 1;
-    if (w->room == room && w->news && w->waited >= gather) gather = gather * 2 < kPatience ? gather * 2 : kPatience;
+    const int wait = w->news & kNamed ? kGather : gather;
+    if (w->room == room && w->hash == hash && w->had_water == w->water && !parted && !(w->news && w->waited >= wait)) return 1;
+    if (w->room == room && w->news && !(w->news & kNamed)) gather = gather * 2 < kPatience ? gather * 2 : kPatience;
     /* A cell changed, a gourd was opened, a door: measured with the graphics and colours of the time before. Flames and water are elsewhere by now, and
      * the rest of the room would come out a little different. */
     static uint16_t first_vram[0x8000], first_cgram[0x100];

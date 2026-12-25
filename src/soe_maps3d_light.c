@@ -20,6 +20,7 @@
 #define kStep 4.0f               /* map pixels between two looks at the heights */
 #define kEasy 1.25f              /* light that is taken as it is */
 #define kMost 2.1f               /* and the most a surface can get */
+#define kInWater 0.45f           /* how much of a lamp's light its surface shows */
 #define kSofter 7.0f             /* a larger number makes a harder shadow edge */
 
 /* ---- the frame's lights ----------------------------------------------------------------------- */
@@ -397,7 +398,7 @@ static float Glint(float across, float down, float dx, float dy, float dz)
     const float same = (dot * nx) * dx + (dot * ny - see) * dy + (dot * nz - see) * dz;
     if (same <= 0) return 0;
     const float s2 = same * same, s4 = s2 * s2, s8 = s4 * s4, s16 = s8 * s8;
-    return s16 * s8 * 1.1f + s4 * 0.12f;
+    return s16 * s8 * 0.55f + s4 * 0.09f;
 }
 
 /* How much of a cloud is between the sun and a place on the ground, 0 to 1: smooth noise in two sizes, soft at its edges.
@@ -805,10 +806,11 @@ static void Shines(const Job *j, Run *r, int which)
         if (own == kM3dRoom && a->roof > 0 && p.y > a->roof - 8) continue;       /* carried through a tunnel: nothing of it reaches the rock above */
         float clear = Sees(which, (dx[k] <= 0 ? 1 + way[k] : 3 - way[k]) * (kWays / 4), flat[k], rise[k], r->skin[k]);
         if (clear > 0 && between[0]) clear *= PastCasters(l, between, p, own, a->carrier, dx[k], dy[k], dz[k], away[k]);
-        Arrives(r, k, s, clear, a->r, a->g, a->b);
+        /* What falls on water goes into it, for the most part. As bright as on sand, every bay by a torch was a sheet of ice. */
+        Arrives(r, k, r->water[k] ? s * kInWater : s, clear, a->r, a->g, a->b);
         if (clear > 0 && r->water[k] && a->id != kCaveLamp) {
             /* A mirror does not fade with the distance as a matt floor does, only where the light's reach ends. */
-            const float back = l->power * fminf(1, (1 - away[k] * over) * 1.6f) * clear * Glint(r->across[k], r->down[k], dx[k], dy[k], dz[k]);
+            const float back = l->power * fminf(1, (1 - away[k] * over) * 1.6f) * clear * Glint(r->across[k], r->down[k], dx[k], dy[k], dz[k]) * (a->carrier ? 0.6f : 1);
             r->back[0][k] += back * a->r, r->back[1][k] += back * a->g, r->back[2][k] += back * a->b;
         }
     }
