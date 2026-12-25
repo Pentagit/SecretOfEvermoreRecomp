@@ -24,13 +24,15 @@ One line made these rooms upright that were cloths before. **Not for** `0x07` `0
 | A hidden passage is a floor like any other | one walks inside the wall, between two upright sides |
 | The chasms between the halls are pieces of `Gap` ([terraces.md](terraces.md)), laid after the stone | no colour says where they end |
 | South of a floor the ground goes on dark (`M3dHallGaps`) | otherwise one looks through a slit into nothing |
+| Where the picture is black between that floor and the wall, it stays black there, and behind the wall too (`kM3dBlackNode`) | carpets and flagstones lay in the dark a second time, before every door sill of `0x71` |
 
 **A floor full of things that block the way** (`0x49`: girders, pipes, machines). Do not name what lies on the ground. One `Flat` line makes the whole floor level, whatever blocks the way, and
 only what really stands gets a line after it: three machines as `Block`, their pipes as `Tube` with the pipes' palettes, the lifting beam as `Beam`. 28 lines, and its jumps went from 19,661 to 523.
 Later lines win, so the order is hall, floor, bodies.
 
 **Behind a free pillar** BG2 often holds the wall it was copied from. The game never shows it; in 3D the pillar's top leans away and it would lie on the floor. `M3dHallBehind`
-paints what BG1 hides wholly, and no open floor of the room has, like the nearest open floor (`beside`, as in described rooms).
+paints what BG1 hides wholly, and no open floor of the room has, like the nearest open floor (`beside`, as in described rooms). Its marks are cleared for every room
+(`M3dShapeRoom`): once a hall read those of the room before it, and black squares showed in the floor, but only when one came from the right room.
 
 **The floor nobody saw** (`soe_maps3d_hidden.c`). A column hides the ground at its place, and the artists left it black there: in 3D a shaft beside every head. What is black, hidden by BG1
 and up to three cells from open floor gets that floor. A head on the ground's own layer hangs at the wall's top: a piece of floor is laid below it. A head whose foot row is

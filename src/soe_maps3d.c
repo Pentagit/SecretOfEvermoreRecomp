@@ -1064,8 +1064,9 @@ static uint32_t SpriteColour(int sx, int sy)
 }
 
 /* The same with the room's depth: what is seen at each dot of the finished picture says whether it hides one at this depth (M3dAs). Not
- * the game's layers: they say it for the flat picture, where things are elsewhere. */
-static void FillBehind(int x0, int y0, int x1, int y1, uint32_t c, float depth, int above, int shown, int id, int w, int h)
+ * the game's layers: they say it for the flat picture, where things are elsewhere. Whom one plays (`lost`: the game shows this dot of them) shimmers through
+ * what stands before them: a wall that rises in 3D would swallow them where the flat picture shows them whole. */
+static void FillBehind(int x0, int y0, int x1, int y1, uint32_t c, float depth, int above, int shown, int id, int lost, int w, int h)
 {
     /* Where nobody described the ground its height is a guess, and the game never draws it over anybody. */
     const float kRoofReach = 12, kThingSlack = 6, kGroundSlack = s_world.described && s_shown == &s_world_model ? 56 : 1e6f;
@@ -1077,7 +1078,10 @@ static void FillBehind(int x0, int y0, int x1, int y1, uint32_t c, float depth, 
         /* Nothing was built here: the game's picture decides. In a hand-made hut the black round the floor is no mask: nobody hides in it. */
         if (s_depth[o] >= 1e8f && !shown && s_shown != &s_model) continue;
         const float slack = s_id[o] ? 0 : is == kM3dIsThing ? kThingSlack : is == kM3dIsGround || above ? kGroundSlack : -kRoofReach;
-        if (s_depth[o] < depth - slack) continue;
+        if (s_depth[o] < depth - slack) {
+            if (lost && !s_id[o]) s_window[o] = is << 24 | ((s_window[o] >> 1 & 0x7F7F7F) + (s_window[o] >> 3 & 0x1F1F1F)) + ((c >> 2 & 0x3F3F3F) + (c >> 3 & 0x1F1F1F));
+            continue;
+        }
         s_window[o] = c, s_depth[o] = depth, s_id[o] = (uint8_t)id;
     }
 }
@@ -1119,7 +1123,7 @@ static void DrawSprites(const M3dCamera *camera, int w, int h)
                 for (int k = 0; k < 24; k += 8) mixed |= (uint32_t)((float)(water >> k & 255) * (1 - left) + (float)(colour >> k & 255) * left) << k;
                 colour = mixed;
             }
-            if (deep) FillBehind(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, s_sprites.priority[sy][sx] == 3, shown, id, w, h);
+            if (deep) FillBehind(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, s_sprites.priority[sy][sx] == 3, shown, id, shown && owner < 2, w, h);
             else Fill(Round(x0), Round(y0), Round(x1), Round(y1), colour, d, id, w, h);
         }
 }

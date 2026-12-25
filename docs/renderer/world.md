@@ -69,7 +69,11 @@ nobody described, where the wall rule already lifts it. A shaft is one tile over
 and pillars zigzagged.
 
 **Past the room's border** (`Border`) nobody painted anything, and with depth one looks there. The ground goes on at its height, mirrored, and
-fades out within 96 px.
+fades out within 96 px. Only as much of it goes on as is of one kind with the border (`OneKind`): as high, as covered, and painted or plain (`FindPlain`: a cell of one
+colour but for a few dots). A short stretch goes there and back again. Before, a whole wall with its windows and torches stood outside once more (`0x75` `0x02`).
+
+**Painted black is nothing.** Artists drew the dark outside a cave as black tiles, and as ground it got fog, brighter than the rock beside it, and lamps lit it. A cell that is
+black throughout (`kM3dPlainBlack`) gets neither.
 
 Rooms with a shape of their own (`shape.json`) keep it; walls there still follow the older limits of 40 and 72 px where the shape says nothing.
 
@@ -98,7 +102,12 @@ layers (`FillBehind` in `src/soe_maps3d.c`). Each dot of the finished picture ca
 | Another character | behind them |
 
 Sprites of the highest priority treat roofs like ground (birds). Where nothing was built, the game's picture decides. A sprite of the two
-lowest priorities stays hidden where the game hides it. Only the picture is concerned: where one can walk is the game's own collision, untouched.
+lowest priorities stays hidden where the game hides it.
+
+**The Boy and the Dog are never lost.** Where something hides a dot of theirs that the game shows, it shimmers through what stands before it, three parts of eight. A wall that
+rises in 3D swallowed them where the flat picture shows them whole, and one no longer knew where one was. Behind what hides them in the game too they stay hidden.
+
+Only the picture is concerned: where one can walk is the game's own collision, untouched.
 
 ## 4. What the rule cannot know
 
