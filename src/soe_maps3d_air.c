@@ -6,6 +6,7 @@
 #include "soe_maps3d_weather.h"
 
 #include <math.h>
+#include <stdlib.h>
 
 enum { kSize = 256, kLayers = 3, kBeamLooks = 5 };
 
