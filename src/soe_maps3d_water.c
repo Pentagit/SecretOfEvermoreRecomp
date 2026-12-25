@@ -593,8 +593,9 @@ static const M3dFigures *s_figures;
 void M3dWaterFigures(const M3dFigures *f) { s_figures = f; }
 
 /* The dot of someone who is mirrored at a map pixel of the water: as far below its surface as they reach above it. The rim of
- * a sunken pool hides the first rows. */
-static uint32_t Figure(int x, int y, float gx, float gy)
+ * a sunken pool hides the first rows. `clear`: past the room's border its picture goes on mirrored, and a second Boy hung in the water there: near
+ * the border he fades. */
+static uint32_t Figure(int x, int y, float gx, float gy, float *clear)
 {
     const M3dFigures *f = s_figures;
     const int i = y * s.w + x, sunk = s.sunk[i];
@@ -610,7 +611,10 @@ static uint32_t Figure(int x, int y, float gx, float gy)
         const int sx = x + (int)floorf(gx * reach + 0.5f) - f->scroll_x, sy = (int)floorf(q->feet - below - gy * reach) - f->scroll_y;
         if (sx < q->x0 || sx > q->x1 || sy < q->y0 || sy > q->y1 || (float)(sy + f->scroll_y) >= q->feet) continue;
         const int o = sy * 256 + sx;
-        if (f->owner[o] == q->id && f->dot[o]) return f->colour[f->dot[o]];
+        if (f->owner[o] != q->id || !f->dot[o]) continue;
+        const int middle = (q->x0 + q->x1) / 2 + f->scroll_x, border = middle < s.w - middle ? middle : s.w - middle;
+        *clear = M3dClamp((float)(border - 36) / 24, 0, 1);
+        return *clear > 0 ? f->colour[f->dot[o]] : 0;
     }
     return 0;
 }
@@ -669,9 +673,10 @@ static uint32_t Tar(const Painting *p, int x, int y)
     const int i = y * s.w + x;
     const float gx = (Z(i, i + 1) - Z(i, i - 1)) / 2, gy = (Z(i, i + s.w) - Z(i, i - s.w)) / 2, from_shore = (float)(y - s.shore[i]);
     const float up = (float)s.shore[i] - 1 - from_shore * 0.85f - gy * 60;
-    const uint32_t figure = Figure(x, y, gx, gy);
+    float clear = 1;
+    const uint32_t figure = Figure(x, y, gx, gy, &clear);
     const uint32_t art = figure ? figure : s.shore[i] && up < (float)s.shore[i] ? Art(p, x + (int)floorf(gx * 60 + 0.5f), (int)floorf(up)) : 0;
-    const float see = figure ? 0.55f : art ? 0.42f * M3dClamp(1 - from_shore / kFar, 0, 1) : 0;
+    const float see = figure ? 0.55f * clear : art ? 0.42f * M3dClamp(1 - from_shore / kFar, 0, 1) : 0;
     const float sheen = M3dClamp((-gx * 0.75f - gy * 1.25f) * 5, 0, 1);
     uint32_t out = 0xFF000000u;
     for (int c = 0; c < 3; c++) {
@@ -736,9 +741,10 @@ static uint32_t Dot(const Painting *p, int x, int y)
     /* The shore it stands on is looked for where the slope leads to, or its picture would end in a straight line. */
     const int aside = (int)floorf(gx * reach * 1.6f + 0.5f), there = x + aside >= 0 && x + aside < wide && s.pool[i + aside] ? i + aside : i, shore = s.shore[there];
     const float off = (float)(y - shore), up = (float)shore - 1 - off * 0.85f - gy * reach;
-    const uint32_t figure = Figure(x, y, gx, gy);
+    float clear = 1;
+    const uint32_t figure = Figure(x, y, gx, gy, &clear);
     const uint32_t art = figure ? figure : shore && up < (float)shore ? Art(p, x + (int)floorf(gx * reach + 0.5f), (int)floorf(up)) : 0;
-    const float see = figure ? 1 : art ? M3dClamp(1 - off / (kFar * (1 - 0.65f * s_sort.foam)), 0, 1) : 0, mirror = M3dClamp((figure ? 0.50f : 0.32f) + s_sort.mirror - gy * 2.4f, figure ? 0.30f : 0.10f, 0.70f);
+    const float see = figure ? clear : art ? M3dClamp(1 - off / (kFar * (1 - 0.65f * s_sort.foam)), 0, 1) : 0, mirror = M3dClamp((figure ? 0.50f : 0.32f) + s_sort.mirror - gy * 2.4f, figure ? 0.30f : 0.10f, 0.70f);
     const float flank = M3dSmoothstep((-gx * 0.75f - gy * 1.25f - 0.03f) * 7) * 0.15f;
     const float foam = s.run && (s.run[2 * i] || s.run[2 * i + 1]) ? M3dClamp((s.z[i] - 0.13f) * 3.2f, 0, 0.6f)      /* torn off the crests */
                      : s_sort.foam > 0 && !s.sunk[i] ? 0.66f * s_sort.foam * Swell(x, y, rim) : 0;
