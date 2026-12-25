@@ -144,7 +144,15 @@ static void alu(uint8_t op, uint32_t pc, unsigned w) {
         step(6 + m + dl(), 2); wram(2);
         if (s_t.kx) data(db | dp_word((uint16_t)(rom8(pc + 1) + s_t.x)), w); else wram(w);
         break;
-    case 0x03: step(4 + m, 2); wram(w); break;                                           /* sr,s */
+    case 0x03: {                                                                         /* sr,s */
+        uint16_t v;
+        if (store && noted((uint16_t)pc, &v)) {      /* STA sr,s: a value written over an earlier push (SOE_PUSH) */
+            const uint16_t at = (uint16_t)(s_t.s + rom8(pc + 1));
+            g_ram[at] = (uint8_t)v;
+            if (w == 2) g_ram[(uint16_t)(at + 1)] = (uint8_t)(v >> 8);
+        }
+        step(4 + m, 2); wram(w); break;
+    }
     case 0x05: step(3 + m + dl(), 2); wram(w); break;                                    /* dp */
     case 0x07: case 0x17: {                                                              /* [dp], [dp],y */
         const uint16_t dp = (uint16_t)(s_t.d + rom8(pc + 1));
@@ -233,6 +241,18 @@ static char load_guess(uint32_t pc, uint8_t op, uint16_t *v) {
     return peek(ea, bytes, v) ? reg : 0;
 }
 
+void soe_cost_pass(uint16_t a, uint16_t x, uint16_t y, uint8_t p) {
+    s_t.passed = true; s_t.pass_a = a; s_t.pass_x = x; s_t.pass_y = y; s_t.pass_p = p;
+}
+void (*g_soe_cost_entered)(uint32_t pc24, uint16_t s, uint16_t d, uint8_t db);
+static void passed(void) {
+    const uint32_t at = s_t.pc & 0xFFFFFFu;
+    if ((at == 0x80859Bu || at == 0x908124u) && g_soe_cost_entered) g_soe_cost_entered(at, s_t.s, s_t.d, s_t.db);
+    if (!s_t.passed) return;
+    s_t.passed = false;
+    soe_cost_know(s_t.pass_a, s_t.pass_x, s_t.pass_y);
+    s_t.p = s_t.pass_p; s_t.kp = true;
+}
 /* One instruction at s_t.pc; the conditional branches are decided by `want`. */
 static void walk_core(void);
 static void track(uint32_t pc, uint8_t op) {
@@ -241,8 +261,13 @@ static void track(uint32_t pc, uint8_t op) {
     case 0xA9: set_a(true, w == 2 ? rom16(pc + 1) : rom8(pc + 1)); return;                     /* LDA # */
     case 0xA2: set_x(true, xw == 2 ? rom16(pc + 1) : rom8(pc + 1)); return;                    /* LDX # */
     case 0xA0: set_y(true, xw == 2 ? rom16(pc + 1) : rom8(pc + 1)); return;                    /* LDY # */
-    case 0xAA: set_x(s_t.ka, s_t.a); s_t.gx = s_t.ga; return;                                                    /* TAX */
-    case 0xA8: set_y(s_t.ka, s_t.a); s_t.gy = s_t.ga; return;                                                    /* TAY */
+    case 0xAA: case 0xA8: {                                                                     /* TAX, TAY */
+        uint16_t told;
+        const bool said = noted((uint16_t)pc, &told);        /* SOE_LOAD: the index, when A was computed */
+        if (op == 0xAA) { set_x(said || s_t.ka, said ? told : s_t.a); s_t.gx = !said && s_t.ga; }
+        else { set_y(said || s_t.ka, said ? told : s_t.a); s_t.gy = !said && s_t.ga; }
+        return;
+    }
     case 0x8A: set_a(s_t.kx, s_t.x); s_t.ga = s_t.gx; return;                                                    /* TXA */
     case 0x98: set_a(s_t.ky, s_t.y); s_t.ga = s_t.gy; return;                                                    /* TYA */
     case 0x9B: set_y(s_t.kx, s_t.x); s_t.gy = s_t.gx; return;                                                    /* TXY */
@@ -383,13 +408,20 @@ other:
         break;
     case 0x80: step(3, 2); next = (uint32_t)(pc + 2 + (int8_t)rom8(pc + 1)); break;      /* BRA */
     case 0x82: step(4, 3); next = (uint32_t)(pc + 3 + (int16_t)rom16(pc + 1)); break;    /* BRL */
-    case 0x5C: step(4, 4); s_t.pc = rom16(pc + 1) | (uint32_t)rom8(pc + 3) << 16; return;   /* JML */
+    case 0x5C: step(4, 4);                                                               /* JML */
+        s_t.pc = rom16(pc + 1) | (uint32_t)rom8(pc + 3) << 16;
+        /* From slow bank $00 into FastROM (the vectors' stubs): the fetches are priced at the end by the bank the code is in
+         * then, so what the slow ones cost more goes to the data clocks. */
+        if (g_memsel && !(pc & 0x800000) && (s_t.pc & 0x800000)) s_t.data += 2 * s_t.fetches;
+        return;
     case 0x20:                                                                           /* JSR */
         step(6, 3); wram(2);
         if (s_t.depth == SOE_COST_DEPTH) stop_at("calls too deep", pc);
         s_t.ret[s_t.depth++] = pc + 3;
         push_byte((uint8_t)((pc + 2) >> 8));
         push_byte((uint8_t)(pc + 2));
+        s_t.in_s[s_t.depth] = s_t.s; s_t.frame[s_t.depth] = 2;
+        passed();
         s_t.pc = bank | rom16(pc + 1);
         return;
     case 0x4C: step(3, 3); next = bank | rom16(pc + 1); break;                           /* JMP */
@@ -408,9 +440,12 @@ other:
         push_byte((uint8_t)(pc >> 16));                                                  /* what it leaves on the stack */
         push_byte((uint8_t)((pc + 3) >> 8));
         push_byte((uint8_t)(pc + 3));
+        s_t.in_s[s_t.depth] = s_t.s; s_t.frame[s_t.depth] = 3;
+        passed();
         s_t.pc = rom16(pc + 1) | (uint32_t)rom8(pc + 3) << 16;
         return;
     case 0x6B: case 0x60:                                                                /* RTL RTS */
+        while (s_t.depth && s_t.s > s_t.in_s[s_t.depth]) s_t.depth--;                     /* it pulled its return address (PLA; PLA; RTL): its caller's caller */
         step(6, 1); wram(op == 0x6B ? 3 : 2);
         s_t.s = (uint16_t)(s_t.s + (op == 0x6B ? 3 : 2));
         if (!s_t.depth) {                                /* a mark past the routine's own return: the code it returns to */
@@ -440,6 +475,8 @@ other:
         s_t.ret[s_t.depth++] = pc + 3;
         push_byte((uint8_t)((pc + 2) >> 8));
         push_byte((uint8_t)(pc + 2));
+        s_t.in_s[s_t.depth] = s_t.s; s_t.frame[s_t.depth] = 2;
+        passed();
         s_t.pc = bank | (s_t.kx ? bus16(at) : s_t.want);
         return;
     }
@@ -484,10 +521,16 @@ other:
 
 void soe_cost_begin(uint32_t pc24, uint16_t d, uint8_t db, bool m16, bool x16, uint16_t s) {
     s_t = (SoeCostTrace){ .pc = pc24, .d = d, .db = db, .m16 = m16, .x16 = x16, .s = s };
+    s_t.in_s[0] = s;
 }
 void soe_cost_regs(uint16_t a, uint16_t x, uint16_t y, uint8_t p) {
     s_t.a = a; s_t.x = x; s_t.y = y; s_t.p = p;
     s_t.ka = s_t.kx = s_t.ky = s_t.kp = true;
+}
+void soe_cost_know(uint16_t a, uint16_t x, uint16_t y) {
+    s_t.a = a; s_t.x = s_t.x16 ? x : (uint16_t)(x & 0xFF); s_t.y = s_t.x16 ? y : (uint16_t)(y & 0xFF);
+    s_t.ka = s_t.kx = s_t.ky = true;
+    s_t.ga = s_t.gx = s_t.gy = false;
 }
 void soe_cost_save(SoeCostTrace *out) { *out = s_t; }
 void soe_cost_restore(const SoeCostTrace *in) { s_t = *in; }
@@ -499,8 +542,11 @@ void soe_cost_call(uint32_t target, uint32_t *site, unsigned *frame) {
     for (int n = 0;; n++) {
         const uint32_t pc = s_t.pc;
         const uint8_t op = rom8(pc);
-        /* at the target: a tail it fell into, or one a branch reached (the C marked the target, so the walk landed there) */
-        if ((n > 0 || s_t.landed) && same_code(pc, target)) { s_t.landed = false; *site = pc; *frame = 0; return; }
+        /* at the target: a tail it fell into, or one a branch reached and the C marked. Without `marked` the walk went on
+         * through the ROM code of the target to its RTL, and that code then ran with S past the return address: a BRK (the
+         * three rows parked on 2026-12-23 with a "tail to"; 2026-12-24) */
+        if ((n > 0 || s_t.landed || s_t.marked) && same_code(pc, target)) { s_t.landed = s_t.marked = false; *site = pc; *frame = 0; return; }
+        s_t.marked = false;
         if (op == 0x22 && same_code(rom16(pc + 1) | (uint32_t)rom8(pc + 3) << 16, target)) {
             g_soe_cost_insns++;
             step(8, 4); wram(3);
@@ -566,6 +612,16 @@ void soe_cost_returned(uint16_t s, bool m16, bool x16, uint8_t db, uint16_t d, u
     s_t.a = a; s_t.x = x; s_t.y = y; s_t.p = p;
     s_t.ka = s_t.kx = s_t.ky = s_t.kp = true;
     s_t.landed = true;
+}
+
+bool soe_cost_tail_frame(unsigned *frame) {
+    *frame = s_t.frame[s_t.depth];
+    return s_t.s == s_t.in_s[s_t.depth] && !s_t.moved_s && !s_t.own_return;
+}
+void soe_cost_tail_returned(uint16_t s, bool m16, bool x16, uint8_t db, uint16_t d, uint16_t a, uint16_t x, uint16_t y, uint8_t p) {
+    soe_cost_returned(s, m16, x16, db, d, a, x, y, p);
+    if (!s_t.depth) { s_t.done = true; return; }
+    s_t.pc = s_t.ret[--s_t.depth];
 }
 
 /* The operand address an absolute or long instruction names, or -1. */
@@ -638,6 +694,33 @@ void soe_cost_tcs(uint16_t pc, uint16_t a) {
     s_t.landed = false;
     walk_traced();
 }
+/* The walk goes to an instruction the C names (24-bit) and stops before it. */
+static void walk_to(uint32_t at) {
+    s_t.want = 0;                      /* no branch lies between: the C has marked the last one's target */
+    for (int n = 0; (s_t.pc & 0xFFFF) != (at & 0xFFFF); n++) {
+        if (s_t.done || n > 512) stop_at("stack instruction not reached", s_t.pc);
+        s_t.landed = false;
+        walk_traced();
+    }
+}
+/* soe.h soe_txs: TXS, as soe_cost_tcs. */
+void soe_cost_txs(uint32_t at, uint16_t x) {
+    walk_to(at);
+    if (rom8(s_t.pc) != 0x9A) stop_at("TXS not reached", s_t.pc);
+    s_t.x = x; s_t.kx = true;
+    s_t.moved_s = true;
+    s_t.landed = false;
+    walk_traced();
+}
+/* soe.h soe_pull8/16, soe_stack8/16, soe_s: S and the bytes above it, as the instruction at `at` will read them. */
+uint16_t soe_cost_stack(uint32_t at, bool pull) {
+    walk_to(at);
+    const uint16_t s = (uint16_t)(s_t.s + (pull ? 1 : rom8(s_t.pc + 1)));
+    if (pull) s_t.own_return = true;
+    return (uint16_t)(g_ram[s] | g_ram[(uint16_t)(s + 1)] << 8);
+}
+uint16_t soe_cost_s(uint32_t at) { walk_to(at); return s_t.s; }
+void soe_cost_own_return(void) { s_t.own_return = true; }
 uint32_t soe_cost_to_return(void) {
     s_t.want = 0;   /* past the last mark, as soe_cost_end */
     for (int n = 0;; n++) {
@@ -648,7 +731,7 @@ uint32_t soe_cost_to_return(void) {
         walk_traced();
     }
 }
-void soe_cost_skip(unsigned len) { g_soe_cost_insns++; s_t.pc += len; s_t.landed = true; }
+void soe_cost_skip(unsigned len) { g_soe_cost_insns++; s_t.pc += len; s_t.landed = true; s_t.marked = false; }
 
 /* The cost so far, for a binding that charges as it goes. */
 void soe_cost_take(SoeCostTrace *out) {
@@ -677,13 +760,15 @@ void soe_at(uint16_t pc) {
     if (!s_t.started) {
         s_t.started = true;
         if ((s_t.pc & 0xFFFF) != pc) stop_at("first mark is not the entry", s_t.pc);
+        s_t.want = 0;
         return;
     }
-    if (s_t.landed && (s_t.pc & 0xFFFF) == pc) { s_t.landed = false; return; }
+    if (s_t.landed && (s_t.pc & 0xFFFF) == pc) { s_t.landed = false; s_t.marked = true; s_t.want = 0; passed(); return; }
     s_t.landed = false;
     for (int n = 0;; n++) {
         walk_traced();
-        if ((s_t.pc & 0xFFFF) == pc) return;
+        /* reached: a loop's branch back to it is not taken again on the way out, unless the C marks it again */
+        if ((s_t.pc & 0xFFFF) == pc) { s_t.marked = true; s_t.want = 0; passed(); return; }
         if (s_t.done || n > 512) stop_at("mark not reached", s_t.pc);
     }
 }

@@ -3,18 +3,9 @@
  * Script VM: calculates 8-way face direction towards target entity or with jitter.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   script_face_target_or_jitter ($8CDAA6) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  14 instructions (31 bytes)
- * - Compiled C ASM:   279 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   19.9x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      cfeb21c21a6352df
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+
+void script_entity_operand_bind(soe_regs r);   /* $8C:EC8E */
 
 SOE_BIND(script_face_target_or_jitter, 0x8CDAA6, RTS) {
     SOE_AT(0xDAA6);
@@ -47,19 +38,25 @@ SOE_BIND(script_face_target_or_jitter, 0x8CDAA6, RTS) {
     r->p |= SOE_C;
 }
 
-SOE_BIND(sub_8CDA69, 0x8CDA69, RTS) {
-    SOE_AT(0xDA69);
-    soe_call_rtl(0x8CEC8Eu, r);
-    uint32_t pc = SOE_DPPTR(r, 0x82u);
-    uint16_t x_tile = (uint16_t)LONG8(pc);
-    pc++;
-    uint16_t y_tile = (uint16_t)LONG8(pc);
-    pc++;
-    DP16(r, 0x82u) = (uint16_t)pc;
-    DP16(r, 0x46u) = (uint16_t)(x_tile << 3);
-    uint16_t y_val = (uint16_t)(y_tile << 3);
-    DP16(r, 0x48u) = y_val;
-    r->a = y_val;
-    script_face_target_or_jitter_bind(r);
-}
+SOE_ENTRY_DB(sub_8CDA69, 0x8CDAA6)
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(sub_8CDA69, 0x8CDA69, RTS)
+{
+    bool kept;
+
+    SOE_AT(0xDA69);
+    script_entity_operand_bind(soe_pass(r));
+    r->a = LONG16(SOE_DPPTR(r, 0x82u));
+    DP16(r, 0x82u)++;
+    DP16(r, 0x46u) = (uint16_t)((r->a & 0x00FFu) << 3);
+    r->a = LONG16(SOE_DPPTR(r, 0x82u));
+    DP16(r, 0x82u)++;
+    kept = (((r->a & 0x00FFu) << 2) & 0x8000u) != 0;
+    r->a = (uint16_t)((r->a & 0x00FFu) << 3);
+    DP16(r, 0x48u) = r->a;
+    soe_nz16(r, r->a);
+    soe_carry(r, kept);
+    script_face_target_or_jitter_bind(soe_pass(r));
+}

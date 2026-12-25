@@ -7,6 +7,9 @@
  */
 #include "soe.h"
 
+#define RDMPYL      0x4216u
+#define WRMPYA      0x4202u
+
 #define DP_PROD_LO   0x02
 #define DP_PROD_MID  0x03
 #define DP_PROD_HI   0x04
@@ -16,37 +19,30 @@
 #define REG_WRMPYA16 0x004202u
 #define REG_RDMPYL   0x004216u
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(multiply_angle_components_8bit, 0x80ACF5, RTL)
 {
     SOE_AT(0xACF5);
-    DP16(r, DP_PROD_HI) = 0u;
-    DP16(r, DP_PROD_LO) = 0u;
-    DP16(r, DP_FACTOR8) = r->a;
-
-    uint16_t f16 = DP16(r, DP_FACTOR16);
-    uint16_t f8 = DP16(r, DP_FACTOR8);
-    soe_io_write16(REG_WRMPYA16, (f16 & 0xFF00u) | f8);
+    DP16(r, 0x04u) = 0u;
+    DP16(r, 0x02u) = 0u;
+    DP16(r, 0x12u) = r->a;
+    soe_db_write16(r, WRMPYA, (DP16(r, 0x06u) & 0xFF00u) | DP16(r, 0x12u));
     SOE_AT(0xAD07);
-    uint16_t hi_prod = soe_io_read16(REG_RDMPYL);
-    DP16(r, DP_PROD_MID) = hi_prod;
-
-    uint16_t lo_arg = (uint16_t)(((uint16_t)(f16 & 0x00FFu) << 8) | f8);
-    soe_io_write16(REG_WRMPYA16, lo_arg);
+    r->a = soe_db_read16(r, RDMPYL);
+    DP16(r, 0x03u) = r->a;
+    soe_db_write16(r, WRMPYA, (uint16_t)((DP16(r, 0x06u) << 8) | DP16(r, 0x12u)));
     SOE_AT(0xAD1A);
-    uint16_t lo_prod = soe_io_read16(REG_RDMPYL);
-
-    uint32_t sum = (uint32_t)lo_prod + (uint32_t)DP16(r, DP_PROD_LO);
-    uint16_t lo16 = (uint16_t)sum;
-    DP16(r, DP_PROD_LO) = lo16;
-    bool carry = sum > 0xFFFFu;
-    if (carry) {
-        SOE_AT(0xAD25);
-        DP16(r, DP_PROD_HI)++;
-    } else {
+    r->a = soe_db_read16(r, RDMPYL);
+    soe_carry(r, false);
+    r->a = soe_adc16(r, r->a, DP16(r, 0x02u));
+    DP16(r, 0x02u) = r->a;
+    if (!(r->p & SOE_C)) {
         SOE_AT(0xAD27);
+        return;
     }
-
-    r->a = lo16;
-    soe_nz16(r, lo16);
-    soe_carry(r, carry);
+    SOE_AT(0xAD25);
+    DP16(r, 0x04u)++;
+    soe_nz16(r, DP16(r, 0x04u));
+    SOE_AT(0xAD27);
 }

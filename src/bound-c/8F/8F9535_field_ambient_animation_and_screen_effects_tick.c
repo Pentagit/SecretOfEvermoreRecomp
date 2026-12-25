@@ -80,166 +80,274 @@ static void run_tint_blend(soe_regs r, uint16_t stats_pal_ptr_addr, uint16_t ble
     r->db = saved_db;
 }
 
+SOE_OWN_DB(field_ambient_animation_and_screen_effects_tick, 0x8085FA)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(field_ambient_animation_and_screen_effects_tick, 0x8F9535, RTL)
 {
+    uint8_t caller_db_3;
+    uint16_t before;
+    uint8_t caller_db;
+    uint16_t before_2;
+
     SOE_AT(0x9535);
-    uint16_t flags = LONG16(0x7E0000u | ROOM_TRANSITION_AND_SCRIPT_FLAGS_22EB_ADDR);
-    if ((flags & 0x0001u) != 0u) {
-        r->a = flags;
-        soe_nz16(r, 1u);
-        return;
-    }
-
-    SOE_AT(0x953F);
-    uint16_t ctrl = ABS16(r, 0x0F42u);
-    if (ctrl == ENTITY_PLAYER_BOY_ADDR) {
-        SOE_AT(0x954A);
-        r->x = ENTITY_PLAYER_BOY_ADDR;
-        if (ABS16(r, STATUS_CLEANSE_ACTIVE_FLAG_ADDR) != 0u) {
-            SOE_AT(0x9558);
+    r->a = RAM16(ROOM_TRANSITION_AND_SCRIPT_FLAGS_22EB_ADDR);
+    r->p = (uint8_t)((r->p & ~SOE_N) | ((int16_t)r->a < 0 ? SOE_N : 0));
+    soe_bit_imm(r, r->a, 1u);
+    if ((r->a & 1u) == 0) {
+        SOE_AT(0x953F);
+        r->a = ABS16(r, CAMERA_TARGET_ACTOR_PTR_ADDR);
+        soe_cmp16(r, r->a, 0x4E89u);
+        if (r->a == 0x4E89u) {
+            SOE_AT(0x954A);
             r->a = ABS16(r, STATUS_CLEANSE_ACTIVE_FLAG_ADDR);
+            r->x = 0x4E89u;
             soe_nz16(r, r->a);
-            soe_carry(r, true);
-            return;
-        }
-        uint16_t status = LONG16(0x7E0000u + ENT_STATUS_OFF + ENTITY_PLAYER_BOY_ADDR);
-        if (status != 0u) {
-            SOE_AT(0x9558);
-            r->a = status;
-            soe_nz16(r, status);
-            soe_carry(r, true);
-            return;
-        }
-
-        SOE_AT(0x9559);
-        uint16_t pct = ABS16(r, WEAPON_CHARGE_PERCENTAGE_ADDR);
-        if (pct == 0u) {
-            uint16_t stam = LONG16(BOY_STAMINA_ADDR);
-            if (stam == 0u || ((SOE_AT(0x9564), (int16_t)(stam - 0x0400u) >= 0))) {
-                SOE_AT(0x95A9);
-                uint16_t stage = ABS16(r, WEAPON_CHARGE_LEVEL_STAGE_ADDR);
-                if (stage == 0u) {
-                    r->a = 0u;
-                    soe_nz16(r, 0u);
-                    soe_carry(r, stam != 0u);
+            if (r->a != 0) {
+                SOE_AT(0x9558);
+                return;
+            }
+            SOE_AT(0x9552);
+            r->a = RAM16(0x009Au + r->x);
+            soe_nz16(r, r->a);
+            if (r->a == 0) {
+                SOE_AT(0x9559);
+                r->a = ABS16(r, WEAPON_CHARGE_PERCENTAGE_ADDR);
+                if (r->a != 0) {
+                    SOE_AT(0x95AF);
+                    ABS16(r, WEAPON_CHARGE_PERCENTAGE_ADDR)--;
+                    if (ABS16(r, WEAPON_CHARGE_PERCENTAGE_ADDR) == 0) {
+                        SOE_AT(0x95BA);
+                        r->a = 0x0018u;
+                        soe_nz16(r, r->a);
+                        play_sound_bind(soe_pass(r));
+                        goto at_95C1;
+                    }
+                    SOE_AT(0x95B4);
+                    soe_cmp16(r, r->a, 0x000Fu);
+                    if (r->a != 0x000Fu) {
+                        SOE_AT(0x95B9);
+                        return;
+                    }
+                    SOE_AT(0x95DE);
+                    caller_db = r->db;
+                    r->db = 0x7Eu;
+                    r->x = (uint16_t)(RAM16(BOY_STATS_ADDR + 9u) + 2u);
+                    DP16(r, 0x26u) = r->x;
+                    DP16(r, 0x28u) = 0x0090u;
+                    DP16(r, 0x2Au) = 0x9720u;
+                    DP16(r, 0x2Cu) = 0x008Fu;
+                    DP16(r, 0x2Eu) = 0x3274u;
+                    DP16(r, 0x30u) = 0x007Eu;
+                    DP16(r, 0x12u) = 0x0030u;
+                    DP16(r, 0x14u) = 0x000Fu;
+                    r->a = 0x000Fu;
+                } else {
+                    SOE_AT(0x955E);
+                    r->a = RAM16(ENTITY_PLAYER_BOY_ADDR + 0x2Eu);
+                    if (r->a != 0) {
+                        SOE_AT(0x9564);
+                        soe_cmp16(r, r->a, 0x0400u);
+                        if ((int16_t)(r->a - 0x0400u) < 0) {
+                            SOE_AT(0x9569);
+                            r->a = ABS16(r, FIELD_FRAME_COUNTER_ADDR) & 0x000Fu;
+                            if (r->a == 0) {
+                                goto at_95C1;
+                            }
+                            SOE_AT(0x9571);
+                            r->a &= 7u;
+                            soe_nz16(r, r->a);
+                            if (r->a != 0) {
+                                SOE_AT(0x95A8);
+                                return;
+                            }
+                            SOE_AT(0x9576);
+                            caller_db = r->db;
+                            r->db = 0x7Eu;
+                            r->x = (uint16_t)(RAM16(BOY_STATS_ADDR + 9u) + 2u);
+                            DP16(r, 0x26u) = r->x;
+                            DP16(r, 0x28u) = 0x0090u;
+                            DP16(r, 0x2Au) = 0x8000u;
+                            DP16(r, 0x2Cu) = 0x0080u;
+                            DP16(r, 0x2Eu) = 0x3274u;
+                            DP16(r, 0x30u) = 0x007Eu;
+                            DP16(r, 0x12u) = 0x0040u;
+                            DP16(r, 0x14u) = 0x000Fu;
+                            r->a = 0x000Fu;
+                            goto at_960E;
+                        }
+                    }
+                    SOE_AT(0x95A9);
+                    r->a = ABS16(r, WEAPON_CHARGE_LEVEL_STAGE_ADDR);
+                    soe_nz16(r, r->a);
+                    if (r->a != 0) {
+                        goto at_95C1;
+                    }
+                    SOE_AT(0x95AE);
                     return;
                 }
-                SOE_AT(0x95C1);
-                write_cgram_restore_and_tail(r, BOY_PAL_SRC_OFF, 0x00E1u);
+            at_960E:
+                SOE_AT(0x960E);
+                r->db = 0x80u;
+                soe_nz8(r, 0x80u);
+                soe_call_rtl(0x90D34Cu, r);   /* memory_block_copy_indirect_words */
+                r->db = 0x7Eu;
+                RAM16(WEAPON_CHARGE_LEVEL_STAGE_ADDR)++;
+                DP16(r, 0x26u) = 0x3274u;
+                DP16(r, 0x28u) = 0x007Eu;
+                DP16(r, 0x2Eu) = 0x00E1u;
+                r->a = DP16(r, 0x14u);
+                before_2 = r->a;
+                r->a = (uint16_t)(before_2 << 1);
+                r->x = r->a;
+                soe_nz16(r, r->x);
+                soe_carry(r, (before_2 & 0x8000u) != 0);
+                cgram_palette_dma_enqueue_or_immediate_bind(soe_pass(r));
+                r->db = caller_db;
+                soe_nz8(r, caller_db);
                 return;
-            }
-            uint16_t fc = ABS16(r, FIELD_FRAME_COUNTER_ADDR) & 0x000Fu;
-            if (fc == 0u) {
+            at_95C1:
                 SOE_AT(0x95C1);
-                write_cgram_restore_and_tail(r, BOY_PAL_SRC_OFF, 0x00E1u);
-                return;
-            }
-            if ((fc & 0x0007u) != 0u) {
-                SOE_AT(0x95A8);
-                r->a = fc & 0x0007u;
-                soe_nz16(r, r->a);
+                ABS16(r, WEAPON_CHARGE_LEVEL_STAGE_ADDR) = 0u;
+                DP16(r, 0x28u) = 0x007Eu;
                 soe_carry(r, false);
+                r->a = soe_adc16(r, 0x6187u, 0x01C2u);
+                DP16(r, 0x26u) = r->a;
+                DP16(r, 0x2Eu) = 0x00E1u;
+                r->a = 0x00E1u;
+                r->x = 0x001Eu;
+                soe_nz16(r, r->x);
+                cgram_palette_dma_enqueue_or_immediate_bind(soe_pass(r));
                 return;
             }
-            SOE_AT(0x9576);
-            run_tint_blend(r, BOY_STATS_ADDR + 9u, 0x8000u, 0x0080u, 0x0040u, 0x00E1u);
+            SOE_AT(0x9558);
             return;
         }
-
-        SOE_AT(0x95AF);
-        ABS16(r, WEAPON_CHARGE_PERCENTAGE_ADDR) = (uint16_t)(pct - 1u);
-        if (pct == 1u) {
-            SOE_AT(0x95BA);
-            r->a = SFX_STATUS_TICK;
-            soe_nz16(r, SFX_STATUS_TICK);
-            soe_carry(r, false);
-            play_sound_bind(r);
-            SOE_AT(0x95C1);
-            write_cgram_restore_and_tail(r, BOY_PAL_SRC_OFF, 0x00E1u);
-            return;
-        }
-        if (pct == 0x000Fu) {
-            SOE_AT(0x95DE);
-            run_tint_blend(r, BOY_STATS_ADDR + 9u, 0x9720u, 0x008Fu, 0x0030u, 0x00E1u);
-            return;
-        }
-        r->a = pct;
-        soe_nz16(r, pct);
-        soe_carry(r, pct >= 0x000Fu);
-        return;
-    }
-
-    SOE_AT(0x9635);
-    r->x = ENTITY_COMPANION_DOG_ADDR;
-    if (ABS16(r, STATUS_CLEANSE_ACTIVE_FLAG_ADDR) != 0u) {
-        SOE_AT(0x9643);
+        SOE_AT(0x9547);
+        SOE_AT(0x9635);
         r->a = ABS16(r, STATUS_CLEANSE_ACTIVE_FLAG_ADDR);
+        r->x = 0x4F37u;
         soe_nz16(r, r->a);
-        soe_carry(r, ctrl >= ENTITY_PLAYER_BOY_ADDR);
-        return;
-    }
-    uint16_t status = LONG16(0x7E0000u + ENT_STATUS_OFF + ENTITY_COMPANION_DOG_ADDR);
-    if (status != 0u) {
-        SOE_AT(0x9643);
-        r->a = status;
-        soe_nz16(r, status);
-        soe_carry(r, ctrl >= ENTITY_PLAYER_BOY_ADDR);
-        return;
-    }
-
-    SOE_AT(0x9644);
-    uint16_t pct = ABS16(r, WEAPON_CHARGE_PERCENTAGE_ADDR);
-    if (pct == 0u) {
-        uint16_t stam = LONG16(DOG_STAMINA_ADDR);
-        if (stam == 0u || ((SOE_AT(0x964F), (int16_t)(stam - 0x0400u) >= 0))) {
-            SOE_AT(0x9694);
-            uint16_t stage = ABS16(r, WEAPON_CHARGE_LEVEL_STAGE_ADDR);
-            if (stage == 0u) {
-                r->a = 0u;
-                soe_nz16(r, 0u);
-                soe_carry(r, stam != 0u);
+        if (r->a != 0) {
+            SOE_AT(0x9643);
+            return;
+        }
+        SOE_AT(0x963D);
+        r->a = RAM16(0x009Au + r->x);
+        soe_nz16(r, r->a);
+        if (r->a == 0) {
+            SOE_AT(0x9644);
+            r->a = ABS16(r, WEAPON_CHARGE_PERCENTAGE_ADDR);
+            if (r->a != 0) {
+                SOE_AT(0x969A);
+                ABS16(r, WEAPON_CHARGE_PERCENTAGE_ADDR)--;
+                if (ABS16(r, WEAPON_CHARGE_PERCENTAGE_ADDR) == 0) {
+                    SOE_AT(0x96A5);
+                    r->a = 0x0018u;
+                    soe_nz16(r, r->a);
+                    play_sound_bind(soe_pass(r));
+                    goto at_96AC;
+                }
+                SOE_AT(0x969F);
+                soe_cmp16(r, r->a, 0x000Fu);
+                if (r->a != 0x000Fu) {
+                    SOE_AT(0x96A4);
+                    return;
+                }
+                SOE_AT(0x96C9);
+                caller_db_3 = r->db;
+                r->db = 0x7Eu;
+                r->x = (uint16_t)(RAM16(DOG_STATS_ADDR + 9u) + 2u);
+                DP16(r, 0x26u) = r->x;
+                DP16(r, 0x28u) = 0x0090u;
+                DP16(r, 0x2Au) = 0x9720u;
+                DP16(r, 0x2Cu) = 0x008Fu;
+                DP16(r, 0x2Eu) = 0x3274u;
+                DP16(r, 0x30u) = 0x007Eu;
+                DP16(r, 0x12u) = 0x0030u;
+                DP16(r, 0x14u) = 0x000Fu;
+                r->a = 0x000Fu;
+            } else {
+                SOE_AT(0x9649);
+                r->a = RAM16(ENTITY_COMPANION_DOG_ADDR + 0x2Eu);
+                if (r->a != 0) {
+                    SOE_AT(0x964F);
+                    soe_cmp16(r, r->a, 0x0400u);
+                    if ((int16_t)(r->a - 0x0400u) < 0) {
+                        SOE_AT(0x9654);
+                        r->a = ABS16(r, FIELD_FRAME_COUNTER_ADDR) & 0x000Fu;
+                        if (r->a == 0) {
+                            goto at_96AC;
+                        }
+                        SOE_AT(0x965C);
+                        r->a &= 7u;
+                        soe_nz16(r, r->a);
+                        if (r->a != 0) {
+                            SOE_AT(0x9693);
+                            return;
+                        }
+                        SOE_AT(0x9661);
+                        caller_db_3 = r->db;
+                        r->db = 0x7Eu;
+                        r->x = (uint16_t)(RAM16(DOG_STATS_ADDR + 9u) + 2u);
+                        DP16(r, 0x26u) = r->x;
+                        DP16(r, 0x28u) = 0x0090u;
+                        DP16(r, 0x2Au) = 0x8000u;
+                        DP16(r, 0x2Cu) = 0x0080u;
+                        DP16(r, 0x2Eu) = 0x3274u;
+                        DP16(r, 0x30u) = 0x007Eu;
+                        DP16(r, 0x12u) = 0x0040u;
+                        DP16(r, 0x14u) = 0x000Fu;
+                        r->a = 0x000Fu;
+                        goto at_96F9;
+                    }
+                }
+                SOE_AT(0x9694);
+                r->a = ABS16(r, WEAPON_CHARGE_LEVEL_STAGE_ADDR);
+                soe_nz16(r, r->a);
+                if (r->a != 0) {
+                    goto at_96AC;
+                }
+                SOE_AT(0x9699);
                 return;
             }
-            SOE_AT(0x96AC);
-            write_cgram_restore_and_tail(r, DOG_PAL_SRC_OFF, 0x00F1u);
+        at_96F9:
+            SOE_AT(0x96F9);
+            r->db = 0x80u;
+            soe_nz8(r, 0x80u);
+            soe_call_rtl(0x90D34Cu, r);   /* memory_block_copy_indirect_words */
+            r->db = 0x7Eu;
+            RAM16(WEAPON_CHARGE_LEVEL_STAGE_ADDR)++;
+            DP16(r, 0x26u) = 0x3274u;
+            DP16(r, 0x28u) = 0x007Eu;
+            DP16(r, 0x2Eu) = 0x00F1u;
+            r->a = DP16(r, 0x14u);
+            before = r->a;
+            r->a = (uint16_t)(before << 1);
+            r->x = r->a;
+            soe_nz16(r, r->x);
+            soe_carry(r, (before & 0x8000u) != 0);
+            cgram_palette_dma_enqueue_or_immediate_bind(soe_pass(r));
+            r->db = caller_db_3;
+            soe_nz8(r, caller_db_3);
             return;
-        }
-        uint16_t fc = ABS16(r, FIELD_FRAME_COUNTER_ADDR) & 0x000Fu;
-        if (fc == 0u) {
+        at_96AC:
             SOE_AT(0x96AC);
-            write_cgram_restore_and_tail(r, DOG_PAL_SRC_OFF, 0x00F1u);
-            return;
-        }
-        if ((fc & 0x0007u) != 0u) {
-            SOE_AT(0x9693);
-            r->a = fc & 0x0007u;
-            soe_nz16(r, r->a);
+            ABS16(r, WEAPON_CHARGE_LEVEL_STAGE_ADDR) = 0u;
+            DP16(r, 0x28u) = 0x007Eu;
             soe_carry(r, false);
+            r->a = soe_adc16(r, 0x6187u, 0x01E2u);
+            DP16(r, 0x26u) = r->a;
+            DP16(r, 0x2Eu) = 0x00F1u;
+            r->a = 0x00F1u;
+            r->x = 0x001Eu;
+            soe_nz16(r, r->x);
+            cgram_palette_dma_enqueue_or_immediate_bind(soe_pass(r));
             return;
         }
-        SOE_AT(0x9661);
-        run_tint_blend(r, DOG_STATS_ADDR + 9u, 0x8000u, 0x0080u, 0x0040u, 0x00F1u);
+        SOE_AT(0x9643);
         return;
     }
-
-    SOE_AT(0x969A);
-    ABS16(r, WEAPON_CHARGE_PERCENTAGE_ADDR) = (uint16_t)(pct - 1u);
-    if (pct == 1u) {
-        SOE_AT(0x96A5);
-        r->a = SFX_STATUS_TICK;
-        soe_nz16(r, SFX_STATUS_TICK);
-        soe_carry(r, false);
-        play_sound_bind(r);
-        SOE_AT(0x96AC);
-        write_cgram_restore_and_tail(r, DOG_PAL_SRC_OFF, 0x00F1u);
-        return;
-    }
-    if (pct == 0x000Fu) {
-        SOE_AT(0x96C9);
-        run_tint_blend(r, DOG_STATS_ADDR + 9u, 0x9720u, 0x008Fu, 0x0030u, 0x00F1u);
-        return;
-    }
-    r->a = pct;
-    soe_nz16(r, pct);
-    soe_carry(r, pct >= 0x000Fu);
+    SOE_AT(0x953E);
 }

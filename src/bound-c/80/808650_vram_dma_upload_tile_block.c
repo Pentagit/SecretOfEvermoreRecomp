@@ -56,6 +56,8 @@
 #define DMA_DESC_STRIDE            0x0008
 #define VRAM_DMA_QUEUE_MASK        0x01FF
 
+SOE_OWN_DB(vram_dma_upload_tile_block)                     /* PHB; PHK; PLB before the first register */
+
 /**
  * @brief Uploads a block of tile data to VRAM immediately during forced blank, or queues it for the next NMI.
  *

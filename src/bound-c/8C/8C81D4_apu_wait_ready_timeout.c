@@ -7,58 +7,52 @@
  * Re-synchronizes DP $9F on timeout.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   apu_wait_ready_timeout ($8C81D4) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  22 instructions (41 bytes)
- * - Compiled C ASM:   193 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   8.8x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      aac3f429045ff685
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
+#define APUIO2      0x2142u
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(apu_wait_ready_timeout, 0x8C81D4, RTS)
 {
+    uint16_t saved_x;
+    uint8_t io_value;
+
     SOE_AT(0x81D4);
-    r->p = (uint8_t)((r->p | SOE_M) & ~SOE_X);              /* REP #$10; SEP #$20 */
-    uint16_t lock = ABS16(r, 0x0E65u);
-    ABS8(r, 0x0E65u) = 0x00u;
-
-    SOE_PUSH(0x81DE, lock);                                  /* PHX */
-    r->x = 0x0000u;
-    uint8_t seq = DP8(r, 0x9Fu);
-    soe_set_a8(r, seq);
-    soe_nz8(r, seq);
-
-    /* Up to 65536 polls of $2142 for the SPC700's echo of the sequence byte: a silent APU keeps the CPU here for
-     * about 14 frames, so the recomp may hand the loop to the ROM at its head (X counts down from 0). */
-    bool matched = false;
-    do {
+    r->p |= SOE_M;
+    r->x = ABS16(r, APU_IPC_MUTEX_LOCK_ADDR);
+    ABS8(r, APU_IPC_MUTEX_LOCK_ADDR) = 0u;
+    saved_x = r->x;
+    SOE_PUSH(0x81DE, saved_x);
+    soe_set_a8(r, DP8(r, 0x9Fu));
+    r->x = 0u;
+    soe_nz8(r, SOE_A8(r));
+    for (;;) {
         SOE_AT_LOOP(0x81E4, r);
-        uint8_t port2 = soe_io_read8(0x2142u);
-        soe_cmp8(r, seq, port2);                             /* CMP $2142: the carry the routine returns with */
-        if (r->p & SOE_Z) {
+        io_value = soe_db_read8(r, APUIO2);
+        soe_cmp8(r, SOE_A8(r), io_value);
+        if (SOE_A8(r) == io_value) {
             SOE_AT(0x81F6);
-            matched = true;
+            ABS16(r, APU_IPC_MUTEX_LOCK_ADDR) = saved_x;
+            r->p &= (uint8_t)~SOE_M;
+            r->x = saved_x;
+            soe_nz16(r, r->x);
+            return;
+        }
+        SOE_AT(0x81EE);
+        r->x--;
+        soe_nz16(r, r->x);
+        if (r->x == 0) {
             break;
         }
-        r->x = (uint16_t)(r->x - 1u);                        /* DEX */
-        soe_nz16(r, r->x);
-    } while (r->x != 0u);
-
-    if (!matched) {
-        SOE_AT(0x81F1);
-        seq = soe_io_read8(0x2142u);
-        DP8(r, 0x9Fu) = seq;
-        soe_set_a8(r, seq);
     }
-
-    r->x = lock;
+    SOE_AT(0x81F1);
+    soe_set_a8(r, soe_db_read8(r, APUIO2));
+    DP8(r, 0x9Fu) = SOE_A8(r);
+    SOE_AT(0x81F6);
+    ABS16(r, APU_IPC_MUTEX_LOCK_ADDR) = saved_x;
+    r->p &= (uint8_t)~SOE_M;
+    r->x = saved_x;
     soe_nz16(r, r->x);
-    ABS16(r, 0x0E65u) = lock;
-
-    r->p &= ~(SOE_M | SOE_X);
 }

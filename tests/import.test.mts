@@ -85,6 +85,12 @@ test('bindings: a row, an hle line and the file per selected name; blockers, loo
     const withDep = generate([row({ c_deps: ['helper'] }), row({ name: 'helper', file: 'reconstructed-c/80/808000_helper.c', blockers: ['x'] })], parseSelection('dog\n'));
     assert.ok(withDep.cmake.includes('80/808000_helper.c'), 'a C dependency is compiled even when it is not bound itself');
     assert.throws(() => parseSelection('dog speed=1\n'), /unknown option/);
+    const hand = new Map([['8FAB92', 'HleDog']]);
+    assert.match(generate([row({})], parseSelection('dog\n'), hand).refused[0], /HleDog .* binds it by hand/);
+    const hooked = generate([row({ any_mx: true })], parseSelection('dog bound=80 hook  # a mod decides first\n'), hand);
+    assert.ok(hooked.rows === 1 && !hooked.hle.length && !hooked.refused.length, 'behind a hand-written helper: a row, but no hle line of its own');
+    assert.ok(hooked.inc.includes('0, 80)') && hooked.inc.includes('#define SOE_ANY_WIDTHS(X) \\\n    X(LEAF_DOG, dog)'));
+    assert.match(generate([row({})], parseSelection('dog hook\n')).refused[0], /no hand-written hle line/);
 });
 
 test('bindings: the generated hle block replaces itself and keeps the rest', () => {

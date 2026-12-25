@@ -59,7 +59,7 @@ Legend: `[ ]` open, `[~]` started, `[x]` done.
 ## P2: The hot set
 
 - [ ] Bind bottom-up the routines that hold 90 % of replay 01's instructions (76 on the old 01, roadmap §7).
-- [ ] The LZ decompressors.
+- [~] The LZ decompressors: LZSS (`$8C:98C9`) bound 2026-12-24, 7.9 k clocks a stretch; the Markov and dual-stream ones are open.
 - [ ] The room tilemap loader and the collision unpacker.
 - [ ] `anim_start_record`: its hand-written helper never calls its C (it only hooks the combat-RNG mod); move it to the
   generic helper with the hook kept.

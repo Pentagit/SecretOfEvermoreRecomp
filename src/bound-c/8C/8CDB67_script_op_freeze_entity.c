@@ -4,23 +4,20 @@
  * Calling convention: RTS
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   script_op_freeze_entity ($8CDB67) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  4 instructions (10 bytes)
- * - Compiled C ASM:   31 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   7.8x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      3e673baed445709b
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 
-SOE_BIND(script_op_freeze_entity, 0x8CDB67, RTS);
+void script_entity_operand_bind(soe_regs r);   /* $8C:EC8E */
+void entity_freeze_immobilize_bind(soe_regs r);   /* $8F:CD78 */
 
-void script_op_freeze_entity_bind(soe_regs r) {
-    soe_call_rtl(0x8CEC8Eu, r);
-    soe_call_rtl(0x8FCD78u, r);
+
+SOE_ENTRY_DB(script_op_freeze_entity, 0x8FCD78)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(script_op_freeze_entity, 0x8CDB67, RTS)
+{
+    SOE_AT(0xDB67);
+    script_entity_operand_bind(soe_pass(r));
+    entity_freeze_immobilize_bind(soe_pass(r));
     soe_carry(r, true);
 }

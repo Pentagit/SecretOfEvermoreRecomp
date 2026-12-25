@@ -6,32 +6,19 @@
  * Returns A = $FFFF.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   waypoint_node_release ($8F9916) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  6 instructions (16 bytes)
- * - Compiled C ASM:   62 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   10.3x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      7241b21cea836759
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
+SOE_WRAM_DB(waypoint_node_release)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(waypoint_node_release, 0x8F9916, RTL)
 {
     SOE_AT(0x9916);
-    ABSI16(r, 0x3C14, r->x) = 0;
-
-    SOE_AT(0x9919);
-    ABSI16(r, 0x3BC9, r->x) = RAM16(0x3BC7);
-
-    SOE_AT(0x991F);
-    RAM16(0x3BC7) = r->x;
-
-    SOE_AT(0x9922);
-    r->a = 0xFFFF;
-    soe_nz16(r, 0xFFFF);
+    ABSI16(r, ACTOR_PARENT_LINKS_ADDR, r->x) = 0u;
+    ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR, r->x) = ABS16(r, ENTITY_FREE_LIST_HEAD_ADDR);
+    ABS16(r, ENTITY_FREE_LIST_HEAD_ADDR) = r->x;
+    r->a = 0xFFFFu;
+    soe_nz16(r, r->a);
 }
-

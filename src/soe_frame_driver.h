@@ -21,6 +21,7 @@ void soe_frame_driver_set_resume(uint32_t pc, bool wai_halted);
 uint64_t soe_frame_driver_deadline(void);
 /* The first stop of the slice that is not a DRAM refresh (0: none), and whether an IRQ could be taken in it. */
 uint64_t soe_frame_driver_hard_deadline(void);
+uint64_t soe_frame_driver_hdma_stop(void);
 bool soe_frame_driver_irq_possible(void);
 void soe_frame_driver_settle_refresh(void);
 /* Free time (game-changing options only, e.g. widescreen E6): while on, the CPU's work costs no emulated time. */

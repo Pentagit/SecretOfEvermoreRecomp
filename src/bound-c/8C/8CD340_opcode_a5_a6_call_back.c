@@ -3,18 +3,9 @@
  * $8C:D35C — script_op_a5_call_back (RTS)
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   script_op_a6_call_back_far ($8CD340) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  46 instructions (90 bytes)
- * - Compiled C ASM:   147 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   3.2x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      c5d422e0b6dca17c
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+
+void sub_8CD3DA_bind(soe_regs r);   /* $8C:D3DA */
 
 static void call_back_tail(soe_regs r, uint16_t off)
 {
@@ -65,25 +56,74 @@ static void call_back_finish(soe_regs r, uint16_t off, uint16_t base_pc)
     r->p &= (uint8_t)~SOE_C;
 }
 
-SOE_BIND(script_op_a6_call_back_far, 0x8CD340, RTS);
-void script_op_a6_call_back_far_bind(soe_regs r)
+SOE_ENTRY_DB(script_op_a6_call_back_far, 0x8CD3DA)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(script_op_a6_call_back_far, 0x8CD340, RTS)
 {
+    uint16_t saved_a;
+    uint16_t before;
+
     SOE_AT(0xD340);
-    uint16_t base_pc = (uint16_t)(DP16(r, 0x82) - 1u);
-    SOE_PUSH(0xD343, base_pc);         /* PHA of the script PC - 1 */
-    uint16_t off = LONG16(((uint32_t)DP8(r, 0x84) << 16) | DP16(r, 0x82));
-    DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 2u);
-    call_back_finish(r, off, base_pc);
+    saved_a = (uint16_t)(DP16(r, 0x82u) - 1u);
+    SOE_PUSH(0xD343, saved_a);
+    r->a = LONG16(SOE_DPPTR(r, 0x82u));
+    DP16(r, 0x82u)++;
+    DP16(r, 0x82u)++;
+    SOE_AT(0xD367);
+    DP16(r, 0x02u) = r->a;
+    DP16(r, 0x2Eu) = saved_a;
+    r->a = (uint16_t)(DP16(r, 0x84u) - 0x0092u);
+    before = r->a;
+    DP16(r, 0x28u) = before >> 1;
+    if ((before & 1u) != 0) {
+        SOE_AT(0xD38B);
+        r->a = DP16(r, 0x2Eu) | 0x8000u;
+    } else {
+        SOE_AT(0xD377);
+        r->a = DP16(r, 0x2Eu) & 0x7FFFu;
+    }
+    SOE_AT(0xD37C);
+    soe_carry(r, false);
+    r->a = soe_adc16(r, r->a, DP16(r, 0x02u));
+    DP16(r, 0x26u) = r->a;
+    r->a = soe_adc16(r, DP16(r, 0x28u), 0xFFFFu);
+    DP16(r, 0x28u) = r->a;
+    sub_8CD3DA_bind(soe_pass(r));
 }
 
-SOE_BIND(script_op_a5_call_back, 0x8CD35C, RTS);
-void script_op_a5_call_back_bind(soe_regs r)
+SOE_ENTRY_DB(script_op_a5_call_back, 0x8CD3DA)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(script_op_a5_call_back, 0x8CD35C, RTS)
 {
-    SOE_AT(0xD35C);
-    uint16_t base_pc = (uint16_t)(DP16(r, 0x82) - 1u);
-    SOE_PUSH(0xD35F, base_pc);         /* PHA of the script PC - 1 */
-    uint16_t off = (uint16_t)(LONG16(((uint32_t)DP8(r, 0x84) << 16) | DP16(r, 0x82)) | 0xFF00u);
-    DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 1u);
-    call_back_finish(r, off, base_pc);
-}
+    uint16_t saved_a;
+    uint16_t before;
 
+    SOE_AT(0xD35C);
+    saved_a = (uint16_t)(DP16(r, 0x82u) - 1u);
+    SOE_PUSH(0xD35F, saved_a);
+    r->a = LONG16(SOE_DPPTR(r, 0x82u));
+    DP16(r, 0x82u)++;
+    DP16(r, 0x02u) = r->a | 0xFF00u;
+    DP16(r, 0x2Eu) = saved_a;
+    r->a = (uint16_t)(DP16(r, 0x84u) - 0x0092u);
+    before = r->a;
+    DP16(r, 0x28u) = before >> 1;
+    if ((before & 1u) != 0) {
+        SOE_AT(0xD38B);
+        r->a = DP16(r, 0x2Eu) | 0x8000u;
+    } else {
+        SOE_AT(0xD377);
+        r->a = DP16(r, 0x2Eu) & 0x7FFFu;
+    }
+    SOE_AT(0xD37C);
+    soe_carry(r, false);
+    r->a = soe_adc16(r, r->a, DP16(r, 0x02u));
+    DP16(r, 0x26u) = r->a;
+    r->a = soe_adc16(r, DP16(r, 0x28u), 0xFFFFu);
+    DP16(r, 0x28u) = r->a;
+    sub_8CD3DA_bind(soe_pass(r));
+}

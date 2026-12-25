@@ -11,7 +11,7 @@ today's path.
 
 | Routine | Address | Size | C now | For | Priority |
 |---|---|---|---|---|---|
-| `entity_sleep_wake` | `$8F:C40F` | 261 B | G1 (v0.399.16), not bound: calls asm; hooked (`HleEntitySleepWake`) for E6 | E2, E5, E6: window constants from a setting; E6 asks a state table | high (first experiment) |
+| `entity_sleep_wake` | `$8F:C40F` | 261 B | G1 (v0.399.16); bound since 2026-12-24, behind E6's hook (`HleEntitySleepWake`) | E2, E5, E6: window constants from a setting; E6 asks a state table | high (first experiment) |
 | `oam_meta_sprite_assembler_continue` | `$80:904D` | 171 B | pseudocode (`80/809033_sprite_clip_cull.c`), not bound | E1: box window | medium |
 | `sprite_slice_clip_and_emit` | `$80:90F8` | 166 B | none | E1: window + X8 | medium |
 | `sprite_slice_16x16_clip_and_emit` | `$80:91FD` | 238 B | none | E1 | medium |
@@ -36,6 +36,10 @@ hooks are observational), cutscene watch (reads `$28FC`), Mode 7 margins (framew
 needs nothing: it is already whole-room ([enemies](enemies.md)).
 
 ## Bound C that calls asm
+
+**Done since 2026-12-24:** C calls ROM code and other C, and the entries E6 hooks run their C behind the hook whenever E6 has nothing to say
+(`hook` in `recomp/bindings.txt`; the spawner and the field tick only with E6 off, whose free time and spawn step sit inside them). What follows is
+how it stood before.
 
 Every routine bound so far runs to its end without calling another routine. `entity_sleep_wake` calls
 `$8F:C514`, `$8F:DF41`, `$8F:B31E`, `$8F:C554`, `$8F:B29B` and `$90:817B`; the tick calls the RNG, `$8F:DCD0`

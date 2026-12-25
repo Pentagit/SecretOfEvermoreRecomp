@@ -8,18 +8,9 @@
  * previous bank: $8000 set again and the 16-bit word at $84 decremented. Leaves C = 1 (SEC).
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   script_op_05_jump_back ($8CD428) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  14 instructions (25 bytes)
- * - Compiled C ASM:   79 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   5.6x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      8975b810bdaa08dc
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+
+void sub_8CD44A_bind(soe_regs r);   /* $8C:D44A */
 
 /* $8C:D44A: pointer += a (+ carry); a backward step below $8000 goes to the bank before */
 void soe_script_jump_back_tail(soe_regs r, uint16_t a);
@@ -40,13 +31,15 @@ void soe_script_jump_back_tail(soe_regs r, uint16_t a)
     r->a = a;
 }
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(script_op_05_jump_back, 0x8CD428, RTS)
 {
     SOE_AT(0xD428);
-    uint16_t a = LONG16(SOE_DPPTR(r, 0x82));
-
-    DP16(r, 0x82) = (uint16_t)(DP16(r, 0x82) + 1);           /* INC $82: the word */
-    a = (uint16_t)((a | 0xFF00) - 2);
+    r->a = LONG16(SOE_DPPTR(r, 0x82u));
+    DP16(r, 0x82u)++;
+    r->a = (uint16_t)((r->a | 0xFF00u) - 2u);
+    soe_nz16(r, r->a);
     soe_carry(r, false);
-    soe_script_jump_back_tail(r, a);
+    sub_8CD44A_bind(soe_pass(r));
 }

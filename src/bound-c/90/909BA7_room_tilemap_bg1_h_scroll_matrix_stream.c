@@ -9,6 +9,10 @@
 #include "soe.h"
 #include "soe_ram.h"
 
+#define M7A         0x211Bu
+#define M7B         0x211Cu
+#define MPYM        0x2135u
+
 #define DP_CAMERA_X   0x59
 #define DP_CAMERA_Y   0x5B
 #define DP_SCREEN_X   0x12
@@ -18,31 +22,27 @@
 #define REG_M7B       0x00211Cu
 #define REG_MPYM      0x002135u
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(room_tilemap_bg1_h_scroll_matrix_stream, 0x909BA7, RTS)
 {
     SOE_AT(0x9BA7);
-    uint16_t dx = (uint16_t)(DP16(r, DP_CAMERA_X) - LONG16(0x7E2417u));
-    uint16_t sx = (uint16_t)((dx << 4) + LONG16(0x000F38u));
-    soe_io_write8(REG_M7A, (uint8_t)sx);
-    soe_io_write8(REG_M7A, (uint8_t)(sx >> 8));
-    soe_io_write8(REG_M7B, LONG8(0x7E22FAu));
-
-    uint16_t prod_x = soe_io_read16(REG_MPYM);
-    uint16_t screen_x = (uint16_t)(prod_x + LONG16(0x7E241Bu));
-    DP16(r, DP_SCREEN_X) = screen_x;
-
-    uint16_t dy = (uint16_t)(DP16(r, DP_CAMERA_Y) - LONG16(0x7E2419u));
-    uint16_t sy = (uint16_t)((dy << 4) + LONG16(0x000F38u));
-    soe_io_write8(REG_M7A, (uint8_t)sy);
-    soe_io_write8(REG_M7A, (uint8_t)(sy >> 8));
-    soe_io_write8(REG_M7B, LONG8(0x7E22FBu));
-
-    uint16_t prod_y = soe_io_read16(REG_MPYM);
-    uint32_t sum_y = (uint32_t)prod_y + (uint32_t)LONG16(0x7E241Du);
-    uint16_t screen_y = (uint16_t)((uint16_t)sum_y - 1u);
-    DP16(r, DP_SCREEN_Y) = screen_y;
-
-    r->a = screen_y;
-    soe_nz16(r, screen_y);
-    soe_carry(r, sum_y > 0xFFFFu);
+    r->a = (uint16_t)(((DP16(r, 0x59u) - RAM16(CAMERA_WORLD_ORIGIN_X_ADDR)) << 4) + RAM16(CAMERA_SUBPIXEL_ACC_ADDR));
+    soe_db_write8(r, M7A, SOE_A8(r));
+    soe_db_write8(r, M7A, (uint8_t)(r->a << 8 | r->a >> 8));
+    soe_db_write8(r, M7B, RAM8(CAMERA_ZOOM_SCALE_X_ADDR));
+    soe_set_a8(r, RAM8(CAMERA_ZOOM_SCALE_X_ADDR));
+    r->a = soe_db_read16(r, MPYM);
+    DP16(r, 0x12u) = (uint16_t)(r->a + RAM16(CAMERA_SCREEN_CENTER_X_ADDR));
+    r->a = (uint16_t)(((DP16(r, 0x5Bu) - RAM16(CAMERA_WORLD_ORIGIN_Y_ADDR)) << 4) + RAM16(CAMERA_SUBPIXEL_ACC_ADDR));
+    soe_db_write8(r, M7A, SOE_A8(r));
+    soe_db_write8(r, M7A, (uint8_t)(r->a << 8 | r->a >> 8));
+    soe_db_write8(r, M7B, RAM8(CAMERA_ZOOM_SCALE_Y_ADDR));
+    soe_set_a8(r, RAM8(CAMERA_ZOOM_SCALE_Y_ADDR));
+    r->a = soe_db_read16(r, MPYM);
+    soe_carry(r, false);
+    r->a = soe_adc16(r, r->a, RAM16(CAMERA_SCREEN_CENTER_Y_ADDR));
+    r->a--;
+    DP16(r, 0x14u) = r->a;
+    soe_nz16(r, r->a);
 }

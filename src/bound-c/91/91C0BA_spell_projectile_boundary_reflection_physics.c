@@ -14,73 +14,83 @@
 #define DP_HI_CURSOR   0xD5
 #define DP_HI_MASK     0xD7
 
+SOE_OWN_DB(spell_projectile_boundary_reflection_physics)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(spell_projectile_boundary_reflection_physics, 0x91C0BA, RTS)
 {
-    SOE_AT(0xC0BA);
-    uint8_t saved_db = r->db;
-    r->db = 0x7Eu;
+    uint8_t caller_db;
+    uint8_t before;
+    bool kept;
 
-    uint16_t trig = ABS16(r, JOYPAD1_TRIGGERED_ADDR);
-    if ((trig & 0x8000u) != 0u) {
-        r->a = trig;
-        soe_nz16(r, trig);
-        r->db = saved_db;
+    SOE_AT(0xC0BA);
+    caller_db = r->db;
+    r->db = 0x7Eu;
+    r->a = RAM16(JOYPAD1_TRIGGERED_ADDR);
+    if ((int16_t)r->a < 0) {
+        SOE_AT(0xC0C5);
+        r->db = caller_db;
+        soe_nz8(r, caller_db);
         return;
     }
-
     SOE_AT(0xC0C7);
-    uint16_t y = ABS16(r, WEATHER_PARTICLE_SLOT_INDEX_ADDR);
-    DP16(r, DP_COUNT) = 0x0020u;
-
-    uint16_t x = DP16(r, DP_OAM_CURSOR);
+    r->y = RAM16(WEATHER_PARTICLE_SLOT_INDEX_ADDR);
+    DP16(r, 0x02u) = 0x0020u;
+    r->a = 0x0020u;
+    r->p |= SOE_M;
+    soe_nz16(r, r->a);
     for (;;) {
         SOE_AT_LOOP(0xC0D1, r);
-        if (x >= 0x0100u) {
+        r->x = RAM16(0x00D3u);
+        SOE_LOAD(0xC0D1, r->x);
+        soe_cmp16(r, r->x, 0x0100u);
+        if (r->x >= 0x0100u) {
             SOE_AT(0xC11B);
-            r->a = 0x0020u;
-            r->x = x;
-            r->y = y;
-            soe_nz16(r, 0u);
-            soe_carry(r, true);
-            break;
+            r->p &= (uint8_t)~SOE_M;
+            r->db = caller_db;
+            soe_nz8(r, caller_db);
+            return;
         }
-
-        ABSI8(r, LOW_OAM_TABLE_BUF_ADDR + 1u, x) = ABSI8(r, 0x0001u, y);
-        ABSI8(r, LOW_OAM_TABLE_BUF_ADDR, x) = ABSI8(r, 0x0000u, y);
-        LONG16(0x7EABE0u + x) = 0x347Fu;
-
-        x = (uint16_t)(x + 4u);
-        DP16(r, DP_OAM_CURSOR) = x;
-
-        uint16_t hi_x = DP16(r, DP_HI_CURSOR);
-        uint8_t mask = DP8(r, DP_HI_MASK);
-        uint8_t shifted = (uint8_t)(mask << 1);
-        if ((shifted & 0x80u) != 0u) {
+        SOE_AT(0xC0D9);
+        RAM8(LOW_OAM_TABLE_BUF_ADDR + 1u + r->x) = RAM8(0x0001u + r->y);
+        RAM8(LOW_OAM_TABLE_BUF_ADDR + r->x) = RAM8(r->y);
+        soe_set_a8(r, RAM8(r->y));
+        r->p &= (uint8_t)~SOE_M;
+        RAM16(LOW_OAM_TABLE_BUF_ADDR + 2u + r->x) = 0x347Fu;
+        soe_carry(r, false);
+        r->a = soe_adc16(r, r->x, 4u);
+        RAM16(0x00D3u) = r->a;
+        r->p |= SOE_M;
+        soe_set_a8(r, RAM8(0x00D7u));
+        before = SOE_A8(r);
+        r->x = RAM16(0x00D5u);
+        soe_set_a8(r, (uint8_t)(before << 1));
+        soe_carry(r, (before & 0x80u) != 0);
+        if ((int8_t)SOE_A8(r) < 0) {
             SOE_AT(0xC107);
-            hi_x++;
-            DP16(r, DP_HI_CURSOR) = hi_x;
-            DP8(r, DP_HI_MASK) = 0x01u;
-            ABSI8(r, LOW_OAM_TABLE_BUF_ADDR, hi_x) = 0u;
+            r->x++;
+            RAM16(0x00D5u) = r->x;
+            RAM8(0x00D7u) = 1u;
+            RAM8(LOW_OAM_TABLE_BUF_ADDR + r->x) = 0u;
+            soe_set_a8(r, 1u);
         } else {
-            shifted = (uint8_t)(shifted << 1);
-            DP8(r, DP_HI_MASK) = shifted;
+            SOE_AT(0xC101);
+            kept = (SOE_A8(r) & 0x80u) != 0;
+            soe_set_a8(r, (uint8_t)(SOE_A8(r) << 1));
+            RAM8(0x00D7u) = SOE_A8(r);
+            soe_carry(r, kept);
         }
-
         SOE_AT(0xC113);
-        y = (uint16_t)(y + 4u);
-        uint8_t rem = (uint8_t)(DP8(r, DP_COUNT) - 1u);
-        DP8(r, DP_COUNT) = rem;
-        if (rem == 0u) {
+        DP8(r, 0x02u)--;
+        r->y += 4u;
+        soe_nz8(r, DP8(r, 0x02u));
+        if (DP8(r, 0x02u) == 0) {
             SOE_AT(0xC11B);
-            r->a = (uint16_t)((0x3400u) | DP8(r, DP_HI_MASK));
-            r->x = hi_x;
-            r->y = y;
-            soe_nz16(r, 0u);
-            soe_carry(r, false);
-            break;
+            r->p &= (uint8_t)~SOE_M;
+            r->db = caller_db;
+            soe_nz8(r, caller_db);
+            return;
         }
-        x = DP16(r, DP_OAM_CURSOR);
     }
-
-    r->db = saved_db;
 }

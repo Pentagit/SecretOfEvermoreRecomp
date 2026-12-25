@@ -12,115 +12,148 @@
  * - Otherwise returns SEC (unobstructed).
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   combat_weapon_charge_attack_hit_detection ($8FB8F0) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  119 instructions (264 bytes)
- * - Compiled C ASM:   506 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   4.3x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      51e0afb1fbdda2e2
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
+#define RDMPYL      0x4216u
+#define WRMPYA      0x4202u
+void play_sound_bind(soe_regs r);   /* $8C:82DC */
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(combat_weapon_charge_attack_hit_detection, 0x8FB8F0, RTL)
 {
+    uint16_t io_value;
+    uint16_t before;
+    uint16_t io_value_2;
+    uint16_t before_2;
+    uint16_t io_value_4;
+    uint16_t io_value_6;
+    uint8_t caller_db;
+
     SOE_AT(0xB8F0);
-    uint16_t entity_slot = DP16(r, 0x4C);
-    uint16_t anim_bank = RAM16(entity_slot + 0x0007);
-
-    if (anim_bank == 0) {
+    r->x = DP16(r, 0x4Cu);
+    SOE_LOAD(0xB8F0, r->x);
+    r->a = ABSI16(r, 0x0007u, r->x);
+    soe_nz16(r, r->a);
+    if (r->a == 0) {
         SOE_AT(0xB909);
         soe_carry(r, true);
         return;
     }
-
-    DP8(r, 0x27) = (uint8_t)(anim_bank & 0xFFu);
-    DP8(r, 0x28) = (uint8_t)(anim_bank >> 8);
-    DP16(r, 0x26) = (uint16_t)(RAM16(entity_slot + 0x0006) + 1u);
-
-    uint32_t desc_ptr = SOE_DPPTR(r, 0x26);
-    uint8_t shape = soe_bus_read8(desc_ptr);
-
-    if (shape != 0x06u) {
-        SOE_AT(0xB909);
-        soe_carry(r, true);
+    SOE_AT(0xB8F7);
+    DP16(r, 0x27u) = r->a;
+    DP16(r, 0x26u) = (uint16_t)(ABSI16(r, 0x0006u, r->x) + 1u);
+    r->a = LONG16(SOE_DPPTR(r, 0x26u)) & 0x00FFu;
+    soe_cmp16(r, r->a, 6u);
+    if (r->a == 6u) {
+        SOE_AT(0xB90B);
+        r->a = LONG16(SOE_DPPTR(r, 0x26u) + 2u) | 0xFF00u;
+        if ((r->a & 0x0080u) == 0) {
+            SOE_AT(0xB918);
+            r->a &= 0x00FFu;
+        }
+        SOE_AT(0xB91B);
+        r->a += ABSI16(r, 0x001Cu, r->x);
+        DP16(r, 0x14u) = r->a;
+        r->a = (uint16_t)(((((r->a & 0x07F0u) >> 3) + 2u + ((((r->a & 0x07F0u) >> 2) & 1u) != 0 ? 1 : 0)) << 8 |
+            (uint16_t)(((r->a & 0x07F0u) >> 3) + 2u + ((((r->a & 0x07F0u) >> 2) & 1u) != 0 ? 1 : 0)) >> 8) | ABS16(r,
+                ROOM_METATILE_WIDTH_ADDR));
+        soe_io_write16(WRMPYA, r->a);
+        r->a = LONG16(SOE_DPPTR(r, 0x26u) + 1u) | 0xFF00u;
+        r->y = 1u;
+        if ((r->a & 0x0080u) == 0) {
+            SOE_AT(0xB93F);
+            r->a &= 0x00FFu;
+        }
+        SOE_AT(0xB942);
+        r->a += ABSI16(r, 0x001Au, r->x);
+        DP16(r, 0x12u) = r->a;
+        soe_carry(r, (((r->a & 0x07F0u) >> 2) & 1u) != 0);
+        r->a = soe_adc16(r, (r->a & 0x07F0u) >> 3, 2u);
+        DP16(r, 0x16u) = r->a;
+        io_value = soe_io_read16(RDMPYL);
+        r->a = soe_adc16(r, r->a, io_value);
+        r->x = r->a;
+        SOE_LOAD(0xB957, r->x);
+        r->x = RAM16(ROOM_METATILE_GRID_ADDR + r->x);
+        SOE_LOAD(0xB95C, r->x);
+        r->a = RAM16(0x10004u + r->x) ^ 0x0100u;
+        if ((r->a & 0x0F00u) != 0) {
+            SOE_AT(0xB96C);
+            r->a = (((LONG16(SOE_DPPTR(r, 0x26u) + 3u) & 0x00FFu) + DP16(r, 0x12u)) & 0x07F0u) >> 2;
+            before = r->a;
+            r->a = (uint16_t)((before >> 1) - 2u);
+            DP16(r, 0x18u) = r->a;
+            io_value_2 = soe_io_read16(RDMPYL);
+            soe_carry(r, (before & 1u) != 0);
+            r->a = soe_adc16(r, r->a, io_value_2);
+            r->x = r->a;
+            SOE_LOAD(0xB985, r->x);
+            r->x = RAM16(ROOM_METATILE_GRID_ADDR + r->x);
+            SOE_LOAD(0xB98A, r->x);
+            r->a = RAM16(0x10004u + r->x) ^ 0x0100u;
+            r->y = 3u;
+            if ((r->a & 0x0F00u) != 0) {
+                SOE_AT(0xB997);
+                r->y++;
+                r->a = (((LONG16(SOE_DPPTR(r, 0x26u) + r->y) & 0x00FFu) + DP16(r, 0x14u)) & 0x07F0u) >> 2;
+                before_2 = r->a;
+                r->a = (uint16_t)((((before_2 >> 1) - 2u) << 8 | (uint16_t)((before_2 >> 1) - 2u) >> 8) | ABS16(r,
+                    ROOM_METATILE_WIDTH_ADDR));
+                soe_io_write16(WRMPYA, r->a);
+                io_value_4 = soe_io_read16(RDMPYL);
+                soe_carry(r, (before_2 & 1u) != 0);
+                r->a = soe_adc16(r, DP16(r, 0x16u), io_value_4);
+                r->x = r->a;
+                SOE_LOAD(0xB9B6, r->x);
+                r->x = RAM16(ROOM_METATILE_GRID_ADDR + r->x);
+                SOE_LOAD(0xB9BB, r->x);
+                r->a = RAM16(0x10004u + r->x) ^ 0x0100u;
+                if ((r->a & 0x0F00u) != 0) {
+                    SOE_AT(0xB9CB);
+                    io_value_6 = soe_io_read16(RDMPYL);
+                    r->a = soe_adc16(r, DP16(r, 0x18u), io_value_6);
+                    r->x = r->a;
+                    SOE_LOAD(0xB9D1, r->x);
+                    r->x = RAM16(ROOM_METATILE_GRID_ADDR + r->x);
+                    SOE_LOAD(0xB9D6, r->x);
+                    r->a = RAM16(0x10004u + r->x) ^ 0x0100u;
+                    r->p = (uint8_t)((r->p & ~SOE_N) | ((int16_t)r->a < 0 ? SOE_N : 0));
+                    soe_bit_imm(r, r->a, 0x0F00u);
+                    if ((r->a & 0x0F00u) != 0) {
+                        SOE_AT(0xB9E3);
+                        soe_carry(r, true);
+                        return;
+                    }
+                } else {
+                    SOE_AT(0xB9C8);
+                }
+            }
+        } else {
+            SOE_AT(0xB969);
+        }
+        SOE_AT(0xB9E5);
+        caller_db = r->db;
+        r->db = 0x8Fu;
+        r->a = ROM16(0x8C8362u + 0x002Cu);
+        r->x = 0x002Cu;
+        soe_nz16(r, r->a);
+        if ((int16_t)r->a < 0) {
+            SOE_AT(0xB9F5);
+            r->db = caller_db;
+            soe_nz8(r, caller_db);
+            soe_carry(r, false);
+            return;
+        }
+        SOE_AT(0xB9F1);
+        play_sound_bind(soe_pass(r));
+        SOE_AT(0xB9F5);
+        r->db = caller_db;
+        soe_nz8(r, caller_db);
+        soe_carry(r, false);
         return;
     }
-    SOE_AT(0xB90B);
-
-    // Y-offset probe
-    int8_t dy = (int8_t)soe_bus_read8(desc_ptr + 2u);
-    SOE_AT(0xB91B);                    /* BNE here, or AND falling in: the same block either way */
-    DP16(r, 0x14) = (uint16_t)(RAM16(entity_slot + 0x001C) + (int16_t)dy);
-
-    uint16_t row1 = (uint16_t)((((DP16(r, 0x14) & 0x07F0u) >> 3) + 2u) & 0xFFu);
-    soe_io_write16(0x4202, (uint16_t)((row1 << 8) | (RAM16(0x08EE) & 0xFFu)));
-
-    // X-offset probe
-    int8_t dx = (int8_t)soe_bus_read8(desc_ptr + 1u);
-    SOE_AT(0xB942);
-    DP16(r, 0x12) = (uint16_t)(RAM16(entity_slot + 0x001A) + (int16_t)dx);
-
-    uint16_t col1 = (uint16_t)(((DP16(r, 0x12) & 0x07F0u) >> 3) + 2u);
-    DP16(r, 0x16) = col1;
-
-    uint16_t prod1 = soe_io_read16(0x4216);
-
-    // Corner 1 probe
-    uint16_t tile_idx1 = RAM16(0x10000u + (uint16_t)(col1 + prod1));
-    uint16_t prop1 = RAM16(0x10004u + tile_idx1);
-    if (((prop1 ^ 0x0100u) & 0x0F00u) == 0) {
-        goto hit_wall;
-    }
-    SOE_AT(0xB96C);
-
-    // Corner 2 probe (width delta)
-    uint8_t w_delta = soe_bus_read8(desc_ptr + 3u);
-    uint16_t col2 = (uint16_t)((((DP16(r, 0x12) + w_delta) & 0x07F0u) >> 3) - 2u);
-    DP16(r, 0x18) = col2;
-
-    uint16_t tile_idx2 = RAM16(0x10000u + (uint16_t)(col2 + soe_io_read16(0x4216)));   /* ADC $004216 again */
-    uint16_t prop2 = RAM16(0x10004u + tile_idx2);
-    if (((prop2 ^ 0x0100u) & 0x0F00u) == 0) {
-        goto hit_wall;
-    }
-
-    // Corner 3 probe (height delta)
-    uint8_t h_delta = soe_bus_read8(desc_ptr + 4u);
-    uint16_t row2 = (uint16_t)((((DP16(r, 0x14) + h_delta) & 0x07F0u) >> 3) - 2u);
-    soe_io_write16(0x4202, (uint16_t)((row2 << 8) | (RAM16(0x08EE) & 0xFFu)));
-
-    uint16_t prod2 = soe_io_read16(0x4216);
-    uint16_t tile_idx3 = RAM16(0x10000u + (uint16_t)(col1 + prod2));
-    uint16_t prop3 = RAM16(0x10004u + tile_idx3);
-    if (((prop3 ^ 0x0100u) & 0x0F00u) == 0) {
-        goto hit_wall;
-    }
-    SOE_AT(0xB9CB);
-
-    // Corner 4 probe
-    uint16_t tile_idx4 = RAM16(0x10000u + (uint16_t)(col2 + soe_io_read16(0x4216)));   /* ADC $004216 again */
-    uint16_t prop4 = RAM16(0x10004u + tile_idx4);
-    if (((prop4 ^ 0x0100u) & 0x0F00u) == 0) {
-        goto hit_wall;
-    }
-
+    SOE_AT(0xB909);
     soe_carry(r, true);
-    return;
-
-hit_wall:
-    SOE_AT(0xB9E5);
-    r->x = 0x002Cu;
-    uint8_t sfx = ROM8(0x8C8362u + r->x);
-    if ((sfx & 0x80u) == 0) {
-        r->a = sfx;
-        soe_call_rtl(0x8C82DC, r);
-    }
-    SOE_AT(0xB9F5);
-    soe_carry(r, false);
 }
-

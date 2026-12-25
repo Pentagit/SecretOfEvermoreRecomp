@@ -4,46 +4,50 @@
  * Calling convention: RTS
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   attack_proc_melee_dog_kill_xp ($8FB77D) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  13 instructions (35 bytes)
- * - Compiled C ASM:   140 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   10.8x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      3d0160f7959804b7
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
-SOE_BIND(attack_proc_melee_dog_kill_xp, 0x8FB77D, RTS);
+void melee_to_hit_roll_bind(soe_regs r);   /* $8F:BA06 */
+void physical_damage_into_pending_0x76_bind(soe_regs r);   /* $8F:C067 */
+void dispatch_hit_reaction_and_knockback_bind(soe_regs r);   /* $8F:C0D3 */
+void combat_attacker_attribution_bind_bind(soe_regs r);   /* $8F:C17F */
+void combat_kill_milestone_event_trigger_bind(soe_regs r);   /* $8F:97C0 */
 
-void attack_proc_melee_dog_kill_xp_bind(soe_regs r) {
+
+SOE_ENTRY_DB(attack_proc_melee_dog_kill_xp, 0x8FBA06, 0x8FC067, 0x8FC0D3, 0x8FC17F)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(attack_proc_melee_dog_kill_xp, 0x8FB77D, RTS)
+{
     SOE_AT(0xB77D);
-    soe_call_rtl(0x8FBA06u, r);
-    if (r->p & SOE_C) {
-        soe_call_rtl(0x8FC067u, r);
-        soe_call_rtl(0x8FC0D3u, r);
-        soe_call_rtl(0x8FC17Fu, r);
-        uint16_t hp = ABS16(r, 0x0EA0u);
-        r->a = hp;
-        soe_nz16(r, hp);
-        if (hp != 0u) {
-            SOE_AT(0xB794);
-            r->p |= SOE_C;
-            uint16_t diff = soe_sbc16(r, hp, ABSI16(r, 0x002Au, r->y));
-            r->a = diff;
-            if (!(r->p & SOE_N)) {
-                soe_call_rtl(0x8F97C0u, r);
-            } else {
-                SOE_AT(0xB79E);
-            }
-        } else {
-            SOE_AT(0xB79E);
-        }
-    } else {
+    melee_to_hit_roll_bind(soe_pass(r));
+    if (!(r->p & SOE_C)) {
         SOE_AT(0xB79E);
+        soe_carry(r, true);
+        return;
     }
+    SOE_AT(0xB783);
+    physical_damage_into_pending_0x76_bind(soe_pass(r));
+    dispatch_hit_reaction_and_knockback_bind(soe_pass(r));
+    combat_attacker_attribution_bind_bind(soe_pass(r));
+    r->a = ABS16(r, DAMAGE_RESULT_REG_ADDR);
+    soe_nz16(r, r->a);
+    if (r->a == 0) {
+        SOE_AT(0xB79E);
+        soe_carry(r, true);
+        return;
+    }
+    SOE_AT(0xB794);
+    soe_carry(r, true);
+    r->a = soe_sbc16(r, r->a, ABSI16(r, 0x002Au, r->y));
+    if (r->p & SOE_N) {
+        SOE_AT(0xB79E);
+        soe_carry(r, true);
+        return;
+    }
+    SOE_AT(0xB79A);
+    combat_kill_milestone_event_trigger_bind(soe_pass(r));
+    SOE_AT(0xB79E);
     soe_carry(r, true);
 }

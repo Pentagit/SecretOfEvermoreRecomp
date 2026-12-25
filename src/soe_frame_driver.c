@@ -19,6 +19,8 @@
 #include "soe_frame_driver.h"
 #include "soe_ppu_fixes.h"
 #include "soe_mesen_rules.h"
+#include "soe_bind_check.h"
+#include "soe_state_capture.h"
 #include "no_generated_code.h"
 
 #include <stdbool.h>
@@ -209,7 +211,18 @@ static bool free_slice_end(void) {
  * first stop that is not a DRAM refresh: a refresh is charged from the points the CPU crossed, so code that only
  * touches WRAM may run past one; past `hard` (the field end, a single step, an interrupt run's end) nothing may. */
 uint64_t soe_frame_driver_deadline(void) { uint64_t d; snes_beam_frame_driver_deadlines(&d, NULL); return d; }
-uint64_t soe_frame_driver_hard_deadline(void) { uint64_t h; snes_beam_frame_driver_deadlines(NULL, &h); return h; }
+/* The NMI's first slice stops at a refresh point too, but the driver gives it no later hard stop. It has the field's end: the
+ * handler's C (nmi_handler_body) runs whole or not at all. */
+static uint64_t s_field_end;
+uint64_t soe_frame_driver_hard_deadline(void) {
+    uint64_t d, h;
+    snes_beam_frame_driver_deadlines(&d, &h);
+    return g_snes->inNmi && d == h && s_field_end > h ? s_field_end : h;
+}
+/* The next clock at which HDMA halts the CPU (a visible line's H=1104, the field's set-up). The framework places the halt between the
+ * bus cycles of the instruction it falls in; a stretch of C has none to show, and the fixed charge instead was up to a cycle off: replay 04
+ * parted at NMI 123,412 by two clocks (raster_scanline_gradient_vram_dma_stream, a room with a colour gradient). So no C runs across one. */
+uint64_t soe_frame_driver_hdma_stop(void) { return g_snes ? snes_next_beam_stall(g_snes) : UINT64_MAX; }
 /* For a C binding that runs on past refresh stops: what it crossed is charged now, so the clock it checks is true. */
 void soe_frame_driver_settle_refresh(void) { snes_refresh_charge(); }
 static bool cart_irq_pending(void) {
@@ -221,7 +234,8 @@ static bool cart_irq_pending(void) {
     return false;
 }
 bool soe_frame_driver_irq_possible(void) {
-    return !g_cpu._flag_I && (g_snes->hIrqEnabled || g_snes->vIrqEnabled || g_snes->inIrq || cart_irq_pending());
+    /* the NMI handler clears I at its start: an IRQ can come in it whatever I is as it begins */
+    return (!g_cpu._flag_I || g_snes->inNmi) && (g_snes->hIrqEnabled || g_snes->vIrqEnabled || g_snes->inIrq || cart_irq_pending());
 }
 uint32_t soe_frame_driver_last_pc(void) { return snes_beam_frame_driver_last_pc(); }
 
@@ -244,6 +258,11 @@ static void count_pc(uint32_t pc24, int m_flag, int x_flag) {
     s_bank_insns[(pc24 >> 16) & 0xFF]++;
     if (s_pc_counts && (!s_pc_counts_interp || g_interp_wlog_pc24 == (pc24 & 0xFFFFFFu))) s_pc_counts[pc24 & 0xFFFFFF]++;
 }
+/* SOE_STATE_CAPTURE (soe_state_capture.c): the interpreter's instructions only, whose registers are in g_cpu. */
+static void capture_state(uint32_t pc24, int m_flag, int x_flag) {
+    note_instruction(pc24, m_flag, x_flag);
+    if (g_interp_wlog_pc24 == (pc24 & 0xFFFFFFu)) soe_state_capture(pc24);
+}
 static void print_bank_stats(void) {
     for (int b = 0; b < 256; b++)
         if (s_bank_insns[b]) fprintf(stderr, "[bank] $%02X: %llu\n", b, (unsigned long long)s_bank_insns[b]);
@@ -259,6 +278,7 @@ static void bank_stats_init(void) {
     const char *e = getenv("SOE_BANK_STATS");
     s_bank_stats = e && e[0] == '1';
     g_interp_bridge_pc_hook = note_instruction; /* the driver's own hook calls it at every instruction */
+    if (soe_state_capture_init()) g_interp_bridge_pc_hook = capture_state;
     if (!s_bank_stats) return;
     if (getenv("SOE_PC_COUNTS")) s_pc_counts = calloc(0x1000000u, sizeof *s_pc_counts);
     s_pc_counts_interp = getenv("SOE_PC_COUNTS_INTERP") && getenv("SOE_PC_COUNTS_INTERP")[0] == '1';
@@ -290,6 +310,7 @@ static void start_from_mesen_state(void) {
 }
 
 static void on_frame_start(uint64_t frame_end, bool booting) {
+    s_field_end = frame_end;
     if (booting) soe_compare_pad(g_snes->beamMasterLast, true);
     soe_mesen_rules_frame_start();
     if (s_free) { s_free = false; snes_beam_hold(0); } /* never into a new field */
@@ -351,6 +372,8 @@ void soe_frame_driver_run_frame(void) {
     soe_ppu_fixes_install();
     soe_mesen_rules_install();
     snes_beam_frame_driver_set_hooks(&s_hooks);
+    static unsigned frames;
+    if (++frames == 3) soe_bind_check_run();       /* SOE_BIND_CHECK: the machine is up, no guest code runs */
     if (soe_frame_driver_resume_pc() == 0) start_from_mesen_state();
     snes_beam_frame_driver_run_frame();
 }

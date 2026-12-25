@@ -53,6 +53,25 @@ The `recorded` tests need no MesenCE: `tests/recorded/<replay>.crc` holds MesenC
 `SOE_HLE_MUTATE=1` corrupts the C bindings' results: a control that the test does fail on a wrong game. One control per
 binding, and the bisect of a set of bindings that breaks a replay: `tools/compare/bindings-proof.mts` (skill `c-bindings`).
 
+## Each bound routine against the ROM's code
+
+```sh
+cmake -S . -B out/build-small -DSOE_INTERPRETER_ONLY=ON -DCMAKE_BUILD_TYPE=Release && cmake --build out/build-small -j
+node tools/compare/probes/bind-check.mts /path/to/rom.sfc            # every generic row, more than half an hour; or name some
+```
+
+The replays prove what they reach. `bind-check.mts` (`src/soe_bind_check.c`; macOS and Linux, it forks) covers the rest: inside the
+recomp each row runs from the same entry state once as ROM code in the interpreter, with no helper at all, and once as C through the helper the
+game uses. A, X, Y, S, D, DB, P, all 128 KB of WRAM (also the dead bytes below S), VRAM, CGRAM, OAM and the master clock must be equal,
+also when the C stops at a loop head and the ROM code goes on.
+
+- **States:** recorded ones (`capture-states.mts` writes them from a replay; they hold game memory, never commit them), and variants of each with random
+  registers, direct page, DB and variables. A routine nobody recorded borrows states of others with the same widths.
+- **Start:** anywhere on a line, every third time shortly before line 0, where MesenCE's HDMA event moves a DMA; `--sweep` tries clock after clock.
+- **No NMI:** `wait_for_nmi` returns at once with another button pressed, so menus go somewhere. A routine that never returns cannot be compared.
+- **What it cannot see** is what lies around the C: DRAM refresh, HDMA, interrupts, the slice's end. The replays see that.
+- `declined` in a row's lines: the helper did not let the C in, so nothing was compared.
+
 ## The replays
 
 All are MesenCE movies (`.mmo`), recorded on MesenCE 2.2.1 from power-on with RAM zeroed. They hold the input and

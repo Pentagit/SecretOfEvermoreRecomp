@@ -21,6 +21,8 @@
 #include "soe.h"
 #include "soe_ram.h"
 
+void angle_to_first_quadrant_index_bind(soe_regs r);   /* $80:DA6B */
+
 #define DP_SAVED_COLUMN  0x02
 #define DP_DEST          0x04       /* the scanline's offset in the buffers */
 #define DP_COS_ANGLE     0x06
@@ -95,60 +97,97 @@ static uint16_t product(soe_regs r, uint16_t addr, uint8_t last, bool sin_side)
 
 static uint16_t negate(uint16_t w) { return (uint16_t)((w - 1u) ^ 0xFFFFu); }
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(mode7_flight_heading_yaw_rotation_matrix_calc, 0x80D934, RTS)
 {
-    uint8_t caller_db = r->db;
-    uint16_t angle, cos_angle, dest, w, column, saved;
+    uint8_t caller_db;
+    bool kept;
 
     SOE_AT(0xD934);
-    angle = (uint16_t)((DP16(r, DP_HEADING) - QUARTER) & 0x00FF);
-    DP16(r, DP_ANGLE) = angle;
-    saved = DP16(r, DP_COLUMN);
-    DP16(r, DP_SAVED_COLUMN) = saved;
-    DP16(r, DP_COLUMN) = 0;
-    DP16(r, DP_DISTANCE) = 0;
-    DP16(r, DP_DEST) = (uint16_t)((uint16_t)(FIRST_LINE + ABS16(r, MODE7_CAMERA_PITCH_ALTITUDE_ADDR)) << 2);
-    DP16(r, DP_SIN_ROW) = product_row(r, angle);
-    DP16(r, DP_COS_ROW) = product_row(r, (uint16_t)((angle + QUARTER) & 0x00FF));
-    r->db = 0x7F;                                            /* PHB; PEA $7F7F; PLB; PLB */
-    cos_angle = (uint16_t)((angle + QUARTER) & 0x00FF);
-    DP16(r, DP_COS_ANGLE) = cos_angle;
-
+    DP16(r, 0xBDu) = (DP16(r, 0xBBu) - 0x0040u) & 0x00FFu;
+    r->x = DP16(r, 0xB3u);
+    DP16(r, 0x02u) = r->x;
+    DP16(r, 0xB3u) = 0u;
+    DP16(r, 0x08u) = 0u;
+    soe_carry(r, false);
+    r->a = soe_adc16(r, 0x003Cu, ABS16(r, MODE7_CAMERA_PITCH_ALTITUDE_ADDR));
+    DP16(r, 0x04u) = (uint16_t)(r->a << 2);
+    kept = ((r->a << 1) & 0x8000u) != 0;
+    r->a = DP16(r, 0xBDu);
+    soe_nz16(r, r->a);
+    soe_carry(r, kept);
+    angle_to_first_quadrant_index_bind(soe_pass(r));
+    DP16(r, 0xB5u) = (uint16_t)(((r->a & 0x00FFu) << 8 | (r->a & 0x00FFu) >> 8) << 1);
+    soe_carry(r, false);
+    r->a = soe_adc16(r, DP16(r, 0xBDu), 0x0040u);
+    r->a &= 0x00FFu;
+    soe_nz16(r, r->a);
+    angle_to_first_quadrant_index_bind(soe_pass(r));
+    DP16(r, 0xB7u) = (uint16_t)(((r->a & 0x00FFu) << 8 | (r->a & 0x00FFu) >> 8) << 1);
+    caller_db = r->db;
+    r->db = 0x7Fu;
+    soe_carry(r, false);
+    r->a = soe_adc16(r, DP16(r, 0xBDu), 0x0040u);
+    r->a &= 0x00FFu;
+    DP16(r, 0x06u) = r->a;
+    soe_nz16(r, r->a);
     for (;;) {
-        SOE_AT(0xD982);
-        column = (uint16_t)(DP16(r, DP_COLUMN) << 1);
-        w = product(r, (uint16_t)(column + DP16(r, DP_COS_ROW)), DP_LAST_COS_ADDR, false);
-        if (cos_angle >= HALF) { SOE_AT(0xD99D); w = negate(w); } else SOE_AT(0xD9A1);
-        dest = DP16(r, DP_DEST);
-        ABSI16(r, M7AB, dest) = w;                           /* M7A */
-        ABSI16(r, M7CD + 2u, dest) = w;                      /* M7D */
-
-        angle = DP16(r, DP_ANGLE);
-        w = product(r, (uint16_t)(column + DP16(r, DP_SIN_ROW)), DP_LAST_SIN_ADDR, true);
-        if (angle >= HALF) { SOE_AT(0xD9C4); w = negate(w); } else SOE_AT(0xD9C8);
-        dest = DP16(r, DP_DEST);
-        ABSI16(r, M7AB + 2u, dest) = w;                      /* M7B */
-        w = negate(w);
-        ABSI16(r, M7CD, dest) = w;                           /* M7C */
-
+        SOE_AT_LOOP(0xD982, r);
+        r->x = (uint16_t)((DP16(r, 0xB3u) << 1) + DP16(r, 0xB7u));
+        r->a = RAM16(ROOM_METATILE_GRID_ADDR + r->x);
+        r->y = DP16(r, 0x06u);
+        soe_cmp16(r, r->x, DP16(r, 0x0Au));
+        if (r->x == DP16(r, 0x0Au)) {
+            SOE_AT(0xD992);
+            r->a = (uint16_t)(r->a + RAM16(0x10004u + r->x) + (r->p & SOE_C)) >> 1;
+        }
+        SOE_AT(0xD996);
+        DP16(r, 0x0Au) = r->x;
+        if (r->y >= 0x0080u) {
+            SOE_AT(0xD99D);
+            r->a = (uint16_t)((r->a - 1u) ^ 0xFFFFu);
+        }
+        SOE_AT(0xD9A1);
+        r->x = DP16(r, 0x04u);
+        RAM16(0x1D000u + r->x) = r->a;
+        RAM16(0x1D382u + r->x) = r->a;
+        r->x = (uint16_t)((DP16(r, 0xB3u) << 1) + DP16(r, 0xB5u));
+        r->a = RAM16(ROOM_METATILE_GRID_ADDR + r->x);
+        r->y = DP16(r, 0xBDu);
+        soe_cmp16(r, r->x, DP16(r, 0x0Eu));
+        if (r->x == DP16(r, 0x0Eu)) {
+            SOE_AT(0xD9B9);
+            r->a = (uint16_t)(r->a + RAM16(0x10004u + r->x) + (r->p & SOE_C)) >> 1;
+        }
+        SOE_AT(0xD9BD);
+        DP16(r, 0x0Eu) = r->x;
+        if (r->y >= 0x0080u) {
+            SOE_AT(0xD9C4);
+            r->a = (uint16_t)((r->a - 1u) ^ 0xFFFFu);
+        }
+        SOE_AT(0xD9C8);
+        r->x = DP16(r, 0x04u);
+        RAM16(0x1D002u + r->x) = r->a;
+        RAM16(0x1D380u + r->x) = (uint16_t)((r->a - 1u) ^ 0xFFFFu);
         soe_carry(r, false);
-        w = soe_adc16(r, DP16(r, DP_DISTANCE), DP16(r, DP_DISTANCE_STEP));   /* the V the caller sees */
-        DP16(r, DP_DISTANCE) = w;
-        w = (uint16_t)(w >> 8);
-        DP16(r, DP_COLUMN) = w;
-        dest = (uint16_t)(dest + 4u);
-        DP16(r, DP_DEST) = dest;
-        soe_cmp16(r, dest, BUFFERS_END);
-        if (dest >= BUFFERS_END) { SOE_AT(0xD9EF); break; }
+        r->a = soe_adc16(r, DP16(r, 0x08u), DP16(r, 0xB9u));
+        DP16(r, 0x08u) = r->a;
+        r->a = (uint16_t)((r->a & 0xFF00u) << 8 | (r->a & 0xFF00u) >> 8);
+        DP16(r, 0xB3u) = r->a;
+        r->x += 4u;
+        DP16(r, 0x04u) = r->x;
+        soe_cmp16(r, r->x, 0x0380u);
+        if (r->x >= 0x0380u) {
+            SOE_AT(0xD9EF);
+            r->db = caller_db;
+            r->x = DP16(r, 0x02u);
+            DP16(r, 0xB3u) = r->x;
+            soe_nz16(r, r->x);
+            return;
+        }
         SOE_AT(0xD9EC);
     }
-
-    r->db = caller_db;                                       /* PLB */
-    r->a = w;
-    r->x = saved;
-    r->y = angle;
-    soe_nz16(r, saved);                                      /* LDX $02 */
-    DP16(r, DP_COLUMN) = saved;
 }
 
 /* The one DB-relative read before the PLB to $7F, $14B8, needs WRAM: DB $7E or a system bank. */

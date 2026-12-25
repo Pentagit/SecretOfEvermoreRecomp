@@ -9,112 +9,59 @@
  *    (pack retaliation mechanic).
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   combat_attacker_attribution_bind ($8FC17F) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  28 instructions (60 bytes)
- * - Compiled C ASM:   337 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   12.0x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      cdcb0721c0d202cd
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
+SOE_WRAM_DB(combat_attacker_attribution_bind)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(combat_attacker_attribution_bind, 0x8FC17F, RTL)
 {
-    uint16_t a;
-    uint16_t victim;
-    uint16_t victim_species;
-    uint16_t curr;
+    uint16_t saved_y;
+    uint16_t saved_a;
 
     SOE_AT(0xC17F);
-    r->x = DP16(r, 0x4C);
-    soe_nz16(r, r->x);
-
-    SOE_AT(0xC181);
-    a = r->x;
-    r->a = a;
-    soe_nz16(r, a);
-
-    SOE_AT(0xC182);
-    ABSI16(r, 0x0024, r->y) = a;
-
-    SOE_AT(0xC185);
-    ABSI16(r, 0x0080, r->y) = a;
-
-    SOE_AT(0xC188);
-    soe_cmp16(r, r->y, 0x4E89);
-    if (r->p & SOE_C) {
+    r->x = DP16(r, 0x4Cu);
+    ABSI16(r, 0x0024u, r->y) = r->x;
+    ABSI16(r, 0x0080u, r->y) = r->x;
+    r->a = r->x;
+    soe_cmp16(r, r->y, 0x4E89u);
+    if (r->y >= 0x4E89u) {
         SOE_AT(0xC1B4);
-        RAM16(0x4EAD) = r->x;
-        SOE_AT(0xC1B7);
-        RAM16(0x4F5B) = r->x;
+        ABS16(r, ENTITY_PLAYER_BOY_ADDR + 0x24u) = r->x;
+        ABS16(r, ENTITY_COMPANION_DOG_ADDR + 0x24u) = r->x;
         return;
     }
-
     SOE_AT(0xC18D);
-    RAM16(0x4EAD) = r->y;
-
-    SOE_AT(0xC190);
-    RAM16(0x4F5B) = r->y;
-
-    SOE_AT(0xC193);
-    victim = r->y;
-
-    SOE_AT(0xC194);
-    victim_species = ABSI16(r, 0x0060, victim);
-    r->a = victim_species;
-    soe_nz16(r, victim_species);
-    SOE_PUSH(0xC197, victim_species);                        /* PHA: a value the walk cannot know (loaded) */
-
-    SOE_AT(0xC198);
-    curr = RAM16(0x3DDF);
-    r->y = curr;
-    soe_nz16(r, curr);
-
-    while (curr != 0) {
-        SOE_AT(0xC19B);
-        a = ABSI16(r, 0x0060, curr);
-        r->a = a;
-        soe_nz16(r, a);
-
-        SOE_AT(0xC19E);
-        soe_cmp16(r, a, victim_species);
-        if (!(r->p & SOE_Z)) {
-            goto next_node;
+    ABS16(r, ENTITY_PLAYER_BOY_ADDR + 0x24u) = r->y;
+    ABS16(r, ENTITY_COMPANION_DOG_ADDR + 0x24u) = r->y;
+    saved_y = r->y;
+    SOE_PUSH(0xC193, saved_y);
+    r->a = ABSI16(r, 0x0060u, r->y);
+    saved_a = r->a;
+    SOE_PUSH(0xC197, saved_a);
+    r->y = ABS16(r, ACTIVE_ENTITY_HEAD_ADDR);
+    soe_nz16(r, r->y);
+    do {
+        SOE_AT_LOOP(0xC19B, r);
+        r->a = ABSI16(r, 0x0060u, r->y);
+        soe_cmp16(r, r->a, saved_a);
+        if (r->a == saved_a) {
+            SOE_AT(0xC1A2);
+            soe_cmp16(r, r->a, ABSI16(r, 0x0060u, r->x));
+            if (r->a != ABSI16(r, 0x0060u, r->x)) {
+                SOE_AT(0xC1A7);
+                ABSI16(r, 0x0024u, r->y) = r->x;
+            }
         }
-
-        SOE_AT(0xC1A2);
-        soe_cmp16(r, a, ABSI16(r, 0x0060, r->x));
-        if (r->p & SOE_Z) {
-            goto next_node;
-        }
-
-        SOE_AT(0xC1A7);
-        a = r->x;
-        r->a = a;
-        soe_nz16(r, a);
-
-        SOE_AT(0xC1A8);
-        ABSI16(r, 0x0024, curr) = a;
-
-    next_node:
         SOE_AT(0xC1AB);
-        a = ABSI16(r, 0x005E, curr);
-        curr = a;
-        r->y = curr;
-        r->a = a;
-        soe_nz16(r, a);
-    }
-
+        r->a = ABSI16(r, 0x005Eu, r->y);
+        r->y = r->a;
+        soe_nz16(r, r->y);
+    } while (r->y != 0);
     SOE_AT(0xC1B1);
-    r->a = victim_species;
-    soe_nz16(r, victim_species);
-
-    SOE_AT(0xC1B2);
-    r->y = victim;
-    soe_nz16(r, victim);
+    r->a = saved_a;
+    r->y = saved_y;
+    soe_nz16(r, r->y);
 }
-

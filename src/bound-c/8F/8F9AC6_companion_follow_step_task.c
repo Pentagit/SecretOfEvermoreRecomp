@@ -21,19 +21,10 @@
  * and registers of the last call or store.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   companion_follow_step_task ($8F9AC6) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  350 instructions (815 bytes)
- * - Compiled C ASM:   1517 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   4.3x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      1a8c4c6a143ac58c
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
+
+void companion_dog_pathfinding_elevation_step_solver_bind(soe_regs r);   /* $8F:A458 */
 
 void companion_breadcrumb_advance_step_bind(soe_regs r);
 void companion_waypoint_anchor_init_bind(soe_regs r);
@@ -121,172 +112,198 @@ static inline void store_point(soe_regs r, uint16_t field, uint16_t x, uint16_t 
     r->p = p;
 }
 
+SOE_ENTRY_DB(companion_follow_step_task, 0x8F9967, 0x8F9937, 0x8F9E77)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(companion_follow_step_task, 0x8F9AC6, RTL)
 {
-    uint16_t x, y, a;
-    uint8_t v, limit;
+    uint8_t saved_p;
+    uint8_t saved_p_2;
 
-    /* 1. */
     for (;;) {
-        SOE_AT(0x9AC6);
-        x = load_record(r);
-        a = ABSI16(r, REC_NEXT_DIR, x);
-        a = (uint16_t)(a << 8 | a >> 8);                     /* XBA */
-        r->a = a;
-        soe_nz8(r, (uint8_t)a);
-        if ((uint8_t)a != 0) break;
-        soe_carry(r, false);
-        a = soe_adc16(r, ABSI16(r, REC_ANCHOR, x), 0x0003);
-        ABSI16(r, REC_ANCHOR, x) = a;
-        r->a = a;
-        companion_breadcrumb_advance_step_bind(r);           /* JSL $8F:9967; BRA $9AC6 */
-    }
-    SOE_AT(0x9ADE);
-    if (a & 0x0080) return;                                  /* the trail has ended */
-    SOE_AT(0x9AE1);
-    r->p |= SOE_M;
-
-    /* 2. the target */
-    v = load8(r, REC_NEXT_DIST, x);
-    soe_cmp8(r, v, ABSI8(r, REC_DIST, x));
-    if (r->p & SOE_C) {
-        SOE_AT(0x9B1D);
-    } else {
-        copy_word_to_dp(r, REC_TARGET, x, DP_POINT);
-        DP8(r, DP_LAYER) = load8(r, REC_TARGET + 2u, x);
-        for (;;) {
-            SOE_AT(0x9AF5);
-            load8(r, REC_DIR, x);
-            soe_call_rtl(0x8FA458u, r);                      /* companion_dog_pathfinding_elevation_step_solver */
-            x = load_record(r);
-            v = (uint8_t)(ABSI8(r, REC_DIST, x) - 1u);       /* LDA; DEC A; STA */
-            soe_set_a8(r, v);
-            ABSI8(r, REC_DIST, x) = v;
-            soe_cmp8(r, v, ABSI8(r, REC_NEXT_DIST, x));
-            if (r->p & SOE_Z) {
-                SOE_AT(0x9B0C);
-                break;
-            }
-            if (!(r->p & SOE_C)) break;                      /* falls into $9B0C */
-        }
-        store_point(r, REC_TARGET, x, 0x9B0C);
-    }
-    if (r->p & SOE_Z) {
-        /* the distances met: probe from the target to the point after the next one */
-        copy_word_to_dp(r, REC_TARGET, x, DP_POINT);
-        copy_word_to_dp(r, REC_TARGET + 2u, x, DP_LAYER);
-        copy_word_to_dp(r, REC_NEXT_TARGET + 1u, x, DP_GOAL_PAIR);
-        companion_waypoint_raycast_probe_bind(r);
-        x = load_record(r);
-        if (r->p & SOE_C) {
-            r->p &= (uint8_t)~SOE_M;
-            r->a = x;                                        /* TXA */
-            soe_carry(r, false);
-            a = soe_adc16(r, x, LIST_LONG);
-            r->a = a;
-            soe_cmp16(r, a, ABSI16(r, BREADCRUMB_QUEUE_TAIL_ADDR, x));
-            if (!(r->p & SOE_C)) {
-                companion_waypoint_anchor_init_bind(r);      /* JMP $9937 */
-                return;
-            }
-            SOE_AT(0x9B45);
-            y = ABSI16(r, REC_ANCHOR, x);
-            r->y = y;
-            soe_nz16(r, y);
-            companion_breadcrumb_fifo_insert_node_bind(r);
-            x = load_record(r);
-            y = ABSI16(r, REC_ANCHOR, x);
-            r->y = y;
-            ABSI16(r, NODE_PREV, y) = ABSI16(r, REC_TARGET, x);
-            ABSI16(r, NODE_PREV + 2u, y) = ABSI16(r, REC_TARGET + 2u, x);
-            a = ABSI16(r, REC_TARGET + 4u, x);
-            ABSI16(r, NODE_PREV + 4u, y) = a;
-            r->a = a;
-            soe_nz16(r, a);
-            companion_breadcrumb_advance_step_bind(r);       /* JMP $9967 */
-            return;
-        }
-    }
-
-    /* 3. the sub-target */
-    SOE_AT(0x9B66);
-    x = load_record(r);
-    copy_word_to_dp(r, REC_SUB_TARGET, x, DP_POINT);
-    DP8(r, DP_LAYER) = load8(r, REC_SUB_TARGET + 2u, x);
-    for (;;) {
-        SOE_AT(0x9B72);
-        v = load8(r, REC_SUB_DIST, x);
-        bit_mem8(r, v, ABSI8(r, REC_NAV_FLAGS, x));
-        if (r->p & SOE_V) v = asl8(r, v); else SOE_AT(0x9B7B);
-        limit = v;
-        DP8(r, DP_LIMIT) = limit;
-        v = load8(r, REC_NEXT_DIST, x);
-        bit_mem8(r, v, ABSI8(r, REC_NAV_FLAGS, x));
-        if (r->p & SOE_N) v = asl8(r, v); else SOE_AT(0x9B86);
-        soe_cmp8(r, v, DP8(r, DP_LIMIT));
-        if (r->p & SOE_C) {
-            SOE_AT(0x9B98);
+        SOE_AT_LOOP(0x9AC6, r);
+        r->x = DP16(r, 0x4Eu);
+        r->a = (uint16_t)(ABSI16(r, COMPANION_STEP_COUNT_ADDR, r->x) << 8 | ABSI16(r, COMPANION_STEP_COUNT_ADDR, r->x) >> 8);
+        soe_nz8(r, (uint8_t)(ABSI16(r, COMPANION_STEP_COUNT_ADDR, r->x) >> 8));
+        if ((uint8_t)(ABSI16(r, COMPANION_STEP_COUNT_ADDR, r->x) >> 8) != 0) {
             break;
         }
-        load8(r, REC_SUB_DIR, x);
-        soe_call_rtl(0x8FA458u, r);                          /* companion_dog_pathfinding_elevation_step_solver */
-        x = load_record(r);
-        v = (uint8_t)(ABSI8(r, REC_SUB_DIST, x) - 1u);       /* DEC abs,x */
-        ABSI8(r, REC_SUB_DIST, x) = v;
-        soe_nz8(r, v);
+        SOE_AT(0x9ACE);
+        soe_carry(r, false);
+        r->a = soe_adc16(r, ABSI16(r, COMPANION_ANCHOR_ADDR, r->x), 3u);
+        ABSI16(r, COMPANION_ANCHOR_ADDR, r->x) = r->a;
+        soe_call_rtl(0x8F9967u, r);   /* companion_breadcrumb_advance_step */
     }
-    store_point(r, REC_SUB_TARGET, x, 0x9B98);
-    if (r->p & SOE_Z) {
-        copy_word_to_dp(r, REC_NEXT_TARGET, x, DP_GOAL);
-        DP8(r, DP_GOAL_LAYR) = load8(r, REC_NEXT_TARGET + 2u, x);
-        companion_waypoint_raycast_probe_bind(r);
-        x = load_record(r);
-        if (r->p & SOE_C) {
+    SOE_AT(0x9ADE);
+    if (!(r->p & SOE_N)) {
+        SOE_AT(0x9AE1);
+        r->p |= SOE_M;
+        soe_set_a8(r, ABSI8(r, COMPANION_STEP_COUNT_ADDR + 1u, r->x));
+        soe_cmp8(r, SOE_A8(r), ABSI8(r, COMPANION_HEADING_DIR_ADDR + 1u, r->x));
+        if (SOE_A8(r) < ABSI8(r, COMPANION_HEADING_DIR_ADDR + 1u, r->x)) {
+            SOE_AT(0x9AEB);
+            r->y = ABSI16(r, COMPANION_TARGET_X_ADDR, r->x);
+            DP16(r, 0x66u) = r->y;
+            soe_set_a8(r, ABSI8(r, COMPANION_TARGET_Y_ADDR, r->x));
+            DP8(r, 0x68u) = SOE_A8(r);
+            soe_nz8(r, SOE_A8(r));
+            for (;;) {
+                SOE_AT_LOOP(0x9AF5, r);
+                soe_set_a8(r, ABSI8(r, COMPANION_HEADING_DIR_ADDR, r->x));
+                soe_nz8(r, SOE_A8(r));
+                companion_dog_pathfinding_elevation_step_solver_bind(soe_pass(r));
+                r->x = DP16(r, 0x4Eu);
+                soe_set_a8(r, (uint8_t)(ABSI8(r, COMPANION_HEADING_DIR_ADDR + 1u, r->x) - 1u));
+                ABSI8(r, COMPANION_HEADING_DIR_ADDR + 1u, r->x) = SOE_A8(r);
+                soe_cmp8(r, SOE_A8(r), ABSI8(r, COMPANION_STEP_COUNT_ADDR + 1u, r->x));
+                if (SOE_A8(r) == ABSI8(r, COMPANION_STEP_COUNT_ADDR + 1u, r->x)) {
+                    break;
+                }
+                SOE_AT(0x9B0A);
+                if (!(r->p & SOE_C)) {
+                    break;
+                }
+            }
+            SOE_AT(0x9B0C);
+            saved_p = r->p;
+            SOE_PUSH(0x9B0C, saved_p);
+            ABSI8(r, COMPANION_TARGET_X_ADDR, r->x) = DP8(r, 0x66u);
+            ABSI8(r, COMPANION_TARGET_X_ADDR + 1u, r->x) = DP8(r, 0x67u);
+            soe_set_a8(r, DP8(r, 0x68u));
+            ABSI8(r, COMPANION_TARGET_Y_ADDR, r->x) = SOE_A8(r);
+            r->p = saved_p;
+        }
+        SOE_AT(0x9B1D);
+        if (r->p & SOE_Z) {
+            SOE_AT(0x9B1F);
+            DP16(r, 0x66u) = ABSI16(r, COMPANION_TARGET_X_ADDR, r->x);
+            DP16(r, 0x68u) = ABSI16(r, COMPANION_TARGET_Y_ADDR, r->x);
+            r->y = ABSI16(r, COMPANION_INTERP_DIST_ADDR, r->x);
+            DP16(r, 0x6Au) = r->y;
+            soe_nz16(r, r->y);
+            soe_call_rtl(0x8F9EA3u, r);   /* companion_waypoint_raycast_probe */
+            r->x = DP16(r, 0x4Eu);
+            if (r->p & SOE_C) {
+                SOE_AT(0x9B36);
+                r->p &= (uint8_t)~SOE_M;
+                soe_carry(r, false);
+                r->a = soe_adc16(r, r->x, 0x002Du);
+                soe_cmp16(r, r->a, ABSI16(r, BREADCRUMB_QUEUE_TAIL_ADDR, r->x));
+                if (r->a >= ABSI16(r, BREADCRUMB_QUEUE_TAIL_ADDR, r->x)) {
+                    SOE_AT(0x9B45);
+                    r->y = ABSI16(r, COMPANION_ANCHOR_ADDR, r->x);
+                    soe_nz16(r, r->y);
+                    companion_breadcrumb_fifo_insert_node_bind(soe_pass(r));
+                    r->x = DP16(r, 0x4Eu);
+                    r->y = ABSI16(r, COMPANION_ANCHOR_ADDR, r->x);
+                    ABSI16(r, SCRIPT_TASK_SELECTOR_ADDR + 1u, r->y) = ABSI16(r, COMPANION_TARGET_X_ADDR, r->x);
+                    ABSI16(r, ENTITY_FREE_LIST_HEAD_ADDR + 1u, r->y) = ABSI16(r, COMPANION_TARGET_Y_ADDR, r->x);
+                    r->a = ABSI16(r, COMPANION_INTERP_DIST_ADDR, r->x);
+                    ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR + 1u, r->y) = r->a;
+                    soe_nz16(r, r->a);
+                    soe_call_rtl(0x8F9967u, r);   /* companion_breadcrumb_advance_step */
+                    return;
+                }
+                SOE_AT(0x9B42);
+                companion_waypoint_anchor_init_bind(soe_pass(r));
+                return;
+            }
+        }
+        SOE_AT(0x9B66);
+        r->x = DP16(r, 0x4Eu);
+        r->y = ABSI16(r, COMPANION_SUB_TARGET_X_ADDR, r->x);
+        DP16(r, 0x66u) = r->y;
+        soe_set_a8(r, ABSI8(r, COMPANION_SUB_TARGET_LAYER_ADDR, r->x));
+        DP8(r, 0x68u) = SOE_A8(r);
+        soe_nz8(r, SOE_A8(r));
+        for (;;) {
+            SOE_AT_LOOP(0x9B72, r);
+            soe_set_a8(r, ABSI8(r, COMPANION_SUB_HEADING_ADDR + 1u, r->x));
+            if ((ABSI8(r, COMPANION_NAV_FLAGS_ADDR, r->x) & 0x40u) != 0) {
+                SOE_AT(0x9B7A);
+                soe_set_a8(r, (uint8_t)(SOE_A8(r) << 1));
+            }
+            SOE_AT(0x9B7B);
+            DP8(r, 0x12u) = SOE_A8(r);
+            soe_set_a8(r, ABSI8(r, COMPANION_STEP_COUNT_ADDR + 1u, r->x));
+            soe_bit8(r, SOE_A8(r), ABSI8(r, COMPANION_NAV_FLAGS_ADDR, r->x));
+            if (r->p & SOE_N) {
+                SOE_AT(0x9B85);
+                soe_set_a8(r, (uint8_t)(SOE_A8(r) << 1));
+            }
+            SOE_AT(0x9B86);
+            soe_cmp8(r, SOE_A8(r), DP8(r, 0x12u));
+            if (SOE_A8(r) >= DP8(r, 0x12u)) {
+                break;
+            }
+            SOE_AT(0x9B8A);
+            soe_set_a8(r, ABSI8(r, COMPANION_SUB_HEADING_ADDR, r->x));
+            soe_nz8(r, SOE_A8(r));
+            companion_dog_pathfinding_elevation_step_solver_bind(soe_pass(r));
+            r->x = DP16(r, 0x4Eu);
+            ABSI8(r, COMPANION_SUB_HEADING_ADDR + 1u, r->x)--;
+            soe_nz8(r, ABSI8(r, COMPANION_SUB_HEADING_ADDR + 1u, r->x));
+        }
+        SOE_AT(0x9B98);
+        saved_p_2 = r->p;
+        SOE_PUSH(0x9B98, saved_p_2);
+        ABSI8(r, COMPANION_SUB_TARGET_X_ADDR, r->x) = DP8(r, 0x66u);
+        ABSI8(r, COMPANION_SUB_TARGET_X_ADDR + 1u, r->x) = DP8(r, 0x67u);
+        soe_set_a8(r, DP8(r, 0x68u));
+        ABSI8(r, COMPANION_SUB_TARGET_LAYER_ADDR, r->x) = SOE_A8(r);
+        r->p = saved_p_2;
+        if (r->p & SOE_Z) {
+            SOE_AT(0x9BAB);
+            r->y = ABSI16(r, COMPANION_TARGET_Y_ADDR + 1u, r->x);
+            DP16(r, 0x69u) = r->y;
+            soe_set_a8(r, ABSI8(r, COMPANION_INTERP_DIST_ADDR + 1u, r->x));
+            DP8(r, 0x6Bu) = SOE_A8(r);
+            soe_nz8(r, SOE_A8(r));
+            soe_call_rtl(0x8F9EA3u, r);   /* companion_waypoint_raycast_probe */
+            r->x = DP16(r, 0x4Eu);
+            if (r->p & SOE_C) {
+                SOE_AT(0x9BBD);
+                r->p &= (uint8_t)~SOE_M;
+                r->a = soe_sbc16(r, ABSI16(r, COMPANION_ANCHOR_ADDR, r->x), 6u);
+                ABSI16(r, COMPANION_ANCHOR_ADDR, r->x) = r->a;
+                ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR, r->a) = ABSI16(r, COMPANION_SUB_TARGET_X_ADDR, r->x);
+                r->y = r->a;
+                r->a = ABSI16(r, COMPANION_TARGET_Y_ADDR + 1u, r->x);
+                ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR + 3u, r->y) = r->a;
+                r->p |= SOE_M;
+                ABSI8(r, COMPANION_WAYPOINTS_BUF_ADDR + 2u, r->y) = ABSI8(r, COMPANION_SUB_TARGET_LAYER_ADDR, r->x);
+                soe_set_a8(r, ABSI8(r, COMPANION_INTERP_DIST_ADDR + 1u, r->x));
+                ABSI8(r, COMPANION_WAYPOINTS_BUF_ADDR + 5u, r->y) = SOE_A8(r);
+                r->p &= (uint8_t)~SOE_M;
+                soe_nz8(r, SOE_A8(r));
+                soe_call_rtl(0x8F9967u, r);   /* companion_breadcrumb_advance_step */
+                return;
+            }
+        }
+        SOE_AT(0x9BE8);
+        ABSI8(r, COMPANION_STEP_COUNT_ADDR + 1u, r->x)--;
+        soe_nz8(r, ABSI8(r, COMPANION_STEP_COUNT_ADDR + 1u, r->x));
+        if (ABSI8(r, COMPANION_STEP_COUNT_ADDR + 1u, r->x) == 0) {
+            SOE_AT(0x9C12);
             r->p &= (uint8_t)~SOE_M;
-            a = soe_sbc16(r, ABSI16(r, REC_ANCHOR, x), 0x0006);   /* the probe's C: exactly 6 */
-            ABSI16(r, REC_ANCHOR, x) = a;
-            y = a;
-            r->y = y;
-            ABSI16(r, NODE_AT(0), y) = ABSI16(r, REC_SUB_TARGET, x);
-            a = ABSI16(r, REC_NEXT_TARGET, x);
-            ABSI16(r, NODE_AT(3), y) = a;
-            r->p |= SOE_M;
-            ABSI8(r, NODE_AT(2), y) = ABSI8(r, REC_SUB_TARGET + 2u, x);
-            v = ABSI8(r, REC_NEXT_TARGET + 2u, x);
-            ABSI8(r, NODE_AT(5), y) = v;
-            r->a = (uint16_t)((a & 0xFF00) | v);
-            soe_nz8(r, v);
-            r->p &= (uint8_t)~SOE_M;
-            companion_breadcrumb_advance_step_bind(r);       /* JMP $9967 */
             return;
         }
-    }
-
-    /* 4. the next target */
-    SOE_AT(0x9BE8);
-    v = (uint8_t)(ABSI8(r, REC_NEXT_DIST, x) - 1u);
-    ABSI8(r, REC_NEXT_DIST, x) = v;
-    soe_nz8(r, v);
-    if (v == 0) {
-        SOE_AT(0x9C12);
+        SOE_AT(0x9BED);
+        r->y = ABSI16(r, COMPANION_ANCHOR_ADDR, r->x);
+        DP8(r, 0x68u) = ABSI8(r, ENTITY_FREE_LIST_HEAD_ADDR + 1u, r->y);
+        soe_set_a8(r, ABSI8(r, ENTITY_FREE_LIST_HEAD_ADDR + 1u, r->y));
         r->p &= (uint8_t)~SOE_M;
+        DP16(r, 0x66u) = ABSI16(r, SCRIPT_TASK_SELECTOR_ADDR + 1u, r->y);
+        r->a = ABSI16(r, COMPANION_STEP_COUNT_ADDR, r->x) ^ 8u;
+        soe_nz16(r, r->a);
+        soe_call_rts(0x8F9F05u, r);   /* companion_metatile_raycast_line_stepper */
+        r->x = DP16(r, 0x4Eu);
+        ABSI16(r, COMPANION_TARGET_Y_ADDR + 1u, r->x) = DP16(r, 0x66u);
+        r->a = DP16(r, 0x67u);
+        ABSI16(r, COMPANION_INTERP_DIST_ADDR, r->x) = r->a;
+        soe_nz16(r, r->a);
         return;
     }
-    y = ABSI16(r, REC_ANCHOR, x);
-    r->y = y;
-    DP8(r, DP_LAYER) = load8(r, NODE_PREV + 2u, y);
-    r->p &= (uint8_t)~SOE_M;
-    a = ABSI16(r, NODE_PREV, y);
-    DP16(r, DP_POINT) = a;
-    a = (uint16_t)(ABSI16(r, REC_NEXT_DIR, x) ^ 0x0008);
-    r->a = a;
-    soe_nz16(r, a);
-    companion_metatile_raycast_line_stepper_bind(r);         /* JSR $9F05 */
-    x = load_record(r);
-    a = DP16(r, DP_POINT);
-    ABSI16(r, REC_NEXT_TARGET, x) = a;
-    a = DP16(r, DP_POINT_Y);
-    ABSI16(r, REC_NEXT_TARGET + 1u, x) = a;
-    r->a = a;
-    soe_nz16(r, a);
+    SOE_AT(0x9AE0);
 }

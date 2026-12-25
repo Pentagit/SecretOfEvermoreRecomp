@@ -4,20 +4,9 @@
  * Calling convention: RTL
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   entity_collision_check ($8FB46D) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  28 instructions (62 bytes)
- * - Compiled C ASM:   239 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   8.5x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      59c4a16d560de343
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
-SOE_BIND(entity_collision_check, 0x8FB46D, RTL);
 
 /* SBC; BPL join; DEC A; EOR #$FFFF; join: the magnitude of a negative difference. Each caller marks the DEC when the
  * BPL falls through: the walk takes a branch whenever its target is the next mark, so a mark at the join alone would
@@ -120,56 +109,69 @@ static bool check_entity_pair(soe_regs r, uint16_t saved_elev) {
     return false;
 }
 
-void entity_collision_check_bind(soe_regs r) {
+SOE_WRAM_DB(entity_collision_check)
+
+SOE_ENTRY_DB(entity_collision_check, 0x8FB4AB)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(entity_collision_check, 0x8FB46D, RTL)
+{
+    uint16_t saved_a;
+
     SOE_AT(0xB46D);
     r->y = DP16(r, 0x4Cu);
     r->x = ABSI16(r, 0x0060u, r->y);
-    uint16_t flags = ROM16(0x8E000Du + r->x);
-    r->a = flags;
-    soe_nz16(r, flags);
-    if (flags == 0u) {
+    SOE_LOAD(0xB46F, r->x);
+    r->a = LONG16(0x8E000Du + r->x);
+    soe_nz16(r, r->a);
+    if (r->a == 0) {
         SOE_AT(0xB495);
         soe_carry(r, true);
         return;
     }
-    DP16(r, 0x16u) = flags;
-    uint16_t saved_elev = ABSI16(r, 0x001Eu, r->y);
-    SOE_PUSH(0xB47D, saved_elev);      /* PHA of the loaded elevation */
-    if (r->y < 0x4E89u) {
-        if (ABS16(r, 0x4F61u) != 0u) {
-            r->y = 0x4F37u;
-            if (check_entity_pair(r, saved_elev)) {
-                return;
+    SOE_AT(0xB478);
+    DP16(r, 0x16u) = r->a;
+    r->a = ABSI16(r, 0x001Eu, r->y);
+    saved_a = r->a;
+    SOE_PUSH(0xB47D, saved_a);
+    soe_cmp16(r, r->y, 0x4E89u);
+    if (r->y >= 0x4E89u) {
+        SOE_AT(0xB497);
+        r->y = ABS16(r, ACTIVE_ENTITY_HEAD_ADDR);
+        soe_nz16(r, r->y);
+        do {
+            SOE_AT_LOOP(0xB49A, r);
+            soe_cmp16(r, r->y, 0x4E89u);
+            if (r->y < 0x4E89u) {
+                SOE_AT(0xB49F);
+                soe_call_rts(0x8FB4ABu, r);   /* test_entity_pair_overlap */
             }
-        }
-        SOE_AT(0xB48E);
-        r->y = 0x4E89u;
-        if (check_entity_pair(r, saved_elev)) {
-            return;
-        }
-        r->a = saved_elev;
-        soe_nz16(r, saved_elev);
+            SOE_AT(0xB4A2);
+            r->a = ABSI16(r, 0x005Eu, r->y);
+            r->y = r->a;
+            soe_nz16(r, r->y);
+        } while (r->y != 0);
+        SOE_AT(0xB4A8);
+        r->a = saved_a;
+        soe_nz16(r, r->a);
         soe_carry(r, true);
         return;
     }
-    SOE_AT(0xB497);
-    r->y = ABS16(r, 0x3DDFu);
-    for (;;) {
-        SOE_AT(0xB49A);
-        if (r->y < 0x4E89u) {
-            if (check_entity_pair(r, saved_elev)) {
-                return;
-            }
-        }
-        SOE_AT(0xB4A2);
-        uint16_t next = ABSI16(r, 0x005Eu, r->y);
-        r->a = next;
-        r->y = next;
-        if (next == 0u) {
-            break;
-        }
+    SOE_AT(0xB483);
+    r->a = ABS16(r, ENTITY_COMPANION_DOG_ADDR + 0x2Au);
+    if (r->a != 0) {
+        SOE_AT(0xB488);
+        r->y = 0x4F37u;
+        soe_nz16(r, r->y);
+        soe_call_rts(0x8FB4ABu, r);   /* test_entity_pair_overlap */
     }
-    r->a = saved_elev;
-    soe_nz16(r, saved_elev);
+    SOE_AT(0xB48E);
+    r->y = 0x4E89u;
+    soe_nz16(r, r->y);
+    soe_call_rts(0x8FB4ABu, r);   /* test_entity_pair_overlap */
+    r->a = saved_a;
+    soe_nz16(r, r->a);
+    SOE_AT(0xB495);
     soe_carry(r, true);
 }

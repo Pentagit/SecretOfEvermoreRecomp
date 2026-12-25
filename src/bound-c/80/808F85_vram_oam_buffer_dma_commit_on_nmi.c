@@ -14,83 +14,23 @@
  * 10. Restores 16-bit mode (REP #$30) and entry DB (PLB), returning via RTL.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   vram_oam_buffer_dma_commit_on_nmi ($808F85) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  48 instructions (105 bytes)
- * - Compiled C ASM:   338 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   7.0x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      51a7f185cb90eeb4
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
+void vram_tile_lru_queues_reset_bind(soe_regs r);   /* $80:8F8C */
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(vram_oam_buffer_dma_commit_on_nmi, 0x808F85, RTL)
 {
     SOE_AT(0x8F85);
-    uint16_t d9 = DP16(r, 0xD9);
-    r->a = d9;
-    soe_nz16(r, d9);
-
-    if (d9 == 0) {
-        SOE_AT(0x8F89);
+    r->a = DP16(r, 0xD9u);
+    soe_nz16(r, r->a);
+    if (r->a != 0) {
+        SOE_AT(0x8F8A);
+        DP16(r, 0xD9u) = 0u;
+        vram_tile_lru_queues_reset_bind(soe_pass(r));
         return;
     }
-
-    SOE_AT(0x8F8A);
-    DP16(r, 0xD9) = 0;
-
-    uint8_t entry_db = r->db;
-    r->db = 0x7E;
-
-    DP16(r, 0xCB) = 0;
-    DP16(r, 0xCD) = 0;
-    DP16(r, 0xCF) = 0;
-    DP16(r, 0xD1) = 0;
-
-    r->p |= (SOE_M | SOE_X);
-    r->x &= 0x00FF;
-    r->y &= 0x00FF;
-
-    SOE_AT(0x8F9C);
-    r->y = RAM8(0x9726);
-    soe_cmp8(r, (uint8_t)r->y, 0x81);
-    if ((uint8_t)r->y != 0x81) {
-        SOE_AT(0x8FA3);
-        r->x = RAM8(0x97A7);
-        RAM8(0x96A5 + r->x) = (uint8_t)r->y;
-        RAM8(0x9727 + r->y) = (uint8_t)r->x;
-        r->y = RAM8(0x97A8);
-        RAM8(0x96A5 + r->y) = 0x80;
-        RAM8(0x97A7) = (uint8_t)r->y;
-    }
-
-    SOE_AT(0x8FB9);
-    r->y = RAM8(0xAB79);
-    soe_cmp8(r, (uint8_t)r->y, 0x61);
-    if ((uint8_t)r->y != 0x61) {
-        SOE_AT(0x8FC0);
-        r->x = RAM8(0xABDA);
-        RAM8(0xAB18 + r->x) = (uint8_t)r->y;
-        RAM8(0xAB7A + r->y) = (uint8_t)r->x;
-        r->y = RAM8(0xABDB);
-        RAM8(0xAB18 + r->y) = 0x60;
-        RAM8(0xABDA) = (uint8_t)r->y;
-    }
-
-    SOE_AT(0x8FD6);
-    RAM8(0x9726) = 0x81;
-    RAM8(0x97A8) = 0x81;
-    RAM8(0xAB79) = 0x61;
-    RAM8(0xABDB) = 0x61;
-    DP8(r, 0xD8) = 0x96;
-
-    r->a = (uint16_t)((r->a & 0xFF00) | 0x0096);
-    r->p &= ~(SOE_M | SOE_X);
-
-    r->db = entry_db;
-    soe_nz8(r, entry_db);
+    SOE_AT(0x8F89);
 }
