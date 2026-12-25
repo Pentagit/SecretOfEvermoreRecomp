@@ -47,7 +47,7 @@ void M3dHedgesModel(const M3dWorld *w, M3dModel *m);
 /* Blocks and cutouts (soe_maps3d_block.c): a table, a slab, chairs, signs. */
 void M3dBlocksFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);
 void M3dBlockShade(M3dWorld *w, int x0, int x1, float z0, float z1, float top);
-void M3dTreesFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2);      /* soe_maps3d_tree.c */
+void M3dTreesFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);      /* soe_maps3d_tree.c */
 int M3dTreeAt(int cell);
 int M3dTreeDot(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, int x, int y, int one, int two, int *under);
 void M3dHiddenFind(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram);

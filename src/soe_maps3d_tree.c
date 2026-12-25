@@ -40,30 +40,34 @@ static void Plant(const M3dWorld *w, const Tree *t, const uint16_t *vram, uint32
 
 static int Ground(const M3dWorld *w, int c, int colours, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
 {
+    if (w->tile2[c] && w->tile2[c]->stands == kWater) return 0;      /* a tree on a bank stood on squares of river */
     return !s_of[c] && !Coloured(colours, w->bg2[c]) && !Empty(vram, tiles2, w->bg2[c]) && Empty(vram, tiles1, w->bg1[c]);
 }
 
-/* A cell beside a tree that is nothing but ground. Of those that lie about as near as the nearest: one to walk on before a wall or a box, then the
- * one whose drawing the room has most often: plain floor, not the border of a carpet. */
-static int GroundOf(const M3dWorld *w, int cell, const int *often, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
+/* A cell beside a tree that is nothing but ground. Of those that lie about as near as the nearest: leaves if they are as near as anything (a tree in the
+ * undergrowth stood on squares of sand), else one to walk on before a wall or a box, then the one whose drawing the room has most often: plain
+ * floor, not the border of a carpet. */
+static int GroundOf(const M3dWorld *w, int cell, const int *often, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
 {
     const Tree *t = &s_tree[s_of[cell] - 1];
     const int cx = cell % w->cells_w, cy = cell / w->cells_w, most = t->wood ? kRim : kFar;
-    int best = -1, points = 0, last = most;
+    int best[2] = { -1, -1 }, points[2] = { 0 }, first[2] = { kFar + 1, kFar + 1 }, last = most;
     if (!Coloured(t->colours, w->bg2[cell]) && !Empty(vram, tiles2, w->bg2[cell])) return cell;
     for (int far = 1; far <= last; far++)
         for (int k = 0; k < 4; k++) {
             static const signed char dx[4] = { -1, 1, 0, 0 }, dy[4] = { 0, 0, 1, -1 };
             const int x = cx + dx[k] * far, y = cy + dy[k] * far, c = y * w->cells_w + x;
             if (x < 0 || y < 0 || x >= w->cells_w || y >= w->cells_h || !Ground(w, c, t->colours, vram, tiles1, tiles2)) continue;
-            const int mine = often[w->bg2[c] & kGraphic] + ((w->collision[c] & 15) == 15 ? 0 : 1 << 20);
-            if (best < 0) last = far + kRim < most ? far + kRim : most;
-            if (best < 0 || mine > points) best = c, points = mine;
+            const int walked = (w->collision[c] & 15) != 15, leaves = !walked && M3dLeafy(vram, tiles2, w->bg2[c], cgram);      /* sand is as green */
+            const int mine = often[w->bg2[c] & kGraphic] + (walked << 20);
+            if (best[0] < 0 && best[1] < 0) last = far + kRim < most ? far + kRim : most;
+            if (best[leaves] < 0) first[leaves] = far;
+            if (best[leaves] < 0 || mine > points[leaves]) best[leaves] = c, points[leaves] = mine;
         }
-    return best;
+    return best[first[1] <= first[0]];
 }
 
-void M3dTreesFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
+void M3dTreesFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
 {
     const int cells = w->cells_w * w->cells_h;
     int next = 0, any = 0;
@@ -85,7 +89,7 @@ void M3dTreesFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t ti
     }
     int often[kGraphic + 1] = { 0 };
     for (int c = 0; c < cells; c++) often[w->bg2[c] & kGraphic]++;
-    for (int c = 0; c < cells; c++) if (s_of[c]) s_ground[c] = GroundOf(w, c, often, vram, tiles1, tiles2);
+    for (int c = 0; c < cells; c++) if (s_of[c]) s_ground[c] = GroundOf(w, c, often, vram, tiles1, tiles2, cgram);
 }
 
 int M3dTreeAt(int cell) { return s_trees && s_of[cell]; }

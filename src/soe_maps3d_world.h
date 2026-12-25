@@ -245,6 +245,8 @@ static inline int M3dWorldDot(const uint16_t *vram, uint32_t tiles, uint16_t wor
     const int dot = (int)((lo >> bit & 1) | (lo >> (bit + 8) & 1) << 1 | (hi >> bit & 1) << 2 | (hi >> (bit + 8) & 1) << 3);
     return dot ? (word >> 10 & 7) * 16 + dot : 0;
 }
+/* Is this cell of BG1 or BG2 mostly leaves? */
+int M3dLeafy(const uint16_t *vram, uint32_t tiles, uint16_t word, const uint16_t *cgram);
 /* The floor's height at a map pixel (the row the game says someone stands on). */
 static inline float M3dWorldLevel(const M3dWorld *w, int x, int row)
 {

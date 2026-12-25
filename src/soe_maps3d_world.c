@@ -755,7 +755,7 @@ static void Known(M3dWorld *w, uint8_t *hangs, int terraces)
 }
 
 /* A cell of BG1 or BG2 whose dots are mostly leaves. */
-static int Leafy(const uint16_t *vram, uint32_t tiles, uint16_t word, const uint16_t *cgram)
+int M3dLeafy(const uint16_t *vram, uint32_t tiles, uint16_t word, const uint16_t *cgram)
 {
     enum { kNight = 4 };
     int dots = 0, green = 0, petals = 0;
@@ -775,7 +775,7 @@ static void Beds(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t ti
     uint8_t *bed = calloc((size_t)n, 1), *leafy = calloc((size_t)(cw * w->cells_h), 1);
     float *h = malloc((size_t)n * sizeof *h), *from = malloc((size_t)n * sizeof *from);
     if (bed && leafy && h && from) {
-        for (int c = 0; c < cw * w->cells_h; c++) leafy[c] = (uint8_t)((!w->apart && Leafy(vram, tiles1, w->bg1[c], cgram)) | Leafy(vram, tiles2, w->bg2[c], cgram) << 1);
+        for (int c = 0; c < cw * w->cells_h; c++) leafy[c] = (uint8_t)((!w->apart && M3dLeafy(vram, tiles1, w->bg1[c], cgram)) | M3dLeafy(vram, tiles2, w->bg2[c], cgram) << 1);
         for (int i = 0; i < n; i++) {
             const int c = (i / gw >> 2) * cw + (i % gw >> 2);
             /* What is no bed: a described shape, a hut, and what the ground alone does not show. */
@@ -840,7 +840,7 @@ static void Woods(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t t
     int *todo = malloc((size_t)n * sizeof *todo), cells = 0;
     if (is && leafy && edge && dark && todo) {
         for (int c = 0; c < cw * w->cells_h; c++) {
-            leafy[c] = (uint8_t)(Leafy(vram, tiles1, w->bg1[c], cgram) | Leafy(vram, tiles2, w->bg2[c], cgram) << 1);
+            leafy[c] = (uint8_t)(M3dLeafy(vram, tiles1, w->bg1[c], cgram) | M3dLeafy(vram, tiles2, w->bg2[c], cgram) << 1);
             if (leafy[c] & 2 && w->tile2[c] && w->tile2[c]->stands == kHangs && w->tile2[c]->is == kM3dCanopy) leafy[c] |= 4, cells++;
         }
         for (int i = 0; cells >= kFew && i < n; i++) {
@@ -1363,7 +1363,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     M3dPropsFind(w, vram, tiles1, tiles2);
     M3dHedgesFind(w, vram, tiles1, tiles2);
     M3dBlocksFind(w, room, vram, tiles1, tiles2);
-    M3dTreesFind(w, room, vram, tiles1, tiles2);
+    M3dTreesFind(w, room, vram, tiles1, tiles2, cgram);
     const float cliff = M3dCliffs(room);
     w->terraces = cliff > 0;
     int black = 0;
@@ -1444,7 +1444,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     if (painted) M3dPaintSheets(w, room, paint, vram, tiles1, tiles2, cgram), memset(hangs, 0, (size_t)(gw * gh));
     else if (cliff) M3dTerraceRims(w, leaves);
     for (int i = 0; w->pits && i < gw * gh; i++) if (w->pit[i]) w->low[i] = w->high[i] = w->level[i], hangs[i] = 0;
-    for (int i = 0; i < cw * w->cells_h; i++) w->roofed[i] = w->tile1[i] && w->tile1[i]->stands == kHangs && !Leafy(vram, tiles1, w->bg1[i], cgram);
+    for (int i = 0; i < cw * w->cells_h; i++) w->roofed[i] = w->tile1[i] && w->tile1[i]->stands == kHangs && !M3dLeafy(vram, tiles1, w->bg1[i], cgram);
     M3dStone(w, room, vram, tiles1, tiles2, cgram, hangs);
     M3dRavine(w, room, vram, tiles1, tiles2, hangs);
     w->halls = 0;
