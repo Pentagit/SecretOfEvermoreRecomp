@@ -254,13 +254,23 @@ void M3dWaterTouch(const M3dWorld *w, int who, float x, float row)
     s.wader[who].x = x, s.wader[who].y = row, s.wader[who].known = in;
 }
 
+/* Planks lie over the water here: BG1 covers much of what is round the feet. Flush with the water a bridge has no height that would say so. */
+static int OnDeck(const M3dWorld *w, int gx, int gy)
+{
+    enum { kReach = 2, kMuch = 10 };        /* nodes: 5 by 5 */
+    int covered = 0;
+    for (int y = gy - kReach; y <= gy + kReach; y++)
+        for (int x = gx - kReach; x <= gx + kReach; x++) covered += x >= 0 && y >= 0 && x < w->nodes_w && y < w->nodes_h && w->cover[y * w->nodes_w + x];
+    return covered >= kMuch;
+}
+
 float M3dWaterWade(const M3dWorld *w, float x, float row, int sure)
 {
     enum { kWade = 9 };          /* to the knees */
     const int px = (int)x, py = (int)row;
     if (!s.any || px < 0 || py < 0 || px >= s.w || py >= s.h || s.w != w->w || s.h != w->h || !s.pool[py * s.w + px]) return 0;
     const int node = (py / kM3dNode) * w->nodes_w + px / kM3dNode;
-    return (w->cover[node] && w->high[node] > w->low[node] + 2) || !(sure || M3dWorldStands(w, px, py)) ? 0 : kWade;
+    return (w->cover[node] && w->high[node] > w->low[node] + 2) || OnDeck(w, px / kM3dNode, py / kM3dNode) || !(sure || M3dWorldStands(w, px, py)) ? 0 : kWade;
 }
 
 /* The slope of a fall's dots says nothing about where they hit: anywhere in the cell's middle does. */

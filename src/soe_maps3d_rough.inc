@@ -9,12 +9,16 @@
 { 0x15, kRoughSparks, 0, 0, 0, 0, 0 },   /* a test map of the game's makers: marks on a flat floor */
 { 0x18, kRoughTall, 0, 0, 0, 0, 176 },   /* the wall that is an insect */
 { 0x18, kRoughFace, 64, 32, 320, 208, 0 },   /* the insect, one upright front */
-{ 0x18, kRoughFace, 0, 176, 64, 272, 0 },   /* its outer legs stand further south */
-{ 0x18, kRoughFace, 320, 176, 384, 272, 0 },
 { 0x18, kRoughFace, 64, 240, 80, 272, 0 },   /* the tips of their roots */
 { 0x18, kRoughFace, 304, 240, 320, 272, 0 },
 { 0x18, kRoughFlat, 0, 272, 384, 512, 0 },   /* the floor with its fringed edges */
 { 0x18, kRoughSparks, 0, 272, 384, 512, 0 },   /* and the pods on it no boulders */
+{ 0x18, kRoughFace, 0, 32, 48, 272, 0 },   /* the outer legs stand further south, and the rock above them on the same foot: between the two it was drawn out into streaks. */
+{ 0x18, kRoughFace, 336, 32, 384, 272, 0 },
+{ 0x18, kRoughFace, 48, 32, 64, 208, 0 },   /* The seam lies in the dark rock, not in the red leg beside it */
+{ 0x18, kRoughFace, 320, 32, 336, 208, 0 },
+{ 0x18, kRoughFace, 48, 176, 64, 272, 0 },
+{ 0x18, kRoughFace, 320, 176, 336, 272, 0 },
 { 0x19, kRoughTall, 0, 0, 0, 0, 24 },   /* hedges */
 { 0x19, kRoughDrop, 0, 0, 176, 480, 72 },   /* the maze lies on a rock: its sides fall away, */
 { 0x19, kRoughDrop, 0, 556, 176, 1056, 72 },
@@ -226,10 +230,6 @@
 { 0x07, kRoughLevel, 464, 192, 0, 0, 0 },
 { 0x07, kRoughLevel, 560, 160, 0, 0, 0 },
 { 0x07, kRoughFlat, 336, 368, 352, 400, 0 },   /* sand beside the rock's corner */
-{ 0x07, kRoughPost, 76, 28, 100, 112, 112 },   /* two posts and the rope between them */
-{ 0x07, kRoughPost, 428, 28, 452, 112, 112 },
-{ 0x07, kRoughPost, 100, 40, 112, 52, 112 },
-{ 0x07, kRoughPost, 416, 40, 428, 52, 112 },
 { 0x07, kRoughTube, 112, 32, 416, 48, 64 },
 { 0x07, kRoughFlat, 184, 0, 356, 56, 0 },   /* the river and the stones of its banks: no cliffs */
 { 0x07, kRoughFlat, 160, 48, 336, 400, 0 },
@@ -465,6 +465,12 @@
 { 0x1F, kRoughPost, 368, 208, 672, 224, 224 },   /* its two railings upright */
 { 0x1F, kRoughPost, 368, 240, 672, 256, 256 },
 { 0x1F, kRoughBlock, 288, 208, 352, 288, -16 },   /* the pale slab before the bridge */
+{ 0x1F, kRoughTube, 80, 128, 128, 208, 0, 1 << 4 },   /* the six stumps of rock, round and upright: on the sheets they buckled */
+{ 0x1F, kRoughTube, 144, 128, 192, 208, 0, 1 << 4 },
+{ 0x1F, kRoughTube, 208, 128, 256, 208, 0, 1 << 4 },
+{ 0x1F, kRoughTube, 80, 240, 128, 320, 0, 1 << 4 },
+{ 0x1F, kRoughTube, 144, 240, 192, 320, 0, 1 << 4 },
+{ 0x1F, kRoughTube, 208, 240, 256, 320, 0, 1 << 4 },
 { 0x0E, kRoughBlock, 192, 240, 352, 304, 16 },   /* the table, */
 { 0x19, kRoughBlock, 400, 480, 480, 528, 24 },   /* two statues, each on its plinth */
 { 0x19, kRoughCard, 408, 400, 468, 503, 24, 1 << 4 },
@@ -494,6 +500,19 @@
 { 0x19, kRoughTree, 192, 656, 256, 746, 0, 1 << 3 },
 { 0x19, kRoughTree, 736, 768, 864, 874, 0, 1 << 3 },
 { 0x19, kRoughTree, 560, 896, 688, 1003, 0, 1 << 3 },
+{ 0x19, kRoughDrop, 1040, 0, 1184, 336, 72 },   /* the north-eastern rim falls away like the others: the black round the grass stood up as boxes, the cliff was a black wedge */
+{ 0x19, kRoughGap, 1088, 72, 1184, 224, 0 },   /* the red leaves there lie at the foot of the rock too, */
+{ 0x19, kRoughGap, 1072, 72, 1088, 208, 0 },
+{ 0x19, kRoughPost, 1072, 0, 1184, 224, 0 },
+{ 0x19, kRoughFlat, 1056, 176, 1072, 208, 0 },   /* and the ragged edge of the grass is level with it: its squares stood up as boxes */
+{ 0x19, kRoughFlat, 1072, 208, 1088, 224, 0 },
+{ 0x19, kRoughFlat, 1088, 224, 1104, 256, 0 },
+{ 0x19, kRoughFlat, 1104, 256, 1120, 272, 0 },
+{ 0x19, kRoughFlat, 1120, 224, 1136, 256, 0 },
+{ 0x19, kRoughFlat, 1136, 224, 1152, 240, 0 },
+{ 0x19, kRoughFlat, 1152, 224, 1168, 288, 0 },
+{ 0x19, kRoughFlat, 1024, 800, 1040, 832, 0 },
+{ 0x19, kRoughSparks, 96, 496, 112, 560, 0 },   /* a square of grass beside the western bridge */
 { 0x2F, kRoughTree, 928, 672, 944, 720, 0, 1 << 3 },
 { 0x2F, kRoughTree, 192, 576, 368, 684, 0, 1 << 3 },   /* autumn trees, and the woods round the camp */
 { 0x2F, kRoughTree, 768, 576, 944, 700, 0, 1 << 3 },
@@ -516,7 +535,6 @@
 { 0x76, kRoughFace, 400, 0, 624, 128, 0 },   /* the castle's wall stands: it lay on the ground like paving */
 { 0x76, kRoughFace, 0, 0, 304, 128, 0 },
 { 0x76, kRoughCard, 304, 0, 400, 80, 48, 1 << 5 | 1 << 6 },   /* the wall over the gate, one piece on the row of its foot */
-{ 0x05, kRoughTree, 0, 144, 176, 312, 0, 1 << 4 },   /* trees over the undergrowth */
 { 0x05, kRoughTree, 416, 256, 544, 380, 0, 1 << 4 },
 { 0x05, kRoughTree, 544, 0, 672, 90, 0, 1 << 4 },
 { 0x05, kRoughTree, 704, 0, 768, 80, 0, 1 << 4 },
@@ -570,7 +588,14 @@
 { 0x6B, kRoughPost, 176, 368, 208, 416, 416 },
 { 0x6B, kRoughPost, 160, 500, 208, 544, 540 },
 { 0x6B, kRoughFlat, 224, 160, 256, 192, 0 },   /* a loose scrap over the abyss */
-{ 0x04, kRoughTree, 144, 32, 368, 400, 64, 1 << 2 },   /* the wood round the ring of stone */
+{ 0x04, kRoughTree, 144, 32, 368, 112, 80, 1 << 2 },   /* the wood round the ring of stone: one row for each cluster of the drawing, cut where a wider one begins below */
+{ 0x04, kRoughTree, 144, 112, 368, 176, 64, 1 << 2 },
+{ 0x04, kRoughTree, 144, 176, 336, 240, 64, 1 << 2 },
+{ 0x04, kRoughTree, 144, 240, 336, 304, 64, 1 << 2 },
+{ 0x04, kRoughTree, 336, 224, 368, 256, 32, 1 << 2 },
+{ 0x04, kRoughTree, 144, 304, 368, 400, 96, 1 << 2 },
+{ 0x04, kRoughSparks, 336, 176, 368, 224, 0 },   /* the two ways out to the east lead over the leaves: they lie flat */
+{ 0x04, kRoughSparks, 336, 256, 368, 304, 0 },
 { 0x0E, kRoughCard, 208, 288, 224, 319, 0 },   /* its chairs in the south, */
 { 0x0E, kRoughCard, 240, 288, 256, 319, 0 },
 { 0x0E, kRoughCard, 288, 288, 304, 319, 0 },
@@ -922,9 +947,22 @@
 { 0x0D, kRoughCard, 448, 608, 480, 656, 0 },
 { 0x0F, kRoughCard, 96, 240, 128, 288, 0 },
 { 0x0F, kRoughCard, 128, 240, 160, 288, 0 },
+{ 0x0F, kRoughBlock, 160, 608, 176, 640, 0 },   /* the four torches on the side walls in the south: a piece of paving stood upright behind each, */
+{ 0x0F, kRoughBlock, 304, 608, 320, 640, 0 },
+{ 0x0F, kRoughBlock, 432, 608, 448, 640, 0 },
+{ 0x0F, kRoughBlock, 832, 608, 848, 640, 0 },
+{ 0x0F, kRoughCard, 160, 608, 176, 624, 16, 1 << 4 },   /* the flame is on BG2, before it BG1 paints the floor once more, */
+{ 0x0F, kRoughCard, 304, 608, 320, 624, 16, 1 << 4 },
+{ 0x0F, kRoughCard, 432, 608, 448, 624, 16, 1 << 4 },
+{ 0x0F, kRoughCard, 832, 608, 848, 624, 16, 1 << 4 },
+{ 0x0F, kRoughCard, 160, 624, 176, 636, 4, 1 << 5 },   /* and the bracket is on BG1 */
+{ 0x0F, kRoughCard, 304, 624, 320, 636, 4, 1 << 5 },
+{ 0x0F, kRoughCard, 432, 624, 448, 636, 4, 1 << 5 },
+{ 0x0F, kRoughCard, 832, 624, 848, 636, 4, 1 << 5 },
 { 0x10, kRoughCard, 176, 208, 208, 256, 0 },
 { 0x10, kRoughCard, 272, 208, 304, 256, 0 },
 { 0x11, kRoughCard, 160, 464, 192, 512, 0 },
+{ 0x11, kRoughCard, 304, 496, 320, 512, -1, 1 << 4 },   /* the green flame on the wall below the stairs: it was missing */
 { 0x78, kRoughCard, 192, 464, 224, 512, 0 },
 { 0x78, kRoughCard, 272, 464, 304, 512, 0 },
 { 0x7D, kRoughWindow, 576, 64, 608, 96, 0 },
@@ -1185,10 +1223,10 @@
 { 0x13, kRoughThing, 112, 32, 208, 96, 88, 1 << 4 },   /* the bridge is one front */
 { 0x13, kRoughRock, 0, 112, 112, 224, 0, 1 << 5 },   /* the leaves on the way out to the west lie flat, he walks over them. (With kRoughLow they count as the mouth of a tunnel) */
 { 0x13, kRoughLevel, 0, 112, 112, 224, 0 },
-{ 0x13, kRoughTree, 0, 224, 112, 304, 0, 1 << 5 },   /* the black wood in front, only where no rock is painted behind it */
-{ 0x13, kRoughTree, 0, 304, 112, 384, 0, 1 << 5 },
-{ 0x13, kRoughTree, 112, 304, 224, 384, 0, 1 << 5 },
-{ 0x13, kRoughTree, 224, 240, 368, 384, 72, 1 << 5 },
+{ 0x13, kRoughRock, 0, 224, 224, 384, 0, 1 << 5 },   /* the black leaves in the south lie flat as those in the west do: standing rows ended in straight cuts and hid the Boy */
+{ 0x13, kRoughRock, 224, 240, 368, 384, 0, 1 << 5 },
+{ 0x13, kRoughLevel, 0, 240, 368, 384, 0 },
+{ 0x13, kRoughLevel, 0, 224, 192, 240, 0 },
 { 0x0E, kRoughFlat, 0, 352, 512, 512, 0 },   /* the south has no wall one sees: the floor ends in the dark, level */
 { 0x0E, kRoughFlat, 64, 320, 128, 352, 0 },   /* heaps of rubble in the corners */
 { 0x0E, kRoughFlat, 432, 320, 480, 352, 0 },
@@ -1197,6 +1235,15 @@
 { 0x0E, kRoughCard, 192, 352, 208, 384, 0, 1 << 3 },
 { 0x0E, kRoughCard, 336, 352, 352, 384, 0, 1 << 3 },
 { 0x0E, kRoughCard, 368, 352, 384, 384, 0, 1 << 3 },
+{ 0x0E, kRoughBlock, 64, 288, 80, 320, 0 },   /* the two torches on the side walls: the flame burned on the floor, its bowl hung outside the room */
+{ 0x0E, kRoughBlock, 464, 288, 480, 320, 0 },
+{ 0x0E, kRoughCard, 64, 288, 80, 304, 16, 1 << 3 },
+{ 0x0E, kRoughCard, 464, 288, 480, 304, 16, 1 << 3 },
+{ 0x0E, kRoughCard, 64, 304, 80, 316, 4, 1 << 5 },
+{ 0x0E, kRoughCard, 464, 304, 480, 316, 4, 1 << 5 },
+{ 0x0E, kRoughCard, 144, 256, 160, 304, 0, 1 << 3 },   /* the two tall candlesticks beside the carpet */
+{ 0x0E, kRoughCard, 432, 320, 448, 352, 16, 1 << 3 },
+{ 0x0E, kRoughSide, 128, 64, 148, 112 },   /* plain grey stone for the side walls: the ragged edge of the black outside was painted on them as a row of teeth */
 { 0x00, kRoughFlat, 0, 0, 304, 304, -2 },   /* the black outside counts as floor: a little lower, or it flickers through the floor that goes on under the walls */
 { 0x00, kRoughFlat, 528, 0, 592, 304, -2 },
 { 0x00, kRoughFlat, 432, 224, 528, 304, -2 },
@@ -1207,7 +1254,15 @@
 { 0x0D, kRoughHall, 0, 0, 0, 0, 96 },   /* a hall and its stair tower of stone */
 { 0x10, kRoughTree, 0, 0, 48, 240, 0, 1 << 1 },   /* the curtains hang straight, one piece each */
 { 0x10, kRoughTree, 336, 0, 384, 240, 0, 1 << 1 },
-{ 0x04, kRoughTree, 176, 320, 368, 400, 0, 1 << 2 },   /* the southern edge of the wood is one row: cut at 336 its tops hung in the air */
+{ 0x10, kRoughCard, 96, 208, 112, 256, 0, 1 << 2 },   /* the candlesticks in the south, each one piece */
+{ 0x10, kRoughCard, 80, 224, 96, 256, 0, 1 << 2 },
+{ 0x10, kRoughCard, 112, 224, 128, 256, 0, 1 << 2 },
+{ 0x10, kRoughCard, 240, 208, 256, 256, 0, 1 << 2 },
+{ 0x10, kRoughCard, 224, 224, 240, 256, 0, 1 << 2 },
+{ 0x10, kRoughCard, 256, 224, 272, 256, 0, 1 << 2 },
+{ 0x10, kRoughCard, 48, 208, 80, 256, 0, 1 << 3 },   /* and the hooded men between them who had no line yet */
+{ 0x10, kRoughCard, 128, 208, 160, 256, 0, 1 << 3 },
+{ 0x10, kRoughCard, 320, 208, 352, 256, 0, 1 << 3 },
 { 0x05, kRoughFlat, 288, 0, 448, 160, 80 },   /* the way in lies on top of the cliff, */
 { 0x05, kRoughFlat, 240, 0, 288, 160, 80 },
 { 0x05, kRoughFace, 240, 160, 448, 224 },   /* and the cliff is one front */
@@ -1217,9 +1272,18 @@
 { 0x07, kRoughFlat, 352, 240, 368, 272, 0 },
 { 0x07, kRoughFlat, 336, 272, 352, 304, 0 },
 { 0x07, kRoughFlat, 480, 176, 496, 192, 48 },   /* black ground under the rock's rim: no hole */
+{ 0x07, kRoughTube, 80, 32, 96, 112, 0, 1 << 7 },   /* the western post is a pipe, and the bent end of the rope hangs beside it as high as the rest: its top was missing */
+{ 0x07, kRoughTube, 96, 32, 112, 48, 64, 1 << 7 },
+{ 0x07, kRoughTube, 432, 32, 448, 112, 0, 1 << 7 },   /* and the eastern one the same way */
+{ 0x07, kRoughTube, 416, 32, 432, 48, 64, 1 << 7 },
 { 0x05, kRoughFace, 208, 224, 272, 272, 0 },   /* the low rocks, each one front */
 { 0x05, kRoughFace, 304, 224, 432, 272, 0 },
 { 0x05, kRoughFace, 464, 448, 576, 496, 0 },
+{ 0x05, kRoughTree, 80, 208, 176, 312, 0, 1 << 4 },   /* the trees in the north-west over the undergrowth, */
+{ 0x05, kRoughTree, 0, 176, 80, 312, 0, 1 << 4 },
+{ 0x05, kRoughTube, 0, 144, 80, 208, 18, 1 << 4 },   /* the crown before the cliff: as a pipe it leaves the cliff behind it whole, a tree made it flat */
+{ 0x05, kRoughFlat, 0, 0, 240, 160, 80 },   /* the ledge west of the way in lies on top of the cliff like that, */
+{ 0x05, kRoughFace, 0, 160, 240, 224 },   /* and the cliff goes on below it */
 /* ---- f ---- */
 { 0x60, kRoughFlat, 32, 240, 288, 272, 0 },   /* what lies south of the cellar's floor is level with it: the rim stood as a row of blocks */
 { 0x64, kRoughFlat, 0, 224, 336, 288, 0 },   /* the rim in the south: it stood as a stair with black holes and floor behind it */
@@ -1265,3 +1329,40 @@
 { 0x06, kRoughTree, 1104, 192, 1280, 864, 64, 1 << 7 },
 { 0x06, kRoughTree, 1152, 960, 1280, 1312, 64, 1 << 7 },
 { 0x06, kRoughTree, 176, 1184, 1152, 1312, 64, 1 << 7 },
+{ 0x17, kRoughBlock, 448, 384, 464, 408, 0 },   /* the two upper side exits: the rock on the last column of the path was one upright piece with the opening, and it hid the Boy: it lies flat. (The same line at 528 for the lower ones drew a streaked scrap into the dark) */
+{ 0x17, kRoughBlock, 0, 384, 16, 408, 0 },
+{ 0x0B, kRoughCard, 0, 512, 1376, 528, 144, 1 << 4 },   /* the fence on the long wall and the coping below it stand up straight: lying behind one another they were bent spikes. */
+{ 0x0B, kRoughCard, 0, 528, 48, 544, 128, 1 << 4 },   /* behind a cutout the paving beside it goes on: it was black there or other masonry. So the gaps between them stand where plain paving is painted */
+{ 0x0B, kRoughCard, 64, 528, 304, 544, 128, 1 << 4 },
+{ 0x0B, kRoughCard, 320, 528, 384, 544, 128, 1 << 4 },
+{ 0x0B, kRoughCard, 400, 528, 544, 544, 128, 1 << 4 },
+{ 0x0B, kRoughCard, 560, 528, 816, 544, 128, 1 << 4 },
+{ 0x0B, kRoughCard, 832, 528, 896, 544, 128, 1 << 4 },
+{ 0x0B, kRoughCard, 912, 528, 976, 544, 128, 1 << 4 },
+{ 0x0B, kRoughCard, 992, 528, 1040, 544, 128, 1 << 4 },
+{ 0x0B, kRoughCard, 1056, 528, 1280, 544, 128, 1 << 4 },
+{ 0x0B, kRoughCard, 1296, 528, 1376, 544, 128, 1 << 4 },
+{ 0x01, kRoughFlat, 160, 128, 272, 160, 30 },   /* the planks round the hut lie as high as its balcony: they were cut out in steps. Each piece is a flat block, */
+{ 0x01, kRoughFlat, 184, 164, 188, 168, 30 },   /* its height is asked for here, south of the first */
+{ 0x01, kRoughBlock, 176, 144, 256, 160, 0 },
+{ 0x01, kRoughBlock, 160, 128, 176, 144, 0 },
+{ 0x01, kRoughBlock, 256, 128, 272, 144, 0 },
+{ 0x1A, kRoughFlat, 288, 64, 304, 96, 430 },   /* torches on the great wall at the back: it had a black hole behind each, as deep as the floor, */
+{ 0x1A, kRoughFlat, 128, 240, 144, 272, 339 },
+{ 0x1A, kRoughFlat, 704, 496, 720, 528, 211 },
+{ 0x1A, kRoughFlat, 272, 592, 288, 624, 163 },
+{ 0x1A, kRoughFlat, 1008, 736, 1024, 768, 91 },
+{ 0x1A, kRoughCard, 288, 64, 304, 96, -1, 1 << 5 },   /* and the torch flew far above it */
+{ 0x1A, kRoughCard, 128, 240, 144, 272, -1, 1 << 5 },
+{ 0x1A, kRoughCard, 704, 496, 720, 528, -1, 1 << 5 },
+{ 0x1A, kRoughCard, 272, 592, 288, 624, -1, 1 << 5 },
+{ 0x1A, kRoughCard, 1008, 736, 1024, 768, -1, 1 << 5 },
+{ 0x1E, kRoughCard, 80, 288, 96, 304, 0, 1 << 2 },   /* the flames in the southern niches of both rooms: they lay flat on the floor */
+{ 0x1E, kRoughCard, 224, 288, 240, 304, 0, 1 << 2 },
+{ 0x1E, kRoughCard, 496, 176, 512, 192, 0, 1 << 2 },
+{ 0x1E, kRoughCard, 544, 176, 560, 192, 0, 1 << 2 },
+{ 0x1E, kRoughCard, 592, 176, 608, 192, 0, 1 << 2 },
+{ 0x09, kRoughCard, 96, 352, 144, 368, 0, 1 << 2 },   /* the rails of the two canal bridges, two each: their posts were bent like knees */
+{ 0x09, kRoughCard, 96, 368, 144, 400, 0, 1 << 2 },
+{ 0x09, kRoughCard, 368, 352, 416, 368, 0, 1 << 2 },
+{ 0x09, kRoughCard, 368, 368, 416, 400, 0, 1 << 2 },
