@@ -982,10 +982,19 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     static M3dLighting l;
     const int dramatic = Light() == kLightDramatic, sun = s_world.sunny;
     /* A room is darkened once a light of its own was seen in it, and slowly. */
-    static struct { int room, lit; float dark; } mood = { .room = -1 };
+    static struct { int room, lit; float dark, lone; } mood = { .room = -1 };
     const M3dLight *light;
-    if (mood.room != s_now.room) mood.room = s_now.room, mood.lit = 0, mood.dark = 0;
-    for (int i = 0, n = M3dLights(&light); i < n; i++) mood.lit |= light[i].kind == kLightFlame || light[i].kind == kLightLiquid || (light[i].kind == kLightGlow && light[i].radius >= 140);
+    int near = 0;
+    if (mood.room != s_now.room) mood.room = s_now.room, mood.lit = 0, mood.dark = 0, mood.lone = -1;
+    for (int i = 0, n = M3dLights(&light); i < n; i++) {
+        /* A torch far outside the picture lights nothing in it. */
+        const float far = light[i].radius + 40;
+        if (fabsf(light[i].x - (float)(s_now.scroll_x + 128)) > (float)(s_drawn_w / 2) + far || fabsf(light[i].z - light[i].y - (float)(s_now.scroll_y + kLines / 2)) > (float)(kLines / 2) + far) continue;
+        near++;
+        mood.lit |= light[i].kind == kLightFlame || light[i].kind == kLightLiquid || (light[i].kind == kLightGlow && light[i].radius >= 140);
+    }
+    const float lone = s_sprites.box[1].x1 < 0 && s_sprites.box[2].x1 < 0 && near <= 2;
+    mood.lone = mood.lone < 0 ? lone : mood.lone + (lone - mood.lone) * 0.1f;
     mood.lit |= M3dLavaAny();
     M3dLavaStep();
     mood.dark += ((float)mood.lit - mood.dark) * 0.1f;
@@ -1002,6 +1011,9 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     l.power = dramatic ? 1.25f : 0.8f;
     if (s_hole.on) l.sun = 0, l.ambient = 0.035f, l.power = 1.25f;
     M3dSkyLight(&l);
+    /* Evening and clouds count on the lamps the Boy, the Dog and the room have. A scene without the two (the mansion's front before the story begins, where
+     * one small lamp burns on the roof) was drawn dark enough, and hardly anything was left of it. */
+    if (!s_hole.on) l.ambient = fmaxf(l.ambient, (mood.lone * 0.95f - 0.5f * l.sun) / fmaxf(l.sky_rgb[0], fmaxf(l.sky_rgb[1], l.sky_rgb[2])));
     l.air = !s_world.flat && M3dAirFind(M3dSkyNow(), &s_world, camera, &l);
     s_grey = 0.62f * (l.ambient + 0.5f * l.sun);
     l.sheen = 18.0f * (float)s_now.brightness[31] / 255;
