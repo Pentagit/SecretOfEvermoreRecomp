@@ -1,6 +1,6 @@
 # 3D maps: progress
 
-The one page that says where the 3D work stands. What and why: [README.md](README.md). Updated with every batch; last on 2026-12-24.
+The one page that says where the 3D work stands. What and why: [README.md](README.md). Updated with every batch; last on 2026-12-25.
 
 **Goal:** Secret of Evermore looks as it always did, but its rooms have depth, light and water. The camera stays the game's own, characters
 stay flat sprites, and the game notices nothing of it. Imperfections are fine; a room that looks worse than in 2D is not.
@@ -24,7 +24,8 @@ stay flat sprites, and the game notices nothing of it. Imperfections are fine; a
 | Living water: waves, mirror images, shores | works where water is described | [water](../renderer/water.md) |
 | Painted shadows replaced by real ones | in `0x0A` `0x0C` `0x3E`; everywhere else both show | [tiles](tiles.md) |
 | Height maps of all rooms, and the spots that look wrong in them | 123 rooms, `tools/renderer/heights.mts` | [heights](heights/README.md) |
-| Speed at 3x, the owner's settings | 4 to 16 ms a frame of the 16.6 there are | [checks](../mods/maps3d.md) |
+| Speed at 3x, the owner's settings | about half the time of 2026-12-24 (eight rooms, median 48 %) | [speed](../renderer/speed.md), [checks](../mods/maps3d.md) |
+| Every room judged beside the game's own picture | 122 rooms: none is a 5, 8 a 4, 63 a 3, 50 a 2, one a 1. 69 were repaired once more after that | [judged](judged.md) |
 | Seen by us | still pictures from headless runs only; the owner plays it in a window | |
 
 ## Start here
@@ -33,10 +34,10 @@ The owner's five notes of 2026-12-23 and those of 2026-12-24 are done: Magmar's 
 the bug of `0x67`. **Left of them:** short dark lines beside the doors of the houses in `0x0A` (around 700,480). They show only with light on, and not from every place of
 the camera; neither the shape tables nor the light of `a6dd5a9` cause them. Thin slits in the paving beside a house's left wall were not found again.
 
-**Not every room is good yet.** Next are the *Ratings* below and [bugs.md](bugs.md): first the rooms with a look of 2, then those nobody rated. The testing goes on at `0x54` and `0x6C`.
+**Not every room is good yet.** [judged.md](judged.md) has the rating of every room of 2026-12-25, what is left in it and what to do next: start there. Older and finer grained: the *Ratings* below and [bugs.md](bugs.md).
 Quick ones from the last testers, a line each and not tried yet: a second `Flat` line in `0x66` (bug 146), a `Tree` line in `0x4F` (144), the clean sample for the walls of `0x51` (145). Larger ones that want a description: the ship in
 `0x68` (130), the eastern stairwell of `0x0D` (34 44), the round huts of `0x51`. Seen on the sheets by the repairer and not in the list yet: strong fog in `0x21` `0x37` `0x40` `0x44` `0x45` `0x48` `0x49` `0x1A` hides
-much of the room since the weather came; it is for the owner to say whether it stays that thick. Largest cause: blocked ground gets its height tile by tile from its
+much of the room since the weather came; since 2026-12-25 it is a third thinner, the owner has not said yet whether that is right. Largest cause: blocked ground gets its height tile by tile from its
 paint (15 16 36 44 62 63 65 68). Where a room has cliffs, lines for terraces cure it, as in `0x07` and `0x69`. Second cause: a tall thing (pillar, statue, column) gets several heights
 on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera still moves at frame 130: use `--frame 300` in `0x37`, 420 in the east of `0x2D`.
 
@@ -49,8 +50,11 @@ on one sheet and buckles (33 42 44 45 49 54). In tall or wide rooms the camera s
 | before halls became closed bodies ([sides.md](../renderer/sides.md)) | 51,352 | 571,360 | 26,748 |
 | after, with 18 more rooms as halls | 7,478 | 451,191 | 23,931 |
 | after the seven worst of the rest: `0x16` `0x17` `0x1A` `0x27` `0x28` `0x48` `0x49` | 7,493 | 288,281 | 16,856 |
+| 2026-12-25, after the seams ([bones.md](../renderer/bones.md)) and two rounds through the rooms | 265 | 247,705 | 15,094 |
 
-The halls alone: 30,503 tears became 1,588 and 74,095 jumps 11,482. **Most jumps now:** `0x7C` 21,500, `0x3C` 18,308, `0x0D` 10,365, `0x62` 9,593, `0x70` 8,068, `0x22` 8,032, `0x69` 7,953, `0x7B` 7,728,
+**The 265 tears left** lie in four rooms: `0x3B` 141, `0x59` 94, `0x3F` 21, `0x67` 9. A jump is no fault by itself: every wall and every cliff is one.
+
+The halls alone: 30,503 tears became 1,588 and 74,095 jumps 11,482. **Most jumps on 2026-12-24:** `0x7C` 21,500, `0x3C` 18,308, `0x0D` 10,365, `0x62` 9,593, `0x70` 8,068, `0x22` 8,032, `0x69` 7,953, `0x7B` 7,728,
 `0x37` 7,409, `0x4E` 6,758. **Most tears:** `0x3B` 1,808, `0x67` 1,049, `0x59` 1,013, `0x3F` 748, `0x27` 412. (The 170,927 jumps in the message of commit 4586a41 are wrong:
 they were counted while an experiment hid the smears.)
 
@@ -130,6 +134,8 @@ the separation (classes, things, plate; [pipeline.md](pipeline.md)). All of them
 
 By the tester ([how](../../.agents/agents/map-3d-tester.md)): *net* is the [skeleton](../renderer/bones.md), *look* the painted room; 5 nothing to do, 3 faults one sees while playing, 1 worse than 2D.
 The numbers are those of the worst place looked at.
+
+**Newer and for every room: [judged.md](judged.md).** The table here is the testers' of 2026-12-24.
 
 **70 of 127 rooms are rated.** Look: 5 or 4 in 12, 3 in 41, 2 in 17. 7 were repaired after their rating or never had one; their row holds the survey's numbers for the whole
 room, and nobody but the repairer has judged them. Not rated: `0x02` `0x03` `0x1D` `0x1F` `0x30` `0x32` `0x3C` `0x41` `0x4A` `0x4B` `0x4D` `0x53` `0x54` `0x55` `0x56`

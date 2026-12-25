@@ -15,6 +15,24 @@ game itself wants a part of them.
 | light | rays, soft shadows, air, smoke |
 | rest | HUD, the smaller picture for the game's own window |
 
+## Measured
+
+2026-12-25, headless on two slow virtual cores (so not to be compared with the numbers of a Mac elsewhere), idle, 3x, widescreen, dramatic light, lamps on, weather held; the build before this work and the one after it in turn,
+three runs each, the median. The new one also draws the relief and the snow, which the old one did not have.
+
+| Room | Before | After | |
+|---|---|---|---|
+| `0x02` | 18.6 ms | 10.4 ms | −44 % |
+| `0x05` | 32.0 ms | 12.9 ms | −60 % |
+| `0x10` | 40.6 ms | 17.8 ms | −56 % |
+| `0x13` | 23.8 ms | 12.4 ms | −48 % |
+| `0x25` | 29.7 ms | 14.4 ms | −52 % |
+| `0x38` | 26.7 ms | 12.7 ms | −52 % |
+| `0x42` | 36.7 ms | 20.6 ms | −44 % |
+| `0x7C` | 29.1 ms | 13.7 ms | −53 % |
+
+Building a room's shape, the hitch when one enters, takes about half as long too and uses every thread.
+
 ## What makes it cheap
 
 1. **Only what is seen is painted, and only when it changed** (`Repaint`, `PaintSeen` in `src/soe_maps3d_world.c`). The model covers more than the screen, for the ground tilts away. First its
