@@ -568,12 +568,13 @@ static int RecordHas(uint32_t record, int ox, int oy, int x, int y, int size)
     return 0;
 }
 
+static int IsPortrait(int tile, int size) { return size == 16 && (tile == kBoyPortrait || tile == kDogPortrait); }
+
 /* Whose sprite this is: by the sprite records the game drew it from, the previous slot's owner first (an entity's sprites
  * lie side by side in OAM); else the one whose feet are nearest below its middle. -1: the HUD's, a menu's. */
 static int OwnerOf(int tile, int x, int y, int size, int before, int *sure)
 {
     *sure = 1;
-    if (tile == kBoyPortrait || tile == kDogPortrait) return -1;
     for (int k = before >= 0 ? -1 : 0; k < s_now.owners.count; k++) {
         const int i = k < 0 ? before : k;
         const Owner *o = &s_now.owners.o[i];
@@ -581,6 +582,8 @@ static int OwnerOf(int tile, int x, int y, int size, int before, int *sure)
         for (int slack = 0; slack <= 1; slack++)      /* the drawn camera may be a line off the entity's */
             if (RecordHas(o->body, ox, oy - o->z + slack, x, y, size) || RecordHas(o->shadow, ox, oy + slack, x, y, size)) return i;
     }
+    /* The HUD's faces, and only now: the wolf's back has the same two tiles, and taken for faces it stood beside his legs. */
+    if (IsPortrait(tile, size)) return -1;
     *sure = 0;
     int best = -1, best_d = 48;
     for (int i = 0; i < s_now.owners.count; i++) {
@@ -622,10 +625,10 @@ static void ReadSprites(int hud_line)
         const uint16_t pos = s_now.oam[2 * i], attr = s_now.oam[2 * i + 1];
         const int hi = s_now.high[i >> 2] >> ((i & 3) * 2), size = kSizes[s_now.obsel >> 5][hi >> 1 & 1], tile = attr & 0x1FF;
         const int x = (pos & 255) - (hi & 1 ? 256 : 0), y = pos >> 8;
-        /* The HUD mod took the portraits: it draws them itself. */
-        if ((tile == kBoyPortrait || tile == kDogPortrait) && y >= hud_line) continue;
         if (y >= kLines && y < 240) continue;
         owner = OwnerOf(tile, x, y >= 240 ? y - 256 : y, size, owner, &sure);
+        /* The HUD mod took the portraits: it draws them itself. */
+        if (owner < 0 && y >= hud_line && IsPortrait(tile, size)) continue;
         for (int row = 0; row < size; row++) {
             const int sy = (y + row) & 255, r = attr & 0x8000 ? size - 1 - row : row;
             if (sy >= kLines) continue;
