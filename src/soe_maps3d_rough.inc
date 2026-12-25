@@ -8,10 +8,42 @@
 { 0x78, kRoughTall, 0, 0, 0, 0, 160 },
 { 0x15, kRoughSparks, 0, 0, 0, 0, 0 },   /* a test map of the game's makers: marks on a flat floor */
 { 0x18, kRoughTall, 0, 0, 0, 0, 176 },   /* the wall that is an insect */
+{ 0x18, kRoughFace, 64, 32, 320, 208, 0 },   /* the insect, one upright front */
+{ 0x18, kRoughFace, 0, 176, 64, 272, 0 },   /* its outer legs stand further south */
+{ 0x18, kRoughFace, 320, 176, 384, 272, 0 },
+{ 0x18, kRoughFace, 64, 240, 80, 272, 0 },   /* the tips of their roots */
+{ 0x18, kRoughFace, 304, 240, 320, 272, 0 },
+{ 0x18, kRoughFlat, 0, 272, 384, 512, 0 },   /* the floor with its fringed edges */
+{ 0x18, kRoughSparks, 0, 272, 384, 512, 0 },   /* and the pods on it no boulders */
 { 0x19, kRoughTall, 0, 0, 0, 0, 24 },   /* hedges */
+{ 0x19, kRoughDrop, 0, 0, 176, 480, 72 },   /* the maze lies on a rock: its sides fall away, */
+{ 0x19, kRoughDrop, 0, 556, 176, 1056, 72 },
+{ 0x19, kRoughDrop, 1104, 336, 1184, 400, 72 },
+{ 0x19, kRoughDrop, 1028, 400, 1184, 480, 72 },
+{ 0x19, kRoughDrop, 1028, 556, 1184, 1056, 72 },
+{ 0x19, kRoughDrop, 176, 908, 560, 1056, 72 },
+{ 0x19, kRoughDrop, 560, 1008, 688, 1056, 72 },
+{ 0x19, kRoughDrop, 688, 908, 1028, 1056, 72 },
+{ 0x19, kRoughGap, 0, 236, 96, 480, 0 },   /* the dark wood lies at its foot, */
+{ 0x19, kRoughGap, 0, 720, 48, 1056, 0 },
+{ 0x19, kRoughGap, 48, 816, 112, 1056, 0 },
+{ 0x19, kRoughGap, 112, 976, 176, 1056, 0 },
+{ 0x19, kRoughGap, 1152, 720, 1184, 1056, 0 },
+{ 0x19, kRoughGap, 1104, 944, 1152, 1056, 0 },
+{ 0x19, kRoughPost, 0, 236, 96, 480, 156 },   /* and its crowns on BG1 sink below it */
+{ 0x19, kRoughPost, 96, 416, 112, 464, 336 },
+{ 0x19, kRoughPost, 0, 720, 48, 1056, 640 },
+{ 0x19, kRoughPost, 48, 816, 112, 1056, 736 },
+{ 0x19, kRoughPost, 112, 976, 176, 1056, 896 },
+{ 0x19, kRoughPost, 1152, 720, 1184, 1056, 640 },
+{ 0x19, kRoughPost, 1104, 944, 1152, 1056, 864 },
+{ 0x19, kRoughDrop, 1088, 480, 1184, 556, 72 },   /* where the eastern bridge is missing; */
+{ 0x19, kRoughFlat, 1088, 480, 1184, 556, 0, 1 << 4 },   /* its railings, once it is there */
 { 0x21, kRoughTall, 0, 0, 0, 0, 144 },   /* the cliff beside the waterfall, */
 { 0x21, kRoughFace, 176, 0, 272, 144, 0 },   /* the waterfall */
 { 0x21, kRoughFace, 160, 96, 176, 144, 0 },
+{ 0x21, kRoughFace, 128, 112, 160, 192, 0 },   /* the rock's edge between the path and the pool */
+{ 0x21, kRoughFlat, 208, 260, 272, 304, 0 },   /* the rocks in the southern corner */
 { 0x27, kRoughFlat, 96, 224, 672, 656, 0 },   /* the ground between them */
 { 0x27, kRoughFlat, 624, 640, 704, 688, 0, 1 << 2 | 1 << 3 },   /* ribs half in the leaves */
 { 0x27, kRoughPit, 96, 224, 672, 656, 56, 1 << 1 | 1 << 3 | 1 << 4 },   /* pits full of bones */
@@ -309,6 +341,44 @@
 { 0x14, kRoughTube, 144, 368, 192, 400, 0, 1 << 1 },
 { 0x14, kRoughTube, 136, 448, 176, 480, 0, 1 << 1 },   /* and below them */
 { 0x14, kRoughTube, 336, 448, 376, 480, 0, 1 << 1 },
+{ 0x1B, kRoughFace, 480, 144, 528, 240, 0 },   /* the great pyramid's western wall, whole round its door */
+{ 0x1B, kRoughFace, 320, 16, 448, 112, 0 },   /* the smaller pyramid's front */
+{ 0x1B, kRoughSparks, 64, 192, 96, 224, 0 },   /* gravel beside the rocks, no blocks */
+{ 0x1B, kRoughSparks, 1120, 192, 1152, 224, 0 },
+{ 0x1B, kRoughSparks, 96, 576, 128, 608, 0 },
+{ 0x1B, kRoughSparks, 1120, 576, 1152, 608, 0 },
+{ 0x1B, kRoughSparks, 320, 640, 352, 672, 0 },
+{ 0x1B, kRoughSparks, 704, 720, 736, 736, 0 },
+{ 0x1B, kRoughSparks, 720, 736, 736, 752, 0 },
+{ 0x1B, kRoughSparks, 864, 784, 896, 800, 0 },
+{ 0x1B, kRoughSparks, 528, 800, 544, 864, 0 },
+{ 0x1B, kRoughSparks, 880, 800, 896, 816, 0 },
+{ 0x1B, kRoughSparks, 160, 832, 192, 848, 0 },
+{ 0x1B, kRoughSparks, 480, 832, 512, 848, 0 },
+{ 0x1B, kRoughSparks, 1184, 832, 1216, 848, 0 },
+{ 0x1B, kRoughSparks, 176, 848, 192, 864, 0 },
+{ 0x1B, kRoughSparks, 416, 848, 496, 880, 0 },
+{ 0x1B, kRoughSparks, 1200, 848, 1216, 864, 0 },
+{ 0x1B, kRoughSparks, 880, 944, 912, 960, 0 },
+{ 0x1B, kRoughSparks, 896, 960, 912, 976, 0 },
+{ 0x1B, kRoughSparks, 592, 1040, 624, 1056, 0 },
+{ 0x1B, kRoughSparks, 128, 1184, 160, 1216, 0 },
+{ 0x1B, kRoughSparks, 1152, 1184, 1184, 1216, 0 },
+{ 0x1B, kRoughSparks, 320, 1232, 352, 1248, 0 },
+{ 0x1B, kRoughSparks, 336, 1248, 368, 1264, 0 },
+{ 0x1B, kRoughSparks, 640, 1376, 672, 1392, 0 },
+{ 0x1B, kRoughSparks, 672, 1392, 704, 1408, 0 },
+{ 0x1B, kRoughSparks, 896, 1392, 928, 1408, 0 },
+{ 0x1B, kRoughSparks, 96, 1584, 128, 1616, 0 },
+{ 0x1B, kRoughSparks, 1120, 1584, 1152, 1616, 0 },
+{ 0x1B, kRoughSparks, 320, 1648, 352, 1680, 0 },
+{ 0x1F, kRoughFlat, 624, 0, 736, 64, 0 },   /* the rocky banks: painted cliffs down to the river, */
+{ 0x1F, kRoughFlat, 640, 64, 720, 224, 0 },
+{ 0x1F, kRoughFlat, 352, 32, 464, 208, 0 },
+{ 0x1F, kRoughFlat, 256, 288, 352, 400, 0 },
+{ 0x1F, kRoughFlat, 352, 208, 736, 400, 0 },   /* and the bridge between them, */
+{ 0x1F, kRoughPost, 368, 208, 672, 224, 224 },   /* its two railings upright */
+{ 0x1F, kRoughPost, 368, 240, 672, 256, 256 },
 { 0x1F, kRoughBlock, 288, 208, 352, 288, -16 },   /* the pale slab before the bridge */
 { 0x0E, kRoughBlock, 192, 240, 352, 304, 16 },   /* the table, */
 { 0x19, kRoughBlock, 400, 480, 480, 528, 24 },   /* two statues, each on its plinth */
@@ -671,6 +741,10 @@
 { 0x0E, kRoughHall, 0, 0, 0, 0, 160 },
 { 0x10, kRoughHall, 0, 0, 0, 0, 176 },
 { 0x14, kRoughHall, 0, 0, 0, 0, 144 },
+{ 0x14, kRoughFlat, 304, 324, 336, 392, 48 },   /* the table in the eastern niche: it rose as a shaft */
+{ 0x14, kRoughFlat, 232, 480, 280, 560, 48 },   /* the dark way out between desk and shelves is no stone */
+{ 0x14, kRoughCard, 224, 444, 288, 510, 0, 1 << 4 },   /* the iron globe before it */
+{ 0x14, kRoughCard, 160, 476, 176, 512, 0, 1 << 3 },   /* the candlestick beside the desk */
 { 0x2E, kRoughHall, 0, 0, 0, 0, 128 },
 { 0x30, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x4A, kRoughHall, 0, 0, 0, 0, 96 },
