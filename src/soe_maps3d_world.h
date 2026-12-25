@@ -115,6 +115,7 @@ enum { kM3dStone = 1, kM3dShining = 2, kM3dBeam = 4, kM3dHeaven = 8, kM3dMaybeHe
 enum { kEmitFlame, kEmitLiquid, kEmitStill, kEmitWindow, kEmitSpark, kEmitPane, kEmitWell, kEmitShine, kEmitBeam };   /* still: a fire that is painted once and never moves; pane, well: a window and an opening in the ceiling a room line names */
 typedef struct M3dEmitter { int id, x0, y0, x1, y1, kind, v; } M3dEmitter;   /* room pixels, exclusive; v: of a shine, its line's */
 
+enum { kM3dPlainColour = 1, kM3dPlainBlack = 2, kM3dPlain = 3, kM3dBlackNode = 4 };      /* the whole cell is one colour, or black; the node itself is black */
 typedef struct M3dWorld {
     int room, cells_w, cells_h, w, h, nodes_w, nodes_h;
     uint32_t hash;
@@ -127,7 +128,7 @@ typedef struct M3dWorld {
     float *low, *high;           /* per node: height of BG2 and of BG1 */
     float *said[2];              /* per node: what somebody said these are; NAN: nobody did */
     uint8_t *meant;              /* per node, 1 for BG1 and 2 for BG2: that entry knows better than the tile; 4: BG2 is drawn with BG1;
-                                  * 8: only for that is there a cover here; 16: a shadow is painted here */
+                                  * 8: only for that is there a cover here; 16: a shadow is painted here; 32: black lies below */
     int *beside;                 /* per node with 4 or 16: how many nodes away the same ground lies bare */
     int halls;                   /* rooms stamped into one block of stone (soe_maps3d_hall.c) */
     int terraces;                /* its floors lie on different heights, with cliffs between them (soe_maps3d_terrace.c) */
@@ -157,6 +158,7 @@ typedef struct M3dWorld {
     int pipes;                   /* one walks on pipes there, over what BG2 paints below them */
     uint8_t *grass;              /* per cell: grass that can be cut, and is not */
     uint8_t *roofed;             /* per cell: a cloth or a thatch hangs there, no leaves: the ground below it is worth showing */
+    uint8_t *plain;              /* per node, kM3dPlain...: what its cell is, and it */
     uint8_t *backing;            /* per cell: the dot of BG1 that is only the water's colour behind a lily; 0: none. There one sees the water itself */
     uint8_t *hutted;             /* per cell, 1 BG1 and 2 BG2: that is paint of a hut, no ground */
     int *hut_bare;               /* per cell: the cell whose ground is shown there instead */
@@ -176,6 +178,7 @@ typedef struct M3dWorld {
     int outdoors, sunny;         /* no ceiling over it; and the picture is not one of the night */
     M3dEmitter emitter[kM3dMaxEmitters];
     int emitters;
+    int black;                   /* the dot most of the black round the room is painted with */
     int west, east, north;       /* the nodes between which the map is painted: some leave a column or a row empty at their edge */
     int view;                    /* kM3dArt, or what each surface is taken for: as lines over the art, or filled */
     int flat;                    /* seen from straight above, as the game draws it: nothing unpainted may show */

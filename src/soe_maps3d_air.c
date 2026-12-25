@@ -116,6 +116,36 @@ static float Lowest(const M3dWorld *w, const M3dCamera *c)
     return least > 1e5f ? 0 : least;
 }
 
+/* Per cell of the room: how much of what lies round it is painted, 0 to 1. What the artist left black outside a cave is no ground: fog over it is brighter
+ * than the rock beside it, and shows a floor where there is none. */
+static struct { float *part; int cells, wide, tall, room; unsigned measured; } s_painted;
+
+static void FindPainted(const M3dWorld *w)
+{
+    const int cw = w->cells_w, ch = w->cells_h, n = cw * ch;
+    if (s_painted.part && s_painted.room == w->room && s_painted.measured == w->measured && s_painted.wide == cw && s_painted.tall == ch) return;
+    if (n > s_painted.cells) free(s_painted.part), s_painted.part = malloc((size_t)n * sizeof *s_painted.part), s_painted.cells = s_painted.part ? n : 0;
+    if (!s_painted.part) return;
+    for (int i = 0; i < n; i++) {
+        int all = 0, black = 0;
+        for (int k = 0; k < 9; k++) {
+            const int x = i % cw + k % 3 - 1, y = i / cw + k / 3 - 1;
+            if (x >= 0 && y >= 0 && x < cw && y < ch) all++, black += (w->plain[y * 4 * w->nodes_w + x * 4] & kM3dPlainBlack) != 0;
+        }
+        s_painted.part[i] = w->plain[i / cw * 4 * w->nodes_w + i % cw * 4] & kM3dPlainBlack ? 0 : 1 - (float)black / (float)all;
+    }
+    s_painted.room = w->room, s_painted.measured = w->measured, s_painted.wide = cw, s_painted.tall = ch;
+}
+
+static float PaintedAt(float x, float row)
+{
+    if (!s_painted.part) return 1;
+    const float fx = M3dClamp(x / 16 - 0.5f, 0, (float)(s_painted.wide - 1)), fy = M3dClamp(row / 16 - 0.5f, 0, (float)(s_painted.tall - 1));
+    const int x0 = (int)fx, y0 = (int)fy * s_painted.wide, x1 = x0 + (x0 + 1 < s_painted.wide), y1 = y0 + ((int)fy + 1 < s_painted.tall ? s_painted.wide : 0);
+    const float u = fx - (float)x0, v = fy - (float)(int)fy, *p = s_painted.part;
+    return (p[y0 + x0] * (1 - u) + p[y0 + x1] * u) * (1 - v) + (p[y1 + x0] * (1 - u) + p[y1 + x1] * u) * v;
+}
+
 static void HazeOf(const M3dSky *k, Haze *h)
 {
     const M3dWish *w = &k->wish;
@@ -151,6 +181,7 @@ int M3dAirFind(const M3dSky *k, const M3dWorld *w, const M3dCamera *c, const M3d
     HazeOf(k, &s.h);
     s.t = (float)(k->time % (1u << 20));
     s.haze = s.h.much > 0.01f;
+    if (s.haze) FindPainted(w);
     const float low = Lowest(w, c);
     s.base = room == k->room ? s.base + (low - s.base) * 0.03f : low;
     room = k->room;
@@ -179,6 +210,8 @@ int M3dAirFind(const M3dSky *k, const M3dWorld *w, const M3dCamera *c, const M3d
 
 static float Fog(float x, float y, float z)
 {
+    const float shown = PaintedAt(x, z - y);
+    if (shown <= 0) return 0;
     const float over = fmaxf(0, y - s.base);
     float much = 0;
     for (int i = 0; i < kLayers; i++) {
@@ -189,7 +222,7 @@ static float Fog(float x, float y, float z)
         const float n = Look(s_noise, (x + s.shift_x[i]) * 0.42f + 57 * (float)i, (z + fmaxf(0, behind) + s.shift_z[i]) * 0.70f + 91 * (float)i);
         much += in * fmaxf(0, 1 - s.h.patchy + s.h.patchy * (0.50f + 1.05f * n));
     }
-    return 1 - expf(-s.h.much * (much * 0.55f + 0.25f * expf(-over / s.h.tall)));
+    return 1 - expf(-s.h.much * shown * (much * 0.55f + 0.25f * expf(-over / s.h.tall)));
 }
 
 /* Blown sand: long streaks near the ground, clouds of it above. */

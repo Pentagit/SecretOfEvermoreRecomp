@@ -669,6 +669,8 @@ static const Pane *PaneAt(const M3dLighting *l, int n, const M3dLight *a, Point 
     return k;
 }
 
+static int Nothing(const M3dWorld *w, int node) { return w->ground[node] == kM3dVoid || w->plain[node] & kM3dPlainBlack; }
+
 /* How much of this place in the picture is room: 1 on anything drawn, less and less out in the black around it. Nothing is there to be lit;
  * the light fades instead of stopping, so that the last tiles of a floor show no edge. */
 static float Room(const M3dWorld *w, float x, float y)
@@ -676,11 +678,11 @@ static float Room(const M3dWorld *w, float x, float y)
     static const signed char kSteps[16][2] = { { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 }, { 4, 0 }, { -4, 0 }, { 0, 4 }, { 0, -4 },
                                                { 3, 3 }, { -3, 3 }, { 3, -3 }, { -3, -3 }, { 6, 0 }, { -6, 0 }, { 0, 6 }, { 0, -6 } };
     const int nx = (int)x / kM3dNode, ny = (int)y / kM3dNode, gw = w->nodes_w, gh = w->nodes_h;
-    if (nx < 0 || ny < 0 || nx >= gw || ny >= gh || w->ground[ny * gw + nx] != kM3dVoid) return 1;
+    if (nx < 0 || ny < 0 || nx >= gw || ny >= gh || !Nothing(w, ny * gw + nx)) return 1;
     int room = 0;
     for (int k = 0; k < 16; k++) {
         const int a = nx + kSteps[k][0], b = ny + kSteps[k][1];
-        room += a >= 0 && b >= 0 && a < gw && b < gh && w->ground[b * gw + a] != kM3dVoid;
+        room += a >= 0 && b >= 0 && a < gw && b < gh && !Nothing(w, b * gw + a);
     }
     return fminf(1, (float)room / 8);
 }

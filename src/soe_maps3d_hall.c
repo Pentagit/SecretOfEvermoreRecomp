@@ -218,10 +218,11 @@ int M3dHallFloor(const M3dWorld *w, int own, int first)
 }
 
 /* South of a floor the block's top begins as far away as it is high: raised any nearer it would hide the floor. What lies between, no picture shows;
- * from beside it one looks in there. The floor goes on: its last rows mirrored, there and back again. */
+ * from beside it one looks in there. The floor goes on: its last rows mirrored, there and back again. Where the picture is black south of the floor it stays
+ * black: carpets lay there a second time. */
 void M3dHallGaps(const M3dWorld *w, M3dModel *m, int texture)
 {
-    enum { kMost = 16 };         /* nodes of floor that are taken */
+    enum { kMost = 16, kRim = 6 };         /* nodes of floor that are taken; so far north of the block its rim may reach over black */
     const int gw = w->nodes_w, first = w->y / kM3dNode > w->north ? w->y / kM3dNode : w->north;
     if (!w->halls || w->flat) return;
     M3dBeginMesh(m, texture, 0);
@@ -234,8 +235,10 @@ void M3dHallGaps(const M3dWorld *w, M3dModel *m, int texture)
             int near = M3dHallFloor(w, own, first), run = 1;
             if (near < 0) continue;
             const int floor = w->walk[near];
-            near /= gw;
-            while (run < kMost && near - run >= first && !w->walk[(near - run) * gw + gx] == !floor && fabsf(M3dHallTop(w, (near - run) * gw + gx) - h) < 1) run++;
+            int black = -1;
+            for (int k = 0, i = own; k < kRim && i >= 0 && black < 0 && (i >= near || !w->walk[i]); k++, i -= gw) if (w->plain[i] & kM3dBlackNode) black = i;
+            near = (black < 0 ? near : black) / gw;
+            while (run < kMost && black < 0 && near - run >= first && !w->walk[(near - run) * gw + gx] == !floor && fabsf(M3dHallTop(w, (near - run) * gw + gx) - h) < 1) run++;
             const float x0 = (float)(gx * kM3dNode), x1 = x0 + kM3dNode, end = (float)(near + 1) * kM3dNode, leg = (float)(run * kM3dNode), z = (float)(gy * kM3dNode);
             for (int k = 0; (float)k * leg < all; k++) {
                 const float a = (float)k * leg, b = fminf(a + leg, all), va = k & 1 ? end - leg : end, vb = k & 1 ? va + b - a : va - b + a;
@@ -253,10 +256,10 @@ static int Hides(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, int c
 
 /* Behind a free pillar the artist left the wall it was copied from: the game never shows it, but in 3D the pillar's top leans away and it lies on the
  * floor. What BG1 hides wholly and nobody sees on an open floor anywhere in the room is painted like the nearest open floor. Below the pillar itself it
- * stays behind the pillar. */
+ * stays behind the pillar. Where the picture is black north of the wall it is black behind it too. */
 void M3dHallBehind(M3dWorld *w, const uint16_t *vram, uint32_t tiles1)
 {
-    enum { kFar = 8 /* cells */, kWords = 0x2000, kOften = 4 /* cells: fewer, and it is a doorway's */ };
+    enum { kFar = 8 /* cells */, kWords = 0x2000, kOften = 4 /* cells: fewer, and it is a doorway's */, kShade = 12 /* nodes */ };
     static const int kWay[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
     const int cw = w->cells_w, ch = w->cells_h, gw = w->nodes_w;
     uint8_t *floor = calloc((size_t)(cw * ch), 1), seen[kWords] = { 0 };
@@ -282,6 +285,10 @@ void M3dHallBehind(M3dWorld *w, const uint16_t *vram, uint32_t tiles1)
             if (!w->walk[i]) w->low[i] = fminf(w->low[i], w->high[i] - 1);
             else if (to >= 0) w->meant[i] |= 16, w->beside[i] = ((to / cw - c / cw) * gw + to % cw - c % cw) * 4;
         }
+    }
+    for (int i = 0; i < gw * w->nodes_h; i++) {
+        if (!w->cover[i] || w->high[i] < w->low[i] + kStep) continue;
+        for (int k = 1, at = i - gw; k <= kShade && at >= 0 && w->cover[at]; k++, at -= gw) if (w->plain[at] & kM3dBlackNode) { w->meant[i] |= 48; break; }
     }
     free(floor);
 }
