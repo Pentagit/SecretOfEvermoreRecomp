@@ -2020,6 +2020,48 @@ static void LevelQuad(const M3dWorld *w, M3dModel *m, const M3dVertex v[4], int 
     *strip = level ? m->vertices : -1;
 }
 
+/* The heights the ground's net has at the corners of each node, west to east and north to south; none: NAN. What has the same corner at two heights is torn there. */
+static float (*s_net)[4];
+static size_t s_nets;
+
+static void ForgetNet(const M3dWorld *w)
+{
+    const size_t n = (size_t)w->nodes_w * (size_t)w->nodes_h;
+    if (n > s_nets) free(s_net), s_net = malloc(n * sizeof *s_net), s_nets = s_net ? n : 0;
+    for (size_t i = 0; i < s_nets; i++) for (int k = 0; k < 4; k++) s_net[i][k] = NAN;
+}
+
+/* Between two neighbours whose nets do not meet: a piece from the one's edge to the other's, in the dark of the higher one's last dot. Where a side of its own was
+ * built, or the floor goes on behind, that is what one sees: a seam shows only where else nothing would, a hole right through the ground. */
+static void Seam(M3dModel *m, float x0, float row0, float x1, float row1, const float a[2], const float b[2], float u, float v)
+{
+    const float gap = M3dMost(fabsf(a[0] - b[0]), fabsf(a[1] - b[1]));
+    if (!(gap > 0.5f)) return;                   /* also where one of them has no net */
+    M3dQuad(m, (M3dVertex){ x0, a[0], row0 + a[0], u, v, 0.55f }, (M3dVertex){ x1, a[1], row1 + a[1], u, v, 0.55f },
+            (M3dVertex){ x1, b[1], row1 + b[1], u, v, 0.55f }, (M3dVertex){ x0, b[0], row0 + b[0], u, v, 0.55f });
+}
+
+static void Seams(const M3dWorld *w, M3dModel *m, int texture)
+{
+    if (!s_nets || w->flat) return;
+    M3dBeginMesh(m, texture, kM3dFills);
+    for (int gy = w->y / kM3dNode; gy < (w->y + w->view_h) / kM3dNode; gy++)
+        for (int gx = w->x / kM3dNode; gx < (w->x + w->view_w) / kM3dNode; gx++) {
+            const int i = gy * w->nodes_w + gx;
+            const float x = (float)(gx * kM3dNode), row = (float)(gy * kM3dNode), *h = s_net[i];
+            if (gx + 1 < w->nodes_w) {
+                const float *e = s_net[i + 1], mine[2] = { h[1], h[2] }, its[2] = { e[0], e[3] };
+                const int west = h[1] + h[2] > e[0] + e[3];      /* the higher one lends its dots */
+                Seam(m, x + kM3dNode, row, x + kM3dNode, row + kM3dNode, mine, its, x + kM3dNode + (west ? -0.5f : 0.5f), row + kM3dNode / 2);
+            }
+            if (gy + 1 < w->nodes_h) {
+                const float *e = s_net[i + w->nodes_w], mine[2] = { h[3], h[2] }, its[2] = { e[0], e[1] };
+                const int north = h[3] + h[2] > e[0] + e[1];
+                Seam(m, x, row + kM3dNode, x + kM3dNode, row + kM3dNode, mine, its, x + kM3dNode / 2, row + kM3dNode + (north ? -0.5f : 0.5f));
+            }
+        }
+}
+
 static void Sheet(const M3dWorld *w, M3dModel *m, int texture, const float *height, const uint8_t *only)
 {
     int strip = -1;
@@ -2053,6 +2095,7 @@ static void Sheet(const M3dWorld *w, M3dModel *m, int texture, const float *heig
                 if (w->face.n && SetAside(w, v)) continue;
                 for (int k = 0; k < 4; k++) v[k].light = 0.6f;
             }
+            for (int k = 0; !only && s_nets && k < 4; k++) s_net[gy * w->nodes_w + gx][k] = v[k].y;
             if (!Bared(m, texture, v) && M3dSide(w, gx, gy, v)) continue;
             if (Wrapped(w, m, texture, all ? w->high : height, v)) continue;
             LevelQuad(w, m, v, &strip);
@@ -2638,6 +2681,7 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     /* The cover first: where both lie at one height the first drawn stays. */
     if (w->apart && !w->veil) Overhead(w, m, 1);
     else if (!w->veil) Sheet(w, m, 1, w->high, w->cover), Border(w, m, 1, w->high, w->cover);
+    ForgetNet(w);
     Sheet(w, m, 0, w->low, NULL);
     Border(w, m, 0, w->low, NULL);
     if (w->described) Blocks3d(w, m, 1), Apron(w, m, 0);
@@ -2651,6 +2695,7 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
     for (int n = 0; !w->flat && n < w->huts; n++)
         if (w->hut[n].x < x1 && w->hut[n].x + kM3dHutSize > x0 && w->hut[n].y < y1 && w->hut[n].y + kM3dHutSize > y0)
             M3dHut(m, 2, (float)w->hut[n].x, (float)w->hut[n].y, w->hut[n].ground, 0, 0, kM3dHutSize + 8);
+    Seams(w, m, 0);
     return !m->failed;
 }
 

@@ -51,6 +51,7 @@ static inline uint32_t M3dAs(uint32_t argb, int is) { return argb ? (argb & 0xFF
 
 typedef struct M3dVertex { float x, y, z, u, v, light; } M3dVertex;
 typedef struct M3dMesh { int texture, first, count, one_sided; } M3dMesh;
+enum { kM3dFills = 2 };         /* for one_sided: seen from both sides, but only where nothing else was drawn; such a mesh comes last */
 
 typedef struct M3dModel {
     M3dVertex *vertex;           /* three per triangle */

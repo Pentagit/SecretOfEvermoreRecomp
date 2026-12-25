@@ -106,7 +106,8 @@ static void Triangle(const M3dVertex *v, const Dot p[3], const M3dTexture *t, in
     if (x_most < 0.5f || x_least > (float)w || y_most < (float)top + 0.5f || y_least > (float)bottom) return;
     const float ex1 = p[1].x - p[0].x, ey1 = p[1].y - p[0].y, ex2 = p[2].x - p[0].x, ey2 = p[2].y - p[0].y;
     const float area = ex1 * ey2 - ex2 * ey1;
-    if (area == 0 || (one_sided && area < 0) || p[0].depth < 1 || p[1].depth < 1 || p[2].depth < 1) return;
+    const int fills = one_sided == kM3dFills;
+    if (area == 0 || (one_sided == 1 && area < 0) || p[0].depth < 1 || p[1].depth < 1 || p[2].depth < 1) return;
     const int xa = M3dCeil(M3dMost(0, x_least - 0.5f)), xb = M3dFloor(M3dLeast((float)w - 1, x_most - 0.5f));
     const int ya = M3dCeil(M3dMost((float)top, y_least - 0.5f)), yb = M3dFloor(M3dLeast((float)bottom - 1, y_most - 0.5f));
     if (ya > yb || xa > xb) return;
@@ -137,7 +138,7 @@ static void Triangle(const M3dVertex *v, const Dot p[3], const M3dTexture *t, in
         float *deep = depth + (size_t)y * (size_t)w + (size_t)xa;
         uint32_t *dot = out + (size_t)y * (size_t)w + (size_t)xa;
         for (int x = lo; x <= hi; x++, d += dd, l += dl, tu += step_u, tv += step_v) {
-            if (d >= deep[x] - kSame) continue;
+            if (d >= deep[x] - kSame || (fills && deep[x] < 1e8f)) continue;
             const unsigned a = (unsigned)(tu >> 16), b = (unsigned)(tv >> 16);
             if (a >= tw || b >= th) continue;
             uint32_t c = argb[(size_t)b * tw + a];
