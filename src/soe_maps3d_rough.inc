@@ -55,6 +55,7 @@
 { 0x61, kRoughPicture, 0, 0, 0, 0, 0 },   /* a skyline */
 { 0x64, kRoughTall, 0, 0, 0, 0, 128 },   /* cave under a cliff */
 { 0x66, kRoughFlat, 290, 0, 768, 608, 0 },   /* swamp from here on: grass and water are even, only reeds stand */
+{ 0x66, kRoughFlat, 220, 130, 290, 608, 0 },   /* the meadows and the planks into them begin here; north of it are leaves */
 { 0x67, kRoughLow, 0, 180, 1376, 1168, 0 },   /* the ground among the tar */
 { 0x67, kRoughTar, 0, 0, 0, 0, 1 },
 { 0x67, kRoughCliff, 0, 0, 0, 0, 48 },
@@ -369,6 +370,7 @@
 { 0x5D, kRoughTree, 224, 288, 310, 408, 0, 1 << 7 },
 { 0x5D, kRoughTree, 32, 432, 112, 512, 0, 1 << 7 },
 { 0x5D, kRoughTree, 208, 432, 310, 512, 0, 1 << 7 },
+{ 0x4F, kRoughTree, 156, 284, 260, 388, 0, 1 << 3 },   /* the lone tree south of the ravine */
 { 0x6B, kRoughTree, 16, 0, 112, 58, 0, 1 << 2 },   /* crowns over the ravine */
 { 0x6B, kRoughTree, 160, 50, 232, 126, 0, 1 << 2 },
 { 0x6B, kRoughTree, 224, 80, 304, 170, 0, 1 << 2 },
@@ -663,7 +665,7 @@
 { 0x00, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x45, kRoughSide, 304, 544, 384, 640, 0 },   /* metal, not the planks of the throne */
 { 0x4C, kRoughSide, 72, 40, 104, 104, 0 },   /* the masonry beside the gate: the sides of the walls along the court */
-{ 0x51, kRoughSide, 180, 60, 228, 108, 0 },   /* bare rock, without the crystal */
+{ 0x51, kRoughSide, 148, 56, 196, 100, 0 },   /* the hut's wall; further east a ninth of it is black */
 { 0x2D, kRoughSide, 1456, 1084, 1520, 1148, 0 },   /* dark masonry, not the green of the pillars */
 /* Black between and round the rooms is stone here too; the depth is that of the tallest wall that faces us. */
 { 0x0E, kRoughHall, 0, 0, 0, 0, 160 },

@@ -6,6 +6,9 @@
 
 #include <math.h>
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static const M3dTile kTiles[] = {
 #include "soe_maps3d_tiles.inc"
@@ -28,15 +31,67 @@ static const M3dRough kRough[] = {
 
 /* The lines of a room are asked for again and again, some for every node of it: so each knows the next one, and nobody walks through the other
  * thousands. That walk was a third of what measuring a room took, in some two thirds. */
-enum { kLines = sizeof kRough / sizeof *kRough };
-_Static_assert(sizeof kRough / sizeof *kRough < 65535, "a line's number has 16 bits");
-static uint16_t s_line[256], s_after[kLines];      /* a room's first line, and the next of the same room after each: + 1, 0 for none */
+enum { kLines = sizeof kRough / sizeof *kRough, kTried = 1024 /* more of them, while one tries */ };
+static const M3dRough *s_rough = kRough;
+static uint16_t s_line[256], s_after[kLines + kTried];      /* a room's first line, and the next of the same room after each: + 1, 0 for none */
+_Static_assert(kLines + kTried < 65535, "a line's number has 16 bits");
+
+/* ---- lines to try ---- */
+
+/* `1 << 2 | 1 << 3`, `16`, `-8`. */
+static int Number(const char **at)
+{
+    int all = 0;
+    for (;;) {
+        char *end;
+        long v = strtol(*at, &end, 0);
+        if (end == *at) break;
+        *at = end + strspn(end, " ");
+        if (!strncmp(*at, "<<", 2)) v <<= strtol(*at + 2, &end, 0), *at = end + strspn(end, " ");
+        all |= (int)v;
+        if (**at != '|') break;
+        ++*at;
+    }
+    return all;
+}
+
+/* SOE_MAPS3D_ROUGH=<file>: the lines of a copy of soe_maps3d_rough.inc instead of the built in ones, so that one can try a line without building. */
+static int ReadLines(const char *file)
+{
+    static const char *const kName[] = {
+    "Tall", "Drop", "Low", "Face", "Picture", "Sky", "Sparks", "Flat", "Cliff", "Level", "Ramp", "RampEast", "RampWest", "Grass", "Rock", "Thing",
+    "RampNorthWest", "RampNorthEast", "Pipe", "Foot", "Tar", "Post", "Plane", "Shade", "Dip", "Pit", "Hall", "Side", "Cut", "Edge", "Gap", "Window",
+    "Block", "Card", "Body", "Grate", "Well", "Tube", "Stone", "Giant", "Shell", "Leg", "Limb", "Shine", "Beam", "Acid", "Tree"
+    };
+    static M3dRough tried[kLines + kTried];
+    char text[512];
+    int n = 0;
+    FILE *f = fopen(file, "r");
+    if (!f) { fprintf(stderr, "[maps3d] cannot read %s\n", file); return kLines; }
+    while (n < kLines + kTried && fgets(text, sizeof text, f)) {
+        const char *at = strchr(text, '{');
+        char name[32];
+        int v[8] = { 0 }, count = 1, kind = -1;
+        if (!at || at != text + strspn(text, " ")) continue;
+        at++, v[0] = Number(&at);
+        if (sscanf(at, ", kRough%31[A-Za-z]", name) != 1) continue;
+        for (int k = 0; k < (int)(sizeof kName / sizeof *kName); k++) if (!strcmp(kName[k], name)) kind = k;
+        at = strstr(at, name) + strlen(name);
+        while (count < 8 && *(at += strspn(at, " ")) == ',') at++, v[count++] = Number(&at);
+        if (kind < 0) { fprintf(stderr, "[maps3d] no such line: kRough%s\n", name); continue; }
+        tried[n++] = (M3dRough){ (uint8_t)v[0], (uint8_t)kind, (int16_t)v[1], (int16_t)v[2], (int16_t)v[3], (int16_t)v[4], (int16_t)v[5], (uint8_t)v[6] };
+    }
+    fclose(f);
+    s_rough = tried;
+    return n;
+}
 
 static void LinkLines(void)
 {
     static int done;
     if (done) return;
-    for (int k = kLines - 1; k >= 0; k--) s_after[k] = s_line[kRough[k].room], s_line[kRough[k].room] = (uint16_t)(k + 1);
+    const char *file = getenv("SOE_MAPS3D_ROUGH");
+    for (int k = (file && *file ? ReadLines(file) : kLines) - 1; k >= 0; k--) s_after[k] = s_line[s_rough[k].room], s_line[s_rough[k].room] = (uint16_t)(k + 1);
     done = 1;
 }
 
@@ -47,7 +102,7 @@ const M3dRough *M3dRoughOf(int room, int *next)
     const int k = *next ? s_after[*next - 1] : s_line[room];
     if (!k) return NULL;
     *next = k;
-    return &kRough[k - 1];
+    return &s_rough[k - 1];
 }
 
 /* ---- the space of a room ---------------------------------------------------------------------- */
