@@ -303,6 +303,19 @@ static void FindPlain(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         for (int k = 0; k < 16; k++) w->plain[(i / w->cells_w * 4 + (k >> 2)) * w->nodes_w + i % w->cells_w * 4 + (k & 3)] = (uint8_t)(plain | (light[k] ? 0 : kM3dBlackNode));
     }
     w->drawn = lit > 0 ? (float)(light_all / lit / 93) : 1;
+    /* Black between a floor and a wall is the room's own black. A dark grey shade on a cave's floor (0x30) is none: holes opened in it. */
+    const uint16_t is = cgram[w->black];
+    for (int i = 0; i < w->nodes_w * w->nodes_h; i++) {
+        if (!(w->plain[i] & kM3dBlackNode)) continue;
+        const int x = i % w->nodes_w, y = i / w->nodes_w, cell = (y >> 2) * w->cells_w + (x >> 2);
+        for (int k = 0; k < 16; k++) {
+            const int px = (x & 3) * 4 + (k & 3), py = (y & 3) * 4 + (k >> 2);
+            int dot = w->apart || w->veil ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], px, py);
+            if (!dot) dot = M3dWorldDot(vram, tiles2, w->bg2[cell], px, py);
+            const uint16_t v = cgram[dot];
+            if (abs((v & 31) - (is & 31)) + abs((v >> 5 & 31) - (is >> 5 & 31)) + abs((v >> 10 & 31) - (is >> 10 & 31)) > 3) { w->plain[i] &= (uint8_t)~kM3dBlackNode; break; }
+        }
+    }
 }
 
 /* A line of soe_maps3d_rough.inc knows the palette the tar is painted with. The tar is that palette's colour that fills whole
