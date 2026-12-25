@@ -1344,7 +1344,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
         for (const M3dRough *l; (l = M3dRoughOf(room, &next));)
             for (int i = 0; l->kind == kRoughHeaven && i < gw * gh; i++) {
                 const int x = i % gw * kM3dNode, y = i / gw * kM3dNode, cell = (y >> 4) * cw + (x >> 4);
-                if ((!l->x1 || (x >= l->x0 && x < l->x1 && y >= l->y0 && y < l->y1)) && (!l->colours || l->colours >> (w->bg2[cell] >> 10 & 7) & 1)) w->marks[i] |= kM3dHeaven;
+                if ((!l->x1 || (x >= l->x0 && x < l->x1 && y >= l->y0 && y < l->y1)) && (!l->colours || l->colours >> (w->bg2[cell] >> 10 & 7) & 1)) w->marks[i] |= l->v ? kM3dHeaven | kM3dHeavenOver : kM3dHeaven;
             }
         for (int i = 0; rough.any && i < gw * gh; i++) if (rough.kind[i] == kRoughSky + 1) w->marks[i] |= kM3dMaybeHeaven;
         if (rough.any && rough.kind[0] == kRoughSparks + 1) {

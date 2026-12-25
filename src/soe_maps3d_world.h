@@ -111,7 +111,7 @@ const M3dRough *M3dRoughOf(int room, int *next);      /* the next line of this r
 enum { kM3dArt, kM3dGrid, kM3dShape, kM3dBones, kM3dViews };      /* bones: the lines of the shape alone (soe_maps3d_bones.c); the room itself is painted as art */
 
 /* A place in the room whose graphic keeps changing and has the colours of fire or magic. */
-enum { kM3dStone = 1, kM3dShining = 2, kM3dBeam = 4, kM3dHeaven = 8, kM3dMaybeHeaven = 16 };      /* stone of a hall's block (M3dHalls); a lamp or a display; the painted beam that is left out; painted sky, which no lamp lights and no shadow falls on; the same, but only its light blue and white dots */
+enum { kM3dStone = 1, kM3dShining = 2, kM3dBeam = 4, kM3dHeaven = 8, kM3dMaybeHeaven = 16, kM3dHeavenOver = 32 /* BG1's dots there too */ };      /* stone of a hall's block (M3dHalls); a lamp or a display; the painted beam that is left out; painted sky, which no lamp lights and no shadow falls on; the same, but only its light blue and white dots */
 enum { kEmitFlame, kEmitLiquid, kEmitStill, kEmitWindow, kEmitSpark, kEmitPane, kEmitWell, kEmitShine, kEmitBeam };   /* still: a fire that is painted once and never moves; pane, well: a window and an opening in the ceiling a room line names */
 typedef struct M3dEmitter { int id, x0, y0, x1, y1, kind, v; } M3dEmitter;   /* room pixels, exclusive; v: of a shine, its line's */
 
@@ -275,7 +275,10 @@ static inline int M3dWorldShines(const M3dWorld *w, float x, float row)
 }
 static inline int M3dWorldMark(const M3dWorld *w, float x, float row, int mark)
 {
-    return x >= 0 && row >= 0 && (int)x < w->w && (int)row < w->h && w->marks[(int)row / kM3dNode * w->nodes_w + (int)x / kM3dNode] & mark;
+    int gx = (int)floorf(x / kM3dNode), gy = (int)floorf(row / kM3dNode);
+    /* Past the border the room goes on mirrored: what is sky here is sky there. */
+    if (mark >= kM3dHeaven) gx = gx < 0 ? -1 - gx : gx >= w->nodes_w ? 2 * w->nodes_w - 1 - gx : gx, gy = gy < 0 ? -1 - gy : gy >= w->nodes_h ? 2 * w->nodes_h - 1 - gy : gy;
+    return gx >= 0 && gy >= 0 && gx < w->nodes_w && gy < w->nodes_h && w->marks[gy * w->nodes_w + gx] & mark;
 }
 /* A dot of the shade the game paints (w->shade); its first and last two rows and columns have the two colours before it. */
 static inline int M3dWorldShade(const M3dWorld *w, int dot) { return w->shade && dot <= w->shade && dot >= w->shade - 2; }

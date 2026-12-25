@@ -560,8 +560,17 @@ static uint32_t TagOf(unsigned epoch, int x, int row) { return (epoch & 0xFFFF) 
 /* A dot this high belongs to the upper of the two sheets. */
 static int IsOver(const M3dWorld *w, int x, int row, float y)
 {
+    if (x < 0) x = -1 - x;
+    if (x >= w->w) x = 2 * w->w - 1 - x;
+    if (x < 0 || row < 0 || x >= w->w || row >= w->h) return 0;
     const int node = row / kM3dNode * w->nodes_w + x / kM3dNode;
     return w->cover[node] && fabsf(w->high[node] - y) < fabsf(w->low[node] - y);
+}
+/* Both layers lie at one height here: which of them one sees, only the dot's colour says. */
+static int IsLevel(const M3dWorld *w, int x, int row)
+{
+    const int node = row / kM3dNode * w->nodes_w + x / kM3dNode;
+    return x >= 0 && row >= 0 && x < w->w && row < w->h && w->cover[node] && fabsf(w->high[node] - w->low[node]) < 1;
 }
 static size_t SlotOf(const M3dWorld *w, int x, int row, float y)
 {
@@ -626,7 +635,8 @@ static const Kept *KeptAt(const M3dLighting *l, Point p, Point from, int x, int 
         k->shut = 0;
         for (int i = 0; i < 4; i++) k->shut += M3dClamp((M3dWorldTop(w, from.x + kAround[i][0], from.z + kAround[i][1]) - p.y) / 24, 0, 1);
         k->what = (uint8_t)((M3dWorldTop(w, from.x, from.z) > p.y + 2 ? kInWall : 0) | (M3dWorldShines(w, p.x, (float)row) ? kIsLit : 0) | (M3dWorldMark(w, p.x, (float)row, kM3dShining) ? kIsLamp : 0) |
-                            (M3dWorldMark(w, p.x, (float)row, kM3dHeaven) && !IsOver(w, x, row, p.y) ? kIsHeaven : 0) | (M3dWorldMark(w, p.x, (float)row, kM3dMaybeHeaven) ? kMaybeHeaven : 0));
+                            (M3dWorldMark(w, p.x, (float)row, IsOver(w, x, row, p.y) ? kM3dHeavenOver : kM3dHeaven) ? kIsHeaven : 0) | (M3dWorldMark(w, p.x, (float)row, kM3dMaybeHeaven) ? kMaybeHeaven : 0));
+        if (k->what & kIsHeaven && IsLevel(w, x, row) && !M3dWorldMark(w, p.x, (float)row, kM3dHeavenOver)) k->what ^= kIsHeaven | kMaybeHeaven, k->what |= kMaybeHeaven;
         k->y = p.y, k->tag = tag;
     }
     k->turn = (uint8_t)(turn - 1);
