@@ -398,7 +398,7 @@ static float Glint(float across, float down, float dx, float dy, float dz)
     const float same = (dot * nx) * dx + (dot * ny - see) * dy + (dot * nz - see) * dz;
     if (same <= 0) return 0;
     const float s2 = same * same, s4 = s2 * s2, s8 = s4 * s4, s16 = s8 * s8;
-    return s16 * s8 * 0.55f + s4 * 0.09f;
+    return (s16 * s8 * 0.55f + s4 * 0.09f) * M3dWaterShine();
 }
 
 /* How much of a cloud is between the sun and a place on the ground, 0 to 1: smooth noise in two sizes, soft at its edges.

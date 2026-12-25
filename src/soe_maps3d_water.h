@@ -31,5 +31,7 @@ void M3dWaterFigures(const M3dFigures *f);          /* for the next paint; the c
 void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c, const uint8_t *seen);      /* per cell: one sees it */
 /* The slope of the water one sees at a map pixel; 0 where one sees none. */
 int M3dWaterSlope(float x, float row, float *across, float *down);
+/* How much of a light's mirror image this liquid gives back: slime is dull. */
+float M3dWaterShine(void);
 
 #endif

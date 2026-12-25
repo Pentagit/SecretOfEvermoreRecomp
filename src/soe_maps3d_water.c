@@ -48,6 +48,7 @@ static struct {
     uint32_t seed;
     unsigned time;
     int tar;                     /* the liquid is tar: thick, no wind on it, nothing to see through it */
+    float murk;                  /* 0 to 1: how far the water is slime, which one cannot see through */
 } s;
 
 /* What sort of water a place has. breeze: how high the wind's waves are; net: how clear the light on the bed is; loss: what a step leaves of a wave;
@@ -548,6 +549,8 @@ static void Stream(int band, int bands, void *unused)
 
 static float Z(int i, int beside) { return s.pool[beside] ? s.z[beside] : s.z[i]; }
 
+float M3dWaterShine(void) { return 1 - 0.8f * s.murk; }
+
 int M3dWaterSlope(float x, float row, float *across, float *down)
 {
     if (!s.any) return 0;
@@ -729,6 +732,20 @@ static void Even(uint32_t *bed)
     }
 }
 
+/* The game's own dot of slime, softened: its scales are what one sees of it. */
+static float Scales(const Painting *p, int x, int y, int shift)
+{
+    float sum = 0;
+    for (int k = 0; k < 4; k++) {
+        const int px = x + (k & 1) * 2 - 1, py = y + (k >> 1) * 2 - 1;      /* `Show` keeps three pixels from the border */
+        const int cell = (py >> 4) * p->w->cells_w + (px >> 4);
+        const int one = IsWater(p->w->tile1[cell]) ? M3dWorldDot(p->vram, p->tiles1, p->w->bg1[cell], px, py) : 0;
+        const int two = one ? one : IsWater(p->w->tile2[cell]) ? M3dWorldDot(p->vram, p->tiles2, p->w->bg2[cell], px, py) : 0;
+        sum += two ? (float)(p->colour[two] >> shift & 255) : p->mean[2 - shift / 8];
+    }
+    return sum / 4;
+}
+
 static uint32_t Dot(const Painting *p, int x, int y)
 {
     static const float kWhite[3] = { 214, 236, 255 }, kAbyss[3] = { 0.50f, 0.66f, 0.80f };
@@ -754,18 +771,19 @@ static uint32_t Dot(const Painting *p, int x, int y)
     float clear = 1;
     const uint32_t figure = Figure(x, y, gx, gy, &clear);
     const uint32_t art = figure ? figure : shore && up < (float)shore ? Art(p, x + (int)floorf(gx * reach + 0.5f), (int)floorf(up)) : 0;
-    const float see = figure ? clear : art ? M3dClamp(1 - off / (kFar * (1 - 0.65f * s_sort.foam)), 0, 1) : 0, mirror = M3dClamp((figure ? 0.50f : 0.32f) + s_sort.mirror - gy * 2.4f, figure ? 0.30f : 0.10f, 0.70f);
-    const float flank = M3dSmoothstep((-gx * 0.75f - gy * 1.25f - 0.03f) * 7) * 0.15f;
+    const float see = figure ? clear : art ? M3dClamp(1 - off / (kFar * (1 - 0.65f * s_sort.foam)), 0, 1) : 0, mirror = M3dClamp((figure ? 0.50f : 0.32f) + s_sort.mirror - gy * 2.4f, figure ? 0.30f : 0.10f, 0.70f) * (1 - 0.75f * s.murk);
+    const float flank = M3dSmoothstep((-gx * 0.75f - gy * 1.25f - 0.03f) * 7) * 0.15f * (1 - 0.8f * s.murk);
     const float foam = s.run && (s.run[2 * i] || s.run[2 * i + 1]) ? M3dClamp((s.z[i] - 0.13f) * 3.2f, 0, 0.6f)      /* torn off the crests */
-                     : s_sort.foam > 0 && !s.sunk[i] ? 0.66f * s_sort.foam * Swell(x, y, rim) : 0;
+                     : s_sort.foam > 0 && !s.sunk[i] ? 0.66f * s_sort.foam * Swell(x, y, rim) : 0, white = foam * (1 - 0.8f * s.murk);
     uint32_t out = 0xFF000000u;
     for (int c = 0; c < 3; c++) {
         const int shift = 16 - 8 * c;
         float v = (float)(bed >> shift & 255) * Mix(p->shallow[c], p->deepest[c], deep) * Mix(1, kAbyss[c], abyss) * light * dark + fmaxf(p->mean[c] * 0.55f, p->own[c] * 0.8f * p->bright) * deep;
+        if (s.murk > 0) v = Mix(v, 0.85f * Mix(p->mean[c], Scales(p, x, y, shift), 0.75f) * Mix(1, light, 0.5f) * Mix(1, dark, 0.6f), s.murk);
         const float sky = fmaxf(p->mean[c], p->sky[c] * p->bright);
         v = Mix(v, Mix(sky, (float)(art >> shift & 255) * 0.92f, see), mirror);
         v = Mix(v, kWhite[c] * p->bright, flank);
-        v = Mix(v, kWhite[c] * p->bright, foam);
+        v = Mix(v, kWhite[c] * p->bright, white);
         out |= (uint32_t)M3dClamp(v, 0, 255) << shift;
     }
     return out;
@@ -828,6 +846,8 @@ void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_
     }
     Mean(&p);
     Tint(&p);
+    /* Slime is yellow and green, with hardly any blue; a swamp's water has no more red than blue. */
+    s.murk = p.bright > 0.5f ? M3dSmoothstep(((fminf(p.mean[0], p.mean[1]) - p.mean[2]) / fmaxf(p.mean[1], 1) - 0.08f) / 0.12f) : s.murk;
     for (int y = 0; y < kBed; y++)
         for (int x = 0; x < kBed; x++) p.bed[y * kBed + x] = s.bed_x < 0 ? 0xFF303830u : Art(&p, s.bed_x + x, s.bed_y + y);
     Even(p.bed);
