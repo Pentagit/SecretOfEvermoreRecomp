@@ -122,9 +122,21 @@ cheaper than a real description. Such a line never changes a room that has a sha
 | `Block` `Card` `Tube` | a cuboid, an upright cutout, a round pipe ([props.md](props.md)) |
 | `Body` `Grate` | a part of a creature that rises from the water, a grating level above it ([props.md](props.md)) |
 | `Picture` | left as the game draws it: no floor to stand a room on (a skyline, a waterfall) |
-| `Heaven` | painted sky or a painted far country: it keeps its brightness, no lamp lights it, no shadow falls on it. Only the light: its shape other lines say. In a room of `Sky` whatever is light blue or white between the towers is that by itself |
+| `Heaven` | painted sky or a painted far country: it keeps its brightness, no lamp lights it, no shadow falls on it. Only the light: its shape other lines say. In a room of `Sky` whatever is light blue or white between the towers is that by itself. Of BG2 alone; with 1 as its number of BG1 too (`0x52`). Past the border the room goes on mirrored, and its sky with it |
 
 **Trying a line** needs no build: `SOE_MAPS3D_ROUGH=<file>` reads a copy of `src/soe_maps3d_rough.inc` when the program starts, instead of the lines it was built with. Several people can try lines with one program.
+
+**What forty rooms taught about lines** (2026-12-25, seven testers):
+
+- The two that cured most: a `Face` over a whole front (temple, giant insect, pyramid, low rocks), and `Flat` for banks, planks and floors with fringed edges.
+- `Flat` does not hold down small things: gravel, rails and stones rise again after it (`M3dPieces`). `Sparks` with a rectangle does, for it is applied last.
+- `Flat` with a height lifts the blocked ground beside it as well. Look at the neighbours.
+- The southern rim of a cave or hall stood as a stair with floor behind it: one `Flat` over everything south of the floor (`0x2E` `0x30` `0x5E` `0x60` `0x63` `0x64`), across the whole width, or stripes appear.
+- The black outside may count as floor and then fights with the floor that goes on beneath the walls, in black squares: `Flat` at -2 (`0x00`).
+- `Gap` with a number below 0 raises the painted top of a wall one can walk up to, without making it floor: battlements (`0x5D`).
+- Leaves some other room describes beat `Drop` and `Flat`. `Gap` presses BG2 down, `Post` with a row far in the north BG1 (the wood at the foot of `0x19`).
+- A `Card` with a number up to 8 is drawn 6 pixels thick, and a wide one gets a comb on its upper edge: 9 or more, its lower edge that much further down.
+- A torch on a free block needs a `Block` of its own before the block's line, or its flame is lost.
 
 `Giant`, `Shell`, `Leg`, `Limb` and `Tar` are in [giants.md](giants.md), those of a room with terraces in [terraces.md](terraces.md).
 

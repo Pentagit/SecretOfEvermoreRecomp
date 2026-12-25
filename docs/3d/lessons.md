@@ -124,12 +124,26 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **A light beam that runs down at a slant is the top of a slab square to the wall**, and what is below it its face: read the plane off its foot (`0x4E`: 64 wide, 96 high,
   every 128 rows). Split it where it leaves the wall: over the wall `lift`, over the floor none. The same for a rope from wall to wall.
 
+## Net, light and speed (2026-12-25)
+
+- **Compare dot by dot before you call a faster program the same.** Build the old one into a lab of its own (`SOE_LAB=base`, `lab.mts freeze`), run both with one seed, subtract. By eye three
+  mistakes had looked right: a light that lagged two frames, a wall one dot off, a cloud's edge.
+- **Look at the options the program is built with first.** The lab had compiled the mod with `-O1` for weeks, and the CMake default gave the renderer no more than the rest. Two options were a tenth of a frame.
+- **Close a seam only where one looks into nothing.** As real walls the joining pieces hid the floors that halls show beneath their walls. Drawn last, into holes only, they cannot be wrong (`kM3dFills`).
+- **A fault that looks like a hole may be a wrong name.** An orange thread in the volcano's rock was no crack: another room calls that corner tile an animal, so it stood upright and lava shone past it. Ask what covers
+  the dot (which triangle, which texture) before you search the net.
+- **The wolf in two halves:** his back has the same two tiles as the HUD's faces (`$080`, `$082`). Whoever recognises a sprite by its tile must first ask whose sprite record drew it.
+- **An outline evened out over 20 rows looks right, one that follows every dot does not:** painted slopes are little stairs, and each step throws a tooth.
+- **Lines beat code for one room, code beats lines from the third room on.** Seven testers wrote 300 lines in three hours; what they called "no line can cure" was nine causes in the code, and each cured several rooms.
+
 ## Working with agents
 
 - **A tester needs about two minutes and 40,000 tokens a room** (six to twelve places, paint and skeleton): two of them rated 9 rooms in ten minutes. The 57 rooms without a rating would take four testers half an hour.
 - **Give each tester a lab of its own** (`SOE_LAB=va`, `lab.mts freeze`), or the next build changes the program under it in the middle of a room.
 - **A tester who names the cause and one line to try is worth more than one who describes.** Ask for places in map pixels and for the line in `src/soe_maps3d_rough.inc`; they are guesses all the same until tried.
 
+- **Testers who also repair** (`SOE_MAPS3D_ROUGH`, no build) took five to eight minutes and 40,000 tokens a room: 60 rooms with seven agents, three at a time. Ask for the rating before and after, the net's numbers, and
+  what no line could cure. Merge by hand: their copies of the table grow apart.
 - **The judge earns its place:** both failures of the pilot were real and had been called done by the separator.
 - **Agents see little in a large picture.** They missed a magnifier; `zoom` is one ([pipeline.md](pipeline.md)).
 - **Cost:** 12 agents and 1.5 million tokens for six rooms (16 parts of at most 40 x 30 cells). All 116 rooms have 480 parts, so not every

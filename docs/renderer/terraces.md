@@ -75,6 +75,10 @@ black tiles of BG1, or walkable ground between two walls where a character is dr
 
 A front painted too short for its rock is filled up with rock to the ground (`FaceSides`).
 
+**A side follows the painted rim** (`Rim`, 2026-12-25). The artists drew a slope in steps of a few dots, and the net has a knot every four: each step's side stood behind the rim like the tooth of a
+saw, brown against the lava. Now a side runs along the last dots that are painted rock (`solid`, 16 bits a node), row by row across the nodes and evened out over ten rows each way; where the rim ends it stays
+where it is. In a room told by colour nothing of the rock is an animal, whatever other room's tile it shares (`Creatures`): the corner of a plateau had been cut out as an upright card, and lava shone through the slit.
+
 ## Bare rock
 
 `src/soe_maps3d_stone.c`, for `0x59` and `0x67`: grey rock on both layers, where neither walking nor a wall's colour of its own tells the plateau from its front. The

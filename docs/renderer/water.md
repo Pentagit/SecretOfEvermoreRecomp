@@ -92,3 +92,8 @@ Tar is a liquid of its own: [giants.md](giants.md).
 - A mirror image starts at the first thing north of the water, whatever its height.
 
 **A lone tile of water** on BG1, still and with no water beside it, is none (`LoneWater`): the corner of a pipe in `0x12` has the graphic of a water tile of another room, and mirrored the Dog.
+
+**A lily brings a square of water with it.** On BG1 its tile is full: round the leaf lies the water's colour once more, in the lily's own palette. Without waves, light and mist it was a dull square. The dot
+of such a tile that has exactly the colour of the water below is looked through, by the paint and by the pool alike (`FindBacking`, `w->backing`).
+
+**Who stands near the border** loses his mirror image over the last 60 pixels (`Figure`): past the border the picture goes on mirrored, and a second Boy hung in the water there.
