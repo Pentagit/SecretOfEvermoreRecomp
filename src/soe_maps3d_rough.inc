@@ -77,10 +77,6 @@
 { 0x49, kRoughBlock, 656, 304, 784, 436, 84 },
 { 0x49, kRoughBlock, 96, 528, 176, 624, 80 },
 { 0x49, kRoughCard, 96, 512, 160, 528, 80 },
-{ 0x49, kRoughTube, 208, 336, 240, 384, 0, 1 << 1 | 1 << 4 },   /* and their pipes */
-{ 0x49, kRoughTube, 304, 336, 336, 384, 0, 1 << 1 | 1 << 4 },
-{ 0x49, kRoughTube, 224, 384, 256, 400, 0, 1 << 4 },
-{ 0x49, kRoughTube, 288, 384, 320, 400, 0, 1 << 4 },
 { 0x49, kRoughTube, 192, 288, 224, 400, 0, 1 << 1 | 1 << 4 },
 { 0x49, kRoughTube, 320, 288, 352, 400, 0, 1 << 1 | 1 << 4 },
 { 0x49, kRoughTube, 624, 304, 656, 432, 0, 1 << 1 | 1 << 4 },
@@ -91,7 +87,8 @@
 { 0x49, kRoughTube, 176, 528, 192, 624, 0, 1 << 1 | 1 << 4 },
 { 0x49, kRoughTube, 448, 64, 464, 208, 0, 1 << 1 | 1 << 4 },   /* at the lifting beam */
 { 0x49, kRoughTube, 528, 64, 544, 208, 0, 1 << 1 | 1 << 4 },
-{ 0x4F, kRoughTall, 0, 0, 0, 0, 128 },   /* cliffs */
+{ 0x49, kRoughSide, 224, 48, 272, 144, 0 },   /* the plates of the northern wall: the side walls were black */
+{ 0x49, kRoughCard, 528, 608, 560, 656, 0, 1 << 2 },   /* the rocket in its crater */
 { 0x50, kRoughPicture, 0, 0, 0, 0, 0 },   /* a sky and nothing else */
 { 0x52, kRoughHeaven, 0, 0, 0, 0, 1 },   /* a painted mountain country: no lamp, no shadow */
 { 0x53, kRoughPicture, 0, 0, 0, 0, 0 },   /* a river that rushes by */
@@ -175,6 +172,16 @@
 { 0x59, kRoughLevel, 24, 360, 0, 0, 48 },
 { 0x59, kRoughLevel, 40, 380, 0, 0, 48 },
 { 0x59, kRoughLow, 432, 328, 536, 416, 0 },   /* rubble across the way out of the cave */
+{ 0x59, kRoughFlat, 184, 476, 204, 500, 48 },   /* cracks at the edge of the path that stood up as towers */
+{ 0x59, kRoughFlat, 96, 668, 116, 692, 48 },
+{ 0x59, kRoughFlat, 284, 960, 308, 980, 48 },
+{ 0x59, kRoughFlat, 588, 476, 596, 516, 48 },
+{ 0x59, kRoughFlat, 588, 796, 612, 872, 48 },
+{ 0x59, kRoughFlat, 544, 336, 608, 368, 48 },   /* the top of the rock beside the eastern path: it stood twice as high as the path */
+{ 0x59, kRoughFlat, 376, 772, 396, 796, 0 },   /* pebbles at the foot of two rocks: they stood up as thin posts */
+{ 0x59, kRoughFlat, 440, 996, 452, 1032, 0 },
+{ 0x59, kRoughFlat, 576, 444, 608, 464, 0 },   /* the sand and the pebbles below it are no step of rock */
+{ 0x59, kRoughFlat, 564, 464, 588, 508, 0 },
 { 0x07, kRoughCliff, 0, 0, 0, 0, 48 },   /* sand on both banks of the river, rock and jungle above it */
 { 0x07, kRoughLevel, 100, 304, 0, 0, 0 },
 { 0x07, kRoughLevel, 464, 184, 0, 0, 0 },
@@ -471,6 +478,17 @@
 { 0x5D, kRoughTree, 32, 432, 112, 512, 0, 1 << 7 },
 { 0x5D, kRoughTree, 208, 432, 310, 512, 0, 1 << 7 },
 { 0x4F, kRoughTree, 156, 284, 260, 388, 0, 1 << 3 },   /* the lone tree south of the ravine */
+{ 0x4F, kRoughCliff, 0, 0, 0, 0, 64 },
+{ 0x4F, kRoughLevel, 320, 10, 0, 0, 0 },
+{ 0x4F, kRoughLevel, 300, 230, 0, 0, 0 },
+{ 0x4F, kRoughLevel, 300, 610, 0, 0, 0 },
+{ 0x4F, kRoughLevel, 460, 370, 0, 0, 48 },
+{ 0x4F, kRoughFlat, 200, 144, 440, 192, 0 },
+{ 0x4F, kRoughFlat, 144, 256, 288, 400, 0 },
+{ 0x4F, kRoughSide, 8, 56, 72, 120, 0 },
+{ 0x4F, kRoughFlat, 272, 272, 312, 304, 0 },   /* under a flower */
+{ 0x4F, kRoughFlat, 384, 256, 416, 288, 0 },   /* a dry bush at the foot of the ledge */
+{ 0x4F, kRoughFlat, 408, 200, 432, 224, 0 },
 { 0x6B, kRoughTree, 16, 0, 112, 58, 0, 1 << 2 },   /* crowns over the ravine */
 { 0x6B, kRoughTree, 160, 50, 232, 126, 0, 1 << 2 },
 { 0x6B, kRoughTree, 224, 80, 304, 170, 0, 1 << 2 },
@@ -615,6 +633,9 @@
 { 0x46, kRoughShine, 400, 640, 432, 672, 0 },
 { 0x47, kRoughShine, 464, 208, 496, 240, 0 },
 { 0x47, kRoughShine, 656, 208, 688, 240, 0 },
+{ 0x47, kRoughFlat, 288, 272, 672, 384, 0 },   /* gratings in the floor: they stood up like gravestones */
+{ 0x47, kRoughFlat, 32, 240, 256, 288, 0 },
+{ 0x47, kRoughFace, 800, 176, 864, 256, 0 },   /* the heap of broken pipes in the corner */
 { 0x00, kRoughShine, 336, 352, 400, 432, 0 },   /* laser gates */
 { 0x00, kRoughShine, 336, 784, 400, 862, 0 },
 { 0x71, kRoughShine, 464, 224, 496, 256, 0 },
@@ -708,6 +729,15 @@
 { 0x46, kRoughTube, 608, 16, 624, 112, 72, 1 << 1 },
 { 0x46, kRoughTube, 624, 32, 640, 208, 0, 1 << 1 },
 { 0x46, kRoughBlock, 464, 144, 528, 208, -16 },   /* the lift's platform */
+{ 0x46, kRoughFlat, 464, 320, 480, 368, 36 },   /* the corridor's sides, as low as the southern wall */
+{ 0x46, kRoughFlat, 512, 320, 528, 368, 36 },
+{ 0x46, kRoughFlat, 480, 336, 512, 368, 8 },
+{ 0x46, kRoughCard, 272, 616, 352, 704, 0, 1 << 7 },   /* a pile of crates, painted on both layers */
+{ 0x46, kRoughFlat, 256, 704, 296, 768, 8 },   /* a cable on the floor */
+{ 0x46, kRoughFlat, 96, 704, 144, 768, 8 },
+{ 0x46, kRoughFlat, 448, 384, 544, 544, 8 },   /* the front below it lies as in the flat picture: as a tower it was two planks 152 high */
+{ 0x46, kRoughFlat, 464, 368, 528, 384, 36 },
+{ 0x46, kRoughCard, 480, 560, 512, 640, 48 },   /* the vent over the way out, one front with its frame */
 { 0x45, kRoughCard, 48, 128, 96, 160, 0 },   /* green light before the wall */
 { 0x45, kRoughCard, 288, 128, 336, 160, 0 },
 { 0x45, kRoughCard, 144, 64, 176, 96, -1, 0xFF },   /* displays */
@@ -772,9 +802,32 @@
 { 0x7D, kRoughWindow, 272, 848, 304, 880, 0 },
 { 0x7D, kRoughWindow, 320, 848, 352, 880, 0 },
 { 0x54, kRoughHall, 0, 0, 0, 0, 72 },
+{ 0x54, kRoughFlat, 0, 0, 96, 528, 0 },   /* the black outside is as low as the halls: it lay at 26 and lifted the walls beside it */
+{ 0x54, kRoughFlat, 96, 288, 640, 464, 0 },
+{ 0x54, kRoughFlat, 96, 464, 256, 480, 0 },
+{ 0x54, kRoughFlat, 512, 464, 624, 480, 0 },
+{ 0x54, kRoughFlat, 704, 288, 960, 528, 0 },
+{ 0x54, kRoughFlat, 752, 528, 960, 752, 0 },
+{ 0x54, kRoughFlat, 864, 256, 960, 288, 0 },
+{ 0x54, kRoughFlat, 624, 336, 720, 528, 0 },   /* the front below the way out lies as in the flat picture */
+{ 0x54, kRoughFlat, 656, 256, 688, 320, 0 },   /* the way out in the south */
+{ 0x54, kRoughFlat, 640, 256, 656, 320, 28 },   /* between sides as low as the southern wall */
+{ 0x54, kRoughFlat, 688, 256, 704, 320, 28 },
+{ 0x54, kRoughFlat, 640, 320, 704, 336, 28 },
+{ 0x54, kRoughSide, 132, 496, 188, 556, 0 },   /* plain metal: pipes were painted on the sides */
+{ 0x54, kRoughTube, 32, 640, 48, 688, 0, 1 << 1 | 1 << 4 },   /* the feet of the pipes beside the stairs: round */
+{ 0x54, kRoughTube, 112, 640, 128, 688, 0, 1 << 1 | 1 << 4 },
+{ 0x54, kRoughTube, 624, 640, 640, 688, 0, 1 << 1 | 1 << 4 },
+{ 0x54, kRoughTube, 704, 640, 720, 688, 0, 1 << 1 | 1 << 4 },
+{ 0x54, kRoughTube, 832, 144, 848, 192, 0, 1 << 1 | 1 << 4 },
+{ 0x54, kRoughTube, 912, 144, 928, 192, 0, 1 << 1 | 1 << 4 },
 { 0x44, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x00, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x45, kRoughSide, 304, 544, 384, 640, 0 },   /* metal, not the planks of the throne */
+{ 0x45, kRoughFlat, 384, 448, 544, 496, 0 },   /* the black outside north of the lifting beam: a tower stood there */
+{ 0x45, kRoughPost, 128, 432, 160, 448, 464 },   /* the corners of the southern wall at the corridor */
+{ 0x45, kRoughPost, 224, 432, 256, 448, 464 },
+{ 0x45, kRoughFace, 160, 240, 224, 304, 0 },   /* the foot of the throne is one front: its emblem was buried in it */
 { 0x4C, kRoughSide, 72, 40, 104, 104, 0 },   /* the masonry beside the gate: the sides of the walls along the court */
 { 0x51, kRoughSide, 148, 56, 196, 100, 0 },   /* the hut's wall; further east a ninth of it is black */
 { 0x2D, kRoughSide, 1456, 1084, 1520, 1148, 0 },   /* dark masonry, not the green of the pillars */
@@ -782,15 +835,29 @@
 { 0x0E, kRoughHall, 0, 0, 0, 0, 160 },
 { 0x10, kRoughHall, 0, 0, 0, 0, 176 },
 { 0x14, kRoughHall, 0, 0, 0, 0, 144 },
-{ 0x14, kRoughFlat, 304, 324, 336, 392, 48 },   /* the table in the eastern niche: it rose as a shaft */
-{ 0x14, kRoughFlat, 232, 480, 280, 560, 48 },   /* the dark way out between desk and shelves is no stone */
-{ 0x14, kRoughCard, 224, 444, 288, 510, 0, 1 << 4 },   /* the iron globe before it */
-{ 0x14, kRoughCard, 160, 476, 176, 512, 0, 1 << 3 },   /* the candlestick beside the desk */
+{ 0x14, kRoughFlat, 128, 316, 384, 560, 48 },   /* the sunken part with its stairs, niches and shelves is level with the gallery round it: as steps its slanting rails were splinters */
+{ 0x14, kRoughCard, 224, 444, 288, 510, 9, 1 << 4 },   /* the iron globe before it */
+{ 0x14, kRoughCard, 160, 476, 176, 512, 9, 1 << 3 },   /* the candlestick beside the desk */
 { 0x2E, kRoughHall, 0, 0, 0, 0, 128 },
 { 0x30, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x4A, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x4A, kRoughFlat, 96, 416, 224, 448, 0 },   /* the stairs down in the south */
+{ 0x4A, kRoughTube, 16, 160, 32, 208, 0, 1 << 5 | 1 << 6 },
+{ 0x4A, kRoughTube, 16, 208, 32, 256, 0, 1 << 5 | 1 << 6 },
+{ 0x4A, kRoughTube, 16, 256, 32, 304, 0, 1 << 5 | 1 << 6 },
+{ 0x4A, kRoughTube, 16, 304, 32, 352, 0, 1 << 5 | 1 << 6 },
+{ 0x4A, kRoughTube, 288, 160, 304, 208, 0, 1 << 5 | 1 << 6 },
+{ 0x4A, kRoughTube, 288, 208, 304, 256, 0, 1 << 5 | 1 << 6 },
+{ 0x4A, kRoughTube, 288, 256, 304, 304, 0, 1 << 5 | 1 << 6 },
+{ 0x4A, kRoughTube, 288, 304, 304, 352, 0, 1 << 5 | 1 << 6 },
+{ 0x4A, kRoughTube, 16, 352, 32, 416, 0, 1 << 6 },
+{ 0x4A, kRoughTube, 288, 352, 304, 416, 0, 1 << 6 },
 { 0x4B, kRoughHall, 0, 0, 0, 0, 96 },
-{ 0x51, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x51, kRoughTall, 0, 0, 0, 0, 56 },
+{ 0x51, kRoughFlat, 0, 184, 800, 304, 0 },
+{ 0x51, kRoughFlat, 32, 160, 96, 184, 0 },
+{ 0x51, kRoughFlat, 0, 488, 800, 608, 0 },
+{ 0x51, kRoughFlat, 0, 792, 800, 896, 0 },
 { 0x5D, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x5E, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x5F, kRoughFlat, 0, 0, 848, 16, 0 },

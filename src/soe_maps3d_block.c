@@ -13,7 +13,7 @@
 /* The upper board, the lower one and the post of a sign in the woods, on BG2 with the leaves around it: those are the first six colours. */
 static const uint32_t kSign[3] = { 0xDB1CD9C3, 0x83BF3A83, 0x906942B8 };
 static const uint32_t kPost = 0x906942B8;
-enum { kMaxBlocks = 24, kMaxCards = 96, kLeafColours = 6, kThick = 6, kStep = 16 };
+enum { kMaxBlocks = 24, kMaxCards = 96, kLeafColours = 6, kThick = 2, kStep = 16 };
 enum { kMaxTubes = 24, kTubeNodes = 768, kLeastRadius = 8, kOnWall = -1 };      /* kOnWall: a cutout's v, it hangs just before the wall */
 typedef struct Rect { int x0, y0, x1, y1, h, sign; float ground; int tube, colours, wall; } Rect;      /* tube: its number + 1 */
 /* A pipe is as thick as it is painted: a rectangle is as wide as its pipe, or a net of the usual thin ones. */

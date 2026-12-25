@@ -135,7 +135,7 @@ cheaper than a real description. Such a line never changes a room that has a sha
 - The black outside may count as floor and then fights with the floor that goes on beneath the walls, in black squares: `Flat` at -2 (`0x00`).
 - `Gap` with a number below 0 raises the painted top of a wall one can walk up to, without making it floor: battlements (`0x5D`).
 - Leaves some other room describes beat `Drop` and `Flat`. `Gap` presses BG2 down, `Post` with a row far in the north BG1 (the wood at the foot of `0x19`).
-- A `Card` with a number up to 8 is drawn 6 pixels thick, and a wide one gets a comb on its upper edge: 9 or more, its lower edge that much further down.
+- A `Card` with a number up to 8 is drawn 2 pixels thick (6 gave candlesticks and chairs a comb on their upper edge), one with 9 or more has no thickness.
 - A torch on a free block needs a `Block` of its own before the block's line, or its flame is lost.
 
 `Giant`, `Shell`, `Leg`, `Limb` and `Tar` are in [giants.md](giants.md), those of a room with terraces in [terraces.md](terraces.md).

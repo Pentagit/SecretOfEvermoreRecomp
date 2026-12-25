@@ -2479,6 +2479,21 @@ static int BelowRoof(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, i
     return 0;
 }
 
+/* Beneath the wall of a hall that is painted on BG1, BG2 is empty: where the lifted wall slides off it, the floor it stands on goes on. 0: none near. */
+static int FloorBelow(const M3dWorld *w, const uint16_t *vram, uint32_t tiles2, int x, int y)
+{
+    static const signed char kWay[3][2] = { { 0, -1 }, { -1, 0 }, { 1, 0 } };
+    const int node = y / kM3dNode * w->nodes_w + x / kM3dNode;
+    if (w->high[node] < w->low[node] + 10) return 0;
+    for (int k = 0; k < 9; k++) {
+        const int cx = (x >> 4) + kWay[k % 3][0] * (k / 3 + 1), cy = (y >> 4) + kWay[k % 3][1] * (k / 3 + 1), at = (cy * 4 + 1) * w->nodes_w + cx * 4 + 1;
+        if (cx < 0 || cy < 0 || cx >= w->cells_w || cy >= w->cells_h || !w->walk[at] || w->cover[at] || fabsf(w->low[at] - w->low[node]) > 4) continue;
+        const int dot = M3dWorldDot(vram, tiles2, w->bg2[cy * w->cells_w + cx], x & 15, y & 15) & 0x7F;
+        if (dot) return dot;
+    }
+    return 0;
+}
+
 /* In a room of exact pieces: hidden ground at a deep shaft. Its sides that face away from us were never drawn, and the floor beside it would run down them. */
 static int OverShaft(const M3dWorld *w, int x, int y, int hidden)
 {
@@ -2575,6 +2590,7 @@ static void Paint(int band, int bands, void *data)
              * instead of a black hole. */
             if (over && !w->flat) { const int floor = M3dHiddenDot(w, vram, tiles2, rx, ry); if (floor) two = floor, ground = colour[two]; }
             if (over && !two && !w->flat && !w->terraces) two = Beside(w, vram, tiles2, rx, ry), ground = colour[two];
+            if (over && !two && !w->flat && w->halls && rx >= 0 && ry >= 0 && rx < w->w && ry < w->h) two = FloorBelow(w, vram, tiles2, rx, ry), ground = colour[two];
             if (over && !(ground & 0xF0F0F0)) ground = 0xFF000000u | (colour[one] >> 2 & 0x3F3F3F);
             if (!w->flat && w->huts && w->hutted[(ry >> 4) * w->cells_w + (rx >> 4)]) {
                 /* Paint of a hut: the body has it. */

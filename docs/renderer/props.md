@@ -19,7 +19,7 @@ The mod [3D maps](../mods/maps3d.md) takes them out of the sheets and lets them 
 | Mushroom | an upright cutout. In the jungle it comes out of the grass, grows and goes back: the game redraws the tile, so each frame asks again which dots stand | grass |
 | The face that peeks out of a hole in a cliff, in `0x25` and `0x5B` | an upright cutout, only while it is there | the hole's dark |
 | Clipped hedge (`0x19` `0x76`) | a solid block with rounded shoulders, 1.7 times as high as drawn, or one would look over it (the owner's wish; seen flat it is as drawn). Its sides nobody drew are its own leaves, dark (`src/soe_maps3d_hedge.c`) | lawn; a tree's crown stays above it |
-| Signpost in the dark wood (`0x22`) | an upright cutout, 6 pixels thick (`src/soe_maps3d_block.c`) | leaves from the same tile |
+| Signpost in the dark wood (`0x22`) | an upright cutout, 2 pixels thick (`src/soe_maps3d_block.c`) | leaves from the same tile |
 | Fire pit | the ring of stones is round and at most 7 pixels high | the soil around it is ground, not stone |
 
 **What is a petal?** The leaf tiles use the lower half of their palette for green, petals the upper half. That one question separates them in
