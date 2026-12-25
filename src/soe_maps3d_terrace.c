@@ -319,7 +319,7 @@ void M3dPosts(M3dWorld *w, int room, uint8_t *hangs)
     int next = 0;
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
         if (l->kind != kRoughPost || l->v / kM3dNode >= w->nodes_h) continue;
-        for (int y = l->y0 / kM3dNode; y < l->y1 / kM3dNode; y++)
+        for (int y = l->y0 / kM3dNode; y < l->y1 / kM3dNode && y < w->nodes_h; y++)
             for (int x = l->x0 / kM3dNode; x < l->x1 / kM3dNode && x < w->nodes_w; x++) {
                 const int i = y * w->nodes_w + x;
                 /* What is wider than tall is a rope: its shadow would be a wall's. */
@@ -376,7 +376,7 @@ void M3dGaps(M3dWorld *w, int room, uint8_t *hangs)
 {
     int next = 0;
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
-        if (l->kind != kRoughGap || l->y0 < kM3dNode) continue;
+        if (l->kind != kRoughGap || l->y0 < kM3dNode || l->y0 / kM3dNode > w->nodes_h) continue;
         for (int x = l->x0 / kM3dNode; x < l->x1 / kM3dNode && x < w->nodes_w; x++) {
             const int over = (l->y0 / kM3dNode - 1) * w->nodes_w + x;
             const float from = w->walk[over] ? w->level[over] : fminf(w->low[over], w->level[over]);

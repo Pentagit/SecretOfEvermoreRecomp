@@ -414,7 +414,7 @@ static int Round(const M3dWorld *w, const Profile *up, const Profile *down, floa
             while (foot > 0 && front - (int)g - foot < 2 * kM3dNode && ((foot - 1) / kM3dNode >= w->nodes_h || w->walk[(foot - 1) / kM3dNode * gw + gx])) foot--;
             for (int at = 0, m; at < tall; at += m) {
                 const int row = foot - at - 1, gy = row / kM3dNode;
-                if (row < 0 || w->walk[gy * gw + gx]) return 0;
+                if (row < 0 || gy >= w->nodes_h || w->walk[gy * gw + gx]) return 0;
                 const int cover = w->cover[gy * gw + gx] != 0;
                 for (m = 1; at + m < tall && row - m >= 0 && (w->cover[(row - m) / kM3dNode * gw + gx] != 0) == cover; m++) {}
                 if (!turn) continue;

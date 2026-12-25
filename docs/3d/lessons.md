@@ -136,6 +136,12 @@ surprises you. Wishes of the owner are in [owner-rules.md](owner-rules.md).
 - **An outline evened out over 20 rows looks right, one that follows every dot does not:** painted slopes are little stairs, and each step throws a tooth.
 - **Lines beat code for one room, code beats lines from the third room on.** Seven testers wrote 300 lines in three hours; what they called "no line can cure" was nine causes in the code, and each cured several rooms.
 
+## A room's number and its map change at different times
+
+While a room changes, the number in WRAM is the new room's and the map may still be the one before, often a smaller one. Whatever takes rectangles from the room's lines (`soe_maps3d_rough.inc`) must
+cut them to the map in hand. Four places did not (`M3dBlocksStand`, `M3dPosts`, `M3dGaps`, `Shells`) and wrote behind their arrays: replay 01 with 3D on crashed in the middle of a scene, at a place that had
+nothing to do with it. Found by a build with `-fsanitize=address`; then the lines of all rooms were laid over the maps of eight, so that no fifth place is left. **After a new kind of line do both again.**
+
 ## Working with agents
 
 - **A tester needs about two minutes and 40,000 tokens a room** (six to twelve places, paint and skeleton): two of them rated 9 rooms in ten minutes. The 57 rooms without a rating would take four testers half an hour.

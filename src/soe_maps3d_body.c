@@ -255,7 +255,10 @@ int M3dGiant(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint3
     int next = 0, hide = -1, rocks = 0;
     float tall = 0;
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughGiant) hide = l->x0, rocks = l->y0, tall = l->v;
+    next = 0;
     if (hide < 0 || w->apart) return 0;
+    /* While a room changes, its number is new and the map in memory may still be the smaller one before. */
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughShell && (l->x1 > w->w || l->y1 > w->h)) return 0;
     const int gw = w->nodes_w, n = gw * w->nodes_h;
     const uint32_t tiles[kLayers] = { tiles1, tiles2 };
     Giant g = { w, gw, w->nodes_h, n, { malloc((size_t)n), malloc((size_t)n) }, malloc((size_t)n * sizeof(float)), malloc((size_t)n * sizeof(float)),

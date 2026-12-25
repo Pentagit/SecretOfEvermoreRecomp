@@ -70,7 +70,9 @@ void M3dBlocksFind(const M3dWorld *w, int room, const uint16_t *vram, uint32_t t
     if (w->veil) return;
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
         const int wall = l->kind == kRoughCard && l->v == kOnWall;
-        const Rect r = { l->x0, l->y0, l->x1, l->y1, wall ? 0 : l->v, 0, 0, 0, l->colours, wall };
+        /* While a room changes, its number is new and the map in memory may still be the smaller one before. */
+        const Rect r = { l->x0, l->y0, l->x1 < w->w ? l->x1 : w->w, l->y1 < w->h ? l->y1 : w->h, wall ? 0 : l->v, 0, 0, 0, l->colours, wall };
+        if (r.x0 < 0 || r.y0 < 0 || r.x1 <= r.x0 || r.y1 <= r.y0) continue;
         if (l->kind == kRoughBlock && s_blocks < kMaxBlocks) s_block[s_blocks++] = r;
         if (l->kind == kRoughCard && s_cards < kMaxCards) s_card[s_cards++] = r;
         if (l->kind == kRoughTube && s_cards < kMaxCards && tubes < kMaxTubes) s_card[s_cards] = r, s_card[s_cards].tube = ++tubes, Swell(w, &s_card[s_cards++], vram, tiles1, tiles2);

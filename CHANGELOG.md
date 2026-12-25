@@ -48,6 +48,7 @@ One section per release, newest first; the release page shows it. `VERSION` name
   comes apart in the middle.
 - 3D maps, water is calmer: slower and flatter waves, fewer and softer glints, falls that run instead of flicker. Nobody sinks into a bridge.
 - 3D maps: where a wall that rises in 3D hides the Boy or the Dog, they shimmer through it.
+- 3D maps: fixed a crash that could follow a change of rooms.
 - 3D maps, huts: the round huts of the village, the jungle and the swamp are real bodies now, a round wall under a straw roof,
   as large and as shaggy as drawn, and all alike.
 - 3D maps, cleaner rooms: floors that end over darkness have a clean edge, pillars and chests there stand straight, small plants and signs stand up,
