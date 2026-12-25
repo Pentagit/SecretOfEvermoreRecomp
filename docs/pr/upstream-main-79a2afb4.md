@@ -78,7 +78,7 @@ keys; 2026-12-09). `ctest`: 8 of 9 passed (01 and 02 recorded, 01 widescreen, re
 - [x] Upstream: #401 was never updated; it went into #450 as `3d2aaafd` (without A, B, C; see the state above). Plan before (2026-12-09): fold `161acf91` into #401. Not yet built: the recomp against main + #401 alone (without #405; its CMake only detects #405's switch). Then raise 3 with upstream: a title compared with a cycle-accurate emulator needs the per-clock S-DSP with native code; the glue override is a stopgap.
 - [x] Imperfections updated (auto-joypad-read.md, mmo-reset-start.md), lesson in bugs-and-todos.md, PR doc [../pr/13-apu-mesen-clock.md](13-apu-mesen-clock.md).
 - [ ] Audit the other bound C that sets DB from a `PLB` and then calls without N/Z (cause 7's class; static scan, unproven): 8C/8CCE99, 8F/8FB434, 8FB1AC, 8FAAD3, 8FAA82, 8FB38E, 8FB2DE, 8FB31E, 90/90CD5C, 90894E, 91/91BB95, 9198EE (two places). A replay proves one only when it reaches it.
-- [ ] Then: comment on #401 and #405, continue the C binding work ([readable-c.md](../todo/readable-c.md)).
+- [ ] Then: comment on #401 and #405, continue the C binding work ([native-and-c.md](../native-and-c.md)).
 
 ## Final sweep (2026-12-10, on ef3bb309 + #401 + #405 + A, B, C): identical
 

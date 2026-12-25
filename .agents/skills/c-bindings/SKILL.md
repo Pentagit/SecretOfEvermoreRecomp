@@ -6,8 +6,8 @@ description: Run a routine as reconstructed C and prove it. Use when changing re
 # Skill: C bindings
 
 Why a binding is exact (admission, cost walk, calls, I/O): `docs/game-rtl.md` §4b. What is bound and proven:
-`docs/progress-internal.md`, heading "Bound C". What to bind next: `<everscript>/tools/c-to-rom/census.mts`, in the order of
-`<everscript>/docs/recomp/c-strategy.md`. An abort, a declined row or a desync: [TRAPS.md](TRAPS.md), before you investigate.
+`docs/progress-internal.md`, heading "Bound C". Everything recorded is bound; what is left to
+do: `docs/native-and-c.md` §5, for the C itself `<everscript>/docs/recomp/c-strategy.md`. An abort, a declined row or a desync: [TRAPS.md](TRAPS.md), before you investigate.
 
 ## 1. Who owns what
 

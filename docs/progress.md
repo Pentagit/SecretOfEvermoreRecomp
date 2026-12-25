@@ -1,65 +1,88 @@
-# Progress: Replays Against MesenCE
+# Progress: What Is Reached, in Numbers
 
-How much of each committed replay plays exactly as MesenCE 2.2.1 plays it, at every NMI from power-on, every byte, nothing
-copied in or masked. Measured 2026-11-07 on `develop` with `framework/snesrecomp.patch`, to the end of each replay; since 2026-11-11
-the build generates with upstream's region-paced code plus our resume (PR 4): sync rechecked, native 94.05 % (01) and 92.43 % (02);
-since 2026-11-12 I/O accesses and jump tables stay compiled too (PR 8): 99.51 % (01) and 99.40 % (02), both still in sync (these four
-figures are the tier statistic, compiled against interpreted, with instructions run as C in neither; the column below counts C as native)
-(`node tools/compare/full.mts`, native and `--interpreted`, the picture with `--fade`; `tools/compare/probes/run-stats.mts --stats`). How to reproduce:
-[testing.md](testing.md).
+Every goal that can be counted, with its share and what the number leaves out. What the words mean (native, generated, bound, C) and which steps are
+left: [native-and-c.md](native-and-c.md). Open work: [roadmap.md](roadmap.md). Last measured 2026-12-25 on `develop`; replay 01 / replay 02
+where a share depends on the run.
 
-**Since 2026-12-22** the build runs on plain upstream snesrecomp with an empty patch; the replays measured there, all in sync:
-[snesrecomp-bugs/progress.md](snesrecomp-bugs/progress.md).
+## The metrics
 
-## The goals at a glance (2026-12-05)
+**Plays like the original**
 
-A rating of how far each goal of [roadmap.md](roadmap.md) is reached, 0 = not started, 10 = done as the roadmap defines
-it. It is a judgement from the measurements on this page and the sources named; rate again when a row's evidence changes.
+| Metric | Reached | What it leaves out |
+|---|---:|---|
+| Frames identical to MesenCE, on every committed replay ([below](#replays)) | **100 %** | everything the replays do not play; with all C on, 01 and 02 are checked every 60th frame, 03 and 04 every frame |
+| The whole game proven that way | **not measured** | the replays reach Thraxx and Magmar in the first act; the 86 minutes of `04-complete-run` are the intro and one jungle room ([bugs-and-todos.md](bugs-and-todos.md) §1.3) |
 
-| Goal | Rating | Where it stands | What is missing |
-|---|---|---|---|
-| **WRAM sync** (identical to MesenCE, clock for clock) | **9/10** | Replays 01 and 02 (and the local i05, i06, i07) identical at every NMI in WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, S-DSP state and the picture (below) | The sample stream is not compared; since 2026-12-22 it holds on plain upstream main with our glue |
-| **100 % native** (nothing in the interpreter) | **9/10** | 99.88 % of replay 01 and 99.87 % of 02 compiled or C ([Shares](#shares-most-recent)) | 74 interpreter-only variants, the first instruction of bound routines, block moves; on plain upstream main without our PRs 41.6 % ([research/bound-c-on-main.md](research/bound-c-on-main.md)); PRs 9-12 open as #401-#404 ([pr/README.md](pr/README.md)) |
-| **100 % C** (every routine as readable reconstructed C) | **6/10** | Every one of the 1,448 recorded routines is bound to C or a piece of a bound one, but for the first five instructions after power-on; in sync on 01, 02, 03 and 04; each row's C also checked by itself against the ROM's code from recorded and random states ([testing.md](testing.md)); 80.9 % of 01's instructions run as C | **Readable:** 828 of the 1,144 bound routines are generated from the asm, exact and unpolished (everscript-vscode `docs/recomp/c-strategy.md` §2). C hands over to the ROM code when an interrupt comes inside a call; a mutation run per new row; the native build with the new rows ([c-port.md](c-port.md)) |
-| **The whole game proven** | **6/10** | `04-complete-run`, 311,006 NMIs (about 86 minutes) from power-on, identical to MesenCE to its end (2026-12-22) | Milestone checks, a full-game recording checked by events, one synced replay per act ([roadmap.md](roadmap.md) §3) |
-| **Tests and CI** | **6/10** | Every push to `develop`: the ROM-free tests and the packs of four systems on GitHub ([releasing.md](releasing.md)). Locally `ctest`: tool tests, reset, save state, replays 01 and 02 against stored MesenCE runs | The replays cannot run in CI (no ROM); native against interpreted and the runtime tripwires not yet standing checks ([roadmap.md](roadmap.md) §4) |
-| **Upstream** (our framework changes in snesrecomp) | **6/10** | PRs 1, 2, 6 and 7 merged; 3 obsolete; 9, 10, 11, 12 and the PR 5 fix open as #401-#405 (2026-12-05) | Reviews; close #281 and #283 in favour of #405 and #401 |
-| **Mods and player features** | **5/10** | Six mods built in (`mods/preloaded/packages/`): widescreen, adaptive HUD, convenience, practice cheats, debug overlay, combat RNG; save states | Rewind, "all mods off equals vanilla" as a test ([roadmap.md](roadmap.md) §10) |
-| **Releases** (0.1.0, 2026-12-22) | **8/10** | License, notices, player README, versioned and tagged releases, `release/X.Y.Z` to `main` ([releasing.md](releasing.md)) | A pack played through on Windows, Linux and Intel macOS; signing |
+**Runs without the interpreter**
 
-**Overall: 6/10.** The core of a recomp, a native build that plays exactly as the reference emulator, is nearly done
-(sync and native share 9/10 each) and proven over a complete run. The third goal, readable C, has only begun (3/10), and 0.1.0 is
-the first release (2026-12-22).
+| Metric | Reached | What it leaves out |
+|---|---:|---|
+| ROM recorded as code or data (the translator's input) | **90.3 %** | what no recording ever ran or loaded; 125 of 127 rooms are in it |
+| Native: instructions run as generated C or our C, native build | **99.75 % / 99.76 %** | nothing; says nothing about readable |
+
+**Runs as our C**
+
+| Metric | Reached | What it leaves out |
+|---|---:|---|
+| Recorded routines that have C and are bound | **100 %** (1,448) | the first five instructions after power-on |
+| Instructions run as our C, native build | **77.2 % / 73.9 %** | counts two loops that only wait for the next frame |
+| … without those two loops | **71.8 % / 71.5 %** | the honest number for the native build |
+| Instructions run as our C, small pack | **80.9 % / 77.6 %** | as above |
+| … without those two loops | **76.4 % / 75.4 %** | the honest number for the small pack |
+| Calls of bound routines that ran to their end as C, small pack | **62 % / 70 %** | 26 / 18 % more start as C and hand over; 12 / 11 % do not start |
+
+These shares do not go to 100 % with more C, because all of it is bound: [why](native-and-c.md#3-when-bound-c-runs-and-why-it-never-reaches-100-).
+
+**The C is right and readable**
+
+| Metric | Reached | What it leaves out |
+|---|---:|---|
+| Generic bindings compared one by one with the ROM's code | **97 %** (1,094 of 1,128) | the rest wait for the sound chip, never return, or have no usable input |
+| Generic bindings that ran as C on replays 01-04 | **63 %** (707 of 1,128) | 20 have neither run nor been compared ([list](progress-internal.md#every-recorded-routine-in-c-2026-12-24-1128-generic-rows)) |
+| Recorded routines proven with a deliberate bug the replays caught | **9 %** (132 of 1,448) | not done for the rows added on 2026-12-24 |
+| Bindings whose C is written by hand, not generated | **28 %** (316 of 1,144) | whether it reads well |
+
+**Speed** (Apple M4, replay 01, 60 frames/s is real time): native build about 720 frames/s; small pack about 405, and 285 with our C switched off.
+No other machine is measured.
 
 ## Shares (most recent)
 
-The latest known figures; update this table when a build changes them, and add the old row to the history below.
-Every instruction the CPU ran over the whole replay, by how it ran: as reconstructed C (bound routines), compiled, or in
-the interpreter. Native = compiled + C. Measured with `node tools/compare/probes/run-stats.mts <rom> <replay> --stats`
-(its `shares:` line: compiled and interpreted from the glue's per-bank and interpreted-PC counts, C from the bindings'
-walked instructions), with every binding of `recomp/bindings.txt` on.
+Every instruction the CPU ran over the whole replay, by how it ran. Native = our C + generated. Measured with
+`node tools/compare/probes/run-stats.mts <rom> <replay> --stats` (its `shares:` line), every binding of `recomp/bindings.txt` on, 2026-12-25.
 
-| Replay | Instructions | C | Compiled | Interpreted | **Native** | Measured |
-|---|---|---|---|---|---|---|
-| `01-no-inputs-1-loop` | 126.8 M | **65.09 %** | 34.76 % | 0.150 % | **99.85 %** | 2026-12-23, `develop`, 348 bound (12 new generic rows); plain upstream main `7ef57e08` |
-| `02-new-game-to-flowers` | 351.0 M | **62.80 %** | 37.04 % | 0.167 % | **99.83 %** | 2026-12-23, `develop`, 348 bound (12 new generic rows) |
+| Build | Replay | Instructions | Our C | Generated | Interpreted |
+|---|---|---:|---:|---:|---:|
+| native | `01-no-inputs-1-loop` | 127.1 M | 77.16 % | 22.60 % | 0.246 % |
+| native | `02-new-game-to-flowers` | 352.0 M | 73.89 % | 25.87 % | 0.240 % |
+| small pack | `01-no-inputs-1-loop` | 127.5 M | 80.91 % | 0.81 % (entry stubs) | 18.28 % |
+| small pack | `02-new-game-to-flowers` | 353.7 M | 77.57 % | 1.09 % (entry stubs) | 21.35 % |
 
-With the 1,128 generic rows beside the hand-written helpers (merged 2026-12-25), the native build after a full import and a regen: 01 runs **77.16 %** as C,
-22.60 % compiled, 0.246 % interpreted (**99.75 %** native); 02 runs **73.89 %** as C, 25.87 % compiled, 0.240 % interpreted (**99.76 %** native). The small
-pack, which has no compiled code, runs 80.91 % of 01 and 77.57 % of 02 as C (2026-12-24).
+The two waiting loops (`wait_for_nmi`, `field_spare_time_loop`) are 19 % of all instructions on 01 and 8 to 9 % on 02. They were counted in the
+small pack by a build with two extra counters (2 and 17 instructions a pass); the native figures use those with the native build's own passes.
 
-Routines: all **1,448** recorded running are bound to C or part of a bound routine, but for five instructions of `reset_handler`; **707** of the 1,128 generic rows ran
-as C on 01, 02, 03 or 04, **1,094** were compared with the ROM's code by themselves. **132** are proven the old way (**9.1 %**: C ran, both replays in sync, mutation
-caught); the new rows have no mutation run. Per routine in [progress-internal.md](progress-internal.md), "Bound C".
+## Replays
 
-The C share flatters: most of it is the two NMI waits (`wait_for_nmi`, `field_spare_time_loop`), loops that spin until the
-NMI ([research/bound-c-on-main.md](research/bound-c-on-main.md)). Without them it is not measured yet (metric M2 of
-[c-port.md](c-port.md) §8).
+In sync = identical to MesenCE 2.2.1 at every frame, every byte (the committed replays from power-on, some local ones from a save state), nothing copied in or masked: WRAM, VRAM, CGRAM, OAM, ARAM, the S-DSP's
+registers and state, and the picture with MesenCE's brightness rule (`--fade`). How to reproduce: [testing.md](testing.md).
 
-History (replay 01):
+| Replay | Frames | What it plays | Small pack, all C | Native build, all C | Native build, 336 bindings (2026-12-22) |
+|---|---:|---|---|---|---|
+| `01-no-inputs-1-loop` | 8,592 | logo, intro, attract demo | in sync (memories, every 60th) | in sync (memories, every 60th) | in sync |
+| `02-new-game-to-flowers` | 23,756 | new game to Prehistoria | in sync (memories, every 60th) | in sync (memories, every 60th) | in sync |
+| `03-intro-to-thrax-dies-at-magmar` | 75,966 | Thraxx, then Magmar | **in sync** | not run | in sync |
+| `04-complete-run` | 311,006 | intro, then the South Jungle | **in sync**, SRAM too | not run | in sync, SRAM too |
+| i05, i06, i07, i08 (local) | 20,278 | raptors, alchemy, Mode 7 | **in sync** | i07, i08 in sync | in sync |
+
+"Memories, every 60th" is what `ctest` checks: WRAM, VRAM, CGRAM and OAM at every 60th frame.
+
+**Not compared:** the audio sample stream (the S-DSP's state is, once per frame). **Known difference:** with snesrecomp's own brightness rule, which
+play uses, fades are one 5-bit step apart ([imperfections/fade-rounding.md](imperfections/fade-rounding.md)).
+
+## History (replay 01)
 
 | Date | C | Native | Bound / proven | What changed |
 |---|---|---|---|---|
+| 2026-12-25 | 77.16 % native build, 80.91 % small pack | 99.75 % | 1,128 rows / 132 | the native build with the 1,128 rows, seeds imported again and regenerated |
 | 2026-12-24 | 80.91 % (small pack) | not measured | 1,128 rows / 132 | every recorded routine: 712 new rows, most of the C generated by everscript-vscode's `draft.mts`; the menus' rows under DB `$80`; the interrupt handlers; the routines behind the mods' hooks |
 | 2026-12-24 | 69.89 % (small pack) | not measured | 435 / 132 | 83 routines in two batches (the scripted Mode 7 flight, text and LZSS decoders, menus, script VM, effects, palettes), the four parked rows, and three faults of the helper, one of which cut every long C loop at its first DRAM refresh (+3.7 points) |
 | 2026-12-23 | 65.09 % | 99.85 % | 348 / 105 | 12 new generic rows (particles, child reposition, ambient/screen effects, tilemap H-scroll, H-blank window, 8-bit angle multiply, script wake timer, frustum cull, palette reload, spell reflection, HDMA interpolate, target lock); 4 renamed |
@@ -72,38 +95,5 @@ History (replay 01):
 | 2026-12-03 | — | 99.70 % | 19 / 19 | round-2 framework (tier statistic, C counted as native) |
 | 2026-11-04 | 53.7 % (old i01) | — | 14 / 14 | the two NMI waits bound |
 
-## Replays
-
-| Replay | NMIs | WRAM, VRAM, CGRAM, OAM, SRAM | ARAM | S-DSP registers | S-DSP state | Picture, MesenCE's brightness rule | Native |
-|---|---|---|---|---|---|---|---|
-| `01-no-inputs-1-loop` | 8,592 | **identical at every NMI** | **identical** | **identical** | **identical** | **identical at every NMI** | 99.88 % |
-| `02-new-game-to-flowers` | 23,756 | **identical at every NMI** | **identical** | **identical** | **identical** | **identical at every NMI** | 99.87 % |
-
-Native and all-interpreted runs give the same result in every memory and sound column (the picture with `--fade` was measured
-native only).
-
-**2026-12-03 (round 2):** the rows above are measured on main `f970cbfb` + `framework/snesrecomp.patch` = PRs 09, 10, 11 and
-#281 ([pr/round2-progress.md](pr/round2-progress.md)): every memory, ARAM and the S-DSP included, identical at every NMI; the
-picture with `--fade` still differs in a few frames that plain main has too. Native here is the tier statistic.
-
-**2026-12-05:** the picture too, on every NMI of both replays (and of the local i05, i06, i07): PR 12 sends 16-bit VRAM stores
-through the byte path so the raster journal sees them, and compare runs keep the hardware's sprite limits
-([imperfections/picture-with-equal-memory.md](imperfections/picture-with-equal-memory.md)).
-
-**Columns**
-- **S-DSP state:** output samples, voices, envelopes, BRR buffers and echo, once per NMI; not the audio stream.
-- **Picture:** the 224 rendered lines, pixel for pixel, with brightness scaled as MesenCE scales it (`--fade`; play keeps
-  snesrecomp's rule, see below).
-- **Native:** instructions that ran compiled or as C, not in the interpreter ([Shares](#shares-most-recent), 2026-12-05). The
-  bindings and their proof: [progress-internal.md](progress-internal.md), "Bound C".
-
-**What differs, and why**
-- **S-DSP state:** the BRR offset at power-on (NMIs 1-320) is fixed in our glue and the ENDX read in PR 10 (#402, open); the
-  columns above are measured with both ([imperfections/dsp-brr-offset-reset.md](imperfections/dsp-brr-offset-reset.md),
-  [imperfections/dsp-endx-read.md](imperfections/dsp-endx-read.md)).
-- **Picture with snesrecomp's own brightness rule:** one 5-bit step apart during fades. snesrecomp rounds as bsnes does, MesenCE
-  truncates; with MesenCE's rule nothing else differs ([imperfections/fade-rounding.md](imperfections/fade-rounding.md)).
-
-**What this proves and what not:** about 9 minutes of play, from power-on through the attract demo, and from a new game to
-Prehistoria. The whole game is not proven. Earlier measurements, on the replays of 2026-11-05 (now local, outside git):
-[progress-internal.md](progress-internal.md).
+The C share fell on 2026-12-22 because more entries of C routines are declined on that framework; why is open. The columns' older measurements and the local
+replays: [progress-internal.md](progress-internal.md).

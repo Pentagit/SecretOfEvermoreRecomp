@@ -400,7 +400,7 @@ The 12 that never do:
 
 ### Every recorded routine in C (2026-12-24): 1,128 generic rows
 
-Branch `c-bindings` here and in everscript-vscode (its `docs/recomp/c-strategy.md` §2: the count, and why most of this C is generated). Each of the
+Why most of this C is generated: everscript-vscode `docs/recomp/c-strategy.md` §2. Each of the
 1,448 routines the game was recorded running is bound or a piece of a bound one, but for the first five instructions of `reset_handler`, which run in
 emulation mode. The routines behind a mod's helper (sleep, aggro, spawn, the field tick, the run step, the start of an animation) run as C too while
 the mod has nothing to say (`hook` in `recomp/bindings.txt`); with the widescreen mode's "whole room alive" on, the field tick and the spawner stay ROM code.
