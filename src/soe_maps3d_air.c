@@ -180,6 +180,7 @@ int M3dAirFind(const M3dSky *k, const M3dWorld *w, const M3dCamera *c, const M3d
     s.any = s.haze = s.beams = s.sand = s.scan = 0;
     if (!k->busy) return 0;
     HazeOf(k, &s.h);
+    s.h.much *= 0.5f + 0.5f * M3dSmoothstep((w->drawn - 0.12f) / 0.13f);         /* over what is drawn nearly black a little of it goes a long way */
     s.t = (float)(k->time % (1u << 20));
     s.haze = s.h.much > 0.01f;
     if (s.haze) FindPainted(w);

@@ -73,6 +73,9 @@ middle alone, furniture cut the patch on the floor into black blocks and stripes
 **The light ends softly in the black** (`FindRoom`, `Room`). Once for a room it is reckoned how far each node is from anything drawn; within 24 pixels the light fades out. Asked anew for every pixel by
 looking round, it fell off in squares. Black is what is black or a grey nearly as dark: dark earth has a hue and is ground (`Unlit` in `soe_maps3d_world.c`).
 
+**What is drawn dark is not darkened further** (`w->drawn`: the mean of everything that is not black). A room with fires loses up to 43 % of its light so that they show; in the cellar `0x74` and
+the ruins `0x29` that left nothing to read.
+
 **A scene without the Boy and the Dog** keeps the brightness it was drawn with (`lone` in `LightUp`), unless more than two lamps burn in the picture. Evening, clouds and "a room with a fire is dark" count on
 their lamps. The first picture of the story (`0x02`) was hardly to be seen.
 

@@ -1007,7 +1007,9 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     static float wind;
     wind = fmodf(wind + 0.14f, 2048 * 5);
     l.clouds = Wish()->clouds && Wish()->weather != kWeatherClear ? 0.55f : 0, l.wind_x = wind, l.wind_z = wind * 0.4f;
-    l.ambient = sun ? 1.02f - l.sun : dramatic ? 0.88f - 0.38f * mood.dark : 0.96f - 0.18f * mood.dark;
+    /* What the artist drew dark is dark enough: a cellar, a cave. Half of it was too little to read. */
+    const float drawn = M3dSmoothstep((s_world.drawn - 0.12f) / 0.13f), dark = mood.dark * drawn;
+    l.ambient = sun ? 1.02f - l.sun : dramatic ? 0.98f - 0.10f * drawn - 0.38f * dark : 0.96f - 0.18f * dark;
     l.power = dramatic ? 1.25f : 0.8f;
     if (s_hole.on) l.sun = 0, l.ambient = 0.035f, l.power = 1.25f;
     M3dSkyLight(&l);

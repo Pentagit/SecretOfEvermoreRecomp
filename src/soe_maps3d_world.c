@@ -282,6 +282,7 @@ static void FindPlain(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
 {
     enum { kLike = 3, kOdd = 20 };        /* steps of 31 in all three colours together; dots of 256 */
     int black[128] = { 0 };
+    double light_all = 0, lit = 0;
     w->black = 0;
     for (int i = 0; i < w->cells_w * w->cells_h; i++) {
         int c[256][3], light[16] = { 0 }, plain = 0, last = 0;
@@ -291,6 +292,7 @@ static void FindPlain(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
             const uint16_t v = cgram[last = dot];
             c[k][0] = v & 31, c[k][1] = v >> 5 & 31, c[k][2] = v >> 10 & 31;
             light[(k >> 6) * 4 + (k >> 2 & 3)] += !Unlit(c[k]);
+            if (!Unlit(c[k])) light_all += c[k][0] + c[k][1] + c[k][2], lit++;
         }
         for (int from = 0; from < 256 && !plain; from += 119) {
             int odd = 0;
@@ -300,6 +302,7 @@ static void FindPlain(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
         if (plain == kM3dPlainBlack && ++black[last] > black[w->black]) w->black = last;
         for (int k = 0; k < 16; k++) w->plain[(i / w->cells_w * 4 + (k >> 2)) * w->nodes_w + i % w->cells_w * 4 + (k & 3)] = (uint8_t)(plain | (light[k] ? 0 : kM3dBlackNode));
     }
+    w->drawn = lit > 0 ? (float)(light_all / lit / 93) : 1;
 }
 
 /* A line of soe_maps3d_rough.inc knows the palette the tar is painted with. The tar is that palette's colour that fills whole
