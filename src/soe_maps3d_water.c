@@ -181,7 +181,7 @@ void M3dWaterFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     for (int y = 0; y < s.h; y++)
         for (int x = 0; x < s.w; x++) {
             const int cell = (y >> 4) * w->cells_w + (x >> 4), i = y * s.w + x;
-            const int one = w->apart || M3dSunken(w, cell) ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y), above = one && Wet(w, w->tile1[cell], one);
+            const int on = w->apart || M3dSunken(w, cell) ? 0 : M3dWorldDot(vram, tiles1, w->bg1[cell], x, y), one = on == w->backing[cell] ? 0 : on, above = one && Wet(w, w->tile1[cell], one);
             const int under = IsWater(w->tile2[cell]) && (!IsShore(w->tile2[cell]) || Wet(w, w->tile2[cell], M3dWorldDot(vram, tiles2, w->bg2[cell], x, y)));
             const int open = above || (under && (!one || w->moving[cell]));     /* nothing stands here */
             s.pool[i] = (uint8_t)(above || under);

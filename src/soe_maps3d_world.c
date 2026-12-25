@@ -50,7 +50,7 @@ static void Release(M3dWorld *w)
 {
     free(w->bg1); free(w->bg2); free(w->collision); free(w->moving);
     free(w->level); free(w->ground); free(w->over);
-    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->pit_over); free(w->solid); free(w->edged); free(w->relief); free(w->gloom); free(w->marks); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
+    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->pit_over); free(w->solid); free(w->edged); free(w->relief); free(w->gloom); free(w->marks); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->backing); free(w->hut_bare);
     free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->crown); free(w->near_top); free(w->rim);
     memset(w, 0, sizeof *w);
     w->room = -1;
@@ -70,9 +70,9 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->tile1 = calloc(cells, sizeof *w->tile1), w->tile2 = calloc(cells, sizeof *w->tile2);
     w->said[0] = malloc(nodes * sizeof(float)), w->said[1] = malloc(nodes * sizeof(float));
     w->meant = malloc(nodes), w->beside = calloc(nodes, sizeof *w->beside);
-    w->pit = calloc(nodes, 1), w->pit_over = calloc(nodes, 1), w->solid = calloc(nodes, sizeof *w->solid), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->gloom = calloc(nodes, sizeof *w->gloom), w->marks = calloc(nodes, 1), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
+    w->pit = calloc(nodes, 1), w->pit_over = calloc(nodes, 1), w->solid = calloc(nodes, sizeof *w->solid), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->gloom = calloc(nodes, sizeof *w->gloom), w->marks = calloc(nodes, 1), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->backing = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
     w->rim = calloc(nodes, 1);
-    if (w->rim && w->pit && w->pit_over && w->solid && w->edged && w->relief && w->gloom && w->marks && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->crown && w->near_top) return 1;
+    if (w->rim && w->pit && w->pit_over && w->solid && w->edged && w->relief && w->gloom && w->marks && w->tinted && w->grass && w->roofed && w->hutted && w->backing && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->crown && w->near_top) return 1;
     Release(w);
     return 0;
 }
@@ -250,6 +250,23 @@ static void SpreadWater(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
         if (!w->apart && Plain(w->tile1[i]) && w->moving[i] && over >= 3) w->tile1[i] = &kM3dShoreTile;
     }
 #undef BLUE
+}
+
+/* A lily on BG1 may bring a whole square of the water's colour with it, in its own palette. The game does not show it; with waves, light and mist on the water it
+ * was a dull square round every lily of 0x65. */
+static void FindBacking(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
+{
+    enum { kLeast = 16 };       /* of 64 dots */
+    for (int i = 0; i < w->cells_w * w->cells_h; i++) {
+        int count[128] = { 0 }, most = 0;
+        w->backing[i] = 0;
+        if (w->apart || !w->tile2[i] || w->tile2[i]->stands != kWater || (w->tile1[i] && w->tile1[i]->stands == kWater)) continue;
+        for (int k = 0; k < 64; k++) {
+            const int x = k % 8 * 2, y = k / 8 * 2, one = M3dWorldDot(vram, tiles1, w->bg1[i], x, y), two = M3dWorldDot(vram, tiles2, w->bg2[i], x, y);
+            if (one && two && cgram[one] == cgram[two] && ++count[one] > count[most]) most = one;
+        }
+        if (count[most] >= kLeast) w->backing[i] = (uint8_t)most;
+    }
 }
 
 /* A line of soe_maps3d_rough.inc knows the palette the tar is painted with. The tar is that palette's colour that fills whole
@@ -1301,6 +1318,7 @@ static int Measure(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1,
     w->outdoors = kOpenSky[room >> 5 & 3] >> (room & 31) & 1;
     LoneWater(w);
     SpreadWater(w, vram, tiles1, tiles2, cgram);
+    FindBacking(w, vram, tiles1, tiles2, cgram);
     FindTar(w, room, vram, tiles2);
     /* A waterfall stands: what a line calls an upright front is no pool, however it moves. */
     for (int i = 0; rough.any && i < cw * w->cells_h; i++)
@@ -2543,6 +2561,7 @@ static void Paint(int band, int bands, void *data)
             else if (beam) two = 0;
             const int abyss = planes && !w->flat && w->low[ry / kM3dNode * w->nodes_w + rx / kM3dNode] < -kAbyss;
             if (planes && !one && !two && !w->flat && !abyss) two = Speck(w, vram, tiles1, tiles2, rx, ry);
+            if (one && !w->flat && one == w->backing[(ry >> 4) * w->cells_w + (rx >> 4)]) one = 0;
             const int over = one && (!two || line1[x] >= 0x80 || line2[x] < 0x80);
             const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;
             uint32_t ground = colour[two];
