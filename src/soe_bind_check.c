@@ -393,5 +393,10 @@ bool soe_bind_check_run(void) {
     exit(0);
 }
 #else
+/* No fork on Windows, so no check: g_soe_bind_check stays 0 and the bindings never call these; they only have to link. */
 bool soe_bind_check_run(void) { return false; }
+void soe_bind_check_moved(uint16_t s) { (void)s; }
+void soe_bind_check_pulled(uint16_t from, uint16_t to) { (void)from; (void)to; }
+_Noreturn void soe_bind_check_leave(CpuState *cpu, uint32_t pc24) { (void)cpu; (void)pc24; abort(); }
+_Noreturn void soe_bind_check_returned(CpuState *cpu, uint32_t pc24) { (void)cpu; (void)pc24; abort(); }
 #endif
