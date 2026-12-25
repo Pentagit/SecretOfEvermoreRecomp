@@ -1251,7 +1251,7 @@ static void Follow(M3dCamera *c)
     static int room = -1;
     const Owners *o = &s_now.owners;
     float to_x = 0, to_z = 0;
-    if (c->distance > 0 && s_shown == &s_world_model && o->count) {
+    if (c->distance > 0 && o->count) {
         const float x = o->o[0].x - c->x, v = o->o[0].y - c->z, half = c->half_w / c->scale;
         const float out = fmaxf(fmaxf(fabsf(x) - half, fabsf(v) - kLines / 2) - kGone, 0), counts = fmaxf(0, 1 - out / kFade);
         const float seen = v * c->distance / (c->distance - fminf(v, c->distance / 2)), most = fmaxf(kFoot, v);
