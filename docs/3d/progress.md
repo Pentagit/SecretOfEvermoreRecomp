@@ -70,7 +70,7 @@ pipes and wall pipes are round, the lift's platform is a step higher, the liftin
 2. Space for the rooms that have only their things: `0x04` `0x25` `0x36` `0x3F` `0x4A` `0x51` `0x5C` `0x77`.
 3. The faults below.
 
-Asked by the owner on 2026-12-23: **bump maps for tiles.** Possible without new art. `Rays` in `src/soe_maps3d_light.c` has a surface normal per game
+Asked by the owner on 2026-12-23: **bump maps for tiles.** Since 2026-12-25 there is a first form of it for the whole picture ([light.md](../renderer/light.md), *Relief*); per tile and class it is still open. Possible without new art. `Rays` in `src/soe_maps3d_light.c` has a surface normal per game
 pixel (from the 3D shape); a relief per tile would tilt it before the lights are summed, as the water's waves do already. The relief comes at runtime from
 the tile's own brightness (dark joints low, bright faces high) and is kept per graphic. Traps: painted light is no relief (a tile drawn with
 a shadow would be lit twice), dithering must be smoothed first, leaves need less than stone. Strength per class; an option.

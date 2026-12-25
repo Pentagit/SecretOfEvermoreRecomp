@@ -32,6 +32,7 @@ Never write a room number into the C code to repair one room. The only two rooms
 | `src/soe_maps3d_world.c` | heights, two sheets, water's extent, walls, painting | [world.md](../../../docs/renderer/world.md) |
 | `src/soe_maps3d_tiles.c` | looks up the descriptions: tiles by hash, shapes by room | [tiles.md](../../../docs/3d/tiles.md) |
 | `src/soe_maps3d_light.c` | sun, lights, ray-traced shadows, clouds | [light.md](../../../docs/renderer/light.md) |
+| `src/soe_maps3d_relief.c` | the form inside the drawing, for the light | [light.md](../../../docs/renderer/light.md), *Relief* |
 | `src/soe_maps3d_lava.c` | where lava lies, its glow and bubbles, its warmth | [light.md](../../../docs/renderer/light.md) |
 | `src/soe_maps3d_terrace.c` | floors, ramps and cliffs without stairs, heights by colour, grass one can cut | [terraces.md](../../../docs/renderer/terraces.md) |
 | `src/soe_maps3d_body.c` | the giant bug of `0x67` and the rocks round it, by colour | [giants.md](../../../docs/renderer/giants.md) |
@@ -42,7 +43,7 @@ Never write a room number into the C code to repair one room. The only two rooms
 | `src/soe_maps3d_bones.c` | the skeleton view, for debugging: the edges of the shape without its paint | [bones.md](../../../docs/renderer/bones.md) |
 | `src/soe_maps3d_smoke.c` | smoke over the fires | [smoke.md](../../../docs/renderer/smoke.md) |
 | `src/soe_maps3d_water.c` | waves, mirror, bed | [water.md](../../../docs/renderer/water.md) |
-| `src/soe_maps3d_weather.c` (sky, sun, kind of place per room), `src/soe_maps3d_air.c` (fog, beams, snow, puddles), `src/soe_maps3d_motes.c` (rain, sparks, fireflies), `src/soe_maps3d_sand.c`, `src/soe_maps3d_fauna.c` | weather and air. For pictures: `SOE_MAPS3D_WEATHER=storm`, `SOE_MAPS3D_SUN=night`, `SOE_MAPS3D_SEED=7` | [weather.md](../../../docs/renderer/weather.md) |
+| `src/soe_maps3d_weather.c` (sky, sun, kind of place per room), `src/soe_maps3d_air.c` (fog, beams, puddles), `src/soe_maps3d_snow.c` (where snow lies, prints), `src/soe_maps3d_motes.c` (rain, sparks, fireflies), `src/soe_maps3d_sand.c`, `src/soe_maps3d_fauna.c` | weather and air. For pictures: `SOE_MAPS3D_WEATHER=storm`, `SOE_MAPS3D_SUN=night`, `SOE_MAPS3D_SEED=7` | [weather.md](../../../docs/renderer/weather.md) |
 | `src/soe_maps3d_raster.c`, `src/soe_maps3d_model.h` | triangles with a depth buffer, on up to four threads | [renderer/README.md](../../../docs/renderer/README.md) |
 | `src/soe_maps3d_interior.c`, `src/soe_maps3d_outdoor.c` | the two huts of the prototype | [renderer/README.md](../../../docs/renderer/README.md) |
 | `src/soe_maps3d_tiles.inc`, `src/soe_maps3d_shapes.inc` | **generated** from the descriptions: never edit, never regenerate without all descriptions (skill `rooms-3d`) | [tiles.md](../../../docs/3d/tiles.md) |

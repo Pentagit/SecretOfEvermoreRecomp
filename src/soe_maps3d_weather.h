@@ -57,9 +57,17 @@ int M3dAirFind(const M3dSky *sky, const M3dWorld *w, const M3dCamera *c, const M
 void M3dAirOver(float x, float y, float z, float open, int water, float *lit);
 /* Smooth noise that repeats every 256: -1 to 1, most of it near 0. */
 float M3dDrift(float x, float y);
-/* How much snow lies at a place, and how deep a puddle is, 0 to 1. up: how level the ground is there. */
-float M3dSnowOn(const M3dWorld *w, float x, float y, float z, float up);
+/* How deep a puddle is, 0 to 1. up: how level the ground is there. */
 float M3dPuddle(const M3dWorld *w, float x, float y, float z, float up);
+
+/* ---- soe_maps3d_snow.c: where snow lies, how thick, and the prints in it ---- */
+
+/* much: 0 to 1 of the ground is hidden; its slope; how far a foot went in; thaw: how much melted here. */
+typedef struct M3dSnow { float much, across, down, trodden, thaw; } M3dSnow;
+void M3dSnowStep(const M3dSky *sky, const M3dWorld *w);      /* after the lights of the frame before: fires melt it */
+void M3dSnowTread(const M3dWorld *w, int who, float x, float row, int paws);
+/* bright: how much lighter the drawing is there than around it: leaves bear it where they catch the light. 0: there is no snow in this room. */
+int M3dSnowAt(const M3dWorld *w, float x, float y, float z, float up, float bright, M3dSnow *out);
 
 /* ---- soe_maps3d_motes.c: what falls, drifts and sparks ---- */
 

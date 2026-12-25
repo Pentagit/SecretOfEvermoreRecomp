@@ -12,6 +12,7 @@ exactly as without it. How a picture becomes a shape: [renderer/world.md](../ren
 | Option | Values | What it does |
 |---|---|---|
 | Light | Off, **Soft**, Dramatic | Ray-traced light. Dramatic makes rooms with fires of their own much darker. Off keeps the game's own brightness |
+| Relief (`relief`) | **on**, off | Stones, bark and thatch have the form they are drawn with, and corners are darker: [renderer/light.md](../renderer/light.md), *Relief*. Needs Light |
 | Rooms | **Every room**, Hand-made only | Hand-made only is the mod as it was in release 0.1.0: the two huts |
 | Depth | None (2D), Subtle, **Normal**, Strong | How near the camera is (1000, 600, 400 map pixels). Nearer means more depth and more distortion towards the edges. None: the game's flat picture, with the light on it |
 | Resolution | **Window**, Game | Window draws at up to three times the game's resolution. Game keeps the game's own pixels and costs least |
@@ -39,7 +40,7 @@ exactly as without it. How a picture becomes a shape: [renderer/world.md](../ren
 | Fireflies (`fireflies`) | **on**, off | They light what is near them: swamp and dark forest, elsewhere in the green at night |
 | Ants (`ants`), Insects (`insects`) | **on**, off | Trails of ants; butterflies, bees, beetles, dragonflies, gnats and moths |
 | Machine rooms (`machines`) | **on**, off | Sparks, arcs, vapour, drifting lights and a scanning beam in the space station and its dome |
-| Smoke (`smoke`) | **on**, off | Smoke rises from fire pits and hearths and swirls around who walks through it: [renderer/smoke.md](../renderer/smoke.md). Not with *Hand-made only* |
+| Smoke (`smoke`) | **on**, off | Smoke rises from fire pits and hearths, thinly from torches, and swirls around who walks through it: [renderer/smoke.md](../renderer/smoke.md). Not with *Hand-made only* |
 
 **3D debugging** is a second feature (`debug`, plugin `soe.maps3d.debug`, off by default; it switches 3D maps on). Keys while you play:
 
@@ -202,3 +203,6 @@ Not checked: a real window (all runs were headless), a long dialogue, a longer f
 | 2026-12-24 | The seven worst nets of the rest, `0x16` `0x17` `0x1A` `0x27` `0x28` `0x48` `0x49`: `flat`, and the whole net of all 123 rooms before and after (`survey.mts`) | `0x16` 0.67, `0x17` 0.62, `0x27` 0.18 %; jumps 451,191 → 288,281, tears 7,478 → 7,493 |
 | 2026-12-24 | Time per drawn frame of the three largest descriptions (widescreen, 3x, the lab's runs beside them) | `0x16` 11 to 15 ms, `0x17` 7, `0x1A` 12 |
 | 2026-12-24 | Leaves as one bank (`Woods`), in 54 other outdoor rooms by their numbers | jumps change by less than 0.1 %, tears not at all |
+| 2026-12-25 | Snow and relief: `0x25` in seven places, `0x08` `0x19` `0x33` `0x37` `0x38` `0x39` `0x4E` `0x5B` `0x62` `0x6C` `0x70` `0x76` `0x7B` one each, in snow; `0x25` also under a clear sky; torches in `0x0E` `0x2D` `0x6E` `0x72`, by eye in still pictures | walls and fires bare, crowns and roofs dusted, prints of the Boy, the Dog, villagers and lizards. `0x37` keeps its older torn walls |
+| 2026-12-25 | `flat` in `0x25` `0x7B` `0x0E` | 0.14, 0.39, 0.22 % |
+| 2026-12-25 | Time per drawn frame in `0x25` in snow, the build before and this one in turn, three runs each, one game at a time on a busy machine | 16.7 to 19.3 (mean 18.1) before, 17.3 to 20.8 (mean 18.5) now: no difference beyond the noise. An hour earlier 8.8 |

@@ -34,6 +34,19 @@ of it. While a ring menu is open its icons do not count.
 
 `SOE_MAPS3D_LOG=1` prints all lights every 30 frames, `=2` every frame.
 
+
+## Relief
+
+The mesh has a corner every four pixels, and dark rooms (the village `0x25`) have no sun: evenly lit from everywhere, a ring of stones was a carpet with stones on it. Two things
+give form back, both once per game pixel, with the option *Relief*:
+
+- **The drawing's own form** (`src/soe_maps3d_relief.c`): what is painted bright stands out, what is dark lies deep. The slope of the smoothed brightness (its root, so that night drawings count)
+  tilts the surface before any light is added. Not across an edge in depth, and not under snow.
+- **A sky with a direction** (`form` in `Rays`): it is brighter over the left shoulder, where the pictures are drawn as lit from. Level ground keeps its brightness exactly; what turns away
+  loses up to half. Near something tall there is less of it, asked in six directions 16 px away and between the nodes. Under a sun the effect is about half.
+
+Painted light is no form: a painted shadow counts as a hollow.
+
 ## Rays
 
 One sample per game pixel, for the finished picture:

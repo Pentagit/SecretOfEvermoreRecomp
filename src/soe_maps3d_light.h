@@ -46,6 +46,7 @@ typedef struct M3dLighting {
     float sun_rgb[3], sky_rgb[3];   /* the colours of the sun and of the light from everywhere (soe_maps3d_weather.c) */
     float flash, flash_x;        /* lightning, and from which side */
     float wet, snow;             /* the ground is wet; snow lies on it */
+    float relief;                /* how much form the drawing gives to what is flat, 0: none */
     int air;                     /* fog and the like are to be laid over it (soe_maps3d_air.c) */
     float power;                 /* of every light */
     float sheen;                 /* what even a black surface gives back; less in a fade */
@@ -74,6 +75,11 @@ void M3dLightsOfRoom(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, u
 void M3dLightsDay(const float day[3]);
 /* How much a colour shines: 0 for all that is neither fire nor magic. */
 float M3dShine(uint16_t colour, int warm_only);
+
+/* soe_maps3d_relief.c: the form the drawing shows. Reads the unlit picture; then per game pixel how it slopes, 0 where nothing is known. */
+int M3dReliefRead(const uint32_t *px, const float *depth, int w, int gw, int gh, int scale);
+int M3dReliefAt(int x, int y, float *across, float *down);
+float M3dReliefBright(int x, int y);      /* how much lighter the drawing is there than around it */
 
 /* Lights the picture: `scale` dots per game pixel, w x h dots; depth and id per dot. */
 void M3dTrace(const M3dLighting *l, uint32_t *px, const float *depth, const uint8_t *id, int w, int h, int scale);

@@ -105,6 +105,8 @@ ours. A new wish gets a line here in the same commit that carries it out.
 | Shadows fall right close to a light too: it burns where its flame is drawn | [light.md](../renderer/light.md) |
 | Outdoors: no light without a source, no rays on sand or water. Clouds have soft shadows that drift over the ground | *Clouds* in [light.md](../renderer/light.md) |
 | Weather (cloud shadows, states of the sun, rain, snow, thunder) and surroundings (swamp and bog air, fog, fireflies, ants, bugs, machines, sandstorm, god rays through the canopy), each with a switch (2026-12-24) | [weather.md](../renderer/weather.md) |
+| Snow lies only where it can stay: not on walls, not at anything that burns or smokes, but on top of palms; everybody leaves footprints in it (2026-12-25) | *Snow that lies* in [weather.md](../renderer/weather.md) |
+| The picture must not look flat (2026-12-25) | *Relief* in [light.md](../renderer/light.md) |
 | Sand is a simulation too | *Sand* in [weather.md](../renderer/weather.md) |
 | The teleporter's animation glows | *Where the lights are* in [light.md](../renderer/light.md) |
 | The Oglin tunnel `0x4B` is lit by a real lamp, at least as far as the game's bright circle and a little more | the same |

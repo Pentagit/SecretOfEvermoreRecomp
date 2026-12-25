@@ -48,13 +48,30 @@ round the castles instead of rain. In twelve simulated hours it rains 28 % of th
 | Rain | up to 640 streaks between the camera and the ground; where one ends is a splash, on living water a ring that runs like any wave |
 | Wet ground | darker; puddles on level walkable ground, which mirror a moving sky. It dries in 40 seconds |
 | Lightning | a light from one side of the sky: what faces it is lit, water glints. *Gentle* (default) swells and fades over 1.5 s. *Full* is a double flash with a bolt, 4 to 16 s apart, never more than two flashes in a second |
-| Snow | flakes that sway; white lies in patches where a surface is level, less under trees and on things that stand, and takes the light that falls there |
+| Snow | flakes that sway, and snow that lies: §2a |
 | Sandstorm | streaks near the ground, clouds above, yellow light, less sun, up to 260 grains, higher ripples |
 | Sun | *As drawn* changes nothing. Morning, noon, evening and night have a direction, colours and a strength each; *A day passes* goes through them in 20 minutes. The sun turns to the other side only while it gives no light |
 | Windows | what comes in is grey under clouds, dark blue at night, and flashes with the sky |
 
 Fires, spells and lamps keep their own strength, so they are the warm spots of a storm. A picture too dark for a sun of its own (the deep jungle)
 gets the hour's colour in the light from everywhere.
+
+## 2a. Snow that lies
+
+`src/soe_maps3d_snow.c` (owner, 2026-12-25: none on walls, none at fires, some on palms, everybody leaves prints). When a room is measured, every node gets
+one of two numbers, by what it is and how level:
+
+| Where | Snow |
+|---|---|
+| Ground, steps, level terraces | closed, 4.5 px thick; it thins out before a wall instead of climbing it |
+| Walls | none; flecks on tops at least five nodes broad |
+| Crowns, bushes, hedges, thatch, statues, things | flecks on what is painted lighter than its surroundings (`M3dReliefBright`), the most on top: so the drawing stays readable |
+| Trees that are upright pictures (`M3dTreeAt`) | the same, by the row within the tree |
+| Water, lava, displays, painted people | none |
+| Round fire pits (56 px burning, 41 px only smoking), hearths and torches (34 px) | melted, with a ragged edge and darker ground. Warm lights only. A flame once seen counts as long as one stays in the room |
+
+Prints are a second height per map pixel, for whoever has a body and is on the ground; the Dog has paws. Falling snow fills them in a few minutes; when it stops they stay.
+The light gets the slope of both, so banks have an edge and prints a shaded side. The numbers are blurred between the nodes, or the edges would be 4 px stairs.
 
 ## 3. The air
 
@@ -92,11 +109,13 @@ New with this: [water.md](water.md), *Waves of the wind* and *What sort of water
 10.0 → 8.9 ms. With everything here switched off the picture is the same as before in 12 of 12 rooms.
 
 Tests without a ROM: `tests/maps3d_weather_test.c` lives through a dozen hours of weather in a second (what each place gets, nothing jumps, no flicker, the light untouched when off),
-`tests/maps3d-options.test.mts` compares the launcher's options with the code. For the same weather each time: `SOE_MAPS3D_SEED=7`.
+`tests/maps3d_snow_test.c` checks the rules of §2a on a made-up room, `tests/maps3d-options.test.mts` compares the launcher's options with the code. For the same weather each time: `SOE_MAPS3D_SEED=7`.
 
 ## 8. Limits
 
 - No sound: rain and thunder are silent. The framework has no place where a mod can add to the game's sound; a second audio stream of our own would do it.
+- Snow knows no roofs over open ground: beneath an awning it lies as under the sky, a little less.
+- Every villager and animal but the Dog leaves the same boots.
 - Sand is known by its colour. A floor of another colour gets no prints.
 - Swamp and bog get no waves where nobody described the water ([water.md](water.md)); tiles of the swamp that are not described cut it into squares.
 - Snow and wet ground start at once in a room one enters: it has had this weather for a while.

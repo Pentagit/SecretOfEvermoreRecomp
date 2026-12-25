@@ -11,7 +11,7 @@
 #include "soe_maps3d_light.h"
 #include "soe_maps3d_props.h"
 
-enum { kW = 48, kH = 96, kPlumes = 4, kRounds = 10 };
+enum { kW = 48, kH = 96, kPlumes = 10, kMaxFires = 40, kRounds = 10 };
 #define AT(x, y) ((y) * kW + (x))
 
 typedef struct Plume {
@@ -95,14 +95,31 @@ static void Flow(Plume *p, const Step *s)
 
 static void FlowBand(int band, int bands, void *data)
 {
-    (void)bands;
-    if (band < kPlumes && s_plume[band].id) Flow(&s_plume[band], data);
+    for (int i = band; i < kPlumes; i += bands) if (s_plume[i].id) Flow(&s_plume[i], data);
+}
+
+/* The fire pits and hearths, then every other warm flame: a torch smokes too, a thin thread of it. A candle is too small. */
+static int Fires(M3dHearth *out)
+{
+    const M3dHearth *h;
+    const M3dLight *l;
+    int n = 0, pits;
+    for (int i = 0, all = M3dHearths(&h); i < all && n < kMaxFires; i++) out[n++] = h[i];
+    pits = n;
+    for (int i = 0, all = M3dLights(&l); i < all && n < kMaxFires; i++) {
+        if (l[i].kind != kLightFlame || l[i].age < 20 || l[i].r < 0.5f || l[i].r < 1.6f * l[i].b) continue;
+        const float ground = l[i].y + 5, row = l[i].z - ground;
+        int known = 0;
+        for (int k = 0; k < pits; k++) known |= fabsf(h[k].x - l[i].x) < 40 && fabsf(h[k].row + h[k].ground - l[i].z) < 44;
+        if (!known) out[n++] = (M3dHearth){ l[i].id, l[i].x, row, ground, 2.6f, 0.40f, 1 };
+    }
+    return n;
 }
 
 void M3dSmokeStep(int room, const M3dCamera *c, const M3dStir *stir, int stirs)
 {
-    const M3dHearth *h;
-    const int n = M3dHearths(&h);
+    static M3dHearth h[kMaxFires];
+    const int n = Fires(h);
     if (room != s_room) memset(s_plume, 0, sizeof s_plume), s_room = room;
     s_time++;
     /* A plume whose fire is far off the screen is forgotten; one that comes near starts anew, small. */

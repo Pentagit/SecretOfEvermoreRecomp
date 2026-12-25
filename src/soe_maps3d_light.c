@@ -389,6 +389,16 @@ static Point Towards(const Job *j, int i, int back, int on)
     return (Point){ (q.x - p.x) * s, (q.y - p.y) * s, (q.z - p.z) * s };
 }
 
+/* A top between the middles of the squares it is kept in: corners that are dark all round would show the squares otherwise. */
+static float TopSoft(const M3dWorld *w, float x, float z)
+{
+    const float fx = x / kM3dNode - 0.5f, fz = z / kM3dNode - 0.5f;
+    const int ix = (int)floorf(fx), iz = (int)floorf(fz);
+    if (ix < 0 || iz < 0 || ix + 1 >= w->nodes_w || iz + 1 >= w->nodes_h) return 0;
+    const float u = fx - (float)ix, v = fz - (float)iz, *t = &w->top[iz * w->nodes_w + ix];
+    return (t[0] * (1 - u) + t[1] * u) * (1 - v) + (t[w->nodes_w] * (1 - u) + t[w->nodes_w + 1] * u) * v;
+}
+
 /* What a wave throws towards us of a light in direction (dx, dy, dz): the light's mirror image, a narrow bright one and a
  * wide faint one round it, broken into pieces by the slopes. We look down at 45 degrees from the south. */
 static float Glint(float across, float down, float dx, float dy, float dz)
@@ -566,6 +576,26 @@ static void Rays(int band, int bands, void *data)
             /* Sand: footprints, ripples (soe_maps3d_sand.c). `sand` is how much of the light from everywhere its hollows keep. */
             float sand = 1, deep = 0;
             const int grains = id == kM3dRoom && !water && nrm.y > 0.6f && M3dSandSlope(p.x, p.z - p.y, &across, &down, &deep);
+            /* What lies on it has a form of its own; else the drawing says which form a flat square of the mesh has. */
+            M3dSnow snow = { 0 };
+            const int white = id == kM3dRoom && !water && l->snow > 0 && M3dSnowAt(l->world, p.x, p.y, p.z, nrm.y, M3dReliefBright(x, y), &snow);
+            const float up = nrm.y;
+            if (id == kM3dRoom && !water && (l->relief > 0 || snow.much > 0)) {
+                float right = 0, below = 0;
+                if (l->relief > 0 && x > 0 && y > 0 && x < j->gw - 1 && y < j->gh - 1 && M3dReliefAt(x, y, &right, &below)) {
+                    const float d = j->sample_depth[i], *o = &j->sample_depth[i];
+                    if (fabsf(o[-1] - d) > 5 || fabsf(o[1] - d) > 5) right = 0;
+                    if (fabsf(o[-j->gw] - d) > 5 || fabsf(o[j->gw] - d) > 5) below = 0;
+                }
+                const float much = 7.0f * l->relief * (1 - snow.much);
+                right = M3dClamp(much * right, -0.8f, 0.8f) + 1.3f * snow.much * snow.across, below = M3dClamp(much * below, -0.8f, 0.8f) + 1.3f * snow.much * snow.down;
+                /* Along the surface: to the right (e), and down the picture (e x nrm). */
+                const float ex = 1 - nrm.x * nrm.x, ey = -nrm.x * nrm.y, ez = -nrm.x * nrm.z, wide = 1 / sqrtf(fmaxf(1e-3f, ex * ex + ey * ey + ez * ez));
+                const Point e = { ex * wide, ey * wide, ez * wide }, f = { e.y * nrm.z - e.z * nrm.y, e.z * nrm.x - e.x * nrm.z, e.x * nrm.y - e.y * nrm.x };
+                nrm = (Point){ nrm.x - right * e.x - below * f.x, nrm.y - right * e.y - below * f.y, nrm.z - right * e.z - below * f.z };
+                const float len = 1 / sqrtf(nrm.x * nrm.x + nrm.y * nrm.y + nrm.z * nrm.z);
+                nrm.x *= len, nrm.y *= len, nrm.z *= len;
+            }
             if (grains) {
                 nrm = (Point){ nrm.x - 1.5f * across, nrm.y, nrm.z - 1.5f * down };
                 const float len = 1 / sqrtf(nrm.x * nrm.x + nrm.y * nrm.y + nrm.z * nrm.z);
@@ -584,7 +614,20 @@ static void Rays(int band, int bands, void *data)
             }
             /* The face of a wall lies a little inside what blocks the way: that much of the wall does not darken itself. */
             const float skin = id == kM3dRoom && ((nrm.y < 0.6f && shut > 0) || M3dWorldTop(l->world, from.x, from.z) > p.y + 2) ? 40 : kRing;
-            const float ambient = l->ambient * (1 - 0.07f * shut) * sand;
+            float form = 1;
+            if (id == kM3dRoom && !water && (l->relief > 0 || snow.much > 0)) {
+                /* The sky is brighter over the left shoulder, as the pictures are drawn. Level ground keeps its own brightness; what turns away loses some. The
+                 * sun does the same by itself, so under one there is less of it. */
+                const float much = fmaxf(l->relief, snow.much) * (l->sun > 0 ? 0.45f : 0.75f), turn = -0.45f * nrm.x + 0.78f * nrm.y + 0.435f * nrm.z - 0.78f;
+                float far = 0;
+                for (int k = 0; k < 6; k++) {
+                    static const float kFar[6][2] = { { 16, 0 }, { -16, 0 }, { 9, 14 }, { -9, 14 }, { 9, -14 }, { -9, -14 } };
+                    far += M3dClamp((TopSoft(l->world, from.x + kFar[k][0], from.z + kFar[k][1]) - p.y - 3) / 36, 0, 1);
+                }
+                form = M3dClamp(1 + much * (turn > 0 ? 1.1f : 0.85f) * turn, 0.45f, 1.35f) * (1 - 0.055f * l->relief * far);
+                form *= 1 - 0.30f * snow.much * snow.trodden;
+            }
+            const float ambient = l->ambient * (1 - 0.07f * shut) * sand * form;
             const float heat = M3dLavaHeat(p.x, p.y, p.z) * l->power * 0.75f;
             float r = ambient * l->sky_rgb[0] + heat * (green ? 0.40f : 1), g = ambient * l->sky_rgb[1] + heat * (green ? 0.9f : 0.42f), b = ambient * l->sky_rgb[2] + heat * 0.10f, own_r = 0, own_g = 0, own_b = 0;
 #define ARRIVES(all, clear, cr, cg, cb) { const float a_ = (all), c_ = a_ * (clear); way[0] += c_ * (cr), way[1] += c_ * (cg), way[2] += c_ * (cb), way[3] += a_ * (cr), way[4] += a_ * (cg), way[5] += a_ * (cb); }
@@ -608,8 +651,8 @@ static void Rays(int band, int bands, void *data)
             }
             if (water) j->lies[i] = kOnWater;
             else if (id == kM3dRoom) {
-                if (l->snow > 0) j->lies[i] = M3dSnowOn(l->world, p.x, p.y, p.z, nrm.y);
-                else if (l->wet > 0) j->lies[i] = -M3dPuddle(l->world, p.x, p.y, p.z, nrm.y);
+                if (white) j->lies[i] = snow.much > 0.01f ? snow.much : -0.20f * snow.thaw * M3dSmoothstep((up - 0.8f) / 0.15f);
+                else if (l->wet > 0) j->lies[i] = -M3dPuddle(l->world, p.x, p.y, p.z, up);
             }
             for (int k = 0; k < j->lights; k++) {
                 const M3dLight *a = &j->light[k];
@@ -741,6 +784,8 @@ static void Lies(const M3dLighting *l, float much, const Point *p, float *lit)
         for (int c = 0; c < 3; c++) lit[3 + c] += much * soft * (c == 2 ? 1.02f : 0.95f) * fminf(1.12f, lit[c]), lit[c] *= 1 - much;
         return;
     }
+    /* What melted there darkens the ground. */
+    if (l->snow > 0 && much < 0) { for (int c = 0; c < 3; c++) lit[c] *= 1 + 0.8f * much; return; }
     if (l->wet <= 0 || much == kOnWater) return;
     const float dark = 1 - l->wet * (0.16f + 0.24f * -much);
     /* What a puddle mirrors: the clouds, never quite still. */
@@ -902,6 +947,7 @@ void M3dTrace(const M3dLighting *l, uint32_t *px, const float *depth, const uint
         s_light[i].roof = top > s_light[i].y ? top : 0;
     }
     M3dParallel(Places, &j);
+    if (l->relief > 0 || l->snow > 0) M3dReliefRead(px, depth, w, j.gw, j.gh, scale);
     M3dParallel(LookRound, &j);
     M3dParallel(Rays, &j);
     Dim(&j);
