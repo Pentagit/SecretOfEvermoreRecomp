@@ -1019,3 +1019,7 @@
 { 0x66, kRoughPost, 240, 544, 256, 560, 596 },
 { 0x66, kRoughPost, 256, 560, 272, 576, 600 },
 { 0x66, kRoughPost, 272, 576, 304, 592, 604 },
+{ 0x06, kRoughTree, 0, 192, 176, 1312, 64, 1 << 7 },   /* the woods round the water: rows that leave no gap */
+{ 0x06, kRoughTree, 1104, 192, 1280, 864, 64, 1 << 7 },
+{ 0x06, kRoughTree, 1152, 960, 1280, 1312, 64, 1 << 7 },
+{ 0x06, kRoughTree, 176, 1184, 1152, 1312, 64, 1 << 7 },
