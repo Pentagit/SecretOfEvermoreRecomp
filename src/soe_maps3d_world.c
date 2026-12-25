@@ -269,10 +269,18 @@ static void FindBacking(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint
     }
 }
 
+/* The dark outside a room: black, or a grey nearly as dark. Dark earth has a hue. */
+static int Unlit(const int c[3])
+{
+    enum { kBlack = 6, kGrey = 13 };        /* steps of 31 in all three colours together */
+    const int sum = c[0] + c[1] + c[2];
+    return sum <= kBlack || (sum <= kGrey && abs(c[0] - c[1]) <= 1 && abs(c[1] - c[2]) <= 1 && abs(c[0] - c[2]) <= 1);
+}
+
 /* Cells of one colour but for a few dots: the frame round a room, the dark outside it. */
 static void FindPlain(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const uint16_t *cgram)
 {
-    enum { kLike = 3, kBlack = 13, kOdd = 20 };        /* steps of 31 in all three colours together; dots of 256 */
+    enum { kLike = 3, kOdd = 20 };        /* steps of 31 in all three colours together; dots of 256 */
     int black[128] = { 0 };
     w->black = 0;
     for (int i = 0; i < w->cells_w * w->cells_h; i++) {
@@ -282,12 +290,12 @@ static void FindPlain(M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uint32
             if (!dot) dot = M3dWorldDot(vram, tiles2, w->bg2[i], k & 15, k >> 4);
             const uint16_t v = cgram[last = dot];
             c[k][0] = v & 31, c[k][1] = v >> 5 & 31, c[k][2] = v >> 10 & 31;
-            light[(k >> 6) * 4 + (k >> 2 & 3)] += c[k][0] + c[k][1] + c[k][2] > kBlack;
+            light[(k >> 6) * 4 + (k >> 2 & 3)] += !Unlit(c[k]);
         }
         for (int from = 0; from < 256 && !plain; from += 119) {
             int odd = 0;
             for (int k = 0; k < 256 && odd <= kOdd; k++) odd += abs(c[k][0] - c[from][0]) + abs(c[k][1] - c[from][1]) + abs(c[k][2] - c[from][2]) > kLike;
-            if (odd <= kOdd) plain = c[from][0] + c[from][1] + c[from][2] <= kBlack ? kM3dPlainBlack : kM3dPlainColour;
+            if (odd <= kOdd) plain = Unlit(c[from]) ? kM3dPlainBlack : kM3dPlainColour;
         }
         if (plain == kM3dPlainBlack && ++black[last] > black[w->black]) w->black = last;
         for (int k = 0; k < 16; k++) w->plain[(i / w->cells_w * 4 + (k >> 2)) * w->nodes_w + i % w->cells_w * 4 + (k & 3)] = (uint8_t)(plain | (light[k] ? 0 : kM3dBlackNode));

@@ -7,6 +7,7 @@
 #ifndef SOE_MAPS3D_WORLD_H
 #define SOE_MAPS3D_WORLD_H
 
+#include <math.h>
 #include "soe_maps3d_model.h"
 
 enum { kM3dNode = 4, kM3dMaxEmitters = 512, kM3dMaxBands = 6 };

@@ -589,6 +589,28 @@ static int SamePane(const M3dLight *a, const M3dLight *b)
     return a->id == b->id && a->x == b->x && a->y == b->y && a->z == b->z && a->wide == b->wide && a->tall == b->tall && !memcmp(&a->glass, &b->glass, sizeof a->glass);
 }
 
+static struct { float *part; int nodes; } s_lit_room;
+/* How far each node is from anything drawn (Room), there and back through the room. */
+static void FindRoom(const M3dWorld *w)
+{
+    enum { kFade = 6 };          /* nodes */
+    const int gw = w->nodes_w, n = gw * w->nodes_h;
+    if (n > s_lit_room.nodes) free(s_lit_room.part), s_lit_room.part = malloc((size_t)n * sizeof *s_lit_room.part), s_lit_room.nodes = s_lit_room.part ? n : 0;
+    float *far = s_lit_room.part;
+    if (!far) return;
+    for (int i = 0; i < n; i++) far[i] = w->ground[i] == kM3dVoid || w->plain[i] & kM3dPlainBlack ? 2 * kFade : 0;
+    for (int back = 0; back < 2; back++)
+        for (int k = 0; k < n; k++) {
+            const int i = back ? n - 1 - k : k, x = i % gw, to = back ? 1 : -1, row = i + to * gw, in = row >= 0 && row < n;
+            if (far[i] <= 0) continue;
+            if (x + to >= 0 && x + to < gw) far[i] = fminf(far[i], far[i + to] + 1);
+            if (in) far[i] = fminf(far[i], far[row] + 1);
+            if (in && x) far[i] = fminf(far[i], far[row - 1] + 1.4f);
+            if (in && x + 1 < gw) far[i] = fminf(far[i], far[row + 1] + 1.4f);
+        }
+    for (int i = 0; i < n; i++) { const float in = M3dClamp(1 - far[i] / kFade, 0, 1); far[i] = in * in * (3 - 2 * in); }
+}
+
 /* Before the rays, on one thread. */
 static void Keep(const M3dLighting *l, const M3dLight *light, int lights)
 {
@@ -598,6 +620,7 @@ static void Keep(const M3dLighting *l, const M3dLight *light, int lights)
     if (other) {
         s_keep.world = w, s_keep.room = w->room, s_keep.measured = w->measured, s_keep.flat = w->flat;
         NextEpoch(&s_keep.epoch, s_keep.kept, kSlots * sizeof *s_keep.kept);
+        FindRoom(w);
         for (int k = 0; k < kPanesKept; k++) s_keep.window[k].of.id = 0;
     }
     /* The sun creeps on: its new way goes round row by row, so no single frame pays for the whole room. */
@@ -669,22 +692,16 @@ static const Pane *PaneAt(const M3dLighting *l, int n, const M3dLight *a, Point 
     return k;
 }
 
-static int Nothing(const M3dWorld *w, int node) { return w->ground[node] == kM3dVoid || w->plain[node] & kM3dPlainBlack; }
+/* How much of a place in the picture is room: 1 on anything drawn, less and less out in the black round it. Nothing is there to be lit; the light fades
+ * instead of stopping, so that the last tiles of a floor show no edge. Per node, reckoned once for a room (FindRoom). */
 
-/* How much of this place in the picture is room: 1 on anything drawn, less and less out in the black around it. Nothing is there to be lit;
- * the light fades instead of stopping, so that the last tiles of a floor show no edge. */
 static float Room(const M3dWorld *w, float x, float y)
 {
-    static const signed char kSteps[16][2] = { { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 }, { 4, 0 }, { -4, 0 }, { 0, 4 }, { 0, -4 },
-                                               { 3, 3 }, { -3, 3 }, { 3, -3 }, { -3, -3 }, { 6, 0 }, { -6, 0 }, { 0, 6 }, { 0, -6 } };
-    const int nx = (int)x / kM3dNode, ny = (int)y / kM3dNode, gw = w->nodes_w, gh = w->nodes_h;
-    if (nx < 0 || ny < 0 || nx >= gw || ny >= gh || !Nothing(w, ny * gw + nx)) return 1;
-    int room = 0;
-    for (int k = 0; k < 16; k++) {
-        const int a = nx + kSteps[k][0], b = ny + kSteps[k][1];
-        room += a >= 0 && b >= 0 && a < gw && b < gh && !Nothing(w, b * gw + a);
-    }
-    return fminf(1, (float)room / 8);
+    if (!s_lit_room.part) return 1;
+    const float fx = M3dClamp(x / kM3dNode - 0.5f, 0, (float)(w->nodes_w - 1)), fy = M3dClamp(y / kM3dNode - 0.5f, 0, (float)(w->nodes_h - 1));
+    const int x0 = (int)fx, x1 = x0 + (x0 + 1 < w->nodes_w), y0 = (int)fy * w->nodes_w, y1 = y0 + ((int)fy + 1 < w->nodes_h ? w->nodes_w : 0);
+    const float u = fx - (float)x0, v = fy - (float)(int)fy, *p = s_lit_room.part;
+    return (p[y0 + x0] * (1 - u) + p[y0 + x1] * u) * (1 - v) + (p[y1 + x0] * (1 - u) + p[y1 + x1] * u) * v;
 }
 
 /* A row is lit in runs: its pixels lie close together, so most lights and characters are far from all of them, and what is reckoned for each of them alike goes
