@@ -437,9 +437,10 @@ static void PaintNodes(int band, int bands, void *data)
         const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2), px = (x & 3) * 4, py = (y & 3) * 4;
         /* The shade's near edge belongs to the metal that throws it: its wall begins there. At the far edge the last dot is one of the edge. */
         const int last = M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], px + 3, py + 3), far = last != w->shade && M3dWorldShade(w, last);
-        int one = 0, two = 0;
-        for (int k = 0; k < 16; k++) { const int dot = M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], px + (k & 3), py + (k >> 2)); one += dot && dot != w->shade && !(far && M3dWorldShade(w, dot)), two += M3dWorldDot(p->vram, p->tiles2, w->bg2[cell], px + (k & 3), py + (k >> 2)) != 0; }
+        int one = 0, two = 0, solid = 0;
+        for (int k = 0; k < 16; k++) { const int dot = M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], px + (k & 3), py + (k >> 2)); solid |= (dot != 0) << k, one += dot && dot != w->shade && !(far && M3dWorldShade(w, dot)), two += M3dWorldDot(p->vram, p->tiles2, w->bg2[cell], px + (k & 3), py + (k >> 2)) != 0; }
         const int under = two ? 1 << (w->bg2[cell] >> 10 & 7) : 0, seen = one ? 1 << (w->bg1[cell] >> 10 & 7) : under;
+        w->solid[i] = (uint16_t)(one && !(under & seen) ? solid : 0xFFFF);
         for (int k = 0; k < p->lines; k++) {
             const M3dRough *l = p->line[k];
             if (!Covers(w, l, x, y)) continue;

@@ -48,7 +48,7 @@ static void Creatures(M3dWorld *w, const uint16_t *vram, uint32_t tiles1)
     uint8_t *left = calloc((size_t)cells, 1);
     int *todo = malloc((size_t)cells * sizeof *todo);
     for (int c = 0; left && todo && c < cells; c++)
-        for (int k = 0; k < 16 && !left[c]; k++) { const int i = (c / cw * 4 + (k >> 2)) * gw + c % cw * 4 + (k & 3); left[c] = w->over[i] == kM3dCreature && !(w->marks[i] & kM3dBeam); }      /* a lifting beam's plate shares a graphic */
+        for (int k = 0; k < 16 && !left[c]; k++) { const int i = (c / cw * 4 + (k >> 2)) * gw + c % cw * 4 + (k & 3); left[c] = w->over[i] == kM3dCreature && !(w->marks[i] & kM3dBeam) && !(w->edges && w->edged[i] & 1); }      /* a lifting beam's plate shares a graphic, a corner of the volcano's rock too */
     for (int c = 0; left && todo && c < cells; c++) {
         if (!left[c] || s_panels == kMaxPanels || s_corners + 4 > kPieces) continue;
         int end = 1, x0 = cw, y0 = w->cells_h, x1 = 0, y1 = 0, row = -1;

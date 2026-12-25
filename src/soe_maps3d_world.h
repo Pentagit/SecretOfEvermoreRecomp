@@ -137,6 +137,7 @@ typedef struct M3dWorld {
     uint16_t hut_word[kM3dHutCells * kM3dHutCells];     /* the drawing's cells as this room has them, */
     uint8_t hut_layer[kM3dHutCells * kM3dHutCells];     /* on which layer; 0: nowhere */
     uint8_t *pit;                /* per node: a pit with upright edges, so many pixels deep; not part of `low` */
+    uint16_t *solid;             /* per node: which of its 16 dots are painted on the layer one sees there, row by row: a rock's edge has holes */
     uint8_t *pit_over;           /* per node: what BG1 paints here lies in the pit too, it is no rim */
     int pits;                    /* there are any; 2: with a painted wall in the north (kRoughPit) */
     int thick;                   /* what is raised is only so thick, and the ground goes on below it; 0: it is massive */

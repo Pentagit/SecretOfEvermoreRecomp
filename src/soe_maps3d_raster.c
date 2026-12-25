@@ -124,6 +124,10 @@ static void Triangle(const M3dVertex *v, const Dot p[3], const M3dTexture *t, in
     const uint32_t *argb = t->argb;
     const uint32_t level = (uint32_t)M3dClamp(v[0].light * 256, 0, 256);
     const int shade = lit && !(same && level == 256);
+    /* The paint of this triangle and no other: a dot on its very edge took the first one of the neighbour's, and an orange thread of lava ran through the rock. */
+    const int u_least = Fixed(M3dLeast(v[0].u, M3dLeast(v[1].u, v[2].u)) - (float)t->x), u_top = Fixed(M3dMost(v[0].u, M3dMost(v[1].u, v[2].u)) - (float)t->x) - 1;
+    const int v_least = Fixed(M3dLeast(v[0].v, M3dLeast(v[1].v, v[2].v)) - (float)t->y), v_top = Fixed(M3dMost(v[0].v, M3dMost(v[1].v, v[2].v)) - (float)t->y) - 1;
+    const int u_most = u_top > u_least ? u_top : u_least, v_most = v_top > v_least ? v_top : v_least;
     for (int y = ya; y <= yb; y++) {
         const float fy = (float)y + 0.5f - p[0].y, fx = (float)xa + 0.5f - p[0].x;
         const float b1 = (fx * ey2 - ex2 * fy) * inv, b2 = (ex1 * fy - fx * ey1) * inv;
@@ -135,11 +139,14 @@ static void Triangle(const M3dVertex *v, const Dot p[3], const M3dTexture *t, in
         const float c1 = b1 + (float)lo * db1, c2 = b2 + (float)lo * db2;
         float d = p[0].depth + c1 * dd1 + c2 * dd2, l = v[0].light * 256 + c1 * dl1 + c2 * dl2;
         int tu = Fixed(v[0].u + c1 * du1 + c2 * du2 + 1e-3f - (float)t->x), tv = Fixed(v[0].v + c1 * dv1 + c2 * dv2 + 1e-3f - (float)t->y);
+        const int end_u = tu + (hi - lo) * step_u, end_v = tv + (hi - lo) * step_v;
+        const int past = tu < u_least || tu > u_most || end_u < u_least || end_u > u_most || tv < v_least || tv > v_most || end_v < v_least || end_v > v_most;
         float *deep = depth + (size_t)y * (size_t)w + (size_t)xa;
         uint32_t *dot = out + (size_t)y * (size_t)w + (size_t)xa;
         for (int x = lo; x <= hi; x++, d += dd, l += dl, tu += step_u, tv += step_v) {
             if (d >= deep[x] - kSame || (fills && deep[x] < 1e8f)) continue;
-            const unsigned a = (unsigned)(tu >> 16), b = (unsigned)(tv >> 16);
+            const int in_u = past ? tu < u_least ? u_least : tu > u_most ? u_most : tu : tu, in_v = past ? tv < v_least ? v_least : tv > v_most ? v_most : tv : tv;
+            const unsigned a = (unsigned)(in_u >> 16), b = (unsigned)(in_v >> 16);
             if (a >= tw || b >= th) continue;
             uint32_t c = argb[(size_t)b * tw + a];
             if (!c) continue;

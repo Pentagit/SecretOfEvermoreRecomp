@@ -50,7 +50,7 @@ static void Release(M3dWorld *w)
 {
     free(w->bg1); free(w->bg2); free(w->collision); free(w->moving);
     free(w->level); free(w->ground); free(w->over);
-    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->pit_over); free(w->edged); free(w->relief); free(w->gloom); free(w->marks); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
+    free(w->tile1); free(w->tile2); free(w->said[0]); free(w->said[1]); free(w->meant); free(w->beside); free(w->pit); free(w->pit_over); free(w->solid); free(w->edged); free(w->relief); free(w->gloom); free(w->marks); free(w->grass); free(w->tinted); free(w->roofed); free(w->hutted); free(w->hut_bare);
     free(w->walk); free(w->cover); free(w->low); free(w->high); free(w->top); free(w->top_down); free(w->crown); free(w->near_top); free(w->rim);
     memset(w, 0, sizeof *w);
     w->room = -1;
@@ -70,9 +70,9 @@ static int Resize(M3dWorld *w, int cw, int ch)
     w->tile1 = calloc(cells, sizeof *w->tile1), w->tile2 = calloc(cells, sizeof *w->tile2);
     w->said[0] = malloc(nodes * sizeof(float)), w->said[1] = malloc(nodes * sizeof(float));
     w->meant = malloc(nodes), w->beside = calloc(nodes, sizeof *w->beside);
-    w->pit = calloc(nodes, 1), w->pit_over = calloc(nodes, 1), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->gloom = calloc(nodes, sizeof *w->gloom), w->marks = calloc(nodes, 1), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
+    w->pit = calloc(nodes, 1), w->pit_over = calloc(nodes, 1), w->solid = calloc(nodes, sizeof *w->solid), w->edged = calloc(nodes, 1), w->relief = calloc(nodes, sizeof *w->relief), w->gloom = calloc(nodes, sizeof *w->gloom), w->marks = calloc(nodes, 1), w->grass = calloc(cells, 1), w->tinted = calloc(nodes, 1), w->roofed = calloc(cells, 1), w->hutted = calloc(cells, 1), w->hut_bare = calloc(cells, sizeof *w->hut_bare);
     w->rim = calloc(nodes, 1);
-    if (w->rim && w->pit && w->pit_over && w->edged && w->relief && w->gloom && w->marks && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->crown && w->near_top) return 1;
+    if (w->rim && w->pit && w->pit_over && w->solid && w->edged && w->relief && w->gloom && w->marks && w->tinted && w->grass && w->roofed && w->hutted && w->hut_bare && w->meant && w->beside && w->said[0] && w->said[1] && w->tile1 && w->tile2 && w->level && w->ground && w->over && w->bg1 && w->bg2 && w->collision && w->moving && w->walk && w->cover && w->low && w->high && w->top && w->top_down && w->crown && w->near_top) return 1;
     Release(w);
     return 0;
 }
@@ -1832,6 +1832,57 @@ static float Foot(const M3dWorld *w, int n)
     return w->cover[n] && w->edged[n] != 2 ? w->high[n] : w->low[n];
 }
 
+/* Is a dot of the map painted rock, about as high as `high`? */
+static int IsRock(const M3dWorld *w, int px, int row, float high)
+{
+    const int x = px >> 2, y = row >> 2, i = y * w->nodes_w + x;
+    return px >= 0 && row >= 0 && x < w->nodes_w && y < w->nodes_h && w->edged[i] & 1 && fabsf(w->high[i] - high) <= kEdge && w->solid[i] >> ((row & 3) * kM3dNode + (px & 3)) & 1;
+}
+
+/* Where a rock ends on the next row, from where it ended on this one: its last dot in the west (s < 0) or in the east. 0: it does not go on. */
+static int NextRim(const M3dWorld *w, int *px, int row, float high, int s)
+{
+    const int in = s < 0 ? 0 : -1;      /* the dot inside the rim */
+    int step = 0;
+    if (IsRock(w, *px + in, row, high)) { while (step < 2 * kM3dNode && IsRock(w, *px + in + s, row, high)) *px += s, step++; }
+    else while (step < 2 * kM3dNode && !IsRock(w, *px + in, row, high)) *px -= s, step++;
+    return step < 2 * kM3dNode;
+}
+
+/* The painted rim of a rock at the upper edge of a row, evened out over the rows round it. The artists drew slopes in steps, and each step's side stood
+ * behind the rim like the tooth of a saw. Where the rim ends it stays where it is. */
+static float Rim(const M3dWorld *w, int gx, int gy, int row, int s)
+{
+    enum { kEven = 10 };
+    const float high = w->high[gy * w->nodes_w + gx];
+    int at = (gx + (s > 0)) * kM3dNode, first = gy * kM3dNode;
+    while (first < (gy + 1) * kM3dNode && !NextRim(w, &at, first, high, s)) at = (gx + (s > 0)) * kM3dNode, first++;
+    if (first == (gy + 1) * kM3dNode) return (float)at;
+    int x[2 * kEven], from = first, to = first;
+    x[first - row + kEven] = at;
+    for (int px = at; from > row - kEven && NextRim(w, &px, from - 1, high, s);) x[--from - row + kEven] = px;
+    for (int px = at; to < row + kEven - 1 && NextRim(w, &px, to + 1, high, s);) x[++to - row + kEven] = px;
+    const int up = row - from, down = to + 1 - row, n = up < down ? up : down;
+    if (n <= 0) return (float)x[(up <= 0 ? from : to) - row + kEven];
+    float sum = 0;
+    for (int r = row - n; r < row + n; r++) sum += (float)x[r - row + kEven];
+    return sum / (float)(2 * n);
+}
+
+/* One piece of a side, from (xa, row va) at height ta to (xb, row vb) at height tb, down to `low`. */
+static void FaceSide(const M3dWorld *w, M3dModel *m, int own, float xa, float xb, float va, float vb, float ta, float tb, float low)
+{
+    M3dVertex q[4];
+    for (int k = 0; k < 4; k++) {
+        const int down = k >= 2, second = k == 1 || k == 2;
+        const float v = second ? vb : va, top = second ? tb : ta, h = down ? low : top;
+        /* A wall's side runs back to the wall beside it, a rock's falls straight. */
+        const float z = down && (w->edged[own] != 1 || w->solid[own] != 0xFFFF) ? v + top : v + h;
+        q[k] = (M3dVertex){ second ? xb : xa, h, z, z, fmaxf(0, kFaceTall - h), 0.9f };
+    }
+    M3dQuad(m, q[0], q[1], q[2], q[3]);
+}
+
 static void FaceSides(const M3dWorld *w, M3dModel *m, int texture)
 {
     const int gw = w->nodes_w;
@@ -1861,15 +1912,8 @@ static void FaceSides(const M3dWorld *w, M3dModel *m, int texture)
                 const float low = Foot(w, n);
                 if (w->high[own] - low <= kEdge) continue;
                 const int cx = gx + (s > 0);
-                M3dVertex q[4];
-                for (int k = 0; k < 4; k++) {
-                    const int cy = gy + (k == 1 || k == 2), down = k >= 2;
-                    const float v = (float)(cy * kM3dNode), h = down ? low : Corner(w, w->high, NULL, cx, cy, own);
-                    /* A wall's side runs back to the wall beside it, a rock's falls straight. */
-                    const float z = down && w->edged[own] != 1 ? v + Corner(w, w->high, NULL, cx, cy, own) : v + h;
-                    q[k] = (M3dVertex){ (float)(cx * kM3dNode), h, z, z, fmaxf(0, kFaceTall - h), 0.9f };
-                }
-                M3dQuad(m, q[0], q[1], q[2], q[3]);
+                const float north = Corner(w, w->high, NULL, cx, gy, own), south = Corner(w, w->high, NULL, cx, gy + 1, own);
+                FaceSide(w, m, own, Rim(w, gx, gy, gy * kM3dNode, s), Rim(w, gx, gy, (gy + 1) * kM3dNode, s), (float)(gy * kM3dNode), (float)((gy + 1) * kM3dNode), north, south, low);
             }
         }
 }
