@@ -98,11 +98,14 @@ void M3dRefreshTextures(M3dModel *m, const uint32_t *pictures);
  * size. distance in map pixels; 0 is the game's own projection. level: the floor that is seen at the picture's own size. */
 typedef struct M3dCamera { float x, z, distance, scale, half_w, half_h, level; } M3dCamera;
 void M3dProject(const M3dCamera *c, float x, float y, float z, float *sx, float *sy, float *depth);
-/* Runs work(0..bands-1) on this thread and up to three helpers; back when all are done. */
+/* Runs work(0..bands-1) on this thread and up to seven helpers; back when all are done. */
 typedef void M3dBand(int band, int bands, void *data);
 void M3dParallel(M3dBand *work, void *data);
-/* Over `back` where the model has nothing. */
-void M3dDraw(const M3dModel *m, const M3dCamera *c, int lit, uint32_t back, uint32_t *out, float *depth, int w, int h);
+/* A picture of w x h dots in three steps, so that only what one sees has to be painted: where the model's points lie; which 16x16 cells of the room a sheet shows
+ * there (set to 1; more than one sees, never less); the drawing, over `back` where the model has nothing. */
+int M3dLookAt(const M3dModel *m, const M3dCamera *c, int w, int h);
+void M3dSeen(int texture, uint8_t *cell, int cells_w, int cells_h);
+void M3dDraw(int lit, uint32_t back, uint32_t *out, float *depth);
 
 /* ---- shapes ---- */
 
@@ -134,6 +137,11 @@ typedef struct M3dProfile {
 } M3dProfile;
 
 static inline float M3dClamp(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
+/* The library's own ask for more (a sign of zero, no number at all) and are a call each on some processors: too much for every dot. */
+static inline float M3dLeast(float a, float b) { return a < b ? a : b; }
+static inline float M3dMost(float a, float b) { return a > b ? a : b; }
+static inline int M3dFloor(float v) { const int i = (int)v; return i - (v < (float)i); }
+static inline int M3dCeil(float v) { const int i = (int)v; return i + (v > (float)i); }
 static inline float M3dSmoothstep(float t) { t = M3dClamp(t, 0, 1); return t * t * (3 - 2 * t); }
 
 /* Names a 16x16 graphic without its palette, flips or slot (soe_maps3d_scene.c). */

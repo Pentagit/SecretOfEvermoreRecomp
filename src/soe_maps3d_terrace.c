@@ -229,16 +229,26 @@ int M3dTerraceWalls(M3dWorld *w, float tall, const uint8_t *leaves)
                 w->low[i] = w->low[by] + (w->walk[by] ? tall : 0), from[i] = from[by], plant[end++] = i;
             }
         }
+        /* Leaves smooth among themselves and with the floor beside them. Which neighbours count is the same in every round: bits in `over`. */
+        const int beside[4] = { -1, 1, -gw, gw };
+        static const float kPart[5] = { 0, 1, 1 / 2.0f, 1 / 3.0f, 1 / 4.0f };
         int plants = 0;
-        for (int i = 0; i < n; i++) if (!w->walk[i] && LEAF(i)) plant[plants++] = i;
+        for (int i = 0; i < n; i++) {
+            const int x = i % gw, there[4] = { x > 0, x + 1 < gw, i >= gw, i + gw < n };
+            if (w->walk[i] || !LEAF(i)) continue;
+            over[i] = 0, plant[plants++] = i;
+            for (int d = 0; d < 4; d++) if (there[d] && (w->walk[i + beside[d]] || LEAF(i + beside[d]))) over[i] |= (uint8_t)(1 << d);
+        }
         for (int turn = 0; turn < 60; turn++) {
             float most = 0;
             for (int k = 0; k < plants; k++) {
-                const int i = plant[turn & 1 ? plants - 1 - k : k], x = i % gw, near[4] = { x ? i - 1 : -1, x + 1 < gw ? i + 1 : -1, i - gw, i + gw < n ? i + gw : -1 };
+                const int i = plant[turn & 1 ? plants - 1 - k : k];
                 float sum = 0;
                 int all = 0;
-                for (int d = 0; d < 4; d++) if (near[d] >= 0 && (w->walk[near[d]] || LEAF(near[d])) && w->low[near[d]] < kUnknown) sum += w->low[near[d]], all++;
-                if (all) most = fmaxf(most, fabsf(sum / (float)all - w->low[i])), w->low[i] = from[i] = sum / (float)all;
+                for (int d = 0; d < 4; d++) if (over[i] >> d & 1 && w->low[i + beside[d]] < kUnknown) sum += w->low[i + beside[d]], all++;
+                if (!all) continue;
+                const float mean = sum * kPart[all];
+                most = M3dMost(most, fabsf(mean - w->low[i])), w->low[i] = from[i] = mean;
             }
             if (most < 0.1f) break;
         }
@@ -327,6 +337,7 @@ static int Covers(const M3dWorld *w, const M3dRough *l, int x, int y)
 }
 
 /* Pits with a painted wall: what one sees of them, dot by dot. BG1 paints their rim over them, so a node with a few dots of pit is pit below. */
+enum { kMostLines = 256 };        /* of one room; the longest list has 50 */
 enum { kLeastPit = 5 };          /* dots of 16: a hole in the rim's edge begins no wall */
 static void PaintedPits(M3dWorld *w, const M3dRough *l, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2)
 {
@@ -422,6 +433,10 @@ int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint
     next = 0;
     memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), memset(w->pit_over, 0, (size_t)n), w->pits = w->pipes = w->shade = w->thick = w->beneath = 0;
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= !hall && l->kind != kRoughPlane && l->colours, w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick, w->beneath |= l->kind == kRoughPlane;
+    const M3dRough *line[kMostLines];            /* those that say what a node is */
+    int lines = 0;
+    next = 0;
+    for (const M3dRough *l; lines < kMostLines && (l = M3dRoughOf(room, &next));) if (l->kind == kRoughLow || l->kind == kRoughRock || l->kind == kRoughThing || l->kind == kRoughPipe) line[lines++] = l;
     for (int i = 0; any && i < n; i++) {
         const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2), px = (x & 3) * 4, py = (y & 3) * 4;
         /* The shade's near edge belongs to the metal that throws it: its wall begins there. At the far edge the last dot is one of the edge. */
@@ -429,9 +444,9 @@ int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint
         int one = 0, two = 0;
         for (int k = 0; k < 16; k++) { const int dot = M3dWorldDot(vram, tiles1, w->bg1[cell], px + (k & 3), py + (k >> 2)); one += dot && dot != w->shade && !(far && M3dWorldShade(w, dot)), two += M3dWorldDot(vram, tiles2, w->bg2[cell], px + (k & 3), py + (k >> 2)) != 0; }
         const int under = two ? 1 << (w->bg2[cell] >> 10 & 7) : 0, seen = one ? 1 << (w->bg1[cell] >> 10 & 7) : under;
-        next = 0;
-        for (const M3dRough *l; (l = M3dRoughOf(room, &next));) {
-            if ((l->kind != kRoughLow && l->kind != kRoughRock && l->kind != kRoughThing && l->kind != kRoughPipe) || !Covers(w, l, x, y)) continue;
+        for (int k = 0; k < lines; k++) {
+            const M3dRough *l = line[k];
+            if (!Covers(w, l, x, y)) continue;
             const int is = l->kind == kRoughRock ? kPaintRock : l->kind == kRoughThing ? kPaintThing : l->kind == kRoughPipe ? kPaintPipe : kPaintGround;
             /* Before ground of the same colours a thing is only what BG1 draws of it: the lava goes on behind Magmar's feet. */
             const int before = l->kind == kRoughThing && (paint[i] & 15) == kPaintGround;
@@ -628,12 +643,15 @@ void M3dPaintSheets(M3dWorld *w, int room, const uint8_t *paint, const uint16_t 
     if (!cap || !feet) { free(cap); free(feet); return; }
     Feet(w, room, paint, feet);
     Round(w, paint, vram, tiles1, tiles2, cgram);
+    const M3dRough *line[kMostLines];
+    const float cliffs = M3dCliffs(room);
+    int lines = 0, next = 0;
+    for (const M3dRough *l; lines < kMostLines && (l = M3dRoughOf(room, &next));) if (l->kind == kRoughTall) line[lines++] = l;
     for (int half = 0; half <= 4; half += 4) {
         for (int i = 0; i < n; i++) {
             const int cell = (i / gw >> 2) * w->cells_w + (i % gw >> 2), set = 1 << ((half && w->cover[i] ? w->bg1 : w->bg2)[cell] >> 10 & 7);
-            int next = 0;
-            cap[i] = M3dCliffs(room);
-            for (const M3dRough *l; (l = M3dRoughOf(room, &next));) if (l->kind == kRoughTall && Covers(w, l, i % gw, i / gw) && (!l->colours || l->colours & set)) cap[i] = l->v;
+            cap[i] = cliffs;
+            for (int k = 0; k < lines; k++) if (Covers(w, line[k], i % gw, i / gw) && (!line[k]->colours || line[k]->colours & set)) cap[i] = line[k]->v;
         }
         Upright(w, room, paint, half, cap, feet, half ? w->high : w->low);
     }

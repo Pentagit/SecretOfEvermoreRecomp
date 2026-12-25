@@ -59,11 +59,12 @@ static void Fill(void)
 
 static float Look(const float *f, float x, float y)
 {
-    const float fx = floorf(x), fy = floorf(y), u = x - fx, v = y - fy;
-    const int x0 = (int)fx & (kSize - 1), y0 = ((int)fy & (kSize - 1)) * kSize, x1 = (x0 + 1) & (kSize - 1), y1 = (y0 + kSize) & (kSize * kSize - 1);
+    const int fx = M3dFloor(x), fy = M3dFloor(y);
+    const float u = x - (float)fx, v = y - (float)fy;
+    const int x0 = fx & (kSize - 1), y0 = (fy & (kSize - 1)) * kSize, x1 = (x0 + 1) & (kSize - 1), y1 = (y0 + kSize) & (kSize * kSize - 1);
     return (f[y0 + x0] * (1 - u) + f[y0 + x1] * u) * (1 - v) + (f[y1 + x0] * (1 - u) + f[y1 + x1] * u) * v;
 }
-static float Near(const float *f, float x, float y) { return f[((int)floorf(y) & (kSize - 1)) * kSize + ((int)floorf(x) & (kSize - 1))]; }
+static float Near(const float *f, float x, float y) { return f[(M3dFloor(y) & (kSize - 1)) * kSize + (M3dFloor(x) & (kSize - 1))]; }
 
 float M3dDrift(float x, float y) { Fill(); return Look(s_noise, x, y); }
 
@@ -176,7 +177,7 @@ int M3dAirFind(const M3dSky *k, const M3dWorld *w, const M3dCamera *c, const M3d
     return s.any = s.haze || s.beams || s.sand || s.scan;
 }
 
-static void Fog(float x, float y, float z, float *lit)
+static float Fog(float x, float y, float z)
 {
     const float over = fmaxf(0, y - s.base);
     float much = 0;
@@ -188,22 +189,15 @@ static void Fog(float x, float y, float z, float *lit)
         const float n = Look(s_noise, (x + s.shift_x[i]) * 0.42f + 57 * (float)i, (z + fmaxf(0, behind) + s.shift_z[i]) * 0.70f + 91 * (float)i);
         much += in * fmaxf(0, 1 - s.h.patchy + s.h.patchy * (0.50f + 1.05f * n));
     }
-    const float a = 1 - expf(-s.h.much * (much * 0.55f + 0.25f * expf(-over / s.h.tall)));
-    for (int c = 0; c < 3; c++) {
-        /* A lamp near by lights the fog round it. */
-        const float light = 0.55f * s.light[c] + 0.45f * fminf(1.3f, lit[c]);
-        lit[c] *= 1 - a, lit[3 + c] = lit[3 + c] * (1 - a) + a * s.h.rgb[c] * light;
-    }
+    return 1 - expf(-s.h.much * (much * 0.55f + 0.25f * expf(-over / s.h.tall)));
 }
 
 /* Blown sand: long streaks near the ground, clouds of it above. */
-static void Dust(float x, float y, float z, float *lit)
+static float Dust(float x, float y, float z)
 {
     const float run = s.t * 3.4f, high = M3dClamp((y - s.base) / 90, 0, 1);
     const float streak = Look(s_noise, (x - run) * 0.16f, (z + y * 0.3f) * 1.25f + s.t * 0.05f), cloud = Look(s_noise, (x - run * 0.55f) * 0.30f + 71, (z - y) * 0.42f + 13);
-    const float a = 1 - expf(-s.dust * (0.20f + 0.75f * fmaxf(0, 0.35f + cloud) + 0.75f * fmaxf(0, streak - 0.05f) * (1 - 0.6f * high)));
-    static const float kSand[3] = { 0.86f, 0.70f, 0.46f };
-    for (int c = 0; c < 3; c++) lit[c] *= 1 - a, lit[3 + c] = lit[3 + c] * (1 - a) + a * kSand[c] * (0.7f * s.light[c] + 0.3f * fminf(1.3f, lit[c]));
+    return 1 - expf(-s.dust * (0.20f + 0.75f * fmaxf(0, 0.35f + cloud) + 0.75f * fmaxf(0, streak - 0.05f) * (1 - 0.6f * high)));
 }
 
 /* Where a ray of the sun that ends at (x, y, z) comes through the leaves. They breathe: one after the other the holes open and close. */
@@ -213,7 +207,7 @@ static float Hole(float x, float y, float z, float fine)
     return Near(s_gaps, u + s.t * 0.012f, v) * M3dClamp(0.62f + 1.1f * Near(s_noise, u * 0.28f - s.t * 0.035f, v * 0.28f + 40), 0, 1.2f);
 }
 
-static void Beams(float x, float y, float z, float open, int water, float *lit)
+static float Shaft(float x, float y, float z)
 {
     /* Where the leaves are open enough for light to come down, along the way we look. */
     float in = 0;
@@ -223,22 +217,38 @@ static void Beams(float x, float y, float z, float open, int water, float *lit)
         /* Out of the leaves they are clear, near the ground they fade. */
         in += Hole(x, h, z + 0.7071f * s1, 0.36f) * M3dClamp((h - s.base + 20) / 50, 0.35f, 1);
     }
-    float shaft = 0;
-    if (in > 0.01f) {
-        /* Single shafts side by side, broad ones and fine ones; each comes and goes by itself. */
-        const float q = x * s.across_x + (z - y) * s.across_row;
-        const float broad = Look(s_noise, q * 1.1f, s.t * 0.016f), thin = Look(s_noise, q * 2.9f + 90, 120 + s.t * 0.028f);
-        shaft = (1 - expf(-in * 0.75f)) * M3dClamp(0.30f + 1.5f * broad + 0.55f * thin, 0, 1.25f);
-    }
-    const float spot = water ? 0 : open * Hole(x, y, z, 0.85f);
-    for (int c = 0; c < 3; c++) lit[c] *= 1 + s.beam_rgb[c] * (0.75f * spot - 0.05f) + 0.25f * shaft * s.beam_rgb[c], lit[3 + c] += s.beam_rgb[c] * shaft * 0.24f;
+    if (in <= 0.01f) return 0;
+    /* Single shafts side by side, broad ones and fine ones; each comes and goes by itself. */
+    const float q = x * s.across_x + (z - y) * s.across_row;
+    const float broad = Look(s_noise, q * 1.1f, s.t * 0.016f), thin = Look(s_noise, q * 2.9f + 90, 120 + s.t * 0.028f);
+    return (1 - expf(-in * 0.75f)) * M3dClamp(0.30f + 1.5f * broad + 0.55f * thin, 0, 1.25f);
 }
 
-void M3dAirOver(float x, float y, float z, float open, int water, float *lit)
+M3dAir M3dAirAt(float x, float y, float z)
 {
-    if (s.beams) Beams(x, y, z, open, water, lit);
-    if (s.haze) Fog(x, y, z, lit);
-    if (s.sand) Dust(x, y, z, lit);
+    M3dAir a = { 0, 0, 0, 0 };
+    if (s.haze) a.fog = Fog(x, y, z);
+    if (s.sand) a.dust = Dust(x, y, z);
+    if (s.beams) a.shaft = Shaft(x, y, z), a.spot = Hole(x, y, z, 0.85f);
+    return a;
+}
+
+void M3dAirOver(const M3dAir *air, float x, float y, float z, float open, int water, float *lit)
+{
+    if (s.beams)
+        for (int c = 0; c < 3; c++) lit[c] *= 1 + s.beam_rgb[c] * (0.75f * (water ? 0 : open * air->spot) - 0.05f) + 0.25f * air->shaft * s.beam_rgb[c], lit[3 + c] += s.beam_rgb[c] * air->shaft * 0.24f;
+    if (s.haze)
+        for (int c = 0; c < 3; c++) {
+            /* A lamp near by lights the fog round it. */
+            const float a = air->fog, light = 0.55f * s.light[c] + 0.45f * M3dLeast(1.3f, lit[c]);
+            lit[c] *= 1 - a, lit[3 + c] = lit[3 + c] * (1 - a) + a * s.h.rgb[c] * light;
+        }
+    if (s.sand)
+        for (int c = 0; c < 3; c++) {
+            static const float kSand[3] = { 0.86f, 0.70f, 0.46f };
+            const float a = air->dust;
+            lit[c] *= 1 - a, lit[3 + c] = lit[3 + c] * (1 - a) + a * kSand[c] * (0.7f * s.light[c] + 0.3f * M3dLeast(1.3f, lit[c]));
+        }
     if (s.scan) {
         /* It climbs what stands in its way: seen from the side it is a plane that leans. */
         const float off = fabsf(x - s.line - y * 0.35f), core = M3dClamp(1.4f - off, 0, 1), glow = off < 40 ? expf(-off / 9) : 0, m = s.line_much;

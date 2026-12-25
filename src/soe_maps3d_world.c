@@ -44,17 +44,6 @@ static const uint32_t kOpenSky[4] = { 0xBE080FFEu, 0x058E88E7u, 0x3E0DD003u, 0x1
 
 static uint16_t W(const uint8_t *ram, uint32_t a) { return (uint16_t)(ram[a] | ram[a + 1] << 8); }
 
-int M3dWorldDot(const uint16_t *vram, uint32_t tiles, uint16_t word, int x, int y)
-{
-    x = word & 0x4000 ? 15 - (x & 15) : x & 15;
-    y = word & 0x8000 ? 15 - (y & 15) : y & 15;
-    const uint32_t c = (word + (uint32_t)(y >> 3) * 16 + (uint32_t)(x >> 3)) & 0x3FF, a = tiles + c * 16 + (uint32_t)(y & 7);
-    const uint32_t lo = vram[a & 0x7FFF], hi = vram[(a + 8) & 0x7FFF];
-    const int bit = 7 - (x & 7);
-    const int dot = (int)((lo >> bit & 1) | (lo >> (bit + 8) & 1) << 1 | (hi >> bit & 1) << 2 | (hi >> (bit + 8) & 1) << 3);
-    return dot ? (word >> 10 & 7) * 16 + dot : 0;
-}
-
 /* ---- the room --------------------------------------------------------------------------------- */
 
 static void Release(M3dWorld *w)
@@ -1530,11 +1519,13 @@ int M3dWorldUpdate(M3dWorld *w, int room, const uint8_t *wram, const uint16_t *v
     const int parted = !w->apart && (shift_x || shift_y || w->veil);
     w->apart |= parted;
     /* A room's animations show up one by one while it fades in. Measuring takes the time of several frames, so they are gathered. */
-    enum { kGather = 12 };       /* frames */
-    if (w->room != room) w->news = 0, w->waited = 0;
+    enum { kGather = 12, kPatience = 96 };       /* frames. The longer it goes on, the less any one of them matters, and each measuring is a frame that comes late */
+    static int gather;
+    if (w->room != room) w->news = 0, w->waited = 0, gather = kGather;
     w->news |= WatchTiles(w, room, vram, tiles1, tiles2) | Named(vram);
-    if (w->waited < kGather) w->waited++;
-    if (w->room == room && w->hash == hash && w->had_water == w->water && !parted && !(w->news && w->waited >= kGather)) return 1;
+    if (w->waited < gather) w->waited++;
+    if (w->room == room && w->hash == hash && w->had_water == w->water && !parted && !(w->news && w->waited >= gather)) return 1;
+    if (w->room == room && w->news && w->waited >= gather) gather = gather * 2 < kPatience ? gather * 2 : kPatience;
     /* A cell changed, a gourd was opened, a door: measured with the graphics and colours of the time before. Flames and water are elsewhere by now, and
      * the rest of the room would come out a little different. */
     static uint16_t first_vram[0x8000], first_cgram[0x100];
@@ -2006,8 +1997,26 @@ static int Bared(const M3dModel *m, int texture, const M3dVertex v[4])
     return 0;
 }
 
+/* Level ground in one piece as far as it goes on eastward, up to kLong pixels: a dot less wide than its paint is nowhere, for along a row of the picture nothing
+ * comes nearer. Most of a room is level, and half of all triangles go. The bones show every node by itself: there a net's edges are counted. */
+static void LevelQuad(const M3dWorld *w, M3dModel *m, const M3dVertex v[4], int *strip)
+{
+    enum { kLong = 32 };
+    const int level = !w->nodes && v[0].y == v[1].y && v[0].y == v[2].y && v[0].y == v[3].y && v[0].light == v[1].light && v[0].light == v[2].light && v[0].light == v[3].light;
+    if (level && *strip == m->vertices && !m->failed && *strip >= 6) {
+        M3dVertex *q = &m->vertex[*strip - 6];               /* a b c, a c d */
+        if (q[1].x == v[0].x && q[1].z == v[0].z && q[1].y == v[0].y && q[1].v == v[0].v && q[1].u == v[0].u && q[1].light == v[0].light && v[1].x - q[0].x <= kLong) {
+            q[1].x = q[2].x = q[4].x = v[1].x, q[1].u = q[2].u = q[4].u = v[1].u;
+            return;
+        }
+    }
+    M3dQuad(m, v[0], v[1], v[2], v[3]);
+    *strip = level ? m->vertices : -1;
+}
+
 static void Sheet(const M3dWorld *w, M3dModel *m, int texture, const float *height, const uint8_t *only)
 {
+    int strip = -1;
     M3dBeginMesh(m, texture, 0);
     for (int gy = w->y / kM3dNode; gy < (w->y + w->view_h) / kM3dNode; gy++)
         for (int gx = w->x / kM3dNode; gx < (w->x + w->view_w) / kM3dNode; gx++) {
@@ -2040,7 +2049,7 @@ static void Sheet(const M3dWorld *w, M3dModel *m, int texture, const float *heig
             }
             if (!Bared(m, texture, v) && M3dSide(w, gx, gy, v)) continue;
             if (Wrapped(w, m, texture, all ? w->high : height, v)) continue;
-            M3dQuad(m, v[0], v[1], v[2], v[3]);
+            LevelQuad(w, m, v, &strip);
         }
 }
 
@@ -2270,6 +2279,58 @@ static void ShiftedLine(const M3dWorld *w, const uint16_t *map, const uint16_t *
     }
 }
 
+/* What was painted, and from what. Most of a room looks the same as in the frame before: a cell is painted again only when it is seen, and when a tile the room
+ * uses, a colour or something else it depends on has changed since. */
+typedef struct Cause {
+    int room, x, y, view_w, view_h, shift_x, shift_y, veil, view, flat, shadows, smoke, bands, planes;
+    unsigned measured;
+    uint32_t tiles1, tiles2;
+    struct { int y, shift[2]; } band[kM3dMaxBands];
+    uint16_t cgram[128];
+    uint8_t brightness[32], cgadsub, sub;
+} Cause;
+static struct {
+    Cause cause;
+    uint16_t vram[0x8000], *map;     /* the graphics and both maps as they were */
+    uint8_t used[0x800];             /* the room shows this graphic */
+    uint32_t now, *cell;             /* counts the changes; per cell of the room the one it was painted with */
+    uint8_t *seen, *need;            /* per cell: one sees it now; it is painted now */
+    size_t cells;
+    int whole;                       /* this frame all of the window is painted already */
+} s_paint;
+
+/* Whether anything the paint depends on is other than in the frame before. The rest of VRAM belongs to the characters, who change with every step. */
+static int Repaint(const M3dWorld *w, int planes, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c)
+{
+    const size_t cells = (size_t)w->cells_w * (size_t)w->cells_h, map = cells * sizeof *w->bg1;
+    if (cells > s_paint.cells) {
+        free(s_paint.cell), free(s_paint.seen), free(s_paint.need), free(s_paint.map);
+        s_paint.cell = calloc(cells, sizeof *s_paint.cell), s_paint.seen = malloc(cells), s_paint.need = malloc(cells), s_paint.map = calloc(cells * 2, sizeof *s_paint.map);
+        s_paint.cells = s_paint.cell && s_paint.seen && s_paint.need && s_paint.map ? cells : 0, s_paint.cause.room = -1;
+        if (!s_paint.cells) return -1;
+    }
+    static Cause now;
+    memset(&now, 0, sizeof now);
+    now.room = w->room, now.x = w->x, now.y = w->y, now.view_w = w->view_w, now.view_h = w->view_h, now.shift_x = w->shift_x, now.shift_y = w->shift_y, now.veil = w->veil;
+    now.view = w->view, now.flat = w->flat, now.shadows = w->shadows, now.smoke = w->smoke, now.bands = w->bands, now.planes = planes, now.measured = w->measured, now.tiles1 = tiles1, now.tiles2 = tiles2;
+    for (int i = 0; i < w->bands; i++) now.band[i].y = w->band[i].y, memcpy(now.band[i].shift, w->band[i].shift, sizeof now.band[i].shift);
+    memcpy(now.cgram, c->cgram, sizeof now.cgram), memcpy(now.brightness, c->brightness, sizeof now.brightness), now.cgadsub = c->cgadsub, now.sub = c->sub;
+    int news = memcmp(&now, &s_paint.cause, sizeof now) != 0;
+    if (now.measured != s_paint.cause.measured || now.room != s_paint.cause.room || memcmp(s_paint.map, w->bg1, map) || memcmp(s_paint.map + cells, w->bg2, map)) {
+        news = 1;
+        memcpy(s_paint.map, w->bg1, map), memcpy(s_paint.map + cells, w->bg2, map), memset(s_paint.used, 0, sizeof s_paint.used);
+        for (size_t i = 0; i < cells; i++)
+            for (uint32_t t = 0; t < 4; t++) {
+                const uint32_t part = (t & 1) + (t >> 1) * 16;
+                s_paint.used[(tiles1 / 16 + ((w->bg1[i] + part) & 0x3FF)) & 0x7FF] = s_paint.used[(tiles2 / 16 + ((w->bg2[i] + part) & 0x3FF)) & 0x7FF] = 1;
+            }
+    }
+    for (int t = 0; t < 0x800; t++) if (s_paint.used[t] && memcmp(s_paint.vram + t * 16, vram + t * 16, 32)) memcpy(s_paint.vram + t * 16, vram + t * 16, 32), news = 1;
+    s_paint.cause = now;
+    if (news) s_paint.now++;
+    return news;
+}
+
 typedef struct Painting { const M3dWorld *w; M3dModel *m; const uint16_t *vram; uint32_t tiles1, tiles2; const M3dColours *c; } Painting;
 
 /* Behind a statue nobody painted the ground: what is painted beside it goes on there. 0: nothing near, or no known thing stands here. */
@@ -2353,16 +2414,24 @@ static void Paint(int band, int bands, void *data)
     const int math = c->cgadsub & 3, planes = m->texture[5].w > 1;
     /* Someone under a window's light or a polished floor is seen through it. */
     const int through1 = (c->cgadsub & 1) && (c->sub & 0x10), through2 = M3dGlows(c, 0x10);
-    for (int y = w->view_h * band / bands; y < w->view_h * (band + 1) / bands; y++) {
+    const int rows = w->view_h >> 4, first = (w->y >> 4) * w->cells_w;
+    for (int y = rows * band / bands * 16; y < rows * (band + 1) / bands * 16; y++) {
         uint8_t line1[kMaxSide * 16], line2[kMaxSide * 16];
         const int ry = y + w->y;
+        const uint8_t *need = s_paint.need + first + (y >> 4) * w->cells_w;
+        int from = w->x >> 4, to = (w->x + w->view_w) >> 4;
+        while (from < to && !need[from]) from++;
+        while (to > from && !need[to - 1]) to--;
+        if (from == to) { y |= 15; continue; }
+        const int x0 = from * 16 - w->x, x1 = to * 16 - w->x;
         int band = w->bands - 1;
         while (band >= 0 && ry < w->band[band].y) band--;
         if (band >= 0 && w->band[band].shift[0]) ShiftedLine(w, w->bg1, vram, tiles1, w->band[band].shift[0], ry, line1);
-        else Line(w, w->bg1, vram, tiles1, w->x + w->shift_x, ry + w->shift_y, w->view_w, line1);
+        else Line(w, w->bg1, vram, tiles1, w->x + w->shift_x + x0, ry + w->shift_y, x1 - x0, line1 + x0);
         if (band >= 0 && w->band[band].shift[1]) ShiftedLine(w, w->bg2, vram, tiles2, w->band[band].shift[1], ry, line2);
-        else Line(w, w->bg2, vram, tiles2, w->x, ry, w->view_w, line2);
-        for (int x = 0; x < w->view_w; x++) {
+        else Line(w, w->bg2, vram, tiles2, w->x + x0, ry, x1 - x0, line2 + x0);
+        for (int x = x0; x < x1; x++) {
+            if (!(x & 15) && !need[(x + w->x) >> 4]) { x += 15; continue; }
             const int rx = x + w->x;
             int one = w->veil || (w->shade && !w->flat && w->shadows && ((line1[x] & 0x7F) == w->shade || (M3dWorldShade(w, line1[x] & 0x7F) && M3dWorldAt(w, w->high, (float)rx, (float)ry) < 1))) ? 0 : line1[x] & 0x7F;
             int two = line2[x] & 0x7F;
@@ -2476,6 +2545,20 @@ static void Paint(int band, int bands, void *data)
 #undef ARGB
 }
 
+/* Those of the seen cells that are not up to date. */
+static void PaintSeen(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c)
+{
+    int any = 0;
+    for (int y = w->y >> 4; y < (w->y + w->view_h) >> 4; y++)
+        for (int x = w->x >> 4, i = y * w->cells_w + x; x < (w->x + w->view_w) >> 4; x++, i++) {
+            s_paint.need[i] = s_paint.seen[i] && s_paint.cell[i] != s_paint.now;
+            if (s_paint.need[i]) s_paint.cell[i] = s_paint.now, any = 1;
+        }
+    Painting p = { w, m, vram, tiles1, tiles2, c };
+    if (any) M3dParallel(Paint, &p);
+    if (w->water && w->view != kM3dShape) M3dWaterPaint(w, m, vram, tiles1, tiles2, c, s_paint.seen);
+}
+
 /* The one drawing all huts are painted with, put together from the room's tiles. They never move: only the colours are new each frame. */
 static void PaintHut(const M3dWorld *w, M3dTexture *t, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c)
 {
@@ -2526,18 +2609,25 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
         M3dAddTexture(m, x0, y0, planes, planes > 1 ? w->view_h : 1);
         M3dSideTexture(m);
         if (m->failed) { M3dFreeModel(m); return 0; }
+        s_paint.cause.room = -1;
     }
-    PaintFace(w, &m->texture[4], vram, tiles1, tiles2, c);
-    M3dSidePaint(w, m, 6, vram, tiles1, tiles2, c);
-    if (w->huts) PaintHut(w, &m->texture[2], vram, tiles1, tiles2, c);
+    const int news = Repaint(w, planes, vram, tiles1, tiles2, c);
+    if (news < 0) return 0;
+    if (news) {
+        PaintFace(w, &m->texture[4], vram, tiles1, tiles2, c);
+        M3dSidePaint(w, m, 6, vram, tiles1, tiles2, c);
+        if (w->huts) PaintHut(w, &m->texture[2], vram, tiles1, tiles2, c);
+        M3dPropsLook(vram, tiles2);
+    }
     m->texture[0].x = m->texture[1].x = m->texture[3].x = x0, m->texture[0].y = m->texture[1].y = m->texture[3].y = y0;
     if (planes > 1) m->texture[5].x = x0, m->texture[5].y = y0;
-    Painting p = { w, m, vram, tiles1, tiles2, c };
-    M3dPropsLook(vram, tiles2);
-    M3dParallel(Paint, &p);
-    if (w->water && w->view != kM3dShape) M3dWaterPaint(w, m, vram, tiles1, tiles2, c);
-    if (m->vertices && w->built == w->measured && w->built_x == x0 && w->built_y == y0 && w->built_flat == w->flat) return 1;
-    w->built = w->measured, w->built_x = x0, w->built_y = y0, w->built_flat = w->flat;
+    s_paint.whole = 0;
+    if (m->vertices && w->built == w->measured && w->built_x == x0 && w->built_y == y0 && w->built_flat == w->flat && w->built_nodes == w->nodes) return 1;
+    w->built = w->measured, w->built_x = x0, w->built_y = y0, w->built_flat = w->flat, w->built_nodes = w->nodes;
+    /* Some shapes ask what is painted. */
+    memset(s_paint.seen, 1, s_paint.cells);
+    PaintSeen(w, m, vram, tiles1, tiles2, c);
+    s_paint.whole = 1;
     m->vertices = m->meshes = 0, s_side.n = 0, M3dSideBegin();
     /* The cover first: where both lie at one height the first drawn stays. */
     if (w->apart && !w->veil) Overhead(w, m, 1);
@@ -2556,4 +2646,13 @@ int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles
         if (w->hut[n].x < x1 && w->hut[n].x + kM3dHutSize > x0 && w->hut[n].y < y1 && w->hut[n].y + kM3dHutSize > y0)
             M3dHut(m, 2, (float)w->hut[n].x, (float)w->hut[n].y, w->hut[n].ground, 0, 0, kM3dHutSize + 8);
     return !m->failed;
+}
+
+void M3dWorldPaint(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c)
+{
+    static const int kSheets[] = { 0, 1, 3, 5 };             /* those whose dots lie where the room's do */
+    if (s_paint.whole || !s_paint.cells) return;
+    memset(s_paint.seen, 0, s_paint.cells);
+    for (int i = 0; i < 4; i++) M3dSeen(kSheets[i], s_paint.seen, w->cells_w, w->cells_h);
+    PaintSeen(w, m, vram, tiles1, tiles2, c);
 }

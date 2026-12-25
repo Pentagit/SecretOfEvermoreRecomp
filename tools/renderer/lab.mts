@@ -69,6 +69,8 @@ function build(): void {
         clone(whole, BUILD);
     }
     const flags = readFileSync(join(BUILD, OBJECTS, 'flags.make'), 'utf8'), flag = (k: string): string => flags.match(new RegExp(`^${k} = (.*)$`, 'm'))?.[1] ?? '';
+    // What CMakeLists.txt adds for a single file stands apart: without it the lab once measured, and drew, with -O1.
+    const own = (f: string): string => (flags.match(new RegExp(`/src/${f.replace('.', '\\.')}\\.o_OPTIONS = (.*)$`, 'm'))?.[1] ?? '').replaceAll(';', ' ');
     const src = join(REPO, 'src'), ours = readdirSync(src).filter(f => f.startsWith('soe_maps3d')), time = (f: string): number => existsSync(f) ? statSync(f).mtimeMs : 0;
     // A header concerns every file, a table (.inc) only the one that includes it.
     const shared = Math.max(...ours.filter(f => f.endsWith('.h')).map(f => time(join(src, f)))), tables = ours.filter(f => f.endsWith('.inc'));
@@ -82,7 +84,7 @@ function build(): void {
     // One shell runs them side by side; `wait` hides their exit codes, so each leaves a mark when it fails.
     const failed = join(BUILD, 'failed');
     rmSync(failed, { force: true });
-    const cc = old.map(f => `(/usr/bin/cc ${flag('C_DEFINES')} ${flag('C_INCLUDES')} ${flag('C_FLAGS')} -c '${join(src, f)}' -o ${OBJECTS}/src/${f}.o || echo ${f} >> failed) &`).join('\n');
+    const cc = old.map(f => `(/usr/bin/cc ${flag('C_DEFINES')} ${flag('C_INCLUDES')} ${flag('C_FLAGS')} ${own(f)} -c '${join(src, f)}' -o ${OBJECTS}/src/${f}.o || echo ${f} >> failed) &`).join('\n');
     execFileSync('/bin/sh', ['-c', `${cc}\nwait`], { cwd: BUILD, stdio: 'inherit' });
     if (existsSync(failed)) { for (const f of old) rmSync(join(BUILD, OBJECTS, 'src', `${f}.o`), { force: true }); throw new Error(`does not compile: ${readFileSync(failed, 'utf8').trim()}`); }
     if (old.length) {

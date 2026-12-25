@@ -28,7 +28,7 @@ int M3dWaterDrop(float x, float row, float hard);
 float M3dWaterWade(const M3dWorld *w, float x, float row, int sure);
 void M3dWaterFigures(const M3dFigures *f);          /* for the next paint; the caller keeps it */
 /* A frame further; then paints the pools into the model's textures, over the art that is there. */
-void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c);
+void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c, const uint8_t *seen);      /* per cell: one sees it */
 /* The slope of the water one sees at a map pixel; 0 where one sees none. */
 int M3dWaterSlope(float x, float row, float *across, float *down);
 

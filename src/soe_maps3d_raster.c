@@ -81,49 +81,80 @@ void M3dProject(const M3dCamera *c, float x, float y, float z, float *sx, float 
 
 typedef struct Dot { float x, y, depth; } Dot;
 
-/* The rows top to bottom - 1 of one triangle. */
+/* Where a value that grows by `step` a dot, `at` at dot 0, stays at or above 0: narrows the dots from *lo to *hi. */
+static inline void Within(float at, float step, float over, int *lo, int *hi)
+{
+    if (step == 0) { if (at < 0) *hi = -1; return; }
+    const float x = M3dClamp(-at * over, -1, 1e6f);
+    const int whole = (int)(x + 1) - 1;                      /* rounded down: x is no less than -1 */
+    if (step > 0) { const int first = whole + ((float)whole < x); if (first > *lo) *lo = first; }
+    else if (whole < *hi) *hi = whole;
+}
+
+/* Between texture coordinates in 1/65536 pixels one dot is a step in whole numbers; a room is far smaller than 32768 pixels. */
+static inline int Fixed(float v) { return (int)(v * 65536.0f); }
+
+/* What lies in one plane was drawn first where it stays, however its triangles are cut: nearer by less than this is not nearer. */
+#define kSame 0.02f
+
+/* The rows top to bottom - 1 of one triangle: per row the dots inside it first, so the loop over them has nothing to ask but the depth. */
 static void Triangle(const M3dVertex *v, const Dot p[3], const M3dTexture *t, int one_sided, int lit, uint32_t *out,
                      float *depth, int w, int top, int bottom)
 {
+    const float x_least = M3dLeast(p[0].x, M3dLeast(p[1].x, p[2].x)), x_most = M3dMost(p[0].x, M3dMost(p[1].x, p[2].x));
+    const float y_least = M3dLeast(p[0].y, M3dLeast(p[1].y, p[2].y)), y_most = M3dMost(p[0].y, M3dMost(p[1].y, p[2].y));
+    if (x_most < 0.5f || x_least > (float)w || y_most < (float)top + 0.5f || y_least > (float)bottom) return;
     const float ex1 = p[1].x - p[0].x, ey1 = p[1].y - p[0].y, ex2 = p[2].x - p[0].x, ey2 = p[2].y - p[0].y;
     const float area = ex1 * ey2 - ex2 * ey1;
     if (area == 0 || (one_sided && area < 0) || p[0].depth < 1 || p[1].depth < 1 || p[2].depth < 1) return;
-    const int xa = (int)fmaxf(0, ceilf(fminf(p[0].x, fminf(p[1].x, p[2].x)) - 0.5f));
-    const int xb = (int)fminf((float)w - 1, floorf(fmaxf(p[0].x, fmaxf(p[1].x, p[2].x)) - 0.5f));
-    const int ya = (int)fmaxf((float)top, ceilf(fminf(p[0].y, fminf(p[1].y, p[2].y)) - 0.5f));
-    const int yb = (int)fminf((float)bottom - 1, floorf(fmaxf(p[0].y, fmaxf(p[1].y, p[2].y)) - 0.5f));
+    const int xa = M3dCeil(M3dMost(0, x_least - 0.5f)), xb = M3dFloor(M3dLeast((float)w - 1, x_most - 0.5f));
+    const int ya = M3dCeil(M3dMost((float)top, y_least - 0.5f)), yb = M3dFloor(M3dLeast((float)bottom - 1, y_most - 0.5f));
     if (ya > yb || xa > xb) return;
-    const float inv = 1 / area, db1 = ey2 * inv, db2 = -ey1 * inv;
+    const float inv = 1 / area, db1 = ey2 * inv, db2 = -ey1 * inv, db0 = -db1 - db2;
+    const float over0 = db0 != 0 ? 1 / db0 : 0, over1 = db1 != 0 ? 1 / db1 : 0, over2 = db2 != 0 ? 1 / db2 : 0;
     const float du1 = v[1].u - v[0].u, du2 = v[2].u - v[0].u, dv1 = v[1].v - v[0].v, dv2 = v[2].v - v[0].v;
-    const float dl1 = v[1].light - v[0].light, dl2 = v[2].light - v[0].light;
+    const float dl1 = (v[1].light - v[0].light) * 256, dl2 = (v[2].light - v[0].light) * 256;
     const float dd1 = p[1].depth - p[0].depth, dd2 = p[2].depth - p[0].depth;
+    const float du = db1 * du1 + db2 * du2, dv = db1 * dv1 + db2 * dv2, dl = db1 * dl1 + db2 * dl2, dd = db1 * dd1 + db2 * dd2;
+    /* A sheet seen from its edge: its texture runs by too fast for whole numbers, and it is no wider than a dot or two. */
+    if (fabsf(du) > 8000 || fabsf(dv) > 8000) return;
+    const int step_u = Fixed(du), step_v = Fixed(dv), same = dl1 == 0 && dl2 == 0;
+    const unsigned tw = (unsigned)t->w, th = (unsigned)t->h;
+    const uint32_t *argb = t->argb;
+    const uint32_t level = (uint32_t)M3dClamp(v[0].light * 256, 0, 256);
+    const int shade = lit && !(same && level == 256);
     for (int y = ya; y <= yb; y++) {
         const float fy = (float)y + 0.5f - p[0].y, fx = (float)xa + 0.5f - p[0].x;
-        float b1 = (fx * ey2 - ex2 * fy) * inv, b2 = (ex1 * fy - fx * ey1) * inv;
-        for (int x = xa, in = 0; x <= xb; x++, b1 += db1, b2 += db2) {
-            if (b1 < -1e-4f || b2 < -1e-4f || b1 + b2 > 1.0001f) { if (in) break; continue; }
-            in = 1;
-            const size_t o = (size_t)y * (size_t)w + (size_t)x;
-            const float d = p[0].depth + b1 * dd1 + b2 * dd2;
-            if (d >= depth[o]) continue;
-            const int tu = (int)floorf(v[0].u + b1 * du1 + b2 * du2 + 1e-3f) - t->x;
-            const int tv = (int)floorf(v[0].v + b1 * dv1 + b2 * dv2 + 1e-3f) - t->y;
-            if (tu < 0 || tv < 0 || tu >= t->w || tv >= t->h) continue;
-            uint32_t c = t->argb[(size_t)tv * (size_t)t->w + (size_t)tu];
+        const float b1 = (fx * ey2 - ex2 * fy) * inv, b2 = (ex1 * fy - fx * ey1) * inv;
+        int lo = 0, hi = xb - xa;
+        Within(b1 + 1e-4f, db1, over1, &lo, &hi);
+        Within(b2 + 1e-4f, db2, over2, &lo, &hi);
+        Within(1.0001f - b1 - b2, db0, over0, &lo, &hi);
+        if (lo > hi) continue;
+        const float c1 = b1 + (float)lo * db1, c2 = b2 + (float)lo * db2;
+        float d = p[0].depth + c1 * dd1 + c2 * dd2, l = v[0].light * 256 + c1 * dl1 + c2 * dl2;
+        int tu = Fixed(v[0].u + c1 * du1 + c2 * du2 + 1e-3f - (float)t->x), tv = Fixed(v[0].v + c1 * dv1 + c2 * dv2 + 1e-3f - (float)t->y);
+        float *deep = depth + (size_t)y * (size_t)w + (size_t)xa;
+        uint32_t *dot = out + (size_t)y * (size_t)w + (size_t)xa;
+        for (int x = lo; x <= hi; x++, d += dd, l += dl, tu += step_u, tv += step_v) {
+            if (d >= deep[x] - kSame) continue;
+            const unsigned a = (unsigned)(tu >> 16), b = (unsigned)(tv >> 16);
+            if (a >= tw || b >= th) continue;
+            uint32_t c = argb[(size_t)b * tw + a];
             if (!c) continue;
-            depth[o] = d;
-            if (lit) {
-                const uint32_t l = (uint32_t)(M3dClamp(v[0].light + b1 * dl1 + b2 * dl2, 0, 1) * 256);
-                c = (c & 0xFF000000u) | (((c & 0xFF00FF) * l >> 8) & 0xFF00FF) | (((c & 0x00FF00) * l >> 8) & 0x00FF00);
+            deep[x] = d;
+            if (shade) {
+                const uint32_t k = same ? level : (uint32_t)M3dClamp(l, 0, 256);
+                c = (c & 0xFF000000u) | (((c & 0xFF00FF) * k >> 8) & 0xFF00FF) | (((c & 0x00FF00) * k >> 8) & 0x00FF00);
             }
-            out[o] = c;
+            dot[x] = c;
         }
     }
 }
 
 /* ---- work in bands, on a few threads ---- */
 
-enum { kBands = 16, kMaxWorkers = 3 };
+enum { kBands = 32, kMaxWorkers = 7 };
 
 /* What all threads do, set before they are woken. */
 static struct {
@@ -178,7 +209,7 @@ void M3dParallel(M3dBand *work, void *data)
 /* ---- the picture ---- */
 
 enum { kGroup = 96 };            /* vertices of neighbouring triangles, left out together where a band cannot see them */
-typedef struct Rows { float top, bottom; } Rows;
+typedef struct Rows { float top, bottom; } Rows;       /* top > bottom: beside the picture altogether */
 
 typedef struct Picture {
     const M3dModel *model;
@@ -197,14 +228,17 @@ static void ProjectBand(int band, int bands, void *data)
     const int groups = (m->vertices + kGroup - 1) / kGroup;
     for (int g = groups * band / bands; g < groups * (band + 1) / bands; g++) {
         Rows r = { 1e9f, -1e9f };
+        float left = 1e9f, right = -1e9f;
         for (int k = g * kGroup; k < (g + 1) * kGroup && k < m->vertices; k++) {
             const M3dVertex *v = &m->vertex[k];
             Dot *d = &p->dot[k];
             M3dProject(p->camera, v->x, v->y, v->z, &d->x, &d->y, &d->depth);
             if (d->y < r.top) r.top = d->y;
             if (d->y > r.bottom) r.bottom = d->y;
+            if (d->x < left) left = d->x;
+            if (d->x > right) right = d->x;
         }
-        p->group[g] = r;
+        p->group[g] = right < 0 || left > (float)p->w ? (Rows){ 1e9f, -1e9f } : r;
     }
 }
 
@@ -223,21 +257,49 @@ static void DrawBand(int band, int bands, void *data)
     }
 }
 
-void M3dDraw(const M3dModel *m, const M3dCamera *c, int lit, uint32_t back, uint32_t *out, float *depth, int w, int h)
+static Picture s_picture;
+
+int M3dLookAt(const M3dModel *m, const M3dCamera *c, int w, int h)
 {
     static Dot *dot;
     static Rows *group;
     static int capacity;
+    s_picture.model = NULL;
     if (m->vertices > capacity) {
         Dot *grown = realloc(dot, (size_t)m->vertices * sizeof *grown);
-        if (!grown) return;
+        if (!grown) return 0;
         dot = grown;
         Rows *more = realloc(group, ((size_t)m->vertices / kGroup + 1) * sizeof *more);
-        if (!more) return;
+        if (!more) return 0;
         group = more;
         capacity = m->vertices;
     }
-    Picture p = { m, c, dot, group, lit, w, h, back, out, depth };
-    M3dParallel(ProjectBand, &p);
-    M3dParallel(DrawBand, &p);
+    s_picture = (Picture){ .model = m, .camera = c, .dot = dot, .group = group, .w = w, .h = h };
+    M3dParallel(ProjectBand, &s_picture);
+    return 1;
+}
+
+void M3dSeen(int texture, uint8_t *cell, int cells_w, int cells_h)
+{
+    const Picture *p = &s_picture;
+    const M3dModel *m = p->model;
+    for (int i = 0; m && i < m->meshes; i++) {
+        const M3dMesh *mesh = &m->mesh[i];
+        if (mesh->texture != texture) continue;
+        for (int k = mesh->first; k < mesh->first + mesh->count; k += 3) {
+            if (k % kGroup == 0 && (p->group[k / kGroup].bottom < 0 || p->group[k / kGroup].top > (float)p->h)) { k += kGroup - 3; continue; }
+            const Dot *d = &p->dot[k];
+            if (M3dMost(d[0].x, M3dMost(d[1].x, d[2].x)) < 0 || M3dLeast(d[0].x, M3dLeast(d[1].x, d[2].x)) > (float)p->w || M3dMost(d[0].y, M3dMost(d[1].y, d[2].y)) < 0 || M3dLeast(d[0].y, M3dLeast(d[1].y, d[2].y)) > (float)p->h) continue;
+            const M3dVertex *v = &m->vertex[k];
+            const int x0 = (int)M3dMost(M3dLeast(v[0].u, M3dLeast(v[1].u, v[2].u)), 0) >> 4, x1 = (int)M3dMost(M3dMost(v[0].u, M3dMost(v[1].u, v[2].u)), 0) >> 4;
+            const int y0 = (int)M3dMost(M3dLeast(v[0].v, M3dLeast(v[1].v, v[2].v)), 0) >> 4, y1 = (int)M3dMost(M3dMost(v[0].v, M3dMost(v[1].v, v[2].v)), 0) >> 4;
+            for (int y = y0; y <= y1 && y < cells_h; y++) for (int x = x0; x <= x1 && x < cells_w; x++) cell[y * cells_w + x] = 1;
+        }
+    }
+}
+
+void M3dDraw(int lit, uint32_t back, uint32_t *out, float *depth)
+{
+    s_picture.lit = lit, s_picture.back = back, s_picture.out = out, s_picture.depth = depth;
+    if (s_picture.model) M3dParallel(DrawBand, &s_picture);
 }

@@ -26,11 +26,28 @@ static const M3dRough kRough[] = {
 #include "soe_maps3d_rough.inc"
 };
 
+/* The lines of a room are asked for again and again, some for every node of it: so each knows the next one, and nobody walks through the other
+ * thousands. That walk was a third of what measuring a room took, in some two thirds. */
+enum { kLines = sizeof kRough / sizeof *kRough };
+_Static_assert(sizeof kRough / sizeof *kRough < 65535, "a line's number has 16 bits");
+static uint16_t s_line[256], s_after[kLines];      /* a room's first line, and the next of the same room after each: + 1, 0 for none */
+
+static void LinkLines(void)
+{
+    static int done;
+    if (done) return;
+    for (int k = kLines - 1; k >= 0; k--) s_after[k] = s_line[kRough[k].room], s_line[kRough[k].room] = (uint16_t)(k + 1);
+    done = 1;
+}
+
 const M3dRough *M3dRoughOf(int room, int *next)
 {
-    for (size_t k = (size_t)*next; k < sizeof kRough / sizeof *kRough; k++)
-        if (kRough[k].room == room) { *next = (int)k + 1; return &kRough[k]; }
-    return NULL;
+    LinkLines();
+    if (room < 0 || room > 255) return NULL;
+    const int k = *next ? s_after[*next - 1] : s_line[room];
+    if (!k) return NULL;
+    *next = k;
+    return &kRough[k - 1];
 }
 
 /* ---- the space of a room ---------------------------------------------------------------------- */

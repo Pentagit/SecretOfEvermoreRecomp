@@ -54,7 +54,10 @@ void M3dSkyLight(M3dLighting *l);
 /* What this frame's air is. 0: clear, M3dAirOver need not be asked. */
 int M3dAirFind(const M3dSky *sky, const M3dWorld *w, const M3dCamera *c, const M3dLighting *l);
 /* `lit`: what a place gets of its own colour, r g b, and what is laid over it, r g b. open: how much of the sun reaches it. */
-void M3dAirOver(float x, float y, float z, float open, int water, float *lit);
+/* How much of it is before a place: soft, so what lies between two near places is between them too. Then laid over the light there. */
+typedef struct M3dAir { float fog, dust, shaft, spot; } M3dAir;
+M3dAir M3dAirAt(float x, float y, float z);
+void M3dAirOver(const M3dAir *air, float x, float y, float z, float open, int water, float *lit);
 /* Smooth noise that repeats every 256: -1 to 1, most of it near 0. */
 float M3dDrift(float x, float y);
 /* How much snow lies at a place, and how deep a puddle is, 0 to 1. up: how level the ground is there. */

@@ -551,6 +551,7 @@ typedef struct Painting {
     float shallow[3], deepest[3], own[3], sky[3];      /* what this water lets through, its own colour, the sky's in it */
     uint8_t floats[128], leaves; /* colours that lie on the water and not in it: leaves; whether there are any */
     uint32_t colour[128], bed[kBed * kBed];
+    const uint8_t *seen;         /* per cell: it is in the picture */
 } Painting;
 
 /* What stands at a map pixel; 0 where that is water, or nothing. */
@@ -728,6 +729,7 @@ static void Show(int band, int bands, void *data)
     for (int y = w->view_h * band / bands; y < w->view_h * (band + 1) / bands; y++)
         for (int x = 0; x < w->view_w; x++) {
             const int rx = x + w->x, ry = y + w->y, i = ry * s.w + rx, cell = (ry >> 4) * w->cells_w + (rx >> 4);
+            if (!(rx & 15) && !p->seen[cell]) { x += 15; continue; }
             const size_t o = (size_t)y * (size_t)w->view_w + (size_t)x;
             s.seen[i] = 0;
             if (!s.pool[i] || (s.tar && s.rim[i] < 2)) continue;       /* the last dots of tar keep the game's edge */
@@ -744,12 +746,24 @@ static void Show(int band, int bands, void *data)
         }
 }
 
-void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c)
+void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c, const uint8_t *seen)
 {
     if (!s.any || w->w != s.w || w->h != s.h) return;
-    s.x0 = w->x > kMargin ? w->x - kMargin : 0, s.y0 = w->y > kMargin ? w->y - kMargin : 0;
-    s.x1 = w->x + w->view_w + kMargin < s.w ? w->x + w->view_w + kMargin : s.w;
-    s.y1 = w->y + w->view_h + kMargin < s.h ? w->y + w->view_h + kMargin : s.h;
+    /* What moves: the part one sees that has water, and a margin. Out of sight it waits. */
+    int x0 = s.w, y0 = s.h, x1 = 0, y1 = 0;
+    for (int y = w->y >> 4; y < (w->y + w->view_h) >> 4; y++)
+        for (int x = w->x >> 4; x < (w->x + w->view_w) >> 4; x++) {
+            const int cell = y * w->cells_w + x;
+            if (!seen[cell] || (!IsWater(w->tile1[cell]) && !IsWater(w->tile2[cell]))) continue;
+            if (x * 16 < x0) x0 = x * 16;
+            if (y * 16 < y0) y0 = y * 16;
+            if (x * 16 + 16 > x1) x1 = x * 16 + 16;
+            if (y * 16 + 16 > y1) y1 = y * 16 + 16;
+        }
+    if (x1 <= x0) { s.x0 = s.x1 = s.y0 = s.y1 = 0, s.time++; return; }
+    s.x0 = x0 > kMargin ? x0 - kMargin : 0, s.y0 = y0 > kMargin ? y0 - kMargin : 0;
+    s.x1 = x1 + kMargin < s.w ? x1 + kMargin : s.w;
+    s.y1 = y1 + kMargin < s.h ? y1 + kMargin : s.h;
     s.time++;
     Falls();
     for (int k = 0; k < kSteps; k++) { Drops(); M3dParallel(Pull, NULL); M3dParallel(Move, NULL); }
@@ -757,7 +771,7 @@ void M3dWaterPaint(const M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_
     if (s.run) M3dParallel(Stream, NULL);
 
     static Painting p;
-    p.w = w, p.m = m, p.vram = vram, p.tiles1 = tiles1, p.tiles2 = tiles2, p.bright = (float)c->brightness[31] / 255;
+    p.w = w, p.m = m, p.seen = seen, p.vram = vram, p.tiles1 = tiles1, p.tiles2 = tiles2, p.bright = (float)c->brightness[31] / 255;
     for (int i = 0; i < 128; i++) {
         const uint16_t v = c->cgram[i];
         p.colour[i] = 0xFF000000u | (uint32_t)c->brightness[v & 31] << 16 | (uint32_t)c->brightness[v >> 5 & 31] << 8 | c->brightness[v >> 10 & 31];

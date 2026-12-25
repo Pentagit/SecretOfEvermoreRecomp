@@ -182,7 +182,8 @@ typedef struct M3dWorld {
     int water, had_water;        /* known water moves and mirrors (soe_maps3d_water.c); as it was when measured */
     int x, y, view_w, view_h;    /* the piece of the room the model covers now */
     unsigned measured, built;    /* counts the measurings; the one the model was built from, and for which place */
-    int built_x, built_y, built_flat;
+    int built_x, built_y, built_flat, built_nodes;
+    int nodes;                   /* every node of the ground has an edge of its own, for the bones; else level ground is in long pieces */
 } M3dWorld;
 
 int M3dSunken(const M3dWorld *w, int cell);      /* BG1 lies under this cell's water */
@@ -190,9 +191,11 @@ int M3dSunken(const M3dWorld *w, int cell);      /* BG1 lies under this cell's w
 /* Reads the room; 0 when WRAM holds none. Shapes are measured again when the grid or the set of moving graphics changed. */
 int M3dWorldUpdate(M3dWorld *w, int room, const uint8_t *wram, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2,
                    const uint16_t *cgram, int shift_x, int shift_y);
-/* The model of the piece around the screen, painted with this frame's tiles and colours. */
+/* The model of the piece around the screen. */
 int M3dWorldModel(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c,
                   int x0, int y0, int x1, int y1);
+/* This frame's tiles and colours on it, where the picture shows them (after M3dLookAt). */
+void M3dWorldPaint(M3dWorld *w, M3dModel *m, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c);
 void M3dWorldDump(const M3dWorld *w, const char *file);      /* all heights and classes, for tools/renderer */
 /* soe_maps3d_class.c: the floors' heights (after walk); what BG2 is; what BG1 is (after the heights); a class's colour. */
 void M3dLevels(M3dWorld *w);
@@ -230,7 +233,16 @@ void M3dLaid(M3dWorld *w, const uint8_t *rim, uint8_t *laid);
 void M3dPieces(M3dWorld *w, uint8_t *hangs, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, int rims);      /* BG1's heights, drawing by drawing; rims: BG1's flat patches and a path's ragged edge lie level */
 uint32_t M3dSurfaceColour(int surface);
 /* The CGRAM index each layer has at a room pixel. */
-int M3dWorldDot(const uint16_t *vram, uint32_t tiles, uint16_t word, int x, int y);
+static inline int M3dWorldDot(const uint16_t *vram, uint32_t tiles, uint16_t word, int x, int y)
+{
+    x = word & 0x4000 ? 15 - (x & 15) : x & 15;
+    y = word & 0x8000 ? 15 - (y & 15) : y & 15;
+    const uint32_t c = (word + (uint32_t)(y >> 3) * 16 + (uint32_t)(x >> 3)) & 0x3FF, a = tiles + c * 16 + (uint32_t)(y & 7);
+    const uint32_t lo = vram[a & 0x7FFF], hi = vram[(a + 8) & 0x7FFF];
+    const int bit = 7 - (x & 7);
+    const int dot = (int)((lo >> bit & 1) | (lo >> (bit + 8) & 1) << 1 | (hi >> bit & 1) << 2 | (hi >> (bit + 8) & 1) << 3);
+    return dot ? (word >> 10 & 7) * 16 + dot : 0;
+}
 /* The floor's height at a map pixel (the row the game says someone stands on). */
 static inline float M3dWorldLevel(const M3dWorld *w, int x, int row)
 {

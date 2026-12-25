@@ -504,6 +504,7 @@ static int UpdateModel(void)
                       M3dWorldUpdate(&s_world, s_now.room, g_ram, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram, s_now.shift_x, s_now.shift_y) &&
                       GridIsShown(s_world.bg1, s_world.bg2, s_world.cells_w, s_world.cells_h);
     s_lightable = world && light;
+    s_world.nodes = View() == kM3dBones;
     s_world.view = View() == kM3dBones ? kM3dArt : View();      /* the bones are found in what is shown otherwise */
     if (s_world.view == kM3dArt && !((level || (every && M3dProfileOf(s_now.room) && M3dProfileOf(s_now.room)->outdoor)) && world) && UpdateHandmade()) return 1;
     if (!world || (!every && !level && s_world.view == kM3dArt)) {
@@ -1197,20 +1198,28 @@ static void LogTime(uint64_t ticks)
 }
 
 /* The window's picture at the game's resolution: each dot the mean of its block. */
-static void Shrink(uint32_t *field, int n)
+static uint32_t *s_field;
+static void Shrink(int band, int bands, void *unused)
 {
-    const int w = s_drawn_w * n;
-    for (int y = 0; y < kLines; y++)
+    const int n = s_drawn_scale, w = s_drawn_w * n;
+    const unsigned part = (65536u + (unsigned)(n * n) - 1) / (unsigned)(n * n);      /* times this and by 65536 is divided by the dots of a block */
+    (void)unused;
+    for (int y = kLines * band / bands; y < kLines * (band + 1) / bands; y++)
         for (int x = 0; x < s_drawn_w; x++) {
-            unsigned r = 0, g = 0, b = 0;
-            for (int j = 0; j < n; j++)
-                for (int i = 0; i < n; i++) {
-                    const uint32_t c = s_window[(size_t)(y * n + j) * (size_t)w + (size_t)(x * n + i)];
-                    r += c >> 16 & 255, g += c >> 8 & 255, b += c & 255;
-                }
-            const unsigned k = (unsigned)(n * n);
-            field[(size_t)y * (size_t)s_drawn_w + (size_t)x] = 0xFF000000u | r / k << 16 | g / k << 8 | b / k;
+            uint32_t rb = 0, g = 0;
+            for (int j = 0; j < n; j++) {
+                const uint32_t *c = s_window + (size_t)(y * n + j) * (size_t)w + (size_t)(x * n);
+                for (int i = 0; i < n; i++) rb += c[i] & 0xFF00FF, g += c[i] >> 8 & 0xFF;
+            }
+            s_field[(size_t)y * (size_t)s_drawn_w + (size_t)x] = 0xFF000000u | ((rb >> 16) * part >> 16) << 16 | (g * part >> 16) << 8 | (rb & 0xFFFF) * part >> 16;
         }
+}
+
+/* From here on it is a picture: the dots no longer say what they hide (M3dAs). */
+static void Opaque(int band, int bands, void *data)
+{
+    const size_t n = *(const size_t *)data;
+    for (size_t i = n * (size_t)band / (size_t)bands; i < n * (size_t)(band + 1) / (size_t)bands; i++) s_window[i] |= 0xFF000000u;
 }
 
 /* The Boy's floor, eased: on stairs the picture's size would jump. */
@@ -1318,7 +1327,12 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     M3dCamera camera = { (float)(s_now.scroll_x + 128), (float)(s_now.scroll_y + kLines / 2), distance, (float)s_scale,
                                (float)w / 2, (float)h / 2, ViewLevel() };
     Follow(&camera);
-    M3dDraw(s_shown, &camera, distance > 0 && (s_shown == &s_model || s_world.terraces), s_back, s_window, s_depth, w, h);
+    if (!M3dLookAt(s_shown, &camera, w, h)) return;
+    if (s_shown == &s_world_model) {
+        M3dWorldPaint(&s_world, &s_world_model, s_now.vram, s_now.tiles1, s_now.tiles2, &s_now.colours);
+        Took(kTimeModel);
+    }
+    M3dDraw(distance > 0 && (s_shown == &s_model || s_world.terraces), s_back, s_window, s_depth);
     memset(s_id, kM3dRoom, (size_t)w * (size_t)h);
     const int bones = View() == kM3dBones, painted = !bones && s_world.view != kM3dShape;
     if (bones) DrawBones(&camera, w, h);
@@ -1328,7 +1342,8 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     if (s_lightable) FindLights(&camera);
     DrawSprites(&camera, w, h);
     LogSeen(number, w, h);
-    for (size_t i = 0; i < (size_t)w * (size_t)h; i++) s_window[i] |= 0xFF000000u;      /* from here on it is a picture */
+    size_t dots = (size_t)w * (size_t)h;
+    M3dParallel(Opaque, &dots);
     Took(kTimeSprites);
     if (s_lightable && painted) LightUp(&camera, w, h);
     if (s_world.smoke && painted && s_world.room == s_now.room) DrawSmoke(&camera, w, h);
@@ -1339,7 +1354,8 @@ void SoeMaps3dEndFrame(uint8_t *field, unsigned number)
     if (s_lightable && View() != kM3dArt) MarkLights(&camera, w, h);
     if (s_lightable) LogLights(number);
     KeepWindows(px, hud_line, w, h);
-    Shrink(px, s_scale);
+    s_field = px;
+    M3dParallel(Shrink, NULL);
     memcpy(s_after, px, (size_t)s_drawn_w * kLines * 4);
     Took(kTimeRest);
     s_drawn = 1;
