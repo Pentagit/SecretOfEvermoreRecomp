@@ -131,7 +131,25 @@
 { 0x67, kRoughLeg, 1056, 544, 1312, 640, 48 },
 { 0x67, kRoughPlane, 592, 330, 1376, 1168, 0, 2 },   /* who walks in the mud, also beneath the bug's legs */
 { 0x67, kRoughLimb, 592, 548, 736, 720, 48 },   /* the one leg that reaches the ground */
+{ 0x67, kRoughGap, 208, 236, 240, 276, 0 },   /* the mud goes on behind the north-western corner of the plateau: a black hole gaped there */
+{ 0x67, kRoughGap, 1372, 76, 1376, 144, 48 },   /* the last column of the southern cliff in the north-east: it stood out into the strip beyond the border as black bars */
 { 0x68, kRoughTall, 0, 0, 0, 0, 128 },   /* ship before a cliff */
+{ 0x68, kRoughFlat, 128, 160, 640, 180, 0 },   /* the ship's yard is the bridge between two ledges: a straight board one walks on */
+{ 0x68, kRoughPost, 688, 372, 752, 432, 432 },   /* the pyramid of barrels in the east, */
+{ 0x68, kRoughPost, 736, 316, 768, 372, 384 },   /* the window with its little roof beside the cave, */
+{ 0x68, kRoughPost, 272, 264, 304, 336, 336 },   /* the deck's posts and rails, */
+{ 0x68, kRoughPost, 304, 308, 336, 336, 336 },
+{ 0x68, kRoughPost, 304, 288, 316, 308, 336 },
+{ 0x68, kRoughPost, 432, 264, 456, 336, 336 },
+{ 0x68, kRoughPost, 380, 308, 416, 336, 336 },
+{ 0x68, kRoughPost, 404, 288, 416, 308, 336 },
+{ 0x68, kRoughPost, 272, 384, 456, 400, 400 },
+{ 0x68, kRoughFace, 304, 240, 364, 304, 0 },   /* the cabin's front */
+{ 0x68, kRoughFace, 364, 240, 400, 260, 0 },
+{ 0x68, kRoughFace, 400, 240, 412, 304, 0 },
+{ 0x68, kRoughFlat, 304, 180, 412, 240, 64 },   /* and its roof */
+{ 0x68, kRoughFlat, 256, 336, 288, 384, 0 },   /* the deck reaches to the side of the ship */
+{ 0x68, kRoughFlat, 440, 336, 480, 384, 0 },
 { 0x6A, kRoughPicture, 0, 0, 0, 0, 0 },   /* a waterfall one falls down */
 { 0x6D, kRoughTall, 0, 0, 0, 0, 176 },   /* the bottom of a well, */
 { 0x6D, kRoughWell, 128, 276, 304, 452, 0 },   /* its mouth high above, */
@@ -140,7 +158,24 @@
 { 0x6D, kRoughBody, 174, 368, 242, 412, 22, 1 << 1 },   /* the neck, */
 { 0x6D, kRoughBody, 160, 394, 256, 442, 30, 1 << 1 },   /* the claws */
 { 0x6D, kRoughBody, 188, 398, 228, 440, 40, 1 << 1 },   /* and the head */
-{ 0x75, kRoughDrop, 130, 147, 355, 450, 96 },   /* the shaft beside the stairs */
+{ 0x6D, kRoughHall, 0, 0, 0, 0, 176 },   /* a shaft in the rock: its walls stand all round. They were a cloth over black fog */
+{ 0x6D, kRoughSide, 80, 128, 176, 208, 0 },   /* its sides are rock like this, not the daylight painted in the north */
+{ 0x6D, kRoughFlat, 0, 580, 100, 656, 0 },   /* black beyond the rim in the south */
+{ 0x6D, kRoughFlat, 100, 640, 176, 656, 0 },
+{ 0x6D, kRoughFlat, 160, 608, 272, 656, 0 },
+{ 0x6D, kRoughFlat, 240, 580, 272, 656, 0 },
+{ 0x6D, kRoughFlat, 272, 608, 416, 656, 0 },
+{ 0x6D, kRoughFlat, 324, 588, 416, 608, 0 },
+{ 0x75, kRoughDrop, 128, 144, 144, 450, 96 },   /* the shaft below the stairs, in steps as they go down: north of them is the wall */
+{ 0x75, kRoughDrop, 144, 160, 160, 450, 96 },
+{ 0x75, kRoughDrop, 160, 176, 176, 450, 96 },
+{ 0x75, kRoughDrop, 176, 192, 192, 450, 96 },
+{ 0x75, kRoughDrop, 192, 208, 208, 450, 96 },
+{ 0x75, kRoughDrop, 208, 224, 288, 450, 96 },
+{ 0x75, kRoughDrop, 288, 240, 304, 450, 96 },
+{ 0x75, kRoughDrop, 304, 256, 320, 450, 96 },
+{ 0x75, kRoughDrop, 320, 272, 336, 450, 96 },
+{ 0x75, kRoughDrop, 336, 288, 352, 450, 96 },
 /* Terraces (docs/renderer/terraces.md). A level is a point of the floor; a ramp climbs from its low end to its high end. */
 { 0x25, kRoughCliff, 0, 0, 0, 0, 64 },   /* the village on its hill: the lowest ground, the middle, the right-hand fire, the upper huts */
 { 0x25, kRoughLevel, 560, 700, 0, 0, 0 },
@@ -242,6 +277,22 @@
 { 0x41, kRoughGrass, 0, 0, 0, 0, 29 },
 { 0x5B, kRoughGrass, 0, 0, 0, 0, 17 },
 { 0x69, kRoughGrass, 0, 0, 0, 0, 29 },
+{ 0x69, kRoughFlat, 272, 364, 304, 384, 240 },   /* the terrace reaches to its rim, and the rock below it stands: dark holes bit into it */
+{ 0x69, kRoughFlat, 304, 352, 352, 384, 240 },
+{ 0x69, kRoughPost, 304, 384, 352, 416, 432 },
+{ 0x69, kRoughGap, 272, 384, 320, 432, 48 },
+{ 0x69, kRoughFlat, 400, 352, 432, 384, 240 },   /* the windows of the temple: the floor above and the front around each stood out as a square lid */
+{ 0x69, kRoughPost, 400, 384, 432, 416, 432 },
+{ 0x69, kRoughGap, 400, 384, 432, 416, 48 },
+{ 0x69, kRoughFlat, 640, 304, 672, 336, 240 },
+{ 0x69, kRoughPost, 640, 336, 672, 368, 384 },
+{ 0x69, kRoughGap, 640, 336, 672, 384, 48 },
+{ 0x69, kRoughFlat, 568, 400, 608, 440, 192 },
+{ 0x69, kRoughPost, 576, 440, 608, 480, 496 },
+{ 0x69, kRoughGap, 576, 440, 608, 480, 48 },
+{ 0x69, kRoughFlat, 368, 448, 400, 476, 192 },
+{ 0x69, kRoughPost, 368, 476, 400, 512, 528 },
+{ 0x69, kRoughGap, 368, 476, 400, 512, 48 },
 /* The volcano: its colours tell lava, crust and pipes (ground) from walls and from the grey rock one walks on. Palettes as bits. */
 { 0x3B, kRoughCliff, 0, 0, 0, 0, 48, 0 },
 { 0x3B, kRoughLow, 0, 0, 0, 0, 0, 1 << 1 | 1 << 3 },   /* lava, its crust, the way out */
@@ -459,6 +510,12 @@
 { 0x76, kRoughTree, 480, 640, 544, 746, 0, 1 << 4 },
 { 0x76, kRoughTree, 544, 624, 624, 762, 0, 1 << 4 },
 { 0x76, kRoughTree, 0, 64, 832, 1120, 64, 1 << 4 },
+{ 0x76, kRoughFlat, 624, 0, 832, 144, 0 },   /* the black in the east lies low: it stood as black walls */
+{ 0x76, kRoughFlat, 544, 144, 832, 480, 0 },   /* the cliff and the black behind it: torn into wedges, with grass standing up from it */
+{ 0x76, kRoughFlat, 608, 480, 832, 800, 0 },
+{ 0x76, kRoughFace, 400, 0, 624, 128, 0 },   /* the castle's wall stands: it lay on the ground like paving */
+{ 0x76, kRoughFace, 0, 0, 304, 128, 0 },
+{ 0x76, kRoughCard, 304, 0, 400, 80, 48, 1 << 5 | 1 << 6 },   /* the wall over the gate, one piece on the row of its foot */
 { 0x05, kRoughTree, 0, 144, 176, 312, 0, 1 << 4 },   /* trees over the undergrowth */
 { 0x05, kRoughTree, 416, 256, 544, 380, 0, 1 << 4 },
 { 0x05, kRoughTree, 544, 0, 672, 90, 0, 1 << 4 },
@@ -500,6 +557,19 @@
 { 0x6B, kRoughTree, 416, 160, 480, 282, 0, 1 << 2 },
 { 0x6B, kRoughTree, 304, 336, 416, 444, 0, 1 << 2 },
 { 0x6B, kRoughTree, 240, 432, 352, 528, 0, 1 << 2 },
+{ 0x6B, kRoughLow, 0, 176, 480, 544, 0 },   /* the rock on both sides of the ravine's path is level, only its boulders stand: it was torn into slabs and black slits */
+{ 0x6B, kRoughFlat, 228, 366, 248, 440, 0 },   /* seams of the side path, painted on BG1 */
+{ 0x6B, kRoughFlat, 224, 476, 244, 544, 0 },
+{ 0x6B, kRoughFlat, 12, 460, 32, 544, 0 },
+{ 0x6B, kRoughFlat, 32, 436, 64, 480, 0 },
+{ 0x6B, kRoughPost, 64, 300, 96, 336, 336 },   /* boulders without an even foot */
+{ 0x6B, kRoughPost, 192, 336, 248, 368, 368 },
+{ 0x6B, kRoughPost, 256, 336, 316, 396, 396 },
+{ 0x6B, kRoughPost, 48, 480, 80, 512, 512 },
+{ 0x6B, kRoughPost, 48, 512, 100, 544, 540 },
+{ 0x6B, kRoughPost, 176, 368, 208, 416, 416 },
+{ 0x6B, kRoughPost, 160, 500, 208, 544, 540 },
+{ 0x6B, kRoughFlat, 224, 160, 256, 192, 0 },   /* a loose scrap over the abyss */
 { 0x04, kRoughTree, 144, 32, 368, 400, 64, 1 << 2 },   /* the wood round the ring of stone */
 { 0x0E, kRoughCard, 208, 288, 224, 319, 0 },   /* its chairs in the south, */
 { 0x0E, kRoughCard, 240, 288, 256, 319, 0 },
@@ -520,7 +590,7 @@
 { 0x71, kRoughHall, 0, 0, 0, 0, 112 },
 { 0x72, kRoughHall, 0, 0, 0, 0, 160 },
 { 0x73, kRoughHall, 0, 0, 0, 0, 40 },
-{ 0x7D, kRoughHall, 0, 0, 0, 0, 72 },
+{ 0x7D, kRoughHall, 0, 0, 0, 0, 56 },   /* as high as its walls are painted, with their rim */
 { 0x42, kRoughHall, 0, 0, 0, 0, 64 },
 { 0x43, kRoughHall, 0, 0, 0, 0, 96 },
 { 0x45, kRoughHall, 0, 0, 0, 0, 96 },
@@ -546,6 +616,14 @@
 { 0x7E, kRoughLow, 192, 240, 960, 416, 10 },   /* the lake: no block of stone, a little below its edge */
 { 0x79, kRoughHall, 0, 0, 0, 0, 48 },   /* sewer: blocks of stone, */
 { 0x79, kRoughFlat, 0, 256, 0x700, 0x590, 0, 1 << 3 },   /* and gutters as floors between them */
+{ 0x79, kRoughFlat, 288, 272, 368, 304, 0 },   /* where the gutters have fallen in: the black lies on them, or bright water showed through */
+{ 0x79, kRoughFlat, 736, 272, 816, 304, 0 },
+{ 0x79, kRoughFlat, 400, 608, 544, 640, 0 },
+{ 0x79, kRoughFlat, 1040, 608, 1120, 640, 0 },
+{ 0x79, kRoughFlat, 224, 896, 304, 928, 0 },
+{ 0x79, kRoughFlat, 1168, 896, 1248, 928, 0 },
+{ 0x79, kRoughCard, 560, 48, 608, 148, 12, 1 << 3 },   /* the great pipe one comes out of: its middle hung behind it */
+{ 0x79, kRoughFlat, 1040, 576, 1120, 608, 0 },
 { 0x42, kRoughBeam, 336, 0, 368, 112, 0 },   /* lifting beams */
 { 0x42, kRoughBeam, 640, 0, 672, 112, 0 },
 { 0x42, kRoughBeam, 480, 352, 512, 480, 0 },
@@ -664,6 +742,26 @@
 { 0x75, kRoughWindow, 240, 96, 272, 144, 0 },
 { 0x75, kRoughWindow, 384, 176, 416, 224, 0 },
 { 0x7E, kRoughAcid, 192, 240, 960, 416, 0 },   /* the lake of acid */
+{ 0x7E, kRoughCard, 304, 256, 368, 288, 73, 1 << 1 | 1 << 4 },   /* the first machine in the lake: its eyes are painted on BG2, */
+{ 0x7E, kRoughCard, 224, 208, 416, 272, 89, 1 << 1 },   /* it stands upright, one piece on one foot, */
+{ 0x7E, kRoughCard, 224, 272, 448, 352, 9, 1 << 1 | 1 << 3 },
+{ 0x7E, kRoughFlat, 224, 352, 448, 400, 0, 1 << 1 | 1 << 3 },   /* and what goes down into the acid lies level */
+{ 0x7E, kRoughCard, 528, 256, 592, 288, 73, 1 << 1 | 1 << 4 },   /* the second */
+{ 0x7E, kRoughCard, 448, 208, 640, 272, 89, 1 << 1 },
+{ 0x7E, kRoughCard, 448, 272, 672, 352, 9, 1 << 1 | 1 << 3 },
+{ 0x7E, kRoughFlat, 448, 352, 672, 400, 0, 1 << 1 | 1 << 3 },
+{ 0x7E, kRoughCard, 752, 256, 816, 288, 73, 1 << 1 | 1 << 4 },   /* the third */
+{ 0x7E, kRoughCard, 672, 208, 864, 272, 89, 1 << 1 },
+{ 0x7E, kRoughCard, 672, 272, 896, 352, 9, 1 << 1 | 1 << 3 },
+{ 0x7E, kRoughFlat, 672, 352, 896, 400, 0, 1 << 1 | 1 << 3 },
+{ 0x7E, kRoughSide, 1216, 224, 1248, 288, 0 },   /* plain plates for all sides: the vents of the wall ran round the corners */
+{ 0x7E, kRoughPost, 1296, 208, 1344, 224, 288 },   /* the gratings on top of the inner walls: half of each lay on the floor behind them */
+{ 0x7E, kRoughPost, 1376, 208, 1424, 224, 288 },
+{ 0x7E, kRoughPost, 1472, 208, 1520, 224, 288 },
+{ 0x7E, kRoughPost, 1200, 336, 1248, 352, 416 },
+{ 0x7E, kRoughPost, 1296, 336, 1344, 352, 416 },
+{ 0x7E, kRoughPost, 1376, 336, 1424, 352, 416 },
+{ 0x7E, kRoughPost, 1472, 336, 1520, 352, 416 },
 { 0x6E, kRoughCard, 208, 544, 240, 592, -1, 1 << 4 },   /* flags, just before the wall */
 { 0x6E, kRoughCard, 320, 544, 352, 592, -1, 1 << 4 },
 { 0x6E, kRoughCard, 368, 544, 400, 592, -1, 1 << 4 },
@@ -708,6 +806,33 @@
 { 0x72, kRoughCard, 368, 576, 384, 608, 104, 1 << 3 | 1 << 4 },
 { 0x72, kRoughCard, 592, 576, 608, 608, 104, 1 << 3 | 1 << 4 },
 { 0x72, kRoughCard, 672, 576, 688, 608, 104, 1 << 3 | 1 << 4 },
+{ 0x72, kRoughFlat, 56, 256, 232, 288, 0 },   /* as in 0x71: the southern rims lie on the floor, the black behind them a little lower */
+{ 0x72, kRoughFlat, 56, 288, 232, 312, -2 },
+{ 0x72, kRoughFlat, 744, 256, 920, 288, 0 },
+{ 0x72, kRoughFlat, 744, 288, 920, 312, -2 },
+{ 0x72, kRoughFlat, 56, 528, 232, 560, 18 },
+{ 0x72, kRoughFlat, 56, 560, 232, 584, 16 },
+{ 0x72, kRoughFlat, 744, 528, 920, 560, 18 },
+{ 0x72, kRoughFlat, 744, 560, 920, 584, 16 },
+{ 0x72, kRoughFlat, 56, 800, 232, 832, 0 },
+{ 0x72, kRoughFlat, 744, 800, 920, 832, 0 },
+{ 0x72, kRoughFlat, 240, 784, 432, 880, 18 },
+{ 0x72, kRoughFlat, 544, 784, 736, 880, 18 },
+{ 0x72, kRoughFlat, 0, 832, 240, 928, -2 },
+{ 0x72, kRoughFlat, 240, 880, 736, 928, 16 },
+{ 0x72, kRoughFlat, 432, 832, 544, 880, 16 },
+{ 0x72, kRoughFlat, 736, 832, 976, 928, -2 },
+{ 0x72, kRoughFlat, 32, 184, 64, 288, 0 },   /* the dark behind the side doors, down to the southern rim: a block stood there, and south of it lay a second carpet */
+{ 0x72, kRoughFlat, 32, 288, 56, 312, -2 },
+{ 0x72, kRoughFlat, 32, 456, 64, 560, 18 },
+{ 0x72, kRoughFlat, 32, 560, 56, 584, 16 },
+{ 0x72, kRoughFlat, 32, 728, 64, 832, 0 },
+{ 0x72, kRoughFlat, 912, 184, 944, 288, 0 },
+{ 0x72, kRoughFlat, 920, 288, 944, 312, -2 },
+{ 0x72, kRoughFlat, 912, 456, 944, 560, 18 },
+{ 0x72, kRoughFlat, 920, 560, 944, 584, 16 },
+{ 0x72, kRoughFlat, 912, 728, 944, 832, 0 },
+{ 0x72, kRoughCard, 864, 224, 880, 272, 0, 0 },   /* a candlestick beside the pillar: with the dark behind the door level it was torn in two */
 { 0x71, kRoughCard, 704, 288, 736, 336, 0 },   /* suits of armour */
 { 0x71, kRoughCard, 1376, 288, 1408, 336, 0 },
 { 0x71, kRoughCard, 432, 688, 464, 736, 0 },
@@ -716,8 +841,43 @@
 { 0x71, kRoughCard, 592, 880, 624, 928, 0 },
 { 0x71, kRoughCard, 656, 1088, 688, 1136, 0 },
 { 0x71, kRoughCard, 1200, 1088, 1232, 1136, 0 },
+{ 0x71, kRoughFlat, 280, 180, 1616, 208, 26 },   /* the southern rims of chambers and corridors lie on the floor, as painted, */
+{ 0x71, kRoughFlat, 280, 208, 1616, 216, 24 },   /* and the black behind them a little lower: at the floor's own height the floor was mirrored behind the rim */
+{ 0x71, kRoughFlat, 208, 384, 1680, 392, 26 },
+{ 0x71, kRoughFlat, 896, 392, 992, 416, 26 },
+{ 0x71, kRoughFlat, 208, 392, 896, 416, 24 },
+{ 0x71, kRoughFlat, 992, 392, 1680, 416, 24 },
+{ 0x71, kRoughFlat, 912, 416, 976, 424, 24 },
+{ 0x71, kRoughFlat, 232, 576, 896, 608, 16 },
+{ 0x71, kRoughFlat, 232, 608, 896, 616, 14 },
+{ 0x71, kRoughFlat, 992, 576, 1656, 608, 16 },
+{ 0x71, kRoughFlat, 992, 608, 1656, 616, 14 },
+{ 0x71, kRoughFlat, 208, 784, 1680, 792, 26 },
+{ 0x71, kRoughFlat, 896, 792, 992, 816, 26 },
+{ 0x71, kRoughFlat, 208, 792, 896, 816, 24 },
+{ 0x71, kRoughFlat, 992, 792, 1680, 816, 24 },
+{ 0x71, kRoughFlat, 912, 816, 976, 824, 24 },
+{ 0x71, kRoughFlat, 232, 976, 896, 1008, 16 },
+{ 0x71, kRoughFlat, 232, 1008, 896, 1016, 14 },
+{ 0x71, kRoughFlat, 992, 976, 1656, 1008, 16 },
+{ 0x71, kRoughFlat, 992, 1008, 1656, 1016, 14 },
+{ 0x71, kRoughFlat, 0, 1184, 1888, 1200, 26 },
+{ 0x71, kRoughFlat, 736, 1200, 832, 1216, 26 },
+{ 0x71, kRoughFlat, 0, 1200, 620, 1568, 24 },
+{ 0x71, kRoughFlat, 948, 1200, 1888, 1568, 24 },
+{ 0x71, kRoughFlat, 620, 1200, 736, 1224, 24 },
+{ 0x71, kRoughFlat, 832, 1200, 948, 1224, 24 },
+{ 0x71, kRoughFlat, 736, 1216, 832, 1224, 24 },
 { 0x75, kRoughTube, 176, 272, 224, 432, -110, 1 << 2 },   /* the giant pipes */
 { 0x75, kRoughTube, 288, 336, 336, 432, -110, 1 << 2 },
+{ 0x75, kRoughFlat, 352, 320, 368, 464, 0 },   /* the rails of the southern stairs: straight, on the level of the steps */
+{ 0x75, kRoughFlat, 416, 320, 432, 464, 0 },
+{ 0x75, kRoughBlock, 352, 320, 368, 464, 14 },
+{ 0x75, kRoughBlock, 416, 352, 432, 384, 14 },   /* the piece with the torch */
+{ 0x75, kRoughBlock, 416, 320, 432, 464, 14 },
+{ 0x75, kRoughBlock, 112, 144, 128, 256, 12 },   /* the rail of the upper floor */
+{ 0x75, kRoughCard, 320, 160, 336, 192, -1, 0 },   /* torches on the wall */
+{ 0x75, kRoughCard, 176, 80, 192, 112, -1, 0 },
 { 0x46, kRoughTube, 352, 32, 368, 208, 0, 1 << 1 },   /* pipes before the wall */
 { 0x46, kRoughTube, 368, 16, 384, 112, 72, 1 << 1 },
 { 0x46, kRoughTube, 384, 16, 400, 112, 72, 1 << 1 },
@@ -801,6 +961,27 @@
 { 0x7D, kRoughWindow, 224, 848, 256, 880, 0 },
 { 0x7D, kRoughWindow, 272, 848, 304, 880, 0 },
 { 0x7D, kRoughWindow, 320, 848, 352, 880, 0 },
+{ 0x7D, kRoughFlat, 832, 688, 944, 704, 0 },   /* a kitchen: the floor begins at the foot of the wall, */
+{ 0x7D, kRoughCard, 832, 672, 864, 692, 12, 0 },   /* a crate */
+{ 0x7D, kRoughCard, 912, 672, 944, 692, 12, 0 },   /* and barrels stand on it: the wall bent round them and tore its windows */
+{ 0x7D, kRoughCard, 944, 592, 1008, 640, 80, 1 << 6 },   /* four of the chimneys, each one piece on the foot of its fire */
+{ 0x7D, kRoughCard, 944, 640, 992, 672, 48, 1 << 6 },
+{ 0x7D, kRoughCard, 944, 672, 992, 708, 12, 1 << 6 },
+{ 0x7D, kRoughCard, 480, 192, 544, 240, 80, 1 << 6 },
+{ 0x7D, kRoughCard, 480, 240, 528, 272, 48, 1 << 6 },
+{ 0x7D, kRoughCard, 480, 272, 528, 308, 12, 1 << 6 },
+{ 0x7D, kRoughCard, 1648, 288, 1712, 336, 80, 1 << 6 },
+{ 0x7D, kRoughCard, 1648, 336, 1696, 368, 48, 1 << 6 },
+{ 0x7D, kRoughCard, 1648, 368, 1696, 404, 12, 1 << 6 },
+{ 0x7D, kRoughCard, 480, 592, 544, 640, 80, 1 << 6 },
+{ 0x7D, kRoughCard, 480, 640, 528, 672, 48, 1 << 6 },
+{ 0x7D, kRoughCard, 480, 672, 528, 708, 12, 1 << 6 },
+{ 0x7D, kRoughGap, 216, 368, 360, 384, -56 },   /* the rims south of the corridors: they lay on the floor, and more floor came behind them */
+{ 0x7D, kRoughGap, 984, 368, 1032, 384, -56 },
+{ 0x7D, kRoughGap, 216, 912, 360, 928, -56 },
+{ 0x7D, kRoughGap, 1000, 768, 1048, 784, -56 },
+{ 0x7D, kRoughGap, 776, 496, 816, 512, -56 },
+{ 0x7D, kRoughGap, 1488, 592, 1536, 608, -56 },
 { 0x54, kRoughHall, 0, 0, 0, 0, 72 },
 { 0x54, kRoughFlat, 0, 0, 96, 528, 0 },   /* the black outside is as low as the halls: it lay at 26 and lifted the walls beside it */
 { 0x54, kRoughFlat, 96, 288, 640, 464, 0 },
@@ -875,9 +1056,70 @@
 { 0x63, kRoughHall, 0, 0, 0, 0, 64 },
 { 0x64, kRoughHall, 0, 0, 0, 0, 128 },
 { 0x6F, kRoughHall, 0, 0, 0, 0, 160 },
+{ 0x6F, kRoughFlat, 0, 352, 496, 464, 0 },   /* floor, rim and black in the south: it stood as a stair with floor behind it */
+{ 0x6F, kRoughBlock, 160, 240, 320, 304, 16 },   /* the table */
+{ 0x6F, kRoughCard, 176, 288, 192, 320, 0, 0 },   /* the chairs before it */
+{ 0x6F, kRoughCard, 208, 288, 224, 320, 0, 0 },
+{ 0x6F, kRoughCard, 256, 288, 272, 320, 0, 0 },
+{ 0x6F, kRoughCard, 288, 288, 304, 320, 0, 0 },
+{ 0x6F, kRoughCard, 176, 224, 192, 240, 0, 0 },   /* and behind it, with the throne */
+{ 0x6F, kRoughCard, 208, 224, 224, 240, 0, 0 },
+{ 0x6F, kRoughCard, 224, 208, 256, 240, 0, 0 },
+{ 0x6F, kRoughCard, 256, 224, 272, 240, 0, 0 },
+{ 0x6F, kRoughCard, 288, 224, 304, 240, 0, 0 },
+{ 0x6F, kRoughCard, 112, 256, 128, 304, 0, 0 },   /* candlesticks */
+{ 0x6F, kRoughCard, 352, 256, 368, 304, 0, 0 },
+{ 0x6F, kRoughCard, 64, 320, 80, 352, 0, 0 },
+{ 0x6F, kRoughCard, 400, 320, 416, 352, 0, 0 },
+{ 0x6F, kRoughCard, 128, 352, 144, 384, 0, 0 },
+{ 0x6F, kRoughCard, 160, 352, 176, 384, 0, 0 },
+{ 0x6F, kRoughCard, 304, 352, 320, 384, 0, 0 },
+{ 0x6F, kRoughCard, 336, 352, 352, 384, 0, 0 },
+{ 0x6F, kRoughFlat, 16, 112, 32, 352, 0 },   /* the painted edge along both sides lies on the floor: it hung on the walls in slats */
+{ 0x6F, kRoughFlat, 448, 112, 464, 352, 0 },
+{ 0x6F, kRoughSide, 96, 80, 112, 176, 0 },   /* a pillar, not battlements, for the sides nobody painted */
 { 0x74, kRoughHall, 0, 0, 0, 0, 96 },
+{ 0x74, kRoughBlock, 160, 304, 192, 336, 16 },   /* a crate: it stood on a stone column */
+{ 0x74, kRoughCard, 288, 560, 352, 624, 0, 0 },   /* crate and cart in the south */
+{ 0x74, kRoughFlat, 0, 488, 144, 800, 0 },   /* the rock and the three great pillars in the south lie flat: torn into blades over pale haze they covered the path */
+{ 0x74, kRoughFlat, 144, 556, 832, 800, 0 },
+{ 0x74, kRoughFlat, 192, 336, 320, 384, 0 },   /* the peaks before the upper path */
+{ 0x74, kRoughFlat, 320, 352, 336, 384, 0 },
+{ 0x74, kRoughFlat, 512, 360, 608, 392, 0 },
+{ 0x74, kRoughFlat, 600, 336, 776, 368, 0 },
+{ 0x74, kRoughFlat, 192, 1056, 480, 1120, 0 },   /* the rocks before the great pot's platform */
 { 0x77, kRoughHall, 0, 0, 0, 0, 112 },
+{ 0x77, kRoughFlat, 128, 96, 352, 176, 48 },   /* the stage lies as high as its front is painted, */
+{ 0x77, kRoughFlat, 208, 176, 272, 180, 46 },   /* and its stairs go down from it */
+{ 0x77, kRoughFlat, 208, 180, 272, 184, 42 },
+{ 0x77, kRoughFlat, 208, 184, 272, 188, 38 },
+{ 0x77, kRoughFlat, 208, 188, 272, 192, 34 },
+{ 0x77, kRoughFlat, 208, 192, 272, 196, 30 },
+{ 0x77, kRoughFlat, 208, 196, 272, 200, 26 },
+{ 0x77, kRoughFlat, 208, 200, 272, 204, 22 },
+{ 0x77, kRoughFlat, 208, 204, 272, 208, 18 },
+{ 0x77, kRoughFlat, 208, 208, 272, 212, 14 },
+{ 0x77, kRoughFlat, 208, 212, 272, 216, 10 },
+{ 0x77, kRoughFlat, 208, 216, 272, 220, 6 },
+{ 0x77, kRoughFlat, 208, 220, 272, 224, 2 },
+{ 0x77, kRoughCard, 128, 48, 160, 172, 4, 0 },   /* the curtains hang in one piece */
+{ 0x77, kRoughCard, 320, 48, 352, 172, 4, 0 },
+{ 0x77, kRoughCard, 160, 96, 176, 128, 0, 0 },   /* chests and barrels, */
+{ 0x77, kRoughCard, 176, 80, 208, 112, 0, 0 },
+{ 0x77, kRoughCard, 208, 48, 240, 112, 0, 0 },
+{ 0x77, kRoughCard, 240, 48, 272, 112, 0, 0 },   /* a bookcase */
+{ 0x77, kRoughCard, 272, 80, 304, 112, 0, 0 },
+{ 0x77, kRoughCard, 304, 96, 320, 128, 0, 0 },
+{ 0x77, kRoughCard, 160, 128, 176, 176, 0, 0 },   /* and the two candlesticks stand on it */
+{ 0x77, kRoughCard, 304, 128, 320, 176, 0, 0 },
+{ 0x77, kRoughCard, 336, 208, 368, 240, 0, 1 << 5 },   /* a barrel in the hall: a pole ran from it up to the balcony */
 { 0x7A, kRoughHall, 0, 0, 0, 0, 72 },
+{ 0x7A, kRoughFlat, 112, 192, 144, 224, 0 },   /* the grating in the path: it stood up in two boards */
+{ 0x7A, kRoughFlat, 0, 192, 112, 208, 26 },   /* the rock below the gutter is level with it: there was a pit with a second gutter in it */
+{ 0x7A, kRoughFlat, 0, 208, 96, 240, 26 },
+{ 0x7A, kRoughFlat, 0, 240, 80, 352, 26 },
+{ 0x7A, kRoughFlat, 80, 272, 160, 352, 26 },
+{ 0x7A, kRoughFlat, 80, 240, 96, 272, 0 },   /* the end of the path: a flap of it lay on the rock */
 { 0x28, kRoughHall, 0, 0, 0, 0, 112 },
 { 0x28, kRoughFlat, 320, 1008, 880, 1088, 0 },   /* the pit of skulls */
 { 0x28, kRoughBlock, 528, 640, 544, 700, 44 },   /* two shrines, each a torch before a low block: as pillars their flames were lost */
