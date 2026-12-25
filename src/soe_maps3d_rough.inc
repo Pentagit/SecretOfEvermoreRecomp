@@ -67,6 +67,8 @@
 { 0x37, kRoughSparks, 464, 1552, 544, 1648, 0 },
 { 0x39, kRoughFace, 0, 0, 704, 372, 0 },   /* the sky behind the wall */
 { 0x39, kRoughFace, 495, 0, 600, 500, 0 },   /* the tower */
+{ 0x39, kRoughHeaven, 0, 0, 496, 372, 1 },   /* the painted sky and the plants before it: lamps turned them blue and yellow */
+{ 0x39, kRoughHeaven, 600, 0, 704, 372, 1 },
 { 0x49, kRoughHall, 0, 0, 0, 0, 112 },   /* a hall with girders and pipes on the ground: even, whatever blocks the way */
 { 0x49, kRoughFlat, 32, 176, 928, 736, 0 },
 { 0x49, kRoughFlat, 80, 160, 432, 176, 0 },
@@ -274,6 +276,19 @@
 { 0x40, kRoughFlat, 272, 560, 384, 672, 16 },
 { 0x40, kRoughFlat, 192, 480, 240, 512, 0 },   /* a stump of the rim */
 { 0x40, kRoughFlat, 124, 244, 352, 300, 0 },   /* the floor of both islands and the bridge between them: a pit in the one, a box on the other */
+{ 0x40, kRoughPost, 128, 104, 224, 160, 160 },   /* the pointed rocks of the northern shore stand upright in the water: they were crushed into flat scraps */
+{ 0x40, kRoughPost, 224, 104, 288, 112, 176 },
+{ 0x40, kRoughFace, 224, 112, 288, 176, 0 },   /* its middle is painted on both layers */
+{ 0x40, kRoughPost, 288, 104, 320, 160, 160 },
+{ 0x40, kRoughPost, 356, 88, 384, 160, 160 },   /* the one east of the bridge */
+{ 0x40, kRoughFace, 0, 32, 16, 160, 0 },   /* the great rock in the west: one front. Its two layers lay apart */
+{ 0x40, kRoughFace, 16, 64, 32, 160, 0 },
+{ 0x40, kRoughFace, 32, 96, 64, 160, 0 },
+{ 0x40, kRoughFace, 64, 96, 80, 176, 0 },
+{ 0x40, kRoughFace, 80, 96, 112, 176, 0 },
+{ 0x40, kRoughFace, 112, 96, 128, 176, 0 },
+{ 0x40, kRoughPost, 0, 0, 64, 96, 160 },
+{ 0x40, kRoughPost, 64, 64, 128, 112, 176 },
 { 0x41, kRoughGrass, 0, 0, 0, 0, 29 },
 { 0x5B, kRoughGrass, 0, 0, 0, 0, 17 },
 { 0x69, kRoughGrass, 0, 0, 0, 0, 29 },
@@ -314,6 +329,7 @@
 { 0x3B, kRoughRampNorthEast, 380, 584, 480, 684, 48, 0 },
 { 0x3B, kRoughLevel, 872, 680, 956, 720, 48, 0 },   /* the plateau beside its ramp */
 { 0x3B, kRoughRampNorthEast, 872, 680, 1024, 800, 48, 0 },
+{ 0x3B, kRoughRock, 928, 0, 960, 64, 0, 1 << 1 },   /* the way out in the north lies as high as the plateau before it: it was a shaft with a smeared pillar in it */
 { 0x3F, kRoughCliff, 0, 0, 0, 0, 72, 0 },
 { 0x3F, kRoughLow, 0, 0, 0, 0, 0, 1 << 2 },   /* lava and crust */
 { 0x3F, kRoughLow, 0, 480, 384, 592, 0, 0 },   /* the black in front */
@@ -334,6 +350,71 @@
 { 0x3C, kRoughFlat, 1632, 656, 1712, 704, 0 },   /* the crack where the lava of the northern channel goes under the floor */
 { 0x3C, kRoughFlat, 1648, 736, 1760, 1200, 0 },   /* the ravine south of it: its painted walls tore the floor */
 { 0x3C, kRoughFlat, 1632, 960, 1648, 1136, 0 },   /* the tips of its rim */
+{ 0x3C, kRoughFlat, 0, 0, 0, 0, 0, 1 << 2 | 1 << 4 | 1 << 5 },   /* the edges of the darker floors, painted on BG1: they stood up as boxes and teeth */
+{ 0x3C, kRoughFlat, 1744, 232, 1792, 320, 0 },   /* a side rim that was torn */
+{ 0x3C, kRoughFlat, 1440, 992, 1472, 1056, 0 },   /* the rim beside the small lava pool */
+{ 0x3C, kRoughFace, 1728, 592, 1744, 696, 0 },   /* the walls of the eastern cave: one front for each step of their foot. They stood in two rows, with floor and a black wedge between */
+{ 0x3C, kRoughFace, 1744, 616, 1792, 704, 0 },
+{ 0x3C, kRoughFace, 1792, 624, 1840, 720, 0 },
+{ 0x3C, kRoughFace, 1840, 608, 1856, 696, 0 },
+{ 0x3C, kRoughFace, 1856, 616, 1952, 704, 0 },
+{ 0x3C, kRoughFace, 1952, 632, 1984, 720, 0 },
+{ 0x3C, kRoughFace, 1488, 632, 1536, 720, 0 },
+{ 0x3C, kRoughFace, 1536, 624, 1568, 708, 0 },
+{ 0x3C, kRoughFace, 1568, 624, 1600, 720, 0 },
+{ 0x3C, kRoughFace, 1600, 616, 1616, 712, 0 },
+{ 0x3C, kRoughFace, 1616, 600, 1632, 696, 0 },
+{ 0x3C, kRoughFlat, 1808, 720, 1984, 880, 0 },   /* its southern rim before the dark: shreds of it stood up */
+{ 0x3C, kRoughFlat, 1488, 724, 1600, 744, 0 },
+{ 0x3C, kRoughFlat, 1552, 744, 1600, 868, 0 },
+{ 0x3C, kRoughFace, 128, 104, 144, 168, 0 },   /* the same in the other caves, wherever BG1's lower half of a wall stood before BG2's upper one */
+{ 0x3C, kRoughFace, 176, 120, 192, 200, 0 },
+{ 0x3C, kRoughFace, 192, 128, 224, 208, 0 },
+{ 0x3C, kRoughFace, 224, 120, 240, 184, 0 },
+{ 0x3C, kRoughFace, 240, 88, 256, 152, 0 },
+{ 0x3C, kRoughFace, 304, 132, 320, 216, 0 },
+{ 0x3C, kRoughFace, 480, 168, 496, 248, 0 },
+{ 0x3C, kRoughFace, 496, 148, 512, 224, 0 },
+{ 0x3C, kRoughFace, 544, 104, 560, 176, 0 },
+{ 0x3C, kRoughFace, 560, 88, 576, 152, 0 },
+{ 0x3C, kRoughFace, 592, 88, 624, 152, 0 },
+{ 0x3C, kRoughFace, 656, 56, 672, 120, 0 },
+{ 0x3C, kRoughFace, 704, 88, 720, 168, 0 },
+{ 0x3C, kRoughFace, 720, 120, 752, 200, 0 },
+{ 0x3C, kRoughFace, 752, 136, 768, 204, 0 },
+{ 0x3C, kRoughFace, 768, 136, 784, 212, 0 },
+{ 0x3C, kRoughFace, 1344, 200, 1360, 272, 0 },
+{ 0x3C, kRoughFace, 1584, 184, 1600, 264, 0 },
+{ 0x3C, kRoughFace, 1696, 104, 1712, 200, 0 },
+{ 0x3C, kRoughFace, 1712, 136, 1728, 216, 0 },
+{ 0x3C, kRoughFace, 1920, 232, 1936, 304, 0 },
+{ 0x3C, kRoughFace, 96, 648, 112, 744, 0 },
+{ 0x3C, kRoughFace, 112, 616, 128, 712, 0 },
+{ 0x3C, kRoughFace, 128, 596, 144, 656, 0 },
+{ 0x3C, kRoughFace, 240, 548, 256, 600, 0 },
+{ 0x3C, kRoughFace, 272, 584, 288, 664, 0 },
+{ 0x3C, kRoughFace, 288, 616, 304, 680, 0 },
+{ 0x3C, kRoughFace, 336, 664, 352, 744, 0 },
+{ 0x3C, kRoughFace, 352, 696, 368, 776, 0 },
+{ 0x3C, kRoughFace, 528, 648, 544, 744, 0 },
+{ 0x3C, kRoughFace, 624, 572, 640, 624, 0 },
+{ 0x3C, kRoughFace, 640, 536, 656, 616, 0 },
+{ 0x3C, kRoughFace, 656, 552, 672, 648, 0 },
+{ 0x3C, kRoughFace, 672, 584, 688, 656, 0 },
+{ 0x3C, kRoughFace, 688, 568, 704, 648, 0 },
+{ 0x3C, kRoughFace, 704, 552, 720, 632, 0 },
+{ 0x3C, kRoughFace, 720, 520, 736, 600, 0 },
+{ 0x3C, kRoughFace, 1632, 568, 1648, 664, 0 },
+{ 0x3C, kRoughFace, 1648, 604, 1664, 656, 0 },
+{ 0x3C, kRoughFace, 128, 1112, 144, 1176, 0 },
+{ 0x3C, kRoughFace, 176, 1128, 192, 1208, 0 },
+{ 0x3C, kRoughFace, 192, 1140, 224, 1216, 0 },
+{ 0x3C, kRoughFace, 224, 1140, 240, 1192, 0 },
+{ 0x3C, kRoughFace, 304, 1140, 320, 1224, 0 },
+{ 0x3C, kRoughFace, 1440, 932, 1456, 992, 0 },
+{ 0x3C, kRoughFace, 1472, 920, 1488, 984, 0 },
+{ 0x3C, kRoughFace, 1520, 920, 1536, 1016, 0 },
+{ 0x3C, kRoughFace, 1536, 948, 1552, 1024, 0 },
 /* Gutters and tanks on one level over lava rock, and round pipes that dive under them where two cross. */
 { 0x7A, kRoughFlat, 16, 144, 112, 192, 26, 0 },   /* gutters: rim and water level with the floor */
 { 0x7A, kRoughFlat, 160, 272, 192, 320, 0, 0 },
@@ -351,6 +432,64 @@
 { 0x3D, kRoughDip, 608, 688, 656, 800, 26, 0 },
 { 0x3D, kRoughDip, 1056, 576, 1168, 640, 26, 0 },
 { 0x3D, kRoughDip, 1056, 848, 1168, 912, 26, 0 },
+{ 0x3D, kRoughLow, 448, 1104, 576, 1120, 0, 1 << 3 },   /* the speckled shade below both southern basins lies on the rock: it stood as high as the basin, with a row of black bars at its foot */
+{ 0x3D, kRoughLow, 1072, 1104, 1200, 1120, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 96, 152, 144, 192, 0, 1 << 3 },   /* the last row of each channel's front has holes, and the lava behind shone through them in upright slits: it lies on the ground, and so does the shadow painted below */
+{ 0x3D, kRoughLow, 192, 152, 240, 192, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 288, 152, 384, 192, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 432, 152, 608, 192, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 848, 152, 1136, 192, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 464, 280, 496, 320, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 544, 280, 576, 284, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 544, 328, 592, 352, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 592, 328, 704, 368, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 288, 408, 384, 448, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 416, 408, 432, 432, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 432, 408, 496, 448, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 544, 408, 704, 448, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 736, 408, 752, 416, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 848, 488, 944, 528, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 992, 488, 1088, 528, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 1136, 488, 1312, 528, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 96, 520, 144, 560, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 192, 520, 240, 560, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 288, 520, 432, 560, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 848, 632, 960, 672, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 1008, 632, 1088, 672, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 1136, 632, 1280, 672, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 144, 648, 176, 652, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 176, 648, 208, 688, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 320, 648, 336, 652, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 336, 648, 416, 688, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 416, 648, 432, 652, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 432, 648, 496, 688, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 528, 648, 544, 656, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 656, 664, 672, 704, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 672, 664, 752, 688, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 48, 760, 80, 764, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 80, 760, 240, 800, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 272, 760, 288, 784, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 288, 760, 496, 800, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 528, 760, 544, 784, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 544, 760, 608, 800, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 640, 760, 656, 784, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 656, 760, 672, 800, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 288, 872, 496, 912, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 528, 872, 544, 880, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 608, 872, 640, 876, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 640, 872, 704, 912, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 1008, 904, 1088, 944, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 1136, 904, 1216, 944, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 240, 1048, 272, 1052, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 272, 1048, 448, 1088, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 448, 1048, 464, 1052, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 576, 1048, 592, 1052, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 592, 1048, 704, 1088, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 736, 1048, 752, 1056, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 848, 1048, 1008, 1088, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 1152, 1048, 1168, 1056, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 1184, 1048, 1264, 1088, 0, 1 << 3 },
+{ 0x3D, kRoughLow, 944, 488, 992, 528, 0, 1 << 3 },
 /* The swamp of wooden walkways on dead trees: wood, treetops and ladders have a palette of their own, all else is grass and water below. */
 { 0x65, kRoughCliff, 0, 0, 0, 0, 64, 0 },
 { 0x65, kRoughLow, 0, 0, 0, 0, 0, 0x7E },
@@ -491,6 +630,7 @@
 { 0x37, kRoughCard, 464, 1168, 496, 1263, 0, 1 << 6 },
 { 0x37, kRoughCard, 144, 1456, 176, 1536, 0, 1 << 6 },
 { 0x37, kRoughCard, 688, 1424, 720, 1504, 0, 1 << 6 },
+{ 0x37, kRoughFlat, 816, 1808, 832, 1888, 0 },   /* the post under the last platform: its lower half hung behind, with a knee */
 { 0x19, kRoughTree, 384, 64, 560, 180, 0, 1 << 3 },   /* the garden's purple trees */
 { 0x19, kRoughTree, 608, 64, 752, 180, 0, 1 << 3 },
 { 0x19, kRoughTree, 784, 128, 880, 236, 0, 1 << 3 },
@@ -690,6 +830,13 @@
 { 0x42, kRoughFlat, 64, 112, 76, 124, 0 },   /* below it is floor, no thin wall */
 { 0x42, kRoughCard, 32, 432, 64, 456, 56, 1 << 1 | 1 << 3 },   /* the fan on the heater in the southern corner */
 { 0x42, kRoughFlat, 464, 448, 528, 512, 0 },   /* the grating under the beam lies on the floor */
+{ 0x42, kRoughCard, 32, 320, 64, 344, 56, 1 << 1 | 1 << 3 },   /* the fan on the heater by the western wall: it lay on the floor behind it */
+{ 0x42, kRoughCard, 64, 352, 80, 384, 16, 1 << 4 },   /* the bars on the eastern side of the heaters in that column: they lay on the floor */
+{ 0x42, kRoughCard, 64, 240, 80, 272, 16, 1 << 4 },
+{ 0x42, kRoughCard, 64, 128, 80, 160, 16, 1 << 4 },
+{ 0x42, kRoughCard, 288, 240, 304, 272, 16, 1 << 4 },   /* and those of the heater by the eastern wall, with its fan */
+{ 0x42, kRoughCard, 304, 208, 336, 232, 56, 1 << 1 | 1 << 3 },
+{ 0x42, kRoughPost, 224, 448, 240, 480, 512 },   /* the upper half of the gas bottles stands on the lower one's foot */
 { 0x73, kRoughShine, 272, 80, 304, 112, -88 },
 { 0x73, kRoughShine, 784, 80, 816, 112, -88 },
 { 0x73, kRoughShine, 784, 368, 816, 400, -88 },
@@ -1210,9 +1357,29 @@
 { 0x30, kRoughFlat, 816, 432, 848, 496, 16 },
 { 0x30, kRoughBlock, 912, 448, 976, 480, 16 },   /* and a sideboard */
 { 0x35, kRoughTall, 0, 0, 0, 0, 48 },   /* the walls end evenly; higher up their paint fades and the tops were teeth */
+{ 0x35, kRoughSparks, 528, 192, 544, 208, 0 },   /* the rim before the dark: a corner of it stood up as a horn before the ember bowl */
+{ 0x35, kRoughFace, 528, 208, 544, 264, 0 },   /* and the wall south of it is one front */
+{ 0x35, kRoughFace, 480, 224, 528, 288, 0 },
+{ 0x35, kRoughFace, 64, 112, 80, 160, 0 },   /* the same for the other walls whose two halves stood apart: thin black slits */
+{ 0x35, kRoughFace, 576, 88, 592, 136, 0 },
+{ 0x35, kRoughFace, 784, 88, 800, 136, 0 },
+{ 0x35, kRoughFace, 816, 72, 832, 120, 0 },
+{ 0x35, kRoughFace, 928, 72, 944, 120, 0 },
+{ 0x35, kRoughFace, 944, 104, 960, 152, 0 },
+{ 0x35, kRoughFace, 960, 136, 976, 184, 0 },
+{ 0x35, kRoughFace, 1280, 72, 1296, 120, 0 },
+{ 0x35, kRoughFace, 1296, 88, 1312, 136, 0 },
+{ 0x35, kRoughFace, 1600, 80, 1616, 128, 0 },
+{ 0x35, kRoughFace, 1632, 72, 1648, 120, 0 },
+{ 0x35, kRoughFace, 1648, 88, 1664, 136, 0 },
 { 0x36, kRoughFlat, 240, 256, 288, 320, 0 },   /* the paved ground: a narrow board stood on it */
 { 0x36, kRoughFlat, 48, 316, 160, 400, 0 },   /* the leaves in the south */
 { 0x36, kRoughFlat, 208, 316, 400, 400, 0 },
+{ 0x36, kRoughSparks, 48, 316, 160, 400, 0 },   /* the same leaves once more: tiles known from other rooms beat the lines above, and the bright leaves were drawn out into striped fans */
+{ 0x36, kRoughSparks, 208, 316, 400, 400, 0 },
+{ 0x36, kRoughSparks, 48, 272, 96, 316, 0 },
+{ 0x36, kRoughSparks, 320, 252, 400, 316, 0 },
+{ 0x36, kRoughSparks, 0, 144, 48, 400, 0 },   /* and the leaves in the west: torn shreds with a straight cut */
 { 0x13, kRoughCliff, 0, 0, 0, 0, 48 },   /* a terrace above the path, told by colours because the black trees need a line with theirs */
 { 0x13, kRoughLow, 0, 0, 368, 384, 0, 1 << 1 },   /* the path and its grass */
 { 0x13, kRoughRock, 224, 32, 352, 176, 0, 1 << 1 | 1 << 2 | 1 << 3 },   /* the terrace and the rock behind it, */
@@ -1366,3 +1533,5 @@
 { 0x09, kRoughCard, 96, 368, 144, 400, 0, 1 << 2 },
 { 0x09, kRoughCard, 368, 352, 416, 368, 0, 1 << 2 },
 { 0x09, kRoughCard, 368, 368, 416, 400, 0, 1 << 2 },
+{ 0x32, kRoughCard, 256, 32, 320, 64, 64, 1 << 7 },   /* the two crates on top of the fence: they lay back as slanting streaks */
+{ 0x32, kRoughHeaven, 64, 32, 224, 80, 1 },   /* the cinema sign keeps its painted light: the lamps beside it bleached it to white */
