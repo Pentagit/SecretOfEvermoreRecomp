@@ -43,7 +43,7 @@ Never write a room number into the C code to repair one room. The only two rooms
 | `src/soe_maps3d_smoke.c` | smoke over the fires | [smoke.md](../../../docs/renderer/smoke.md) |
 | `src/soe_maps3d_water.c` | waves, mirror, bed | [water.md](../../../docs/renderer/water.md) |
 | `src/soe_maps3d_weather.c` (sky, sun, kind of place per room), `src/soe_maps3d_air.c` (fog, beams, snow, puddles), `src/soe_maps3d_motes.c` (rain, sparks, fireflies), `src/soe_maps3d_sand.c`, `src/soe_maps3d_fauna.c` | weather and air. For pictures: `SOE_MAPS3D_WEATHER=storm`, `SOE_MAPS3D_SUN=night`, `SOE_MAPS3D_SEED=7` | [weather.md](../../../docs/renderer/weather.md) |
-| `src/soe_maps3d_raster.c`, `src/soe_maps3d_model.h` | triangles with a depth buffer, on up to four threads | [renderer/README.md](../../../docs/renderer/README.md) |
+| `src/soe_maps3d_raster.c`, `src/soe_maps3d_model.h` | triangles with a depth buffer, on up to eight threads | [speed.md](../../../docs/renderer/speed.md) |
 | `src/soe_maps3d_interior.c`, `src/soe_maps3d_outdoor.c` | the two huts of the prototype | [renderer/README.md](../../../docs/renderer/README.md) |
 | `src/soe_maps3d_tiles.inc`, `src/soe_maps3d_shapes.inc` | **generated** from the descriptions: never edit, never regenerate without all descriptions (skill `rooms-3d`) | [tiles.md](../../../docs/3d/tiles.md) |
 
@@ -58,13 +58,14 @@ node tools/renderer/lab.mts build                               # only the mod's
 node tools/renderer/lab.mts go 57 --from <everscript>           # once per room: a save state in it
 node tools/renderer/lab.mts empty 15 61@200,300                 # no door leads there, or its script leads on: teleport, only fade in
 node tools/renderer/lab.mts look 06 06@400,960 57 --out before  # one sheet of several places: open the PNG
+node tools/renderer/tour.mts 06 --out before                    # the room from nine places spread over it, on one sheet; --like before: the same places again
 node tools/renderer/lab.mts look 06@400,960 --view shape        # the heights as bodies; --view grid: the cells; --view bones: only the edges, holes and jumps marked
 ```
 
 1. Take the picture **before** the change, from the place where the fault was seen. A shared rule changes many rooms: first
    `node tools/renderer/survey.mts --save before.json` (tears and jumps of every room in 40 seconds), after it `--against before.json`.
 2. A room nobody described and the general rule gets wrong (a pit, a swamp, a taller hall): a line in `src/soe_maps3d_rough.inc`
-   ([world §4](../../../docs/renderer/world.md)), never a room number in C.
+   ([world §4](../../../docs/renderer/world.md)), never a room number in C. `SOE_MAPS3D_ROUGH=<your copy of the file>` tries it without a build.
 3. Change, `build`, `look` with another `--out`, compare by eye. Look at two or three other rooms as well: a shared rule changes them all.
 4. Something that moves (waves, a flash) needs several frames: `--frame`, or `--script` with commands from [debugging.md](../../../docs/debugging.md) §5.
 
@@ -80,7 +81,7 @@ A run leaves its log, dumps and shots in `out/renderer/lab/runs/`.
 |---|---|
 | `node tools/renderer/lab.mts flat <changed and two other rooms>` | under 1 %; more only where something moves (torches, mist). Values per room: [the mod's page](../../../docs/mods/maps3d.md), *Checks* |
 | `node tools/renderer/heights.mts --compare`, then without it | only rooms you meant to change; look at their maps in [heights](../../../docs/3d/heights/README.md) and commit them. About two minutes |
-| the time `look` prints | below 16.6 ms a frame, on a quiet machine |
+| the time `look` prints | below 16.6 ms a frame, on a quiet machine. What makes it cheap, and how to compare: [speed.md](../../../docs/renderer/speed.md) |
 | `node tools/renderer/lab.mts sync` | four times exit 0, about two minutes: the game does not notice the mod |
 | `node tests/rooms-3d.test.mts`, `node tests/ai-context.test.mts` | exit 0 |
 

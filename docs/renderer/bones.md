@@ -33,6 +33,10 @@ The model is 20,000 to 60,000 small triangles in sheets that know nothing of eac
    An edge that lies below the sheet on both its sides is buried and no tear.
    `SOE_MAPS3D_LOG=1` (always on in the lab) says how many there are, how bad the worst is and where: `look <room> --view bones` prints that line.
 
+**Seams** (`Seams` in `src/soe_maps3d_world.c`, 2026-12-25). The ground's net remembers the heights of each node's four corners. Where two neighbours do not have the same one, a piece joins them,
+in the dark of the higher one's last dot. It is drawn only where nothing else was (`kM3dFills`): a side somebody built, or a floor that goes on behind, stays what one sees. As a real side it was worse than
+the hole: it hid the floors that halls show under their walls. 7,485 tears in 46 rooms became 274 in five; the rest lies where a sheet ends on purpose or on the mirrored border.
+
 Drawing: the painted picture is made first, for its depth and for what hides whom, then its colours are thrown away and the lines are drawn against that depth.
 
 ## Every room, measured

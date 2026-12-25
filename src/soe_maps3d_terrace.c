@@ -425,27 +425,23 @@ static void Dug(M3dWorld *w, int room, const M3dRough *l)
     }
 }
 
-int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, uint8_t *paint)
+/* What each node is painted as, by the room's lines. Node for node, so all threads take a part of it. */
+typedef struct Paints { M3dWorld *w; const uint16_t *vram; uint32_t tiles1, tiles2; uint8_t *paint; const M3dRough *line[kMostLines]; int lines, cliffs; } Paints;
+static void PaintNodes(int band, int bands, void *data)
 {
-    const int gw = w->nodes_w, n = gw * w->nodes_h, cliffs = M3dCliffs(room) > 0;
-    int next = 0, any = 0, hall = 0;
-    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) hall |= l->kind == kRoughHall;       /* it says the heights itself: colours there are those of a pipe or a flag */
-    next = 0;
-    memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), memset(w->pit_over, 0, (size_t)n), w->pits = w->pipes = w->shade = w->thick = w->beneath = 0;
-    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= !hall && l->kind != kRoughPlane && l->colours, w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick, w->beneath |= l->kind == kRoughPlane;
-    const M3dRough *line[kMostLines];            /* those that say what a node is */
-    int lines = 0;
-    next = 0;
-    for (const M3dRough *l; lines < kMostLines && (l = M3dRoughOf(room, &next));) if (l->kind == kRoughLow || l->kind == kRoughRock || l->kind == kRoughThing || l->kind == kRoughPipe) line[lines++] = l;
-    for (int i = 0; any && i < n; i++) {
+    const Paints *p = data;
+    M3dWorld *w = p->w;
+    uint8_t *paint = p->paint;
+    const int gw = w->nodes_w, n = gw * w->nodes_h;
+    for (int i = n * band / bands; i < n * (band + 1) / bands; i++) {
         const int x = i % gw, y = i / gw, cell = (y >> 2) * w->cells_w + (x >> 2), px = (x & 3) * 4, py = (y & 3) * 4;
         /* The shade's near edge belongs to the metal that throws it: its wall begins there. At the far edge the last dot is one of the edge. */
-        const int last = M3dWorldDot(vram, tiles1, w->bg1[cell], px + 3, py + 3), far = last != w->shade && M3dWorldShade(w, last);
+        const int last = M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], px + 3, py + 3), far = last != w->shade && M3dWorldShade(w, last);
         int one = 0, two = 0;
-        for (int k = 0; k < 16; k++) { const int dot = M3dWorldDot(vram, tiles1, w->bg1[cell], px + (k & 3), py + (k >> 2)); one += dot && dot != w->shade && !(far && M3dWorldShade(w, dot)), two += M3dWorldDot(vram, tiles2, w->bg2[cell], px + (k & 3), py + (k >> 2)) != 0; }
+        for (int k = 0; k < 16; k++) { const int dot = M3dWorldDot(p->vram, p->tiles1, w->bg1[cell], px + (k & 3), py + (k >> 2)); one += dot && dot != w->shade && !(far && M3dWorldShade(w, dot)), two += M3dWorldDot(p->vram, p->tiles2, w->bg2[cell], px + (k & 3), py + (k >> 2)) != 0; }
         const int under = two ? 1 << (w->bg2[cell] >> 10 & 7) : 0, seen = one ? 1 << (w->bg1[cell] >> 10 & 7) : under;
-        for (int k = 0; k < lines; k++) {
-            const M3dRough *l = line[k];
+        for (int k = 0; k < p->lines; k++) {
+            const M3dRough *l = p->line[k];
             if (!Covers(w, l, x, y)) continue;
             const int is = l->kind == kRoughRock ? kPaintRock : l->kind == kRoughThing ? kPaintThing : l->kind == kRoughPipe ? kPaintPipe : kPaintGround;
             /* Before ground of the same colours a thing is only what BG1 draws of it: the lava goes on behind Magmar's feet. */
@@ -454,10 +450,28 @@ int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint
             if (!before && (!l->colours || l->colours & under)) paint[i] = (uint8_t)((paint[i] & 0xF0) | is);
             if (!l->colours || l->colours & seen) {
                 paint[i] = (uint8_t)((paint[i] & 15) | is << 4);
-                if (!cliffs && l->v > 0) w->pit[i] = (uint8_t)l->v, w->pits = 1;
+                if (!p->cliffs && l->v > 0) w->pit[i] = (uint8_t)l->v;
             }
         }
     }
+}
+
+int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, uint8_t *paint)
+{
+    const int gw = w->nodes_w, n = gw * w->nodes_h, cliffs = M3dCliffs(room) > 0;
+    int next = 0, any = 0, hall = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) hall |= l->kind == kRoughHall;       /* it says the heights itself: colours there are those of a pipe or a flag */
+    next = 0;
+    memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), memset(w->pit_over, 0, (size_t)n), w->pits = w->pipes = w->shade = w->thick = w->beneath = 0;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= !hall && l->kind != kRoughPlane && l->colours, w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick, w->beneath |= l->kind == kRoughPlane;
+    static Paints p;
+    p.w = w, p.vram = vram, p.tiles1 = tiles1, p.tiles2 = tiles2, p.paint = paint, p.cliffs = cliffs;
+    int lines = 0;
+    next = 0;
+    for (const M3dRough *l; lines < kMostLines && (l = M3dRoughOf(room, &next));) if (l->kind == kRoughLow || l->kind == kRoughRock || l->kind == kRoughThing || l->kind == kRoughPipe) p.line[lines++] = l;      /* those that say what a node is */
+    p.lines = lines;
+    if (any) M3dParallel(PaintNodes, &p);
+    for (int i = 0; any && !cliffs && i < n && !w->pits; i++) w->pits = w->pit[i] > 0;
     /* The black mouth of a tunnel has the colours of the ground, but BG1 draws it, on the wall: so does the arch in the cells above it. */
     for (int i = gw; any && cliffs && i < n; i++) {
         if (paint[i] >> 4 != kPaintGround || paint[i - gw] >> 4 != kPaintWall) continue;

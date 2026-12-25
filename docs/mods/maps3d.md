@@ -91,7 +91,7 @@ Writes no guest state. Switches: `SOE_MAPS3D=0|1` (off, or on without the launch
 `SOE_MAPS3D_LIGHT=off|soft|dramatic`, `SOE_MAPS3D_WEATHER=off|changing|clear|cloudy|rain|storm|snow`, `SOE_MAPS3D_SUN=drawn|day|morning|noon|evening|night`, `SOE_MAPS3D_THUNDER=off|gentle|full`,
 `SOE_MAPS3D_SANDSTORM=off|sometimes|always`, `SOE_MAPS3D_SEED=<n>` (the same weather each time), `SOE_MAPS3D_<ID>=0|1` for each on/off option (`WATER`, `CLOUDS`, `FOG` ...), `SOE_MAPS3D_ROOMS=every|handmade`, `SOE_MAPS3D_DEPTH=2d|subtle|normal|strong`, `SOE_MAPS3D_DEBUG=1` (the keys), `SOE_MAPS3D_VIEW=game|grid|shape|bones`, `SOE_MAPS3D_LAMPS=on`, `SOE_MAPS3D_KEYS=<frame>:<key>,...` (presses
 keys in a run without a keyboard), `SOE_MAPS3D_SCALE=1..4` (dots per game pixel), `SOE_MAPS3D_LOG=1` (builds,
-time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_WHOLE=1` (the whole room as one model, slow: for `tools/renderer/survey.mts`), `SOE_MAPS3D_SHOT=<dir>` with `SOE_MAPS3D_SHOT_FRAMES=<n,...>` (the game's picture, ours, the window's).
+time per frame, lights; `2`: lights every frame), `SOE_MAPS3D_WHOLE=1` (the whole room as one model, slow: for `tools/renderer/survey.mts`), `SOE_MAPS3D_ROUGH=<file>` (the rooms' lines from a copy of `src/soe_maps3d_rough.inc`: try one without building), `SOE_MAPS3D_SHOT=<dir>` with `SOE_MAPS3D_SHOT_FRAMES=<n,...>` (the game's picture, ours, the window's).
 `2d` (or `flat`) with `SOE_MAPS3D_LIGHT=off` is the game's own projection, unlit: the check that nothing is misplaced.
 
 ## Known limits

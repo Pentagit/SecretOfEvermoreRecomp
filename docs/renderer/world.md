@@ -122,6 +122,9 @@ cheaper than a real description. Such a line never changes a room that has a sha
 | `Block` `Card` `Tube` | a cuboid, an upright cutout, a round pipe ([props.md](props.md)) |
 | `Body` `Grate` | a part of a creature that rises from the water, a grating level above it ([props.md](props.md)) |
 | `Picture` | left as the game draws it: no floor to stand a room on (a skyline, a waterfall) |
+| `Heaven` | painted sky or a painted far country: it keeps its brightness, no lamp lights it, no shadow falls on it. Only the light: its shape other lines say. In a room of `Sky` whatever is light blue or white between the towers is that by itself |
+
+**Trying a line** needs no build: `SOE_MAPS3D_ROUGH=<file>` reads a copy of `src/soe_maps3d_rough.inc` when the program starts, instead of the lines it was built with. Several people can try lines with one program.
 
 `Giant`, `Shell`, `Leg`, `Limb` and `Tar` are in [giants.md](giants.md), those of a room with terraces in [terraces.md](terraces.md).
 
@@ -130,9 +133,10 @@ it, the best front of the room does (`CleanRun`, `FindFront`). **Under an awning
 
 ## When a room is measured again
 
-Finding all heights takes 20 to 75 ms, several frames. It happens when the room's grid or collision changes, and when one of its graphics is seen to move
+Finding all heights takes several frames ([speed.md](speed.md), 6). It happens when the room's grid or collision changes, and when one of its graphics is seen to move
 for the first time, because then it may be a flame or water. Only graphics that the room's two maps show count (`WatchTiles`): the watch once took in the
-characters' graphics too, and Bugmuck was measured 53 times in its first 400 frames. Late finds are gathered for 12 frames (`kGather`).
+characters' graphics too, and Bugmuck was measured 53 times in its first 400 frames. Late finds are gathered: a graphic somebody named (water, a flame) for 12 frames, one that merely moves for 12, 24, 48 and then 96 (`kGather`, `kPatience`), for each
+measuring is a frame that comes late. `0x25` was measured 13 times in its first six seconds, now 9 times.
 
 ## Known faults
 

@@ -214,18 +214,21 @@ int M3dSideTexture(M3dModel *m)
     return M3dAddTexture(m, 0, 0, kPeriod + kMargin, kFronts * kRows);
 }
 
-static void Read(const M3dWorld *w, const M3dTexture *t)
+typedef struct Reading { const M3dWorld *w; int wide; } Reading;
+static void ReadRows(int band, int bands, void *data)
 {
-    for (int k = 0; k < s.fronts; k++) {
-        const Front *f = &s.front[k];
-        const int wide = f->n * kM3dNode, tall = f->tall * kM3dNode;
-        for (int y = 0; y < kRows; y++)
-            for (int x = 0; x < t->w; x++) {
-                const int a = x % (2 * wide), px = a < wide ? a : 2 * wide - 1 - a, b = (kRows - 1 - y) % (2 * tall), up = b < tall ? b : 2 * tall - 1 - b;
-                s.dot[(size_t)(k * kRows + y) * (size_t)t->w + (size_t)x] = (uint8_t)DotAt(w, f->x * kM3dNode + px, f->foot[px / kM3dNode] - 1 - up);
-            }
+    const Reading *r = data;
+    for (int row = s.fronts * kRows * band / bands; row < s.fronts * kRows * (band + 1) / bands; row++) {
+        const Front *f = &s.front[row / kRows];
+        const int wide = f->n * kM3dNode, tall = f->tall * kM3dNode, b = (kRows - 1 - row % kRows) % (2 * tall), up = b < tall ? b : 2 * tall - 1 - b;
+        for (int x = 0; x < r->wide; x++) {
+            const int a = x % (2 * wide), px = a < wide ? a : 2 * wide - 1 - a;
+            s.dot[(size_t)row * (size_t)r->wide + (size_t)x] = (uint8_t)DotAt(r->w, f->x * kM3dNode + px, f->foot[px / kM3dNode] - 1 - up);
+        }
     }
 }
+
+static void Read(const M3dWorld *w, const M3dTexture *t) { M3dParallel(ReadRows, &(Reading){ w, t->w }); }
 
 void M3dSidePaint(const M3dWorld *w, M3dModel *m, int texture, const uint16_t *vram, uint32_t tiles1, uint32_t tiles2, const M3dColours *c)
 {
