@@ -413,9 +413,17 @@ Measured on the small pack (`-DSOE_INTERPRETER_ONLY=ON`), every row on:
 | 03 (75,966 NMIs, to Magmar) | this build with every generic row off (`SOE_HLE_ONLY=none`), every 60th NMI | in sync, 1,267 keys |
 | 04 (311,007 NMIs) | the same | in sync, 5,184 keys |
 
-03 and 04 say "the C does what the ROM code does here"; `develop` equals MesenCE itself on both ([progress.md](progress.md)). MesenCE's own run against this
-build is still to be done (no MesenCE on that machine), and so is the native build: `recomp/bank*.cfg` are unchanged, so the new `hle` lines need
-`npm run recomp`, a full import and `tools/regen.sh` first.
+**Against MesenCE's own records, merged into `develop` (2026-12-25), every key, the picture with `--fade`:**
+
+| Build | Replay | Memories | Result |
+|---|---|---|---|
+| small | 03 | WRAM, VRAM, CGRAM, OAM, picture, ARAM, S-DSP, sound | in sync, 75,966 keys |
+| small | 04 | the same and SRAM | in sync, 311,006 keys |
+| small | i05, i06, i07, i08 | as 03 | in sync, 8,434, 4,683, 4,446 and 2,715 keys |
+| native, seeds imported and regenerated | i07 (alchemy), i08 (Mode 7) | as 03 | in sync to the end |
+| native | 01, 02 recorded and interpreted | WRAM, VRAM, CGRAM, OAM, every 60th NMI | in sync to the end |
+
+03 and 04 did not run on the native build.
 
 **Each row by itself** (`tools/compare/probes/bind-check.mts`, [testing.md](testing.md)): the C against the ROM's code from up to 12 entry states and 7
 random variants of each, registers, WRAM, video memory and master clock.

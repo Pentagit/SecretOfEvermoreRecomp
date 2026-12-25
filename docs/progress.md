@@ -44,9 +44,9 @@ walked instructions), with every binding of `recomp/bindings.txt` on.
 | `01-no-inputs-1-loop` | 126.8 M | **65.09 %** | 34.76 % | 0.150 % | **99.85 %** | 2026-12-23, `develop`, 348 bound (12 new generic rows); plain upstream main `7ef57e08` |
 | `02-new-game-to-flowers` | 351.0 M | **62.80 %** | 37.04 % | 0.167 % | **99.83 %** | 2026-12-23, `develop`, 348 bound (12 new generic rows) |
 
-On branch `c-bindings` (2026-12-24, 1,128 generic rows beside the hand-written helpers), measured on the small pack, which has no compiled code: C **80.91 %** of 01 and
-**77.57 %** of 02. The native build of that branch is not made yet (its seeds need `npm run recomp`, a full import and a regen), so the
-compiled and native columns above are `develop`'s.
+With the 1,128 generic rows beside the hand-written helpers (merged 2026-12-25), the native build after a full import and a regen: 01 runs **77.16 %** as C,
+22.60 % compiled, 0.246 % interpreted (**99.75 %** native); 02 runs **73.89 %** as C, 25.87 % compiled, 0.240 % interpreted (**99.76 %** native). The small
+pack, which has no compiled code, runs 80.91 % of 01 and 77.57 % of 02 as C (2026-12-24).
 
 Routines: all **1,448** recorded running are bound to C or part of a bound routine, but for five instructions of `reset_handler`; **707** of the 1,128 generic rows ran
 as C on 01, 02, 03 or 04, **1,094** were compared with the ROM's code by themselves. **132** are proven the old way (**9.1 %**: C ran, both replays in sync, mutation
