@@ -6,56 +6,64 @@
  * the boy ($4E89) and dog ($4F37) entities and returns with carry set.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   freeze_characters ($8CDB31) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  25 instructions (54 bytes)
- * - Compiled C ASM:   226 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   9.0x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      2dc33a5aa3a08313
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 
+void entity_freeze_immobilize_bind(soe_regs r);   /* $8F:CD78 */
+
+SOE_ENTRY_DB(freeze_characters, 0x8FCD78)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(freeze_characters, 0x8CDB31, RTS)
 {
+    uint16_t saved_a;
+    uint16_t saved_a_2;
+    uint16_t saved_a_3;
+
     SOE_AT(0xDB31);
-    if ((r->a & 0x0008) == 0) r->p |= SOE_Z; else r->p &= ~SOE_Z;
-    if ((r->a & 0x0008) != 0) {
-        SOE_AT(0xDB36);                 /* not taken: the BEQ at $DB3B has the same target */
-        r->x = DP16(r, 0x7E);
-        r->y = ABSI16(r, 0x000D, r->x);
+    if ((r->a & 8u) != 0) {
+        SOE_AT(0xDB36);
+        r->x = DP16(r, 0x7Eu);
+        r->y = ABSI16(r, 0x000Du, r->x);
         soe_nz16(r, r->y);
         if (r->y != 0) {
-            uint16_t saved_a = r->a;
-            DP16(r, 0x4C) = r->y;
-            soe_call_rtl(0x8FCD78UL, r);
+            SOE_AT(0xDB3D);
+            saved_a = r->a;
+            SOE_PUSH(0xDB3D, saved_a);
+            DP16(r, 0x4Cu) = r->y;
+            entity_freeze_immobilize_bind(soe_pass(r));
             r->a = saved_a;
             soe_nz16(r, r->a);
         }
     }
     SOE_AT(0xDB45);
-    if ((r->a & 0x0001) == 0) r->p |= SOE_Z; else r->p &= ~SOE_Z;
-    if ((r->a & 0x0001) != 0) {
-        uint16_t saved_a = r->a;
-        r->y = 0x4E89;
-        DP16(r, 0x4C) = r->y;
-        soe_call_rtl(0x8FCD78UL, r);
-        r->a = saved_a;
+    if ((r->a & 1u) != 0) {
+        SOE_AT(0xDB4A);
+        saved_a_2 = r->a;
+        SOE_PUSH(0xDB4A, saved_a_2);
+        DP16(r, 0x4Cu) = 0x4E89u;
+        r->y = 0x4E89u;
+        soe_nz16(r, r->y);
+        entity_freeze_immobilize_bind(soe_pass(r));
+        r->a = saved_a_2;
         soe_nz16(r, r->a);
     }
     SOE_AT(0xDB55);
-    if ((r->a & 0x0002) == 0) r->p |= SOE_Z; else r->p &= ~SOE_Z;
-    if ((r->a & 0x0002) != 0) {
-        uint16_t saved_a = r->a;
-        r->y = 0x4F37;
-        DP16(r, 0x4C) = r->y;
-        soe_call_rtl(0x8FCD78UL, r);
-        r->a = saved_a;
-        soe_nz16(r, r->a);
+    soe_bit_imm(r, r->a, 2u);
+    if ((r->a & 2u) == 0) {
+        SOE_AT(0xDB65);
+        soe_carry(r, true);
+        return;
     }
+    SOE_AT(0xDB5A);
+    saved_a_3 = r->a;
+    SOE_PUSH(0xDB5A, saved_a_3);
+    DP16(r, 0x4Cu) = 0x4F37u;
+    r->y = 0x4F37u;
+    soe_nz16(r, r->y);
+    entity_freeze_immobilize_bind(soe_pass(r));
+    r->a = saved_a_3;
+    soe_nz16(r, r->a);
     SOE_AT(0xDB65);
     soe_carry(r, true);
 }

@@ -71,19 +71,6 @@ float M3dDrift(float x, float y) { Fill(); return Look(s_noise, x, y); }
 
 /* ---- what lies on the ground ---- */
 
-float M3dSnowOn(const M3dWorld *w, float x, float y, float z, float up)
-{
-    const float much = M3dSkyNow()->white;
-    if (much <= 0 || up < 0.45f) return 0;
-    /* Under a tree or a roof there is less. */
-    const float shut = M3dClamp((M3dWorldAt(w, w->crown, x, z) - y - 6) / 12, 0, 1) * 0.75f;
-    /* On what stands there (statues, crates, leaves) it lies in patches and shows the shape below. */
-    const int nx = (int)x / kM3dNode, ny = (int)(z - y) / kM3dNode, in = w->low && x >= 0 && z >= y && nx < w->nodes_w && ny < w->nodes_h;
-    const float stands = in ? M3dClamp((y - w->low[ny * w->nodes_w + nx] - 3) / 6, 0, 1) : 0;
-    const float drift = 0.62f + 0.55f * Look(s_noise, x * 0.35f, z * 0.5f) + 0.30f * Look(s_noise, x * 1.7f, z * 2.1f);
-    return M3dClamp((much * 1.35f - shut - 0.42f * stands - 1 + drift) * 1.6f, 0, 0.80f - 0.25f * stands) * M3dClamp((up - 0.45f - 0.25f * stands) / 0.3f, 0, 1);
-}
-
 /* Bare ground one walks on: water runs off everything else. */
 static int Holds(const M3dWorld *w, int nx, int ny, float y)
 {

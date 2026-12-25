@@ -4,41 +4,44 @@
  * Calling convention: RTS
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   script_op_5d_set_object_state_by_flag ($8CDDFF) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  24 instructions (47 bytes)
- * - Compiled C ASM:   155 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   6.5x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      407555f8a69e42e7
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
-SOE_BIND(script_op_5d_set_object_state_by_flag, 0x8CDDFF, RTS);
 
-void script_op_5d_set_object_state_by_flag_bind(soe_regs r) {
+SOE_ENTRY_DB(script_op_5d_set_object_state_by_flag, 0x8CEA43)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(script_op_5d_set_object_state_by_flag, 0x8CDDFF, RTS)
+{
+    uint16_t saved_a;
+
     SOE_AT(0xDDFF);
-    soe_call_rtl(0x8CEA43u, r);
-    uint16_t state = r->a;
-    uint16_t flag_idx = LONG16(SOE_DPPTR(r, 0x82u));
-    DP16(r, 0x82u) = (uint16_t)(DP16(r, 0x82u) + 2u);
-    uint16_t byte_addr = (uint16_t)((flag_idx >> 3) + 0x2258u);
-    r->y = byte_addr;
-    uint16_t bit_idx = (uint16_t)(flag_idx & 0x0007u);
-    r->x = bit_idx;
-    uint16_t mask = (uint16_t)(ROM8(0x80A87Fu + bit_idx) & 0x00FFu);
-    uint16_t val = (uint16_t)(mask & ABSI16(r, 0x0000u, r->y));
-    if (val != 0u) {
-        val = 0x007Fu;
-    } else {
+    soe_call_rtl(0x8CEA43u, r);   /* script_eval_expression */
+    saved_a = r->a;
+    r->a = LONG16(SOE_DPPTR(r, 0x82u));
+    DP16(r, 0x82u)++;
+    DP16(r, 0x82u)++;
+    soe_carry(r, false);
+    r->x = r->a;
+    r->a = soe_adc16(r, r->a >> 3, 0x2258u);
+    r->x &= 7u;
+    SOE_LOAD(0xDE17, r->x);
+    r->y = r->a;
+    r->a = ROM16(0x80A87Fu + r->x) & 0x00FFu & ABSI16(r, DIRECT_PAGE_BLOCK_ADDR, r->a);
+    if (r->a == 0) {
         SOE_AT(0xDE27);
+        r->x = saved_a;
+        soe_nz16(r, r->x);
+        soe_call_rtl(0x90A36Du, r);   /* map_object_state_step_interpolator */
+        soe_carry(r, true);
+        return;
     }
-    r->a = val;
-    r->x = state;
-    soe_nz16(r, state);
-    soe_call_rtl(0x90A36Du, r);
+    SOE_AT(0xDE24);
+    r->a = 0x007Fu;
+    SOE_AT(0xDE27);
+    r->x = saved_a;
+    soe_nz16(r, r->x);
+    soe_call_rtl(0x90A36Du, r);   /* map_object_state_step_interpolator */
     soe_carry(r, true);
 }

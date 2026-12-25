@@ -137,6 +137,14 @@ static int Smoke(void)
     return strcmp(v, "false") != 0 && strcmp(v, "0") != 0;
 }
 
+/* The drawing's own form for the light (soe_maps3d_relief.c). */
+static int Relief(void)
+{
+    char b[16];
+    const char *v = Option("relief", "SOE_MAPS3D_RELIEF", b, sizeof b);
+    return strcmp(v, "false") != 0 && strcmp(v, "0") != 0;
+}
+
 /* Which of the words an option has; the first one where it has none of them. */
 static int Choice(const char *id, const char *env, const char *const *word, int words, int otherwise)
 {
@@ -940,13 +948,14 @@ static void StepAir(const M3dCamera *camera)
     int n = 0;
     if (!Airy()) return;
     M3dSandStep(sky, &s_world, camera, s_now.vram, s_now.tiles1, s_now.tiles2, s_now.cgram);
+    M3dSnowStep(sky, &s_world);
     for (int i = 0; i < s_now.owners.count; i++) {
         const Owner *o = &s_now.owners.o[i];
         const float x = o->x, y = o->y, vx = x - was[i].x, vy = y - was[i].y;
         was[i].x = x, was[i].y = y;
         if (o->shot || o->stand_in || !o->body) continue;
         walker[n++] = (M3dWalker){ x, y, fabsf(vx) < 8 ? vx : 0, fabsf(vy) < 8 ? vy : 0 };
-        if (!o->z) M3dSandTread(&s_world, i, x, y, i == 1);
+        if (!o->z) M3dSandTread(&s_world, i, x, y, i == 1), M3dSnowTread(&s_world, i, x, y, i == 1);
     }
     M3dMotesStep(sky, &s_world, camera);
     M3dFaunaStep(sky, &s_world, camera, walker, n);
@@ -1028,6 +1037,7 @@ static void LightUp(const M3dCamera *camera, int w, int h)
     const float drawn = M3dSmoothstep((s_world.drawn - 0.12f) / 0.13f), dark = mood.dark * drawn;
     l.ambient = sun ? 1.02f - l.sun : dramatic ? 0.98f - 0.10f * drawn - 0.38f * dark : 0.96f - 0.18f * dark;
     l.power = dramatic ? 1.25f : 0.8f;
+    l.relief = Relief() ? 1 : 0;
     if (s_hole.on) l.sun = 0, l.ambient = 0.035f, l.power = 1.25f;
     M3dSkyLight(&l);
     /* Evening and clouds count on the lamps the Boy, the Dog and the room have. A scene without the two (the mansion's front before the story begins, where

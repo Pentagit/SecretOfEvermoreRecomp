@@ -9,15 +9,14 @@ end are background, dated and not kept current.
 |---|---|
 | [setup.md](setup.md) | Toolchain, build, new seeds from everscript-vscode, troubleshooting |
 | [testing.md](testing.md) | The tests, the replays, reproducing every result against MesenCE |
-| [progress.md](progress.md) | How far each replay matches MesenCE, per memory region; how much runs compiled and as C |
+| [progress.md](progress.md) | Every goal that can be counted and how many percent of it are reached; the replays and their sync |
 
 ## Working on the recomp
 
 | Guide | For |
 |---|---|
 | [game-rtl.md](game-rtl.md) | Our glue: the frame driver, the config hook, names in the generated C, routines bound to C |
-| [c-port.md](c-port.md) | The plan for porting the whole game to reconstructed C: levels, architecture, phases, proof, metrics |
-| [todo/readable-c.md](todo/readable-c.md) | The work list for that plan: readable C as the recomp's base, by phase |
+| [native-and-c.md](native-and-c.md) | Interpreted, generated, native, bound C: what each means, the steps between them, what was researched, what is worth researching and what is not |
 | [pr/upstream-main-79a2afb4.md](pr/upstream-main-79a2afb4.md) | Moving to snesrecomp main 79a2afb4: done 2026-12-22; what broke the sync and the fixes, as history |
 | [snesrecomp-bugs/progress.md](snesrecomp-bugs/progress.md) | What upstream snesrecomp does wrong or lacks for this game: one future ticket per file, what our glue does until then, and each one's state |
 | [todo/release-0.1.1.md](todo/release-0.1.1.md) | What the inspection of 0.1.0 found, to settle for 0.1.1 |

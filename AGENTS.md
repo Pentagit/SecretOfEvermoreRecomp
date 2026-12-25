@@ -62,4 +62,5 @@ Skills are `.agents/skills/<name>/SKILL.md`, personas `.agents/agents/<name>.md`
 | `tests/` | ctest scripts; `recorded/` holds MesenCE's hashes |
 | `docs/` | [docs/README.md](docs/README.md) maps it; open work in [docs/roadmap.md](docs/roadmap.md) and `docs/todo/` |
 
-`docs/bugs-and-todos.md`, `docs/progress-internal.md` and `docs/c-port.md` are about 40-50 KB each: grep first, read the hit.
+`docs/bugs-and-todos.md` and `docs/progress-internal.md` are about 40-65 KB each: grep first, read the hit.
+What native, generated and bound C mean, and which goals are not worth it: `docs/native-and-c.md`.

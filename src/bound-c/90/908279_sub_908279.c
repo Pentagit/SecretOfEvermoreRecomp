@@ -4,43 +4,39 @@
  * Calling convention: RTL
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   sub_908279 ($908279) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  47 instructions (115 bytes)
- * - Compiled C ASM:   115 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   2.4x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      f1e41eb80264af67
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_dp.h"
 
 #define ENTITY_TYPE_ALT_ANIM_ROM  0x8E0036u
 #define ENTITY_TYPE_IDLE_ANIM_ROM 0x8E0032u
 
-SOE_BIND(sub_908279, 0x908279, RTL);
 void anim_start_record_bind(soe_regs r);
 
 /**
  * Selects alternate (+0x36) or idle (+0x32) animation script ID from the
  * parent entity's $8E:0000 descriptor based on +0x64 and tail-jumps to $90:8124.
  */
-void sub_908279_bind(soe_regs r) {
+SOE_ENTRY_DB(sub_908279, 0x908124)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(sub_908279, 0x908279, RTL)
+{
     SOE_AT(0x8279);
-    uint16_t entity = DP16(r, DP_PARENT_ENTITY);
-    uint16_t type_desc = ABS16(r, (uint16_t)(entity + 0x0060u));
-    uint16_t state = (uint16_t)(ABS16(r, (uint16_t)(entity + 0x0064u)) & 0x00FFu);
-
-    uint16_t anim_id = (state != 0u)
-        ? ROM16(ENTITY_TYPE_ALT_ANIM_ROM + type_desc)
-        : (SOE_AT(0x8293), ROM16(ENTITY_TYPE_IDLE_ANIM_ROM + type_desc));
-
-    r->y = entity;
-    r->a = anim_id;
-    r->x = anim_id;
-    soe_nz16(r, anim_id);
-    anim_start_record_bind(r);    /* JMP $8124: a tail into that routine's C (marks in its file) */
+    r->y = DP16(r, 0x4Cu);
+    r->x = ABSI16(r, 0x0060u, r->y);
+    SOE_LOAD(0x827B, r->x);
+    if ((ABSI16(r, 0x0064u, r->y) & 0x00FFu) == 0) {
+        SOE_AT(0x8293);
+        r->a = LONG16(0x8E0032u + r->x);
+        r->x = r->a;
+        soe_nz16(r, r->x);
+        anim_start_record_bind(soe_pass(r));
+        return;
+    }
+    SOE_AT(0x8286);
+    r->a = LONG16(0x8E0036u + r->x);
+    r->x = r->a;
+    soe_nz16(r, r->x);
+    anim_start_record_bind(soe_pass(r));
 }

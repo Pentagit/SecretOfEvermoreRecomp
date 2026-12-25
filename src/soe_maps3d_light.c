@@ -389,6 +389,16 @@ static void Places(int band, int bands, void *data)
     if (glows) SDL_AtomicSet(&j->glows, 1);
 }
 
+/* A top between the middles of the squares it is kept in: corners that are dark all round would show the squares otherwise. */
+static float TopSoft(const M3dWorld *w, float x, float z)
+{
+    const float fx = x / kM3dNode - 0.5f, fz = z / kM3dNode - 0.5f;
+    const int ix = (int)floorf(fx), iz = (int)floorf(fz);
+    if (ix < 0 || iz < 0 || ix + 1 >= w->nodes_w || iz + 1 >= w->nodes_h) return 0;
+    const float u = fx - (float)ix, v = fz - (float)iz, *t = &w->top[iz * w->nodes_w + ix];
+    return (t[0] * (1 - u) + t[1] * u) * (1 - v) + (t[w->nodes_w] * (1 - u) + t[w->nodes_w + 1] * u) * v;
+}
+
 /* What a wave throws towards us of a light in direction (dx, dy, dz): the light's mirror image, a narrow bright one and a
  * wide faint one round it, broken into pieces by the slopes. We look down at 45 degrees from the south. */
 static float Glint(float across, float down, float dx, float dy, float dz)
@@ -539,7 +549,7 @@ static float SeesWindow(const M3dLighting *l, const uint8_t *near, const M3dLigh
 /* Most of a room never moves, and so what the sun and the windows reach of it never changes. It is asked once for a map pixel and kept, in a table that
  * goes round every 512 pixels, more than one ever sees of a room. `y` is the height it was asked for: a roof and the floor behind it share a map pixel. */
 enum { kKept = 512, kLayers = 2, kSlots = kKept * kKept * kLayers, kPanesKept = 6, kTurns = 32 };
-typedef struct Kept { uint32_t tag; float y, shut; uint8_t clear, turn, what; } Kept;
+typedef struct Kept { uint32_t tag; float y, shut; uint8_t clear, turn, what, round; } Kept;      /* round: how much stands farther round it, in 1/42 */
 typedef struct Pane { uint32_t tag; float y; uint16_t at, dust[3], tint[3]; uint8_t open[5]; } Pane;
 enum { kInWall = 1, kIsLit = 2, kIsLamp = 4, kIsHeaven = 8, kMaybeHeaven = 16 };         /* Kept.what: lies in what blocks the way; M3dWorldShines; described as shining; painted sky; where it is of the sky's colours */
 #define kSameHeight 1.5f           /* down a wall a map pixel is a pixel of height */
@@ -660,6 +670,10 @@ static const Kept *KeptAt(const M3dLighting *l, Point p, Point from, int x, int 
         k->what = (uint8_t)((M3dWorldTop(w, from.x, from.z) > p.y + 2 ? kInWall : 0) | (M3dWorldShines(w, p.x, (float)row) ? kIsLit : 0) | (M3dWorldMark(w, p.x, (float)row, kM3dShining) ? kIsLamp : 0) |
                             (M3dWorldMark(w, p.x, (float)row, IsOver(w, x, row, p.y) ? kM3dHeavenOver : kM3dHeaven) ? kIsHeaven : 0) | (M3dWorldMark(w, p.x, (float)row, kM3dMaybeHeaven) ? kMaybeHeaven : 0));
         if (k->what & kIsHeaven && IsLevel(w, x, row) && !M3dWorldMark(w, p.x, (float)row, kM3dHeavenOver)) k->what ^= kIsHeaven | kMaybeHeaven, k->what |= kMaybeHeaven;
+        static const float kFar[6][2] = { { 16, 0 }, { -16, 0 }, { 9, 14 }, { -9, 14 }, { 9, -14 }, { -9, -14 } };
+        float round = 0;
+        for (int i = 0; i < 6; i++) round += M3dClamp((TopSoft(w, from.x + kFar[i][0], from.z + kFar[i][1]) - p.y - 3) / 36, 0, 1);
+        k->round = (uint8_t)(round * 42 + 0.5f);
         k->y = p.y, k->tag = tag;
     }
     k->turn = (uint8_t)(turn - 1);
@@ -898,6 +912,32 @@ static int SkyBlue(uint32_t c, float fade)
     return (b >= 100 * fade && b >= 1.25f * r && g >= 1.15f * r) || (r >= 130 * fade && g >= 0.97f * r && b >= 0.80f * r && g >= 0.97f * b);
 }
 
+/* What lies on a place has a form of its own, `snow`; else the drawing says which form a flat square of the mesh has (soe_maps3d_relief.c). Tilts the
+ * place's normal, and says how much of the light from everywhere such a flank gets. */
+static float Form(const Job *j, Run *r, int k, int x, int y, const M3dSnow *snow, float round)
+{
+    const M3dLighting *l = j->l;
+    const int i = r->i + k;
+    float right = 0, below = 0;
+    if (l->relief > 0 && x > 0 && y > 0 && x < j->gw - 1 && y < j->gh - 1 && M3dReliefAt(x, y, &right, &below)) {
+        const float *o = &j->sample_depth[i], d = *o;
+        if (fabsf(o[-1] - d) > 5 || fabsf(o[1] - d) > 5) right = 0;
+        if (fabsf(o[-j->gw] - d) > 5 || fabsf(o[j->gw] - d) > 5) below = 0;
+    }
+    const float much = 7.0f * l->relief * (1 - snow->much);
+    right = M3dClamp(much * right, -0.8f, 0.8f) + 1.3f * snow->much * snow->across, below = M3dClamp(much * below, -0.8f, 0.8f) + 1.3f * snow->much * snow->down;
+    /* Along the surface: to the right (e), and down the picture (e x normal). */
+    const float nx = r->nx[k], ny = r->ny[k], nz = r->nz[k];
+    const float ex = 1 - nx * nx, ey = -nx * ny, ez = -nx * nz, wide = 1 / sqrtf(M3dMost(1e-3f, ex * ex + ey * ey + ez * ez));
+    const Point e = { ex * wide, ey * wide, ez * wide }, f = { e.y * nz - e.z * ny, e.z * nx - e.x * nz, e.x * ny - e.y * nx };
+    const float a = nx - right * e.x - below * f.x, b = ny - right * e.y - below * f.y, c = nz - right * e.z - below * f.z, len = 1 / sqrtf(a * a + b * b + c * c);
+    r->nx[k] = a * len, r->ny[k] = b * len, r->nz[k] = c * len;
+    /* The sky is brighter over the left shoulder, as the pictures are drawn. Level ground keeps its own brightness; what turns away loses some. The sun does
+     * the same by itself, so under one there is less of it. */
+    const float turn = -0.45f * r->nx[k] + 0.78f * r->ny[k] + 0.435f * r->nz[k] - 0.78f, part = M3dMost(l->relief, snow->much) * (l->sun > 0 ? 0.45f : 0.75f);
+    return M3dClamp(1 + part * (turn > 0 ? 1.1f : 0.85f) * turn, 0.45f, 1.35f) * (1 - 0.055f * l->relief * round) * (1 - 0.30f * snow->much * snow->trodden);
+}
+
 static void LightRun(const Job *j, int x, int y, int n)
 {
     const M3dLighting *l = j->l;
@@ -946,6 +986,9 @@ static void LightRun(const Job *j, int x, int y, int n)
                 sand[k] = (1 - 0.34f * deep) * M3dClamp(1 + 0.22f * (r.nx[k] * sx + r.nz[k] * (sz - 0.2f)), 0.8f, 1.2f);
             }
         }
+        const float up = r.ny[k];
+        M3dSnow snow = { 0 };
+        const int dry = id == kM3dRoom && !r.water[k], white = dry && l->snow > 0 && M3dSnowAt(l->world, p.x, p.y, p.z, up, M3dReliefBright(x + k, y), &snow);
         /* What lies below the floor (a sunken pool) gets the light of its rim: the heights that stop rays know no pits. */
         p.y = M3dMost(p.y, 0);
         r.fx[k] = p.x + r.nx[k] * 3, r.fy[k] = p.y + r.ny[k] * 2 + 1, r.fz[k] = p.z + r.nz[k] * 5;
@@ -958,13 +1001,15 @@ static void LightRun(const Job *j, int x, int y, int n)
         }
         /* The face of a wall lies a little inside what blocks the way: that much of the wall does not darken itself. */
         r.skin[k] = id == kM3dRoom && ((r.ny[k] < 0.6f && still[k]->shut > 0) || still[k]->what & kInWall) ? 40 : kRing;
-        const float ambient = l->ambient * (1 - 0.07f * still[k]->shut) * (sand[k] >= 0 ? sand[k] : 1), heat = j->lava ? M3dLavaHeat(p.x, p.y, p.z) * l->power * 0.75f : 0;
+        /* Only now: how far a place lies off its surface goes by the mesh, or nothing could be kept of it. */
+        const float form = dry && (l->relief > 0 || snow.much > 0) ? Form(j, &r, k, x + k, y, &snow, (float)still[k]->round * (1 / 42.0f)) : 1;
+        const float ambient = l->ambient * (1 - 0.07f * still[k]->shut) * (sand[k] >= 0 ? sand[k] : 1) * form, heat = j->lava ? M3dLavaHeat(p.x, p.y, p.z) * l->power * 0.75f : 0;
         base[0][k] = ambient * l->sky_rgb[0] + heat * (green ? 0.40f : 1), base[1][k] = ambient * l->sky_rgb[1] + heat * (green ? 0.9f : 0.42f), base[2][k] = ambient * l->sky_rgb[2] + heat * 0.10f;
         own[0][k] = own[1][k] = own[2][k] = 0;
         if (r.water[k]) j->lies[i] = kOnWater;
         else if (id == kM3dRoom) {
-            if (l->snow > 0) j->lies[i] = M3dSnowOn(l->world, p.x, p.y, p.z, r.ny[k]);
-            else if (l->wet > 0) j->lies[i] = -M3dPuddle(l->world, p.x, p.y, p.z, r.ny[k]);
+            if (white) j->lies[i] = snow.much > 0.01f ? snow.much : -0.20f * snow.thaw * M3dSmoothstep((up - 0.8f) / 0.15f);
+            else if (l->wet > 0) j->lies[i] = -M3dPuddle(l->world, p.x, p.y, p.z, up);
             /* What shines by itself (embers, a lit sign) is no darker than painted, and a little more. */
             if (still[k]->what & (kIsLit | kIsLamp)) {
                 const uint32_t c = j->px[dot + (size_t)(k * scale)];
@@ -1105,6 +1150,8 @@ static void Lies(const M3dLighting *l, float much, float x, float z, float *lit)
         for (int c = 0; c < 3; c++) lit[3 + c] += much * soft * (c == 2 ? 1.02f : 0.95f) * fminf(1.12f, lit[c]), lit[c] *= 1 - much;
         return;
     }
+    /* What melted there darkens the ground. */
+    if (l->snow > 0 && much < 0) { for (int c = 0; c < 3; c++) lit[c] *= 1 + 0.8f * much; return; }
     if (l->wet <= 0 || much == kOnWater) return;
     const float dark = 1 - l->wet * (0.16f + 0.24f * -much);
     /* What a puddle mirrors: the clouds, never quite still. */
@@ -1357,6 +1404,7 @@ void M3dTrace(const M3dLighting *l, uint32_t *px, const float *depth, const uint
     }
     SDL_AtomicSet(&j.glows, 0);
     M3dParallel(Places, &j);
+    if (l->relief > 0 || l->snow > 0) M3dReliefRead(px, depth, w, j.gw, j.gh, scale);
     if (fresh) M3dParallel(LookRound, &j);
     j.odd = 0, M3dParallel(Rays, &j);
     j.odd = 1, M3dParallel(Rays, &j);

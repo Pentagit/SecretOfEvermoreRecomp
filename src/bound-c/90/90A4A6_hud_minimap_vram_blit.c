@@ -8,164 +8,163 @@
  * manages VRAM DMA triggers ($0FC2), and unlocks VRAM queue ($0F3A--) upon completion or exhaustion.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   hud_minimap_vram_blit ($90A4A6) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  117 instructions (276 bytes)
- * - Compiled C ASM:   1335 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   11.4x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      28aca212700ca846
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(hud_minimap_vram_blit, 0x90A4A6, RTS)
 {
+    bool kept;
+
     SOE_AT(0xA4A6);
-    if (DP16(r, 0xB0u) == 0u) {
-        r->a = 0u;
+    r->a = DP16(r, 0xB0u);
+    soe_nz16(r, r->a);
+    if (r->a != 0) {
+        SOE_AT(0xA4B7);
+        ABS16(r, VRAM_DMA_LOCK_ADDR)++;
+        r->y = ABS16(r, VRAM_SINGLE_TILE_QUEUE_TAIL_ADDR);
+        soe_nz16(r, r->y);
+        for (;;) {
+            SOE_AT_LOOP(0xA4BD, r);
+            r->a = ABS16(r, VRAM_SINGLE_TILE_RATE_LIMIT_ADDR);
+            if ((int16_t)r->a < 0) {
+                SOE_AT(0xA4AC);
+                ABS16(r, VRAM_SINGLE_TILE_QUEUE_TAIL_ADDR) = r->y;
+                ABS16(r, VRAM_DMA_LOCK_ADDR)--;
+                soe_nz16(r, ABS16(r, VRAM_DMA_LOCK_ADDR));
+                soe_carry(r, true);
+                return;
+            }
+            SOE_AT(0xA4C2);
+            soe_carry(r, (ABS16(r, MINIMAP_VRAM_DMA_TRIGGER_ADDR) & 1u) != 0);
+            ABS16(r, MINIMAP_VRAM_DMA_TRIGGER_ADDR) >>= 1;
+            kept = r->p & SOE_C;
+            soe_nz16(r, ABS16(r, MINIMAP_VRAM_DMA_TRIGGER_ADDR));
+            if (kept) {
+                SOE_AT(0xA4C7);
+                if (r->p & SOE_Z) {
+                    SOE_AT(0xA4C9);
+                    r->a = LONG16(SOE_DPPTR(r, 0xB0u));
+                    DP16(r, 0xB0u)++;
+                    ABS16(r, MINIMAP_VRAM_DMA_TRIGGER_ADDR) = ((r->a & 0x00FFu) | 0x0100u) >> 1;
+                    if ((((r->a & 0x00FFu) | 0x0100u) & 1u) == 0) {
+                        goto at_A4B4;
+                    }
+                }
+                SOE_AT(0xA4D9);
+                r->x = LONG16(SOE_DPPTR(r, 0xADu));
+                SOE_LOAD(0xA4DB, r->x);
+                DP16(r, 0x12u) = RAM16(ROOM_METATILE_GRID_ADDR + r->x);
+                DP16(r, 0x14u) = RAM16(0x10002u + r->x);
+                r->a = r->x ^ LONG16(SOE_DPPTR(r, 0xB0u));
+                LONG16(SOE_DPPTR(r, 0xADu)) = r->a;
+                r->x = r->a;
+                SOE_LOAD(0xA4ED, r->x);
+                DP16(r, 0xB0u) += 2u;
+                r->a = RAM16(ROOM_METATILE_GRID_ADDR + r->x);
+                if (r->a != DP16(r, 0x12u)) {
+                    SOE_AT(0xA4FC);
+                    ABSI16(r, VRAM_SINGLE_TILE_DATA_QUEUE_ADDR, r->y) = r->a;
+                    r->a = ABS16(r, MINIMAP_TARGET_CELL_Y_ADDR);
+                    if (r->a >= ABS16(r, MINIMAP_RADAR_WINDOW_TOP_ADDR)) {
+                        SOE_AT(0xA507);
+                        if (r->a < ABS16(r, MINIMAP_RADAR_WINDOW_BOTTOM_ADDR)) {
+                            SOE_AT(0xA50C);
+                            r->a = ABS16(r, MINIMAP_TARGET_CELL_X_ADDR);
+                            if (r->a >= ABS16(r, MINIMAP_RADAR_WINDOW_LEFT_ADDR)) {
+                                SOE_AT(0xA514);
+                                if (r->a < ABS16(r, MINIMAP_RADAR_WINDOW_RIGHT_ADDR)) {
+                                    SOE_AT(0xA519);
+                                    ABSI16(r, VRAM_SINGLE_TILE_ADDR_QUEUE_ADDR, r->y) = (r->a & 0x001Fu) | ABS16(r,
+                                        CELL_COLLISION_FLAGS_ADDR);
+                                    r->y += 2u;
+                                    if (r->y == 0x0080u) {
+                                        SOE_AT(0xA529);
+                                        r->y = 0u;
+                                    }
+                                    SOE_AT(0xA52C);
+                                    ABS16(r, VRAM_SINGLE_TILE_RATE_LIMIT_ADDR)--;
+                                }
+                            }
+                        }
+                    }
+                }
+                SOE_AT(0xA52F);
+                r->a = RAM16(0x10002u + r->x);
+                if (r->a == DP16(r, 0x14u)) {
+                    goto at_A56D;
+                }
+                SOE_AT(0xA537);
+                ABSI16(r, VRAM_SINGLE_TILE_DATA_QUEUE_ADDR, r->y) = r->a;
+                r->a = ABS16(r, MINIMAP_TARGET_CELL_Y_ADDR);
+                if (r->a < ABS16(r, BG2_METATILE_VIEWPORT_TOP_ADDR)) {
+                    goto at_A56D;
+                }
+                SOE_AT(0xA542);
+                if (r->a >= ABS16(r, BG2_METATILE_VIEWPORT_BOTTOM_ADDR)) {
+                    goto at_A56D;
+                }
+                SOE_AT(0xA547);
+                r->a = ABS16(r, MINIMAP_TARGET_CELL_X_ADDR);
+                if (r->a < ABS16(r, BG2_METATILE_VIEWPORT_LEFT_ADDR)) {
+                    goto at_A56D;
+                }
+                SOE_AT(0xA54F);
+                if (r->a >= ABS16(r, BG2_METATILE_VIEWPORT_RIGHT_ADDR)) {
+                    goto at_A56D;
+                }
+                SOE_AT(0xA554);
+                ABSI16(r, VRAM_SINGLE_TILE_ADDR_QUEUE_ADDR, r->y) = (r->a & 0x001Fu) | ABS16(r, CELL_COLLISION_FLAGS_ADDR) |
+                    0x0400u;
+                r->y += 2u;
+                if (r->y == 0x0080u) {
+                    SOE_AT(0xA567);
+                    r->y = 0u;
+                }
+                SOE_AT(0xA56A);
+                ABS16(r, VRAM_SINGLE_TILE_RATE_LIMIT_ADDR)--;
+                goto at_A56D;
+            }
+        at_A4B4:
+            SOE_AT(0xA4B4);
+        at_A56D:
+            SOE_AT(0xA56D);
+            r->a = (uint16_t)(ABS16(r, MINIMAP_TARGET_CELL_X_ADDR) + 1u);
+            soe_cmp16(r, r->a, ABS16(r, MINIMAP_BOUND_MAX_X_ADDR));
+            if (r->a == ABS16(r, MINIMAP_BOUND_MAX_X_ADDR)) {
+                SOE_AT(0xA582);
+                r->a = (uint16_t)(ABS16(r, MINIMAP_TARGET_CELL_Y_ADDR) + 1u);
+                if (r->a == ABS16(r, MINIMAP_BOUND_MAX_Y_ADDR)) {
+                    break;
+                }
+                SOE_AT(0xA58B);
+                ABS16(r, MINIMAP_TARGET_CELL_Y_ADDR) = r->a;
+                ABS16(r, MINIMAP_TARGET_CELL_X_ADDR) = ABS16(r, MINIMAP_BOUND_ORIGIN_X_ADDR);
+                r->a = (uint16_t)(ABS16(r, MINIMAP_SCREEN_DEST_OFFSET_ADDR) + ABS16(r, ROOM_TILE_WIDTH_ADDR));
+                ABS16(r, MINIMAP_SCREEN_DEST_OFFSET_ADDR) = r->a;
+                DP16(r, 0xADu) = r->a;
+                soe_carry(r, false);
+                r->a = soe_adc16(r, ABS16(r, CELL_COLLISION_FLAGS_ADDR), 0x0020u);
+                r->a &= 0x03FFu;
+                ABS16(r, CELL_COLLISION_FLAGS_ADDR) = r->a;
+                soe_nz16(r, r->a);
+            } else {
+                SOE_AT(0xA576);
+                ABS16(r, MINIMAP_TARGET_CELL_X_ADDR) = r->a;
+                r->a = (uint16_t)(DP16(r, 0xADu) + 2u);
+                DP16(r, 0xADu) = r->a;
+                soe_nz16(r, r->a);
+            }
+        }
+        SOE_AT(0xA5B0);
+        DP16(r, 0xB0u) = 0u;
+        ABS16(r, VRAM_SINGLE_TILE_QUEUE_TAIL_ADDR) = r->y;
+        ABS16(r, VRAM_DMA_LOCK_ADDR)--;
+        soe_nz16(r, ABS16(r, VRAM_DMA_LOCK_ADDR));
         soe_carry(r, false);
-        soe_nz16(r, 0u);
         return;
     }
-    SOE_AT(0xA4B7);
-
-    ABS16(r, 0x0F3Au) = (uint16_t)(ABS16(r, 0x0F3Au) + 1u);
-    uint16_t y = ABS16(r, 0x1170u);
-
-    while (1) {
-        SOE_AT(0xA4BD);
-        int16_t chunks = (int16_t)ABS16(r, 0x116Eu);
-        if (chunks < 0) {
-            SOE_AT(0xA4AC);
-            ABS16(r, 0x1170u) = y;
-            uint16_t f3a = (uint16_t)(ABS16(r, 0x0F3Au) - 1u);
-            ABS16(r, 0x0F3Au) = f3a;
-            r->a = (uint16_t)chunks;
-            r->y = y;
-            soe_carry(r, true);
-            soe_nz16(r, f3a);
-            return;
-        }
-
-        uint16_t fc2 = ABS16(r, 0x0FC2u);
-        bool c = (fc2 & 1u) != 0;
-        fc2 >>= 1;
-        ABS16(r, 0x0FC2u) = fc2;
-
-        if (c) {
-            SOE_AT(0xA4C7);                                  /* past BCC $A4B4 */
-            if (fc2 == 0u) {
-                SOE_AT(0xA4C9);                              /* past BNE $A4D9 */
-                uint32_t ptr_b0 = SOE_DPPTR(r, 0xB0u);
-                uint16_t b0_val = LONG16(ptr_b0);
-                DP16(r, 0xB0u) = (uint16_t)(DP16(r, 0xB0u) + 1u);
-                uint16_t a = (uint16_t)(((b0_val & 0x00FFu) | 0x0100u) >> 1);
-                ABS16(r, 0x0FC2u) = a;
-                c = (((b0_val & 0x00FFu) | 0x0100u) & 1u) != 0;
-            }
-        }
-
-        if (c) {
-            SOE_AT(0xA4D9);
-            uint32_t ptr_ad = SOE_DPPTR(r, 0xADu);
-            uint16_t x = LONG16(ptr_ad);
-            uint16_t d12 = LONG16(0x7F0000UL | x);
-            DP16(r, 0x12u) = d12;
-            uint16_t d14 = LONG16(0x7F0000UL | (uint16_t)(x + 2u));
-            DP16(r, 0x14u) = d14;
-
-            uint32_t ptr_b0 = SOE_DPPTR(r, 0xB0u);
-            x ^= LONG16(ptr_b0);
-            LONG16(ptr_ad) = x;
-            DP16(r, 0xB0u) = (uint16_t)(DP16(r, 0xB0u) + 2u);
-
-            uint16_t tile0 = LONG16(0x7F0000UL | x);
-            if (tile0 != d12) {
-                SOE_AT(0xA4FC);
-                ABS16(r, 0x1174u + y) = tile0;
-                uint16_t y_coord = ABS16(r, 0x0FBAu);
-                if (y_coord >= ABS16(r, 0x0F8Cu)) {
-                    SOE_AT(0xA507);
-                    if (y_coord < ABS16(r, 0x0F8Eu)) {
-                        SOE_AT(0xA50C);
-                        uint16_t x_coord = ABS16(r, 0x0FB8u);
-                        if (x_coord >= ABS16(r, 0x0F90u)) {
-                            SOE_AT(0xA514);
-                            if (x_coord < ABS16(r, 0x0F92u)) {
-                                SOE_AT(0xA519);
-                                ABS16(r, 0x11F4u + y) = (uint16_t)((x_coord & 0x001Fu) | ABS16(r, 0x0FB4u));
-                                y = (uint16_t)(y + 2u);
-                                if (y == 0x0080u) y = 0u;
-                                else SOE_AT(0xA52C);
-                                ABS16(r, 0x116Eu) = (uint16_t)(ABS16(r, 0x116Eu) - 1u);
-                            }
-                        }
-                    }
-                }
-            }
-
-            SOE_AT(0xA52F);
-            uint16_t tile1 = LONG16(0x7F0000UL | (uint16_t)(x + 2u));
-            if (tile1 != d14) {
-                SOE_AT(0xA537);
-                ABS16(r, 0x1174u + y) = tile1;
-                uint16_t y_coord = ABS16(r, 0x0FBAu);
-                if (y_coord >= ABS16(r, 0x0F94u)) {
-                    SOE_AT(0xA542);
-                    if (y_coord < ABS16(r, 0x0F96u)) {
-                        SOE_AT(0xA547);
-                        uint16_t x_coord = ABS16(r, 0x0FB8u);
-                        if (x_coord >= ABS16(r, 0x0F98u)) {
-                            SOE_AT(0xA54F);
-                            if (x_coord < ABS16(r, 0x0F9Au)) {
-                                SOE_AT(0xA554);
-                                ABS16(r, 0x11F4u + y) = (uint16_t)((x_coord & 0x001Fu) | ABS16(r, 0x0FB4u) | 0x0400u);
-                                y = (uint16_t)(y + 2u);
-                                if (y == 0x0080u) y = 0u;
-                                else SOE_AT(0xA56A);
-                                ABS16(r, 0x116Eu) = (uint16_t)(ABS16(r, 0x116Eu) - 1u);
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            SOE_AT(0xA4B4);                                  /* BCC $A4B4: JMP $A56D */
-        }
-        SOE_AT(0xA56D);
-
-        uint16_t fb8 = (uint16_t)(ABS16(r, 0x0FB8u) + 1u);
-        if (fb8 != ABS16(r, 0x0FBEu)) {
-            ABS16(r, 0x0FB8u) = fb8;
-            DP16(r, 0xADu) = (uint16_t)(DP16(r, 0xADu) + 2u);
-            continue;
-        }
-        SOE_AT(0xA582);
-
-        uint16_t fba = (uint16_t)(ABS16(r, 0x0FBAu) + 1u);
-        if (fba == ABS16(r, 0x0FC0u)) {
-            SOE_AT(0xA5B0);
-            DP16(r, 0xB0u) = 0u;
-            ABS16(r, 0x1170u) = y;
-            uint16_t f3a = (uint16_t)(ABS16(r, 0x0F3Au) - 1u);
-            ABS16(r, 0x0F3Au) = f3a;
-            r->a = fba;
-            r->y = y;
-            soe_carry(r, false);
-            soe_nz16(r, f3a);
-            return;
-        }
-
-        ABS16(r, 0x0FBAu) = fba;
-        ABS16(r, 0x0FB8u) = ABS16(r, 0x0FBCu);
-        uint16_t fb6 = (uint16_t)(ABS16(r, 0x0FB6u) + ABS16(r, 0x0F46u));
-        ABS16(r, 0x0FB6u) = fb6;
-        DP16(r, 0xADu) = fb6;
-        uint16_t fb4 = (uint16_t)((ABS16(r, 0x0FB4u) + 0x0020u) & 0x03FFu);
-        ABS16(r, 0x0FB4u) = fb4;
-    }
+    SOE_AT(0xA4AA);
+    soe_carry(r, false);
 }

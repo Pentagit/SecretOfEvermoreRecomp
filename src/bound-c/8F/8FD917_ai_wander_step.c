@@ -8,72 +8,71 @@
  * + carry) and the default action animation (JML $90:828E). Any other state starts a walk at once.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   ai_wander_step ($8FD917) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  39 instructions (113 bytes)
- * - Compiled C ASM:   434 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   11.1x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      1b04a02868a89969
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
-SOE_BIND(ai_wander_step, 0x8FD917, RTL);
-void ai_wander_step_bind(soe_regs r)
+void waypoint_node_release_bind(soe_regs r);   /* $8F:9916 */
+void random_number_generator_bind(soe_regs r);   /* $80:859B */
+void entity_start_default_action_anim_bind(soe_regs r);   /* $90:828E */
+void entity_anim_set_walk_bind(soe_regs r);   /* $90:824B */
+
+SOE_ENTRY_DB(ai_wander_step, 0x8F9916, 0x90828E, 0x90824B)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(ai_wander_step, 0x8FD917, RTL)
 {
-    const uint16_t y = r->y;
-    uint16_t state, a;
-
     SOE_AT(0xD917);
-    r->x = ABSI16(r, 0x006A, y);
-    soe_nz16(r, r->x);                                       /* LDX: the flags the call is entered with */
-    if ((r->x & 0x8000u) == 0) {
-        soe_call_rtl(0x8F9916u, r);                          /* waypoint_node_release */
-        ABSI16(r, 0x006A, y) = r->a;
-    } else {
-        SOE_AT(0xD923);
+    r->x = ABSI16(r, 0x006Au, r->y);
+    soe_nz16(r, r->x);
+    if ((int16_t)r->x >= 0) {
+        SOE_AT(0xD91C);
+        waypoint_node_release_bind(soe_pass(r));
+        ABSI16(r, 0x006Au, r->y) = r->a;
     }
-
-    state = ABSI16(r, 0x0078, y);
-    if (state == 4u || state == 5u) {
-        if (state == 4u) SOE_AT(0xD939);
-        else SOE_AT(0xD942);
-        a = ABSI16(r, 0x007A, y);
-        soe_cmp16(r, a, ABS16(r, 0x0B19));
-        r->a = a;
-        if (!(r->p & SOE_N)) return;                         /* the timer runs: RTL with CMP's flags */
-        if (state == 4u) {
-            SOE_AT(0xD965);
-            goto walk;
+    SOE_AT(0xD923);
+    r->a = ABSI16(r, 0x0078u, r->y);
+    if (r->a == 4u) {
+        SOE_AT(0xD939);
+        r->a = ABSI16(r, 0x007Au, r->y);
+        soe_cmp16(r, r->a, ABS16(r, FIELD_FRAME_COUNTER_ADDR));
+        if ((int16_t)(r->a - ABS16(r, FIELD_FRAME_COUNTER_ADDR)) >= 0) {
+            SOE_AT(0xD941);
+            return;
         }
-        SOE_AT(0xD94B);                                      /* a walk ended: pause */
-        r->a = 4u;                                           /* LDA #4 (C stays CMP's: the RNG rolls it in) */
-        soe_nz16(r, r->a);
-        ABSI16(r, 0x0078, y) = 4u;
-        soe_call_rtl(0x80859Bu, r);                          /* random_number_generator */
-        a = soe_adc16(r, (uint16_t)(r->a & 0x007Fu), 0x0014u);
-        a = soe_adc16(r, a, ABS16(r, 0x0B19));
-        ABSI16(r, 0x007A, y) = a;
-        r->a = a;
-        soe_call_rtl(0x90828Eu, r);                          /* JML entity_start_default_action_anim */
-        return;
+    } else {
+        SOE_AT(0xD92B);
+        soe_cmp16(r, r->a, 5u);
+        if (r->a == 5u) {
+            SOE_AT(0xD942);
+            r->a = ABSI16(r, 0x007Au, r->y);
+            soe_cmp16(r, r->a, ABS16(r, FIELD_FRAME_COUNTER_ADDR));
+            if ((int16_t)(r->a - ABS16(r, FIELD_FRAME_COUNTER_ADDR)) < 0) {
+                SOE_AT(0xD94B);
+                ABSI16(r, 0x0078u, r->y) = 4u;
+                r->a = 4u;
+                soe_nz16(r, r->a);
+                random_number_generator_bind(soe_pass(r));
+                r->a = soe_adc16(r, r->a & 0x007Fu, 0x0014u);
+                r->a = soe_adc16(r, r->a, ABS16(r, FIELD_FRAME_COUNTER_ADDR));
+                ABSI16(r, 0x007Au, r->y) = r->a;
+                entity_start_default_action_anim_bind(soe_pass(r));
+                return;
+            }
+            SOE_AT(0xD94A);
+            return;
+        }
+        SOE_AT(0xD930);
+        ABSI16(r, 0x007Au, r->y) = 0u;
     }
-    soe_cmp16(r, state, 0x0005);                             /* CMP #5: its carry reaches the RNG */
-    ABSI16(r, 0x007A, y) = 0;
     SOE_AT(0xD965);
-walk:
-    r->a = 5u;                                               /* LDA #5 */
+    ABSI16(r, 0x0078u, r->y) = 5u;
+    r->a = 5u;
     soe_nz16(r, r->a);
-    ABSI16(r, 0x0078, y) = 5u;
-    soe_call_rtl(0x80859Bu, r);                              /* random_number_generator: ROL takes C in */
-    ABSI16(r, 0x0022, y) = (uint16_t)(r->a & 0x000Cu);
-    a = (uint16_t)(ABS16(r, 0x0134) & 0x003Fu);
-    a = soe_adc16(r, a, 0x001Eu);
-    a = soe_adc16(r, a, ABS16(r, 0x0B19));
-    ABSI16(r, 0x007A, y) = a;
-    r->a = a;
-    soe_call_rtl(0x90824Bu, r);                              /* JML entity_anim_set_walk */
+    random_number_generator_bind(soe_pass(r));
+    ABSI16(r, 0x0022u, r->y) = r->a & 0x000Cu;
+    r->a = soe_adc16(r, ABS16(r, RNG_SEED_0_ADDR + 1u) & 0x003Fu, 0x001Eu);
+    r->a = soe_adc16(r, r->a, ABS16(r, FIELD_FRAME_COUNTER_ADDR));
+    ABSI16(r, 0x007Au, r->y) = r->a;
+    entity_anim_set_walk_bind(soe_pass(r));
 }

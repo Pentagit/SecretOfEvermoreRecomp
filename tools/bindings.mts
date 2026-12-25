@@ -12,7 +12,8 @@
 //
 //   node tools/bindings.mts [--check]      (--check: exit 1 when a generated file would change; ctest import_units)
 //
-// recomp/bindings.txt: `<name> [bound=<master clocks>] [# note]`. A bound overrides the manifest's (required for a
+// recomp/bindings.txt: `<name> [bound=<master clocks>] [hook] [# note]`. `hook`: a mod's helper in src/soe_bindings.c has the entry (a
+// hand-written `hle` line) and hands on to this row (HleLeaf_<name>) when the mod has nothing to say. A bound overrides the manifest's (required for a
 // routine that loops: the longest path the replays need, measured; SOE_HLE_STATS flags a run past it).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -23,11 +24,11 @@ export const HLE_END = '# <<< generic C bindings';
 
 export interface ManifestRow {
     name: string; file: string; entry: string; body: string; ret: 'RTL' | 'RTS';
-    m8: boolean | null; x8: boolean | null; wdb: boolean; sdb?: boolean; y_ptr_span?: number; db_gate?: boolean; bound: number | null; blockers: string[];
+    m8: boolean | null; x8: boolean | null; wdb: boolean; sdb?: boolean; y_ptr_span?: number; db_gate?: boolean; any_mx?: boolean; bound: number | null; blockers: string[];
     /** Other bindings whose C this C calls directly: their files are compiled with it. */
     c_deps?: string[];
 }
-export interface Selected { name: string; bound?: number; note: string }
+export interface Selected { name: string; bound?: number; hook?: boolean; note: string }
 
 export function parseSelection(text: string): Selected[] {
     const out: Selected[] = [];
@@ -37,6 +38,7 @@ export function parseSelection(text: string): Selected[] {
         if (!words.length) continue;
         const sel: Selected = { name: words[0], note: rest.join('#').trim() };
         for (const w of words.slice(1)) {
+            if (w === 'hook') { sel.hook = true; continue; }
             const m = /^bound=(\d+)$/.exec(w);
             if (!m) throw new Error(`bindings.txt: ${sel.name}: unknown option ${w}`);
             sel.bound = +m[1];
@@ -47,7 +49,7 @@ export function parseSelection(text: string): Selected[] {
     return out;
 }
 
-export interface Generated { inc: string; cmake: string; hle: string[]; refused: string[] }
+export interface Generated { inc: string; cmake: string; hle: string[]; rows: number; refused: string[] }
 
 /** Entries (pc24, upper-case hex) a hand-written `hle` line outside the generated block already binds. */
 export function handBound(exclusions: string): Map<string, string> {
@@ -63,12 +65,13 @@ export function handBound(exclusions: string): Map<string, string> {
 
 export function generate(manifest: ManifestRow[], selection: Selected[], hand: Map<string, string> = new Map()): Generated {
     const byName = new Map(manifest.map(r => [r.name, r]));
-    const rows: string[] = [], gates: string[] = [], hle: string[] = [], refused: string[] = [], files = new Set<string>();
+    const rows: string[] = [], gates: string[] = [], anyMx: string[] = [], hle: string[] = [], refused: string[] = [], files = new Set<string>();
     for (const s of selection) {
         const r = byName.get(s.name);
         if (!r) { refused.push(`${s.name}: not in the manifest (no SOE_BIND of that name)`); continue; }
         const helper = hand.get(r.entry.replace(/^0x/i, '').toUpperCase());
-        if (helper) { refused.push(`${s.name}: ${helper} in src/soe_bindings.c binds it by hand (seed-exclusions.txt): one binding per entry`); continue; }
+        if (s.hook && !helper) { refused.push(`${s.name}: hook, but no hand-written hle line has its entry (seed-exclusions.txt)`); continue; }
+        if (helper && !s.hook) { refused.push(`${s.name}: ${helper} in src/soe_bindings.c binds it by hand (seed-exclusions.txt): one binding per entry`); continue; }
         if (r.blockers.length) { refused.push(`${s.name}: ${r.blockers.join('; ')}`); continue; }
         const bound = s.bound ?? r.bound;
         if (bound == null) { refused.push(`${s.name}: loops: give a bound= in recomp/bindings.txt`); continue; }
@@ -77,7 +80,8 @@ export function generate(manifest: ManifestRow[], selection: Selected[], hand: M
         const h4 = (v: number) => '0x' + (v & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
         rows.push(`    X(${id}, ${r.name}, ${h4(e)}, ${h4(b)}, ${r.ret === 'RTL'}, ${!!r.m8}, ${!!r.x8}, ${r.wdb}, ${!!r.sdb}, ${r.y_ptr_span ?? 0}, ${bound})`);
         if (r.db_gate) gates.push(`    X(${id}, ${r.name})`);
-        hle.push(`hle ${r.entry} HleLeaf_${r.name} body=${r.body} ${r.name}, reconstructed-c/${r.file.replace(/^reconstructed-c\//, '')}`
+        if (r.any_mx) anyMx.push(`    X(${id}, ${r.name})`);
+        if (!s.hook) hle.push(`hle ${r.entry} HleLeaf_${r.name} body=${r.body} ${r.name}, reconstructed-c/${r.file.replace(/^reconstructed-c\//, '')}`
             + `; generic binding, C when it fits before the slice deadline${s.note ? ' (' + s.note + ')' : ''}`);
         files.add(r.file.replace(/^reconstructed-c\//, ''));
         for (const dep of r.c_deps ?? []) { const d = byName.get(dep); if (d) files.add(d.file.replace(/^reconstructed-c\//, '')); }
@@ -85,13 +89,15 @@ export function generate(manifest: ManifestRow[], selection: Selected[], hand: M
     const inc = '/* Generated by tools/bindings.mts from recomp/bindings.txt and src/bound-c/bindings.json: do not edit. */\n'
         + '#define SOE_LEAVES(X) \\\n' + (rows.length ? rows.join(' \\\n') : '    /* none */') + '\n'
         + '/* Rows whose C declares SOE_DB_GATE(name): admitted under a DB outside $7E/$7F when name_db_gate says so. */\n'
-        + '#define SOE_DB_GATES(X) \\\n' + (gates.length ? gates.join(' \\\n') : '    /* none */') + '\n';
+        + '#define SOE_DB_GATES(X) \\\n' + (gates.length ? gates.join(' \\\n') : '    /* none */') + '\n'
+        + '/* Rows whose code sets both widths itself first (REP #$30): admitted with any entry widths. */\n'
+        + '#define SOE_ANY_WIDTHS(X) \\\n' + (anyMx.length ? anyMx.join(' \\\n') : '    /* none */') + '\n';
     // Every file of the manifest: compiled (never linked) by the reference target, gate G0 for all the C we could bind.
     const all = [...new Set(manifest.map(r => r.file.replace(/^reconstructed-c\//, '')))].sort();
     const cmake = '# Generated by tools/bindings.mts from recomp/bindings.txt and src/bound-c/bindings.json: do not edit.\n'
         + 'set(SOE_GENERIC_C\n' + [...files].map(f => '    ' + f).join('\n') + ')\n'
         + 'set(SOE_REFERENCE_C\n' + all.map(f => '    ' + f).join('\n') + ')\n';
-    return { inc, cmake, hle, refused };
+    return { inc, cmake, hle, rows: rows.length, refused };
 }
 
 /** The exclusions file with its generated block replaced (appended when it has none). */
@@ -133,7 +139,7 @@ function main() {
         if (!check) writeFileSync(f, text);
     }
     for (const r of g.refused) console.error('bindings: refused ' + r);
-    console.log(`bindings: ${g.hle.length} generic bindings, ${g.refused.length} refused${check ? (stale ? `, ${stale} file(s) out of date` : ', up to date') : stale ? `, ${stale} file(s) written` : ', nothing changed'}`);
+    console.log(`bindings: ${g.rows} generic bindings, ${g.refused.length} refused${check ? (stale ? `, ${stale} file(s) out of date` : ', up to date') : stale ? `, ${stale} file(s) written` : ', nothing changed'}`);
     if (check && (stale || g.refused.length)) process.exit(1);
 }
 

@@ -181,7 +181,9 @@ A binding must not be told apart from the ROM routine, so the helper runs the C 
   (`load_up_to_7_tile_families_from_map_palette`, 2026-12-07: four refreshes behind, one DMA alignment off for good).
   The deadline check counts the refreshes a run will cross in (40 clocks per 1,324 of the bound). Then it must still end before
   the next stop that is not a refresh (`soe_frame_driver_hard_deadline()`: the field end, a watched step, an
-  interrupt run's end), with no IRQ possible (the driver takes IRQs between slices). Otherwise the ROM bytes run:
+  interrupt run's end), with no IRQ possible (the driver takes IRQs between slices), and before the next HDMA halt
+  (`soe_frame_driver_hdma_stop()`, the framework's `snes_next_beam_stall`): such a halt falls between two bus cycles of the instruction
+  it comes in, and only the interpreter has those. The helper's first instruction keeps to the same rule. Otherwise the ROM bytes run:
   the helper does the first instruction and yields at the second, a compiled root (`body=` on the `hle` line,
   since `hle_func` replaces the entry in every mirror). A deadline already reached at the entry stops there, and
   the interpreter then runs that one first instruction: no compiled code exists at a bound entry.
@@ -234,10 +236,13 @@ The C runs at the row's A width, 16-bit X, binary mode, D in low WRAM, DB `$7E`/
 system bank when it reaches I/O or an unmapped address through DB (`sdb`), and when its bound fits. everscript-vscode's
 manifest sets `wdb` only for operands DB could move into `$2000-$7FFF`: `abs,X`/`abs,Y` on a base below `$2000` are left to
 `soe_bus`, which stops loudly should an index get there, and code behind a callee's own `PHB; PHK; PLB` or a `soe_call_*`
-does not count. `y_ptr_span` (an `abs,Y` pointer nothing changes) admits a system-bank DB when Y + span ≤ `$2000`;
+does not count. A drafted C follows DB in every operand (`any_db`: `ABS*`, `soe_db_read8` ... for a register) and runs under any DB; the
+menus use `$80`. A routine that begins with `REP #$30` runs at any entry widths (`any_mx`, `SOE_ANY_WIDTHS`: the interrupt handlers). `y_ptr_span` (an `abs,Y` pointer nothing changes) admits a system-bank DB when Y + span ≤ `$2000`;
 `db_risky` names what keeps a row gated. A row whose C declares `SOE_DB_GATE(name)` (listed in `SOE_DB_GATES`) is admitted under any other DB its gate accepts from the entry registers; `soe_bus` serves WRAM, ROM and save RAM (`$20-$3F/$A0-$BF:$6000-$7FFF`). Otherwise the helper yields at the entry and the ROM code runs (interpreted from the
 entry: no generic `first` yet). With `SOE_HLE_LOG=1` a run that leaves at a call says why: "callee yielded" (the slice's
-deadline, often a refresh stop the C crossed, came inside the ROM callee) or "no time after a call".
+deadline, often a refresh stop the C crossed, came inside the ROM callee) or "no time after a call". Behind a call and at a loop
+head the C goes on past DRAM refreshes (`goes_on`: paid, then only the next stop that is not a refresh counts). The ROM code takes
+over in the bank the walk stands in, which is not the row's when the C runs another bank's C.
 At the RTL the helper puts back the S the routine was entered with (a call leaves `cpu->S` where the C's pushes put it) and
 aborts when the walk's S disagrees. It returns `RECOMP_RETURN_NORMAL` to its host caller only when the frame the RTL/RTS
 pops is that call's: a `JSL`/`JSR` to this routine stands before the return address, or the frame is the entry frame of the
@@ -246,6 +251,9 @@ and jumps to `entity_anim_set_walk`, whose RTL returns from `ai_wander`); genera
 which needs to know whether the helper was entered by a tail (its framework wrapper drops that), so the C runs to the RTL and
 the ROM's own RTL takes the return (`leave_by_rom_return`, counted as "left to the ROM"). A C that moves S (`soe_tcs`: the
 asm's `TCS` onto a saved stack, `sub_8EAD67`) returns the same way. A loop longer than a frame is bound per pass: `SOE_AT_LOOP(pc, r)` at the loop head (soe.h) charges the walk so far, and when the row's bound no longer fits before the deadline the helper hands the ROM the loop head with the C's registers (`soe_at_loop`, "no time at a loop head"); the C there must keep A, X, Y and P exactly as the asm has them at that address (`apu_wait_ready_timeout` at `$81E4`, `spc700_ipl_stream_uploader` at its five APU waits, `window_tilemap_buffer_init` at `$AF45`). `SOE_HLE_STATS` flags a row whose path went past its bound ("PAST ITS BOUND");
+A tail runs inside the C that jumped, 24 deep at most (`TAIL_NEST`); past that the scheduler goes on at the target.
+`SOE_HLE_LOG=2` logs every row's entry with clock and registers (`[hleall]`), `SOE_HLE_LOG_FROM=<frame>` only from there on: with and
+without C (`SOE_HLE_ONLY=none`) the first entry that differs names the culprit.
 `SOE_HLE_ONLY=<name>,…` admits only those rows, for bisecting without a rebuild (`tools/compare/bindings-proof.mts bisect`).
 The rows and what each proved: [progress-internal.md](progress-internal.md), "Bound C".
 

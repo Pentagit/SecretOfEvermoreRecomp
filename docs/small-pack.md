@@ -9,16 +9,17 @@ The native build compiles C that was generated from the ROM. We may not ship tha
 would have to make it: the 5 GB and 20 minutes of the `selfbuild` pack. The small pack leaves it out. snesrecomp's interpreter reads the
 game's code from the player's ROM while it plays, and wherever a routine is bound to our own C, that C runs instead.
 
-| Replay 01 (2026-12-23, Apple M4) | Native build | Small pack |
+| Replay 01 (2026-12-25, Apple M4) | Native build | Small pack |
 |---|---|---|
-| Our C | 64.87 % | 65.92 % |
-| Generated code | 34.99 % | none (0.23 % counted as compiled: the entry stubs) |
-| Interpreter | 0.14 % | 33.86 % |
-| Program | 180 MB | 7 MB |
-| Speed | 862 frames/s | about 330 frames/s, 5.5x real time |
+| Our C | 77.16 % | 80.91 % |
+| Generated code | 22.60 % | none (0.81 % counted as compiled: the entry stubs) |
+| Interpreter | 0.25 % | 18.28 % |
+| Program | 180 MB (2026-12-23) | 10 MB |
+| Speed | about 720 frames/s, 12x real time | about 405 frames/s, 6.7x real time; 285 without our C |
 | Against MesenCE | in sync | in sync |
 
-Every routine bound from now on moves work from the interpreter to our C, at no cost to the player.
+Every routine the game was recorded running is bound now. What the interpreter still runs is mostly the rest of routines whose C handed over
+around an interrupt ([native-and-c.md](native-and-c.md) §3).
 
 ## How our C is entered
 

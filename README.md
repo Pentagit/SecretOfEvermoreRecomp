@@ -71,19 +71,20 @@ Each mod's page, and whether its MesenCE Lua twin does the same: [docs/mods/READ
 
 ## Progress
 
-From easiest to hardest (2026-12-22; replay 01 / replay 02 where a share depends on the run):
+From easiest to hardest (2026-12-25, replay 01):
 
 | Goal | Done | What it counts |
 |---|---|---|
-| Native | **99.86 %** (01) | Instructions run compiled or as C, not in the interpreter |
+| Native | **99.75 %** | Instructions run as generated C or our C, not in the interpreter |
 | ROM recorded | **90 %** | ROM bytes seen as code or data while the game was played; the seeds for the recompiler come from it |
 | Same as MesenCE | **a complete run, ≈ 86 min** | 311,006 frames from power-on, every memory and the picture at every frame |
-| Instructions run as C | **64.87 %** (01) | Instructions run inside reconstructed C; most of it the two loops that wait for the next frame |
-| Routines written in C | **≈ 36 %** | 529 files of reconstructed C in everscript-vscode against the 1,448 routines the game was seen running |
-| C bindings | **23.2 %** | 336 of the 1,448 routines run as reconstructed C instead of compiled code |
-| Proven C | **6.8 %** | 99 routines bound, run, both replays in sync, and a deliberate bug in their C caught by the tests |
+| Instructions run as C | **77 %**, small pack **81 %** | Instructions run inside our C; without the two loops that wait for the next frame 72 % and 76 % |
+| Routines written in C | **all but five instructions** | The 1,448 routines the game was seen running; about three quarters of that C is generated from the machine code, exact but not yet pleasant to read |
+| C bindings | **all of them** | Each of those routines is bound: its C runs instead of the ROM's code whenever it fits before the next interrupt |
+| Proven C | **9 %** | 132 routines whose C runs, stays in sync, and in which the tests caught a deliberate bug |
 
-Each goal rated, with what is missing: [docs/progress.md](docs/progress.md); the open work: [docs/roadmap.md](docs/roadmap.md).
+All metrics, and what each leaves out: [docs/progress.md](docs/progress.md). What native and C mean here, and what is left to do:
+[docs/native-and-c.md](docs/native-and-c.md). The open work: [docs/roadmap.md](docs/roadmap.md).
 
 ## Build
 

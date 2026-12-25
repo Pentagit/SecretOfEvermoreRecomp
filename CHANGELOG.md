@@ -5,7 +5,7 @@ One section per release, newest first; the release page shows it. `VERSION` name
 ## 0.1.1
 
 - **Download, choose your ROM, play.** The new small pack is about 4 MB and builds nothing: no build tools, no 5 GB, no 20 minutes. It runs
-  the game's code from your ROM, about two thirds of it as our own C and the rest in an interpreter. In the recorded runs
+  the game's code from your ROM, about four fifths of it as our own C and the rest in an interpreter. In the recorded runs
   compared so far it plays exactly as the native build does.
 - The pack that builds the native game on your machine is now called `selfbuild`. It is the faster of the two.
 - **3D maps now cover the whole world, with ray-traced light.** Torches, lava, shots and spells shine and throw shadows. Shapes are
@@ -38,6 +38,8 @@ One section per release, newest first; the release page shows it. `VERSION` name
   as one gentle bank of leaves. Many other rooms still have torn edges.
 - **3D maps have weather now.** Clouds, rain with puddles, thunderstorms and snow come and go, each where it belongs; the sun can stand at morning, noon, evening or night, or a whole day passes in
   twenty minutes. Windows show what is going on outside. Lightning is gentle unless you ask for more.
+- 3D maps, snow: it lies thick on the ground and in flecks on palms, hedges, roofs and statues, never on walls. It melts round fires and torches, and everybody who walks through it leaves footprints.
+- 3D maps look less flat: stones, bark and thatch have the form they are drawn with, and what turns away from the light is darker. Option *Relief*. Torches smoke a little.
 - 3D maps, surroundings: mist, fireflies that light the ground, bubbles and gnats over the swamp, fog in the dark forest, sunbeams through the jungle's leaves, ants, butterflies, bees and beetles, sandstorms, sparks and
   scanning beams in the space station. Open sand keeps footprints until the wind fills them. Each has its own switch under *Weather* and *Environment*.
 - 3D maps, water looks like water: irregular waves instead of a pattern, a net of light on the bed, foam that breaks on the shore, darker depths, a bow wave before whoever wades, still water in swamps and caves.

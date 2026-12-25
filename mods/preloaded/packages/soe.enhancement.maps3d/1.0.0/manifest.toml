@@ -306,6 +306,14 @@ default = true
 
 [[option]]
 feature = "maps3d"
+id = "relief"
+label = "Relief"
+description = "Stones, bark and thatch have the form they are drawn with: light and shade follow it, and corners are darker."
+type = "boolean"
+default = true
+
+[[option]]
+feature = "maps3d"
 id = "smoke"
 label = "Smoke"
 description = "Smoke rises from fire pits and hearths, drifts with the wind and swirls when someone walks through it."

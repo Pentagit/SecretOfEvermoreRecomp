@@ -9,7 +9,8 @@ Key: 🔴 blocks the next stage · 🟡 open gap · 🟢 later or optional · �
 ## How we got here
 
 Three goals, in this order, each resting on the one before: **WRAM sync** (the recomp does what MesenCE does, clock for clock),
-**100 % native** (nothing runs in snesrecomp's interpreter), **100 % C** (every routine as readable reconstructed C).
+**100 % native** (nothing runs in snesrecomp's interpreter), **100 % C** (every routine as readable reconstructed C). What the words
+mean, and why the last percents of two of them are not worth chasing: [native-and-c.md](native-and-c.md).
 
 | Stage | When | What | Result |
 |---|---|---|---|
@@ -18,17 +19,17 @@ Three goals, in this order, each resting on the one before: **WRAM sync** (the r
 | A comparison tool, very simple replays | 2026-10-24 to 10-30 | Hash every RAM at every NMI on both sides, keyed by the game's frame counter; replays from power-on with no input first, then a new game. MesenCE as the reference, snes9x only a probe ([reference-emulators.md](reference-emulators.md)) | The first difference became a clock and an address instead of a picture |
 | WRAM sync | 2026-10-30 to 11-07 | Our frame driver for the interrupt and field rules, then the framework's timing (PR 1), compiled code charged by the bus (PR 3); in the end no copied RNG and no masked byte | Replays 01 and 02 identical at every NMI from power-on, native and interpreted ([progress.md](progress.md)) |
 | 100 % native | 2026-11-03 | Compiled resume (PR 4), exclusions lifted, seed widths checked against the CDL | 16 % → 99.7 % of replay 01's instructions compiled or C; since 2026-11-11 on upstream's region-paced code 13 % → 94 %, upstream as [#283](https://github.com/RetroPortingToolKit/snesrecomp/pull/283) |
-| 100 % C | from 2026-11-03, in progress | Routines bound to everscript-vscode's reconstructed C, each proven by replay 01 and a deliberate corruption the test must catch | 53.7 % of replay 01 as C ([progress-internal.md](progress-internal.md), "Bound C"); slow, one routine at a time |
+| 100 % C | 2026-11-03 to 12-25 | Routines bound to our C, first by hand, then one line each, at last drafted by a tool from the assembly | Every recorded routine has C and is bound; readable and proven are the open part ([native-and-c.md](native-and-c.md) §4) |
 
-## Where it stands (2026-12-05)
+## Where it stands (2026-12-25)
 
 | Area | State |
 |---|---|
-| Accuracy | The committed replays 01 and 02 match MesenCE 2.2.1 in every memory (WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, S-DSP) at every NMI from power-on, native and interpreted, nothing copied or masked ([progress.md](progress.md)) |
+| Accuracy | The committed replays 01 to 04 match MesenCE 2.2.1 in every memory (WRAM, VRAM, CGRAM, OAM, SRAM, ARAM, S-DSP) at every NMI from power-on, native and interpreted, nothing copied or masked ([progress.md](progress.md)) |
 | Picture and sound | Identical at every NMI with MesenCE's brightness rule (`--fade`); the audio sample stream is not compared |
 | Tests | `ctest`: tool tests, the generated bindings, reset, save state, both replays against stored MesenCE runs, plain and widescreen ([testing.md](testing.md)) |
-| Framework | Upstream snesrecomp main `11d58148` plus `framework/snesrecomp.patch` = PRs 9-12 and the #281 fix, all open upstream as #401-#405; PRs 1, 2, 6, 7 merged ([pr/README.md](pr/README.md)) |
-| What the proof leaves out | The audio sample stream, and all but about 9 minutes of play |
+| Framework | Plain upstream snesrecomp main `7ef57e08`, empty patch, since 2026-12-22; what it still lacks for this game: [snesrecomp-bugs/progress.md](snesrecomp-bugs/progress.md) |
+| What the proof leaves out | The audio sample stream, and everything after the first act ([progress.md](progress.md)) |
 | Release and player features | 0.1.0 (2026-12-22), four setup packs; since 2026-12-23 also the [small pack](small-pack.md), which builds nothing |
 
 ## 1. Publish
@@ -98,25 +99,20 @@ Three goals, in this order, each resting on the one before: **WRAM sync** (the r
 
 ## 7. Readable C
 
-The plan for the whole port (levels, phases, open questions): [c-port.md](c-port.md).
+Every recorded routine is bound; the steps, the order of what is worth doing and what is not: [native-and-c.md](native-and-c.md) §4, §5.
 
 | | Task | Done when |
 |---|---|---|
-| 🟡 | **Bind more routines**, generated: one name in `recomp/bindings.txt` (skill `c-bindings`); proof: replays 01 and 02 in sync, the C path runs, its mutation is caught (`tools/compare/bindings-proof.mts`) | Each new binding has a row in [progress-internal.md](progress-internal.md), "Bound C" |
-| 🟡 | **Next targets:** the LZ decompressors, then the room tilemap loader and collision unpacker | Bound and proven |
-| 🟡 | **A build report** listing which routines run as C, compiled or interpreted | Written by each build |
-| ✅ | **Bound C that calls asm** (2026-12-05: `soe_call_rtl/rts` in the generic helper, game-rtl §4b) | Done; `entity_sleep_wake` still needs its marks (everscript-vscode) before it can be bound |
-
-What limits the C share, measured on the old replay 01 (2026-11-04): 664 routines run; 9 hold 50 % of its instructions, 76 hold
-90 %, 233 hold 99 %. A binding's C runs only when it fits before the next deadline; a routine that can stop between steps,
-as the raycast does, is not held to that for its whole length. A binding needs no hand-written cycle costs: `SOE_AT` marks
-in the C are enough (`src/soe_cost.c`). Details: [progress-internal.md](progress-internal.md), "Bound C".
+| 🟡 | **Reach the 20 bindings nothing has tested**: a save, a load, a shop, script calls with arguments | A replay in sync runs them |
+| 🟡 | **Turn drafts into readable C**, one subsystem at a time (everscript-vscode, skill `c-style`) | A subsystem without a draft, in sync |
+| 🟡 | **Mutation controls** for the rows of 2026-12-24 (`tools/compare/bindings-proof.mts mutate`) | Caught, or listed as not visible on the replays |
+| 🟢 | **C that can stop at a mark**, for the small pack's speed | Only after a measurement shows the need (§8) |
 
 ## 8. Speed
 
 | | Task | Done when |
 |---|---|---|
-| 🟡 | **Measure on weaker machines.** About half the time is the PPU's per-pixel renderer; only Apple Silicon is measured | Numbers for one low-end PC and a handheld-class device |
+| 🟡 | **Measure on weaker machines.** About half the time is the PPU's per-pixel renderer; only Apple Silicon is measured. The small pack, 1.8 times slower than the native build, first | Numbers for one low-end PC and a handheld-class device |
 | 🟢 | **Optional faster mode** if a target falls short, with the accurate build kept as the default | Only after a measured need |
 | ✅ | **Widescreen E6, whole room at full speed** (2026-11-09): the field tick's script and entity part runs in free time (no emulated time; `soe_frame_driver_free_time`), all 21 enemies of `0x38` awake at full speed ([widescreen/enemies.md](widescreen/enemies.md#e6-as-built)) | Done |
 

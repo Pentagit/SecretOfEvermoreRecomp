@@ -4,44 +4,49 @@
  * Calling convention: RTL
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   entity_release_waypoint_node_and_signal ($8FA8E2) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  16 instructions (42 bytes)
- * - Compiled C ASM:   505 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   31.6x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      2ca5df5ab4d57332
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
+#include "soe_ram.h"
 
-SOE_BIND(entity_release_waypoint_node_and_signal, 0x8FA8E2, RTL);
+void wram_word_or_mask_at_x_plus_9_bind(soe_regs r);   /* $8C:CFF4 */
+void waypoint_node_release_bind(soe_regs r);   /* $8F:9916 */
 
-void entity_release_waypoint_node_and_signal_bind(soe_regs r) {
+
+SOE_ENTRY_DB(entity_release_waypoint_node_and_signal, 0x8F9916)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
+SOE_BIND(entity_release_waypoint_node_and_signal, 0x8FA8E2, RTL)
+{
     SOE_AT(0xA8E2);
     r->y = DP16(r, 0x4Cu);
-    uint16_t node = ABSI16(r, 0x006Cu, r->y);
-    r->x = node;
-    if ((node & 0x8000u) == 0u) {
-        uint16_t sig = ABSI16(r, 0x3C1Au, node);
-        r->a = sig;
-        if (sig != 0u) {
-            r->x = ABSI16(r, 0x3C18u, node);
-            soe_call_rtl(0x8CCFF4u, r);
-            r->y = DP16(r, 0x4Cu);
-            r->x = ABSI16(r, 0x006Cu, r->y);
-        }
-        SOE_AT(0xA8FB);
-        soe_call_rtl(0x8F9916u, r);
-        ABSI16(r, 0x006Cu, r->y) = r->a;
+    r->x = ABSI16(r, 0x006Cu, r->y);
+    if ((int16_t)r->x < 0) {
+        SOE_AT(0xA902);
+        r->a = ABSI16(r, 0x0014u, r->y) & 0xF7FFu;
+        ABSI16(r, 0x0014u, r->y) = r->a;
+        soe_nz16(r, r->a);
+        return;
     }
+    SOE_AT(0xA8E9);
+    r->a = ABSI16(r, WAYPOINT_NODE_COORDS_PRE_PAD_ADDR + 2u, r->x);
+    soe_nz16(r, r->a);
+    if (r->a != 0) {
+        SOE_AT(0xA8EE);
+        r->y = ABSI16(r, WAYPOINT_NODE_COORDS_PRE_PAD_ADDR, r->x);
+        r->x = r->y;
+        soe_nz16(r, r->x);
+        wram_word_or_mask_at_x_plus_9_bind(soe_pass(r));
+        r->y = DP16(r, 0x4Cu);
+        r->x = ABSI16(r, 0x006Cu, r->y);
+        soe_nz16(r, r->x);
+    }
+    SOE_AT(0xA8FB);
+    waypoint_node_release_bind(soe_pass(r));
+    ABSI16(r, 0x006Cu, r->y) = r->a;
     SOE_AT(0xA902);
-    uint16_t flags = (uint16_t)(ABSI16(r, 0x0014u, r->y) & 0xF7FFu);
-    r->a = flags;
-    ABSI16(r, 0x0014u, r->y) = flags;
-    soe_nz16(r, flags);
+    r->a = ABSI16(r, 0x0014u, r->y) & 0xF7FFu;
+    ABSI16(r, 0x0014u, r->y) = r->a;
+    soe_nz16(r, r->a);
 }
 
 SOE_BIND(sub_8FA8C0, 0x8FA8C0, RTL) {

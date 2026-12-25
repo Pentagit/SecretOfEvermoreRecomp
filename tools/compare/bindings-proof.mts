@@ -9,6 +9,7 @@
 //       "caught at key K" is the control passing; "not caught" means the replay cannot tell this binding apart; "C never
 //       ran" means the replay gives no proof of it at all.
 //
+// --exe <path>: another build, such as the small pack's (out/build-small), which needs no regen for a new binding.
 // Run it under everscript-vscode's governor: npm run govern -- -- node tools/compare/bindings-proof.mts ... (--jobs <= 4).
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -19,13 +20,13 @@ const ROOT = resolve(import.meta.dirname, '..', '..');
 const args = process.argv.slice(2);
 const opt = (n: string, d?: string) => { const i = args.indexOf('--' + n); return i >= 0 ? args.splice(i, 2)[1] : d; };
 const replay = opt('replay', '01-no-inputs-1-loop')!, jobs = Math.max(1, Math.min(4, +opt('jobs', '2')!));
-const namesArg = opt('names');
+const namesArg = opt('names'), exeArg = opt('exe');
 const [mode, romArg] = args;
 if (!['bisect', 'mutate'].includes(mode) || !romArg) {
-    console.error('usage: bindings-proof.mts bisect|mutate <rom> [--replay <name>] [--names a,b] [--jobs N]'); process.exit(2);
+    console.error('usage: bindings-proof.mts bisect|mutate <rom> [--replay <name>] [--names a,b] [--jobs N] [--exe <path>]'); process.exit(2);
 }
 const rom = resolve(romArg);
-const exe = join(ROOT, 'build', 'SecretOfEvermoreSNESRecomp');
+const exe = exeArg ? resolve(exeArg) : join(ROOT, 'build', 'SecretOfEvermoreSNESRecomp');
 const names = namesArg ? namesArg.split(',') : parseSelection(readFileSync(join(ROOT, 'recomp/bindings.txt'), 'utf8')).map(s => s.name);
 
 interface Run { sync: boolean; key: number | null; stats: string }
@@ -77,7 +78,7 @@ if (mode === 'bisect') {
 } else {
     // how often each binding's C ran on this replay (one stats run; the replay script keeps the game's stderr to itself)
     const stats = await new Promise<string>(done => {
-        const c = spawn(process.execPath, [join(ROOT, 'tools/compare/probes/run-stats.mts'), rom, join(ROOT, 'tools/compare/replays', replay + '.mmo'), '--stats'], { stdio: ['ignore', 'pipe', 'inherit'] });
+        const c = spawn(process.execPath, [join(ROOT, 'tools/compare/probes/run-stats.mts'), rom, join(ROOT, 'tools/compare/replays', replay + '.mmo'), '--stats', '--exe', exe], { stdio: ['ignore', 'pipe', 'inherit'] });
         let o = ''; c.stdout.on('data', d => o += d); c.on('close', () => done(o));
     });
     const ranC = (n: string) => { const m = new RegExp(`^hle ${n}: (\\d+) in C`, 'm').exec(stats); return m ? +m[1] : 0; };

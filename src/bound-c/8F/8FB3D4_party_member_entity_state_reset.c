@@ -12,80 +12,50 @@
  * 8. If waypoint node +$6C >= 0, releases it via $8F:9916 and saves return ($FFFF).
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   party_member_entity_state_reset ($8FB3D4) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  33 instructions (96 bytes)
- * - Compiled C ASM:   679 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   20.6x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      30fc16956c379aea
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 
+void anim_record_init_from_script_ref_bind(soe_regs r);   /* $90:817B */
+void waypoint_node_release_bind(soe_regs r);   /* $8F:9916 */
+
+SOE_ENTRY_DB(party_member_entity_state_reset, 0x90817B, 0x8F9916)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(party_member_entity_state_reset, 0x8FB3D4, RTS)
 {
-    uint16_t a;
-
     SOE_AT(0xB3D4);
-    soe_call_rtl(0x90817BUL, r);
-
-    SOE_AT(0xB3D8);
-    a = (uint16_t)((ABSI16(r, 0x0010, r->y) & 0xAFBE) | 0x0020);
-    ABSI16(r, 0x0010, r->y) = a;
-    r->a = a;
-    soe_nz16(r, a);
-
-    SOE_AT(0xB3E4);
-    a = (uint16_t)(ABSI16(r, 0x0012, r->y) & 0x2886);
-    ABSI16(r, 0x0012, r->y) = a;
-    r->a = a;
-    soe_nz16(r, a);
-
-    SOE_AT(0xB3ED);
-    a = (uint16_t)(ABSI16(r, 0x0014, r->y) & 0xF6DF);
-    ABSI16(r, 0x0014, r->y) = a;
-    r->a = a;
-    soe_nz16(r, a);
-
-    SOE_AT(0xB3F6);
-    r->a = 0;
-    soe_nz16(r, 0);
-    ABSI16(r, 0x0024, r->y) = 0;
-    ABSI16(r, 0x0080, r->y) = 0;
-    ABSI16(r, 0x0036, r->y) = 0;
-    ABSI16(r, 0x0038, r->y) = 0;
-    ABSI16(r, 0x0088, r->y) = 0;
-    ABSI16(r, 0x008A, r->y) = 0;
-    ABSI16(r, 0x0068, r->y) = 0;
-    ABSI16(r, 0x001E, r->y) = 0;
-    ABSI16(r, 0x0020, r->y) = 0;
-    ABSI16(r, 0x0076, r->y) = 0;
-
-    SOE_AT(0xB415);
-    r->a = 0xFFFF;
-    soe_nz16(r, 0xFFFF);
-    ABSI16(r, 0x0066, r->y) = 0xFFFF;
-
-    SOE_AT(0xB41B);
-    r->x = ABSI16(r, 0x006A, r->y);
+    anim_record_init_from_script_ref_bind(soe_pass(r));
+    ABSI16(r, 0x0010u, r->y) = (ABSI16(r, 0x0010u, r->y) & 0xAFBEu) | 0x0020u;
+    ABSI16(r, 0x0012u, r->y) &= 0x2886u;
+    ABSI16(r, 0x0014u, r->y) &= 0xF6DFu;
+    ABSI16(r, 0x0024u, r->y) = r->d;
+    ABSI16(r, 0x0080u, r->y) = r->d;
+    ABSI16(r, 0x0036u, r->y) = r->d;
+    ABSI16(r, 0x0038u, r->y) = r->d;
+    ABSI16(r, 0x0088u, r->y) = r->d;
+    ABSI16(r, 0x008Au, r->y) = r->d;
+    ABSI16(r, 0x0068u, r->y) = r->d;
+    ABSI16(r, 0x001Eu, r->y) = r->d;
+    ABSI16(r, 0x0020u, r->y) = r->d;
+    ABSI16(r, 0x0076u, r->y) = r->d;
+    ABSI16(r, 0x0066u, r->y) = 0xFFFFu;
+    r->a = 0xFFFFu;
+    r->x = ABSI16(r, 0x006Au, r->y);
     soe_nz16(r, r->x);
-    if (!(r->p & SOE_N)) {
+    if ((int16_t)r->x >= 0) {
         SOE_AT(0xB420);
-        soe_call_rtl(0x8F9916UL, r);
-        ABSI16(r, 0x006A, r->y) = r->a;
+        waypoint_node_release_bind(soe_pass(r));
+        ABSI16(r, 0x006Au, r->y) = r->a;
     }
-
     SOE_AT(0xB427);
-    r->x = ABSI16(r, 0x006C, r->y);
+    r->x = ABSI16(r, 0x006Cu, r->y);
     soe_nz16(r, r->x);
-    if (!(r->p & SOE_N)) {
-        SOE_AT(0xB42C);
-        soe_call_rtl(0x8F9916UL, r);
-        ABSI16(r, 0x006C, r->y) = r->a;
+    if ((int16_t)r->x < 0) {
+        SOE_AT(0xB433);
+        return;
     }
+    SOE_AT(0xB42C);
+    waypoint_node_release_bind(soe_pass(r));
+    ABSI16(r, 0x006Cu, r->y) = r->a;
     SOE_AT(0xB433);
 }
-

@@ -5,45 +5,24 @@
  * Leaves A = X = $FFE5, N=1, Z=0, C=0.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   alchemy_projectile_slot_array_clear ($90D7CB) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  9 instructions (18 bytes)
- * - Compiled C ASM:   83 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   9.2x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      842e4226c8451047
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(alchemy_projectile_slot_array_clear, 0x90D7CB, RTL)
 {
-    uint16_t x;
-    uint16_t a;
-
     SOE_AT(0xD7CB);
-    RAM16(0x0F34) = 0;
-
-    SOE_AT(0xD7CE);
-    x = 0x0051;
-    r->x = x;
-    soe_nz16(r, x);
-
+    ABS16(r, PROJECTILE_ACTIVE_SLOT_INDEX_ADDR) = 0u;
+    r->x = 0x0051u;
+    soe_nz16(r, r->x);
     do {
-        SOE_AT(0xD7D1);
-        RAM16(0x0ECA + x) = 0;
-
-        SOE_AT(0xD7D4);
-        r->a = x;
+        SOE_AT_LOOP(0xD7D1, r);
+        ABSI16(r, PROJECTILE_ACTIVE_SLOT_0_ADDR + 2u, r->x) = 0u;
         soe_carry(r, true);
-        a = soe_sbc16(r, x, 0x001B);
-        x = a;
-        r->x = x;
-        r->a = a;
-        soe_nz16(r, x);
-    } while (!(r->p & SOE_N));
+        r->a = soe_sbc16(r, r->x, 0x001Bu);
+        r->x = r->a;
+        soe_nz16(r, r->x);
+    } while ((int16_t)r->x >= 0);
+    SOE_AT(0xD7DC);
 }
-

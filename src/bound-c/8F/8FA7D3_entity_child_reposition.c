@@ -43,207 +43,170 @@ void companion_breadcrumb_advance_step_bind(soe_regs r);
 #define ENT_POS_Y          0x001Cu
 #define ENT_CELL           0x0062u
 
+SOE_ENTRY_DB(entity_child_reposition, 0x8FA8C0, 0x8F9937, 0x8F9E49, 0x8F9E77, 0x8F9967)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(entity_child_reposition, 0x8FA7D3, RTL)
 {
     SOE_AT(0xA7D3);
-    uint16_t rec = DP16(r, DP_CHILD_RECORD);
-    uint16_t ent = DP16(r, DP_PARENT_ENTITY);
-    r->y = rec;
-    r->x = ent;
-
-    uint16_t flags = ABSI16(r, REC_FLAGS, rec);
-    if ((flags & COMP_FLAG_HOLD) != 0u) {
-        uint16_t tx = ABSI16(r, REC_TARGET_X, rec);
-        uint16_t ex = ABSI16(r, ENT_POS_X, ent);
-        r->a = tx;
-        soe_cmp16(r, tx, ex);
-        if (tx != ex) {
-            SOE_AT(0xA7F2);
-            return;
+    r->y = DP16(r, 0x4Eu);
+    r->a = ABSI16(r, COMPANION_NAV_FLAGS_ADDR, r->y);
+    r->x = DP16(r, 0x4Cu);
+    if ((r->a & 0x0200u) == 0) {
+        SOE_AT(0xA7F3);
+        DP16(r, 0x66u) = ABSI16(r, 0x0062u, r->x);
+        soe_set_a8(r, ABSI8(r, 0x0018u, r->x));
+        DP8(r, 0x68u) = SOE_A8(r);
+        if (SOE_A8(r) == ABSI8(r, COMPANION_WAYPOINT_16_COORDS_ADDR + 2u, r->y)) {
+            SOE_AT(0xA806);
+            r->a = DP16(r, 0x66u);
+            soe_cmp16(r, r->a, ABSI16(r, COMPANION_WAYPOINT_16_COORDS_ADDR, r->y));
+            if (r->a == ABSI16(r, COMPANION_WAYPOINT_16_COORDS_ADDR, r->y)) {
+                SOE_AT(0xA80D);
+                sub_8FA8C0_bind(soe_pass(r));
+                return;
+            }
         }
-        SOE_AT(0xA7E7);
-        uint16_t ty = ABSI16(r, REC_TARGET_Y, rec);
-        uint16_t ey = ABSI16(r, ENT_POS_Y, ent);
-        r->a = ty;
-        soe_cmp16(r, ty, ey);
-        if (ty != ey) {
-            SOE_AT(0xA7F2);
-            return;
-        }
-        SOE_AT(0xA7EF);
-        r->p &= (uint8_t)~(SOE_M | SOE_X);
-        sub_8FA8C0_bind(r);
-        return;
-    }
-
-    SOE_AT(0xA7F3);
-    uint16_t cell = ABSI16(r, ENT_CELL, ent);
-    DP16(r, DP_CELL_X) = cell;
-    uint8_t plane = ABSI8(r, ENT_PLANE, ent);
-    DP8(r, DP_PLANE) = plane;
-
-    uint8_t target_plane = ABSI8(r, REC_TARGET_PLANE, rec);
-    if (plane == target_plane) {
-        SOE_AT(0xA806);
-        if (cell == ABSI16(r, REC_TARGET_CELL, rec)) {
-            SOE_AT(0xA80D);
-            r->a = cell;
-            soe_nz16(r, cell);
-            soe_carry(r, true);
-            r->p &= (uint8_t)~(SOE_M | SOE_X);
-            sub_8FA8C0_bind(r);
-            return;
-        }
-    }
-
-    SOE_AT(0xA810);
-    r->p &= (uint8_t)~SOE_V;
-    if ((uint16_t)(rec + 3u) >= ABSI16(r, REC_FIFO_END, rec)) {
-        SOE_AT(0xA81A);
-        r->a = (uint16_t)(rec + 3u);
-        soe_nz16(r, r->a);
-        soe_carry(r, true);
-        r->p &= (uint8_t)~(SOE_M | SOE_X);
-        companion_waypoint_anchor_init_bind(r);
-        return;
-    }
-
-    SOE_AT(0xA81D);
-    uint16_t head_cell = ABSI16(r, REC_NODE_CELL, rec);
-    if (cell == head_cell) {
-        r->a = cell;
-        soe_cmp16(r, cell, head_cell);
-        return;
-    }
-
-    SOE_AT(0xA825);
-    uint16_t next_cell = ABSI16(r, REC_NEXT_X, rec);
-    if (cell == next_cell) {
-        r->a = cell;
-        r->p &= (uint8_t)~(SOE_M | SOE_X);
-        soe_nz16(r, cell);
-        soe_carry(r, true);
-        companion_breadcrumb_fifo_delete_node_bind(r);
-        rec = DP16(r, DP_CHILD_RECORD);
-        r->y = rec;
-        uint16_t anchor = ABSI16(r, REC_ANCHOR, rec);
-        r->a = anchor;
-        soe_cmp16(r, anchor, rec);
-        if (anchor != rec) {
-            SOE_AT(0xA837);
-            anchor = (uint16_t)(anchor - 3u);
-            ABSI16(r, REC_ANCHOR, rec) = anchor;
-            r->a = anchor;
-            soe_nz16(r, anchor);
-            soe_carry(r, true);
-        } else {
-            SOE_AT(0xA83E);
-        }
-        return;
-    }
-
-    SOE_AT(0xA83F);
-    uint8_t hx = (uint8_t)head_cell;
-    uint8_t hy = (uint8_t)(head_cell >> 8);
-    uint8_t nx = (uint8_t)next_cell;
-    uint8_t ny = (uint8_t)(next_cell >> 8);
-
-    if (hx != nx) {
-        if (hx < nx) {
-            SOE_AT(0xA84B);
-            hx = (uint8_t)(hx + 1u);
-        } else {
-            SOE_AT(0xA84D);
-            hx = (uint8_t)(hx - 1u);
-        }
-    } else {
-        SOE_AT(0xA84E);
-    }
-
-    if (hy != ny) {
-        if (hy < ny) {
-            SOE_AT(0xA856);
-            hy = (uint8_t)(hy + 1u);
-        } else {
-            SOE_AT(0xA858);
-            hy = (uint8_t)(hy - 1u);
-        }
-    } else {
-        SOE_AT(0xA859);
-    }
-
-    uint16_t step_cell = (uint16_t)((uint16_t)hx | ((uint16_t)hy << 8));
-    if (step_cell == cell) {
-        ABSI16(r, REC_NODE_CELL, rec) = step_cell;
-        uint16_t cy = DP16(r, DP_CELL_Y);
-        ABSI16(r, REC_NODE_Y_HI, rec) = cy;
-        r->a = cy;
-        soe_nz16(r, cy);
-        soe_carry(r, true);
-        return;
-    }
-
-    SOE_AT(0xA869);
-    uint8_t dy = (uint8_t)(ABSI8(r, REC_NODE_Y_HI, rec) - DP8(r, DP_CELL_Y));
-    uint8_t dx = (uint8_t)(ABSI8(r, REC_NODE_CELL, rec) - DP8(r, DP_CELL_X));
-    r->a = (uint16_t)(((uint16_t)dy << 8) | dx);
-    soe_nz8(r, dx);
-    soe_carry(r, ABSI8(r, REC_NODE_CELL, rec) >= DP8(r, DP_CELL_X));
-    r->p |= SOE_M;
-    direction_index_from_signed_byte_pair_bind(r);
-
-    r->p &= (uint8_t)~(SOE_M | SOE_X);
-    r->a &= 0x00FFu;
-    soe_nz16(r, r->a);
-    companion_neighbor_cell_collision_test_bind(r);
-    if ((r->p & SOE_C) == 0u) {
-        SOE_AT(0xA885);
-        companion_waypoint_anchor_init_bind(r);
-        return;
-    }
-
-    SOE_AT(0xA888);
-    rec = DP16(r, DP_CHILD_RECORD);
-    r->y = rec;
-    if (DP16(r, DP_CELL_X) != ABSI16(r, REC_NODE_CELL, rec)) {
-        SOE_AT(0xA885);
-        r->a = DP16(r, DP_CELL_X);
-        soe_cmp16(r, r->a, ABSI16(r, REC_NODE_CELL, rec));
-        companion_waypoint_anchor_init_bind(r);
-        return;
-    }
-    SOE_AT(0xA891);
-    if (DP16(r, DP_CELL_Y) != ABSI16(r, REC_NODE_Y_HI, rec)) {
-        SOE_AT(0xA885);
-        r->a = DP16(r, DP_CELL_Y);
-        soe_cmp16(r, r->a, ABSI16(r, REC_NODE_Y_HI, rec));
-        companion_waypoint_anchor_init_bind(r);
-        return;
-    }
-    SOE_AT(0xA898);
-    if ((uint16_t)(rec + 0x002Du) < ABSI16(r, REC_FIFO_END, rec)) {
-        SOE_AT(0xA885);
-        r->a = (uint16_t)(rec + 0x002Du);
-        soe_nz16(r, r->a);
+        SOE_AT(0xA810);
         soe_carry(r, false);
-        companion_waypoint_anchor_init_bind(r);
+        r->a = soe_adc16(r, r->y, 3u);
+        soe_cmp16(r, r->a, ABSI16(r, BREADCRUMB_QUEUE_TAIL_ADDR, r->y));
+        if (r->a < ABSI16(r, BREADCRUMB_QUEUE_TAIL_ADDR, r->y)) {
+            SOE_AT(0xA81D);
+            r->a = DP16(r, 0x66u);
+            soe_cmp16(r, r->a, ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR, r->y));
+            if (r->a != ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR, r->y)) {
+                SOE_AT(0xA825);
+                soe_cmp16(r, r->a, ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR + 3u, r->y));
+                if (r->a != ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR + 3u, r->y)) {
+                    SOE_AT(0xA83F);
+                    r->a = ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR, r->y);
+                    soe_cmp8(r, SOE_A8(r), ABSI8(r, COMPANION_WAYPOINTS_BUF_ADDR + 3u, r->y));
+                    if (SOE_A8(r) != ABSI8(r, COMPANION_WAYPOINTS_BUF_ADDR + 3u, r->y)) {
+                        SOE_AT(0xA849);
+                        if (!(r->p & SOE_C)) {
+                            SOE_AT(0xA84B);
+                            soe_set_a8(r, soe_adc8(r, SOE_A8(r), 2u));
+                        }
+                        SOE_AT(0xA84D);
+                        soe_set_a8(r, (uint8_t)(SOE_A8(r) - 1u));
+                    }
+                    SOE_AT(0xA84E);
+                    r->a = (uint16_t)(r->a << 8 | r->a >> 8);
+                    soe_cmp8(r, SOE_A8(r), ABSI8(r, COMPANION_WAYPOINTS_BUF_ADDR + 4u, r->y));
+                    if (SOE_A8(r) != ABSI8(r, COMPANION_WAYPOINTS_BUF_ADDR + 4u, r->y)) {
+                        SOE_AT(0xA854);
+                        if (!(r->p & SOE_C)) {
+                            SOE_AT(0xA856);
+                            soe_set_a8(r, soe_adc8(r, SOE_A8(r), 2u));
+                        }
+                        SOE_AT(0xA858);
+                        soe_set_a8(r, (uint8_t)(SOE_A8(r) - 1u));
+                    }
+                    SOE_AT(0xA859);
+                    r->a = (uint16_t)(r->a << 8 | r->a >> 8);
+                    soe_cmp16(r, r->a, DP16(r, 0x66u));
+                    if (r->a != DP16(r, 0x66u)) {
+                        SOE_AT(0xA869);
+                        soe_set_a8(r, (uint8_t)(ABSI8(r, COMPANION_WAYPOINTS_BUF_ADDR + 1u, r->y) - DP8(r, 0x67u)));
+                        r->a = (uint16_t)(r->a << 8 | r->a >> 8);
+                        soe_carry(r, true);
+                        soe_set_a8(r, soe_sbc8(r, ABSI8(r, COMPANION_WAYPOINTS_BUF_ADDR, r->y), DP8(r, 0x66u)));
+                        r->p |= SOE_M;
+                        direction_index_from_signed_byte_pair_bind(soe_pass(r));
+                        r->a &= 0x00FFu;
+                        soe_nz16(r, r->a);
+                        r->p &= (uint8_t)~SOE_M;
+                        soe_call_rts(0x8F9EC3u, r);   /* companion_neighbor_cell_collision_test */
+                        if (r->p & SOE_C) {
+                            SOE_AT(0xA888);
+                            r->y = DP16(r, 0x4Eu);
+                            r->a = DP16(r, 0x66u);
+                            soe_cmp16(r, r->a, ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR, r->y));
+                            if (r->a != ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR, r->y)) {
+                                SOE_AT(0xA885);
+                                companion_waypoint_anchor_init_bind(soe_pass(r));
+                                return;
+                            }
+                            SOE_AT(0xA891);
+                            r->a = DP16(r, 0x67u);
+                            soe_cmp16(r, r->a, ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR + 1u, r->y));
+                            if (r->a != ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR + 1u, r->y)) {
+                                SOE_AT(0xA885);
+                                companion_waypoint_anchor_init_bind(soe_pass(r));
+                                return;
+                            }
+                            SOE_AT(0xA898);
+                            soe_carry(r, false);
+                            r->a = soe_adc16(r, r->y, 0x002Du);
+                            soe_cmp16(r, r->a, ABSI16(r, BREADCRUMB_QUEUE_TAIL_ADDR, r->y));
+                            if (r->a < ABSI16(r, BREADCRUMB_QUEUE_TAIL_ADDR, r->y)) {
+                                SOE_AT(0xA885);
+                                companion_waypoint_anchor_init_bind(soe_pass(r));
+                                return;
+                            }
+                            SOE_AT(0xA8A2);
+                            companion_breadcrumb_fifo_insert_node_bind(soe_pass(r));
+                            r->y = DP16(r, 0x4Cu);
+                            r->x = DP16(r, 0x4Eu);
+                            ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR + 1u, r->x) = ABSI16(r, 0x0017u, r->y);
+                            ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR, r->x) = ABSI16(r, 0x0062u, r->y);
+                            ABSI16(r, COMPANION_ANCHOR_ADDR, r->x) = r->x;
+                            ABSI16(r, COMPANION_STEP_COUNT_ADDR, r->x) = 0u;
+                            r->a = r->x;
+                            soe_nz16(r, r->a);
+                            soe_call_rtl(0x8F9967u, r);   /* companion_breadcrumb_advance_step */
+                            return;
+                        }
+                        SOE_AT(0xA885);
+                        companion_waypoint_anchor_init_bind(soe_pass(r));
+                        return;
+                    }
+                    SOE_AT(0xA860);
+                    ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR, r->y) = r->a;
+                    r->a = DP16(r, 0x67u);
+                    ABSI16(r, COMPANION_WAYPOINTS_BUF_ADDR + 1u, r->y) = r->a;
+                    soe_nz16(r, r->a);
+                    return;
+                }
+                SOE_AT(0xA82A);
+                companion_breadcrumb_fifo_delete_node_bind(soe_pass(r));
+                r->y = DP16(r, 0x4Eu);
+                r->a = ABSI16(r, COMPANION_ANCHOR_ADDR, r->y);
+                soe_cmp16(r, r->a, DP16(r, 0x4Eu));
+                if (r->a == DP16(r, 0x4Eu)) {
+                    SOE_AT(0xA83E);
+                    return;
+                }
+                SOE_AT(0xA837);
+                soe_carry(r, true);
+                r->a = soe_sbc16(r, r->a, 3u);
+                ABSI16(r, COMPANION_ANCHOR_ADDR, r->y) = r->a;
+                SOE_AT(0xA83E);
+                return;
+            }
+            SOE_AT(0xA824);
+            return;
+        }
+        SOE_AT(0xA81A);
+        companion_waypoint_anchor_init_bind(soe_pass(r));
         return;
     }
-
-    r->a = (uint16_t)(rec + 0x002Du);
-    soe_nz16(r, r->a);
-    soe_carry(r, true);
-    companion_breadcrumb_fifo_insert_node_bind(r);
-
-    uint16_t x = DP16(r, DP_CHILD_RECORD);
-    uint16_t y = DP16(r, DP_PARENT_ENTITY);
-    r->x = x;
-    r->y = y;
-    ABSI16(r, REC_NODE_Y_HI, x) = ABSI16(r, ENT_PLANE_SUB, y);
-    ABSI16(r, REC_NODE_CELL, x) = ABSI16(r, ENT_CELL, y);
-    ABSI16(r, REC_ANCHOR, x) = x;
-    ABSI16(r, REC_STEP_COUNT, x) = 0u;
-    r->a = x;
-    soe_nz16(r, x);
-    companion_breadcrumb_advance_step_bind(r);
+    SOE_AT(0xA7DF);
+    r->a = ABSI16(r, COMPANION_WAYPOINT_TARGET_X_ADDR, r->y);
+    soe_cmp16(r, r->a, ABSI16(r, 0x001Au, r->x));
+    if (r->a != ABSI16(r, 0x001Au, r->x)) {
+        SOE_AT(0xA7F2);
+        return;
+    }
+    SOE_AT(0xA7E7);
+    r->a = ABSI16(r, COMPANION_WAYPOINT_TARGET_Y_ADDR, r->y);
+    soe_cmp16(r, r->a, ABSI16(r, 0x001Cu, r->x));
+    if (r->a != ABSI16(r, 0x001Cu, r->x)) {
+        SOE_AT(0xA7F2);
+        return;
+    }
+    SOE_AT(0xA7EF);
+    sub_8FA8C0_bind(soe_pass(r));
 }

@@ -7,107 +7,61 @@
  * and flags DMA commit trigger at $0FC2.
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   minimap_cell_stride_and_palette_calc ($90A5D0) [RTS]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  62 instructions (128 bytes)
- * - Compiled C ASM:   643 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   10.4x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      015045648d524f3b
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
+#define RDMPYL      0x4216u
+#define WRMPYA      0x4202u
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(minimap_cell_stride_and_palette_calc, 0x90A5D0, RTS)
 {
-    uint16_t a_in = r->a;
-    uint16_t x_in = r->x;
-    uint16_t y;
-    uint16_t a;
-    uint16_t pushed_y;
-    uint32_t ptr_8b;
-    uint32_t ptr_aa;
+    uint16_t io_value;
+    uint16_t saved_y;
+    uint16_t io_value_2;
+    uint16_t before;
 
-    uint16_t mul1 = (uint16_t)((a_in & 0x00FFu) | 0x0500u);
-    soe_io_write16(0x4202, mul1);
-
-    DP16(r, 0xB1) = DP16(r, 0x8C);
-
-    a = (uint16_t)(x_in << 1);
-    soe_carry(r, (x_in & 0x8000u) != 0);
-    a = soe_adc16(r, a, ABS16(r, 0x0FA2));
-    y = a;
-
-    ptr_8b = SOE_DPPTR(r, 0x8B);
-    a = LONG16(ptr_8b + y);
-
-    soe_carry(r, true);
-    a = soe_adc16(r, a, soe_io_read16(0x4216));
-    y = a;
-    pushed_y = y;
-    SOE_PUSH(0xA5EA, pushed_y);
-
-    ptr_aa = SOE_DPPTR(r, 0xAA);
-    y = (uint16_t)(y + 1u);
-    a = LONG16(ptr_aa + y);
-    y = (uint16_t)(y + 1u);
-    a &= 0x00FFu;
-    ABS16(r, 0x0FBC) = a;
-    ABS16(r, 0x0FB8) = a;
-
-    a = LONG16(ptr_aa + y);
-    y = (uint16_t)(y + 1u);
-    a &= 0x00FFu;
-    ABS16(r, 0x0FBA) = a;
-
-    a = (uint16_t)((a << 8) | ABS16(r, 0x08EE));
-    soe_io_write16(0x4202, a);
-
-    a = LONG16(ptr_aa + y);
-    y = a;
-
-    a = LONG16(ptr_aa + y);
-    y = (uint16_t)(y + 1u);
-    a &= 0x00FFu;
+    SOE_AT(0xA5D0);
+    soe_db_write16(r, WRMPYA, (r->a & 0x00FFu) | 0x0500u);
+    DP16(r, 0xB1u) = DP16(r, 0x8Cu);
+    r->a = (uint16_t)((r->x << 1) + ABS16(r, ROOM_OBJECTS_TABLE_STREAM_PTR_ADDR) + ((r->x & 0x8000u) != 0 ? 1 : 0));
+    r->y = r->a;
+    SOE_LOAD(0xA5E2, r->y);
+    io_value = soe_db_read16(r, RDMPYL);
+    r->y = (uint16_t)(LONG16(SOE_DPPTR(r, 0x8Bu) + r->y) + io_value + 1u);
+    saved_y = r->y;
+    SOE_PUSH(0xA5EA, saved_y);
+    r->y++;
+    r->a = LONG16(SOE_DPPTR(r, 0xAAu) + r->y) & 0x00FFu;
+    ABS16(r, MINIMAP_BOUND_ORIGIN_X_ADDR) = r->a;
+    ABS16(r, MINIMAP_TARGET_CELL_X_ADDR) = r->a;
+    r->y++;
+    r->a = LONG16(SOE_DPPTR(r, 0xAAu) + r->y) & 0x00FFu;
+    ABS16(r, MINIMAP_TARGET_CELL_Y_ADDR) = r->a;
+    soe_db_write16(r, WRMPYA, (uint16_t)((r->a << 8 | r->a >> 8) | ABS16(r, ROOM_METATILE_WIDTH_ADDR)));
+    r->y++;
+    r->y = LONG16(SOE_DPPTR(r, 0xAAu) + r->y);
+    SOE_LOAD(0xA60A, r->y);
+    ABS16(r, MINIMAP_BOUND_MAX_X_ADDR) = (uint16_t)((LONG16(SOE_DPPTR(r, 0xAAu) + r->y) & 0x00FFu) + ABS16(r,
+        MINIMAP_TARGET_CELL_X_ADDR));
+    r->y++;
+    ABS16(r, MINIMAP_BOUND_MAX_Y_ADDR) = (uint16_t)((LONG16(SOE_DPPTR(r, 0xAAu) + r->y) & 0x00FFu) + ABS16(r,
+        MINIMAP_TARGET_CELL_Y_ADDR));
+    DP16(r, 0xB0u) = (uint16_t)(r->y + DP16(r, 0xAAu) + 1u);
+    DP16(r, 0xAEu) = 0x7F00u;
+    io_value_2 = soe_db_read16(r, RDMPYL);
     soe_carry(r, false);
-    a = soe_adc16(r, a, ABS16(r, 0x0FB8));
-    ABS16(r, 0x0FBE) = a;
-
-    a = LONG16(ptr_aa + y);
-    a &= 0x00FFu;
-    soe_carry(r, false);
-    a = soe_adc16(r, a, ABS16(r, 0x0FBA));
-    ABS16(r, 0x0FC0) = a;
-
-    soe_carry(r, true);
-    a = soe_adc16(r, y, DP16(r, 0xAA));
-    DP16(r, 0xB0) = a;
-
-    DP16(r, 0xAE) = 0x7F00u;
-
-    soe_carry(r, false);
-    a = soe_adc16(r, ABS16(r, 0x0FB8), soe_io_read16(0x4216));
-    soe_carry(r, (a & 0x8000u) != 0);
-    a = (uint16_t)(a << 1);
-    DP16(r, 0xAD) = a;
-    ABS16(r, 0x0FB6) = a;
-
-    a = ABS16(r, 0x0FB9);
-    a &= 0x1F00u;
-    a = (uint16_t)(a >> 1);
-    a = (uint16_t)(a >> 1);
-    soe_carry(r, (a & 0x0001u) != 0);
-    a = (uint16_t)(a >> 1);
-    ABS16(r, 0x0FB4) = a;
-
-    a = 0x0001u;
-    ABS16(r, 0x0FC2) = a;
-
-    r->a = a;
-    r->y = pushed_y;
+    r->a = soe_adc16(r, ABS16(r, MINIMAP_TARGET_CELL_X_ADDR), io_value_2);
+    r->a = (uint16_t)(r->a << 1);
+    DP16(r, 0xADu) = r->a;
+    ABS16(r, MINIMAP_SCREEN_DEST_OFFSET_ADDR) = r->a;
+    r->a = (ABS16(r, MINIMAP_TARGET_CELL_X_ADDR + 1u) & 0x1F00u) >> 2;
+    before = r->a;
+    ABS16(r, CELL_COLLISION_FLAGS_ADDR) = before >> 1;
+    ABS16(r, MINIMAP_VRAM_DMA_TRIGGER_ADDR) = 1u;
+    r->a = 1u;
+    r->y = saved_y;
     soe_nz16(r, r->y);
+    soe_carry(r, (before & 1u) != 0);
 }
-

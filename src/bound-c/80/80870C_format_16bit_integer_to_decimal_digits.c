@@ -11,81 +11,77 @@
  * Leaves A = 0, X = digit_count, Y = first digit, N Z from restored DB, Carry = (val >= 10000).
  */
 
-/*
- * Routine Rating & Verification:
- * - Target Routine:   format_16bit_integer_to_decimal_digits ($80870C) [RTL]
- * - Test Method:      G1 differential testing (trampoline + 4th MB bridge in snes9x / cpu65816)
- * - Initial ROM ASM:  43 instructions (75 bytes)
- * - Compiled C ASM:   280 instructions [Calypsi 65816 -O1 --speed]
- * - Code Expansion:   6.5x instructions vs ROM
- * - ASM Closeness:    100% state parity per call (A, X, Y, S, D, DB, P, WRAM, I/O order match ROM)
- * - Rating Hash:      df6231238d3759f4
- * - Rating Status:    VALID (unmodified since rating)
- */
 #include "soe.h"
 #include "soe_ram.h"
 
+#define RDDIVL      0x4214u
+#define RDMPYL      0x4216u
+#define WRDIVB      0x4206u
+#define WRDIVL      0x4204u
+
+SOE_OWN_DB(format_16bit_integer_to_decimal_digits)
+
+/* The body is a draft (tools/c-to-rom/draft.mts --replace): the hand-written one was off where the recordings do not go
+ * (the recomp's bind check: registers, flags or clocks). */
 SOE_BIND(format_16bit_integer_to_decimal_digits, 0x80870C, RTL)
 {
-    uint8_t entry_db = r->db;
-    uint16_t val = r->a;
-    uint8_t count = 1;
-    int8_t x;
-    uint8_t last_digit = 0;
+    uint8_t caller_db;
+    uint8_t saved_x_2;
+    uint16_t saved_a;
 
     SOE_AT(0x870C);
     r->p |= SOE_X;
-    r->db = 0x80;
-
-    SOE_AT(0x8713);
-    if (val >= 10) {
+    caller_db = r->db;
+    r->db = 0x80u;
+    r->x = 1u;
+    soe_cmp16(r, r->a, 0x000Au);
+    if (r->a >= 0x000Au) {
         SOE_AT(0x871A);
-        count = 2;
-        if (val >= 100) {
+        r->x = (uint8_t)(r->x + 1u);
+        soe_cmp16(r, r->a, 0x0064u);
+        if (r->a >= 0x0064u) {
             SOE_AT(0x8720);
-            count = 3;
-            if (val >= 1000) {
+            r->x = (uint8_t)(r->x + 1u);
+            soe_cmp16(r, r->a, 0x03E8u);
+            if (r->a >= 0x03E8u) {
                 SOE_AT(0x8726);
-                count = 4;
-                if (val >= 10000) {
+                r->x = (uint8_t)(r->x + 1u);
+                soe_cmp16(r, r->a, 0x2710u);
+                if (r->a >= 0x2710u) {
                     SOE_AT(0x872C);
-                    count = 5;
+                    r->x = (uint8_t)(r->x + 1u);
                 }
             }
         }
     }
-    soe_carry(r, val >= 10000);
-
     SOE_AT(0x872D);
-    DP8(r, 0x02 + count) = 0xFF;
-
-    x = (int8_t)(count - 1);
-    while (x >= 0) {
-        uint16_t quot;
-        uint8_t rem;
-
-        SOE_AT(0x8734);
-        soe_io_write16(0x4204, val);
-        soe_io_write8(0x4206, 10);
-
-        quot = (uint16_t)(val / 10);
-        rem = (uint8_t)(val % 10);
-        (void)soe_io_read16(0x4214);   /* LDA $4214: the asm's read, timed on the host; the value is quot */
-        SOE_PUSH(0x8748, quot);        /* PHA of the quotient */
-        (void)soe_io_read8(0x4216);    /* LDY $4216: the remainder, rem */
-        last_digit = rem;
-
-        DP8(r, 0x02 + x) = rem;
-        val = quot;
-        x--;
-    }
-
+    saved_x_2 = (uint8_t)r->x;
+    SOE_PUSH(0x872D, saved_x_2);
+    saved_a = r->a;
+    SOE_PUSH(0x872E, saved_a);
+    DP8(r, 0x02u + r->x) = 0xFFu;
+    r->x = (uint8_t)(r->x - 1u);
+    r->y = 0xFFu;
+    soe_nz8(r, r->x);
+    do {
+        SOE_AT_LOOP(0x8734, r);
+        soe_io_write16(WRDIVL, saved_a);
+        soe_io_write8(WRDIVB, 0x0Au);
+        SOE_AT(0x873F);
+        SOE_AT(0x8741);
+        SOE_AT(0x8744);
+        r->a = soe_io_read16(RDDIVL);
+        saved_a = r->a;
+        SOE_PUSH(0x8748, saved_a);
+        r->y = soe_io_read8(RDMPYL);
+        DP8(r, 0x02u + r->x) = (uint8_t)r->y;
+        r->x = (uint8_t)(r->x - 1u);
+        soe_nz8(r, r->x);
+    } while ((int8_t)r->x >= 0);
     SOE_AT(0x8751);
-    r->a = 0;
-    r->x = count;
-    r->y = last_digit;
-    r->p &= ~SOE_X;
-    r->db = entry_db;
-    soe_nz8(r, entry_db);
+    r->p &= (uint8_t)~SOE_X;
+    r->db = caller_db;
+    r->a = saved_a;
+    r->x = saved_x_2;
+    soe_nz8(r, caller_db);
 }
-
