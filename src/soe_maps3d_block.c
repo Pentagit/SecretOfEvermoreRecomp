@@ -222,7 +222,9 @@ void M3dBlocksStand(M3dWorld *w)
                 if (!OnTube(c, x, y)) continue;
                 w->low[i] = fminf(w->low[i], most), w->high[i] = fminf(w->high[i], most);
             }
-        M3dBlockShade(w, c->x0 + 4, c->x1 - 4, foot - 4, foot, c->ground + (float)(c->h + c->y1 - c->y0) * 0.8f);
+        /* What hangs high and is wider than tall (a rope over a river) is no wall: it throws no shadow of one. */
+        if (c->h < 32 || c->y1 - c->y0 > c->x1 - c->x0)
+            M3dBlockShade(w, c->x0 + 4, c->x1 - 4, foot - 4, foot, c->ground + (float)(c->h + c->y1 - c->y0) * 0.8f);
     }
 }
 

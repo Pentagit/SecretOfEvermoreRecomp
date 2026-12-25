@@ -171,9 +171,9 @@
 { 0x07, kRoughFlat, 336, 368, 352, 400, 0 },   /* sand beside the rock's corner */
 { 0x07, kRoughPost, 76, 28, 100, 112, 112 },   /* two posts and the rope between them */
 { 0x07, kRoughPost, 428, 28, 452, 112, 112 },
-{ 0x07, kRoughPost, 100, 40, 336, 52, 112 },
-{ 0x07, kRoughPost, 360, 40, 428, 52, 112 },
-{ 0x07, kRoughPost, 336, 44, 360, 48, 112 },
+{ 0x07, kRoughPost, 100, 40, 112, 52, 112 },
+{ 0x07, kRoughPost, 416, 40, 428, 52, 112 },
+{ 0x07, kRoughTube, 112, 32, 416, 48, 64 },
 { 0x07, kRoughFlat, 184, 0, 356, 56, 0 },   /* the river and the stones of its banks: no cliffs */
 { 0x07, kRoughFlat, 160, 48, 336, 400, 0 },
 { 0x07, kRoughFlat, 160, 400, 392, 416, 0 },

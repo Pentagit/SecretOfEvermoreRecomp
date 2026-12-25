@@ -463,7 +463,7 @@ int M3dPaints(M3dWorld *w, int room, const uint16_t *vram, uint32_t tiles1, uint
     for (const M3dRough *l; (l = M3dRoughOf(room, &next));) hall |= l->kind == kRoughHall;       /* it says the heights itself: colours there are those of a pipe or a flag */
     next = 0;
     memset(paint, 0, (size_t)n), memset(w->pit, 0, (size_t)n), memset(w->pit_over, 0, (size_t)n), w->pits = w->pipes = w->shade = w->thick = w->beneath = 0;
-    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= !hall && l->kind != kRoughPlane && l->colours, w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick, w->beneath |= l->kind == kRoughPlane;
+    for (const M3dRough *l; (l = M3dRoughOf(room, &next));) any |= !hall && l->colours && (l->kind == kRoughLow || l->kind == kRoughRock || l->kind == kRoughThing || l->kind == kRoughPipe), w->pipes |= l->kind == kRoughPipe, w->shade = l->kind == kRoughShade ? l->v : w->shade, w->thick = l->kind == kRoughRock ? l->v : w->thick, w->beneath |= l->kind == kRoughPlane;
     static Paints p;
     p.w = w, p.vram = vram, p.tiles1 = tiles1, p.tiles2 = tiles2, p.paint = paint, p.cliffs = cliffs;
     int lines = 0;
