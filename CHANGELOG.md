@@ -41,6 +41,11 @@ One section per release, newest first; the release page shows it. `VERSION` name
 - 3D maps, surroundings: mist, fireflies that light the ground, bubbles and gnats over the swamp, fog in the dark forest, sunbeams through the jungle's leaves, ants, butterflies, bees and beetles, sandstorms, sparks and
   scanning beams in the space station. Open sand keeps footprints until the wind fills them. Each has its own switch under *Weather* and *Environment*.
 - 3D maps, water looks like water: irregular waves instead of a pattern, a net of light on the bed, foam that breaks on the shore, darker depths, a bow wave before whoever wades, still water in swamps and caves.
+- **3D maps, every room gone through once more.** A frame takes about half as long as before. Nearly all tears in the rooms are closed. Past a room's border only its ground goes on, not the
+  whole room mirrored; what is painted black outside a room stays black, without fog or lamplight. The volcano's caves have solid rock, trees keep their crowns, and the wolf no longer
+  comes apart in the middle.
+- 3D maps, water is calmer: slower and flatter waves, fewer and softer glints, falls that run instead of flicker. Nobody sinks into a bridge.
+- 3D maps: where a wall that rises in 3D hides the Boy or the Dog, they shimmer through it.
 - 3D maps, huts: the round huts of the village, the jungle and the swamp are real bodies now, a round wall under a straw roof,
   as large and as shaggy as drawn, and all alike.
 - 3D maps, cleaner rooms: floors that end over darkness have a clean edge, pillars and chests there stand straight, small plants and signs stand up,

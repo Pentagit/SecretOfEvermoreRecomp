@@ -41,6 +41,18 @@ next steps for the Secret of Evermore static recompilation.
 
 ---
 
+### 1.4 The HUD Can Take the Wolf for a Portrait (seen 2026-12-25, not repaired)
+- The Dog's wolf shape uses the character tiles `$080` and `$082`, the same as a portrait. `PortraitSlots` in `src/soe_hud.c` goes by
+  the tile alone, so a wolf that stands low in the picture can end up among the HUD's sprites.
+- The 3D maps had the same confusion and drew the wolf in two halves. There the game's record of the character is asked first (`OwnerOf` in `src/soe_maps3d.c`); the HUD would need the same.
+
+### 1.5 A Bound Copy Aborts in Room `0x6D` (seen 2026-12-25, not repaired)
+- The Boy put at 192,300 beside the boss (`node tools/renderer/lab.mts look 6d@192,300 --frame 400`): soon after frame 210
+  `soe_bindings: bus access $1F201D outside WRAM/ROM/SRAM`, abort in `memory_block_copy_indirect_words` (`$90:D34C`).
+- Not the 3D maps: the same with `SOE_MAPS3D=0` and with the program before this work. With `SOE_HLE_ONLY=none` it goes on.
+- The lab's teleport puts him where no player comes from, so the pointer may be nonsense only there. The ROM code reads open bus in
+  that case and goes on; our C stops. To decide: whether a bound row may decline such an address instead of aborting.
+
 ## 2. Resolved Bugs & Lessons Learned
 
 | Bug | Root Cause | Fix Applied | Architectural Lesson |
