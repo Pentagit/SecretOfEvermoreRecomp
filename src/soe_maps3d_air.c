@@ -152,9 +152,9 @@ static void HazeOf(const M3dSky *k, Haze *h)
     const M3dWish *w = &k->wish;
     *h = (Haze){ { 0.60f, 0.65f, 0.70f }, 0, 20, 0.8f, 0.10f };
     switch (k->place) {
-    case kPlaceSwamp: if (w->swamp) *h = (Haze){ { 0.50f, 0.66f, 0.50f }, 0.40f, 17, 0.95f, 0.10f }; break;
-    case kPlaceBog: if (w->bog) *h = (Haze){ { 0.56f, 0.52f, 0.38f }, 0.62f, 26, 0.75f, 0.07f }; break;
-    case kPlaceForest: if (w->fog) *h = (Haze){ { 0.50f, 0.58f, 0.68f }, 0.40f, 24, 0.95f, 0.16f }; break;
+    case kPlaceSwamp: if (w->swamp) *h = (Haze){ { 0.36f, 0.50f, 0.38f }, 0.27f, 17, 0.95f, 0.10f }; break;
+    case kPlaceBog: if (w->bog) *h = (Haze){ { 0.52f, 0.48f, 0.35f }, 0.48f, 26, 0.75f, 0.07f }; break;
+    case kPlaceForest: if (w->fog) *h = (Haze){ { 0.42f, 0.50f, 0.60f }, 0.28f, 24, 0.95f, 0.14f }; break;
     case kPlaceDamp: if (w->fog) *h = (Haze){ { 0.46f, 0.54f, 0.54f }, 0.34f, 10, 1, 0.09f }; break;
     case kPlaceCastle: if (w->fog) *h = (Haze){ { 0.62f, 0.66f, 0.74f }, 0.12f + 0.22f * k->cover, 22, 1, 0.20f }; break;
     case kPlaceJungle: case kPlaceVillage: if (w->fog) *h = (Haze){ { 0.70f, 0.76f, 0.70f }, 0.10f * (1 - k->night) * (1 - k->cover) + 0.10f * k->wet, 16, 1, 0.12f }; break;

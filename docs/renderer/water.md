@@ -83,6 +83,11 @@ In `src/soe_maps3d_light.c`, for every light of the frame (lamps, fires, shots, 
 
 Tar is a liquid of its own: [giants.md](giants.md).
 
+**Slime** (`murk`): yellow and green with hardly any blue, as in the gutters of `0x79` and `0x7A`. Nobody sees through it, so there is no bed: it keeps the game's own colour and scales, a little
+softened, mirrors hardly anything and is dull (`M3dWaterShine`). The palette changes from room to room and moves, so the colours of the frame are asked, not the tiles.
+
+**A bridge flush with the water** has no height that would say one stands on it. Where BG1 covers much of what is round the feet nobody wades (`OnDeck`).
+
 ## 5. Limits
 
 - Water lies level with the floor round it unless the room's space is described ([3d/shape-language.md](../3d/shape-language.md)); `0x4C`'s lies 16 lower.

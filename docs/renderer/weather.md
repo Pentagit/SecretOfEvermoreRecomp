@@ -61,6 +61,7 @@ gets the hour's colour in the light from everywhere.
 `src/soe_maps3d_air.c`, asked by the light once per game pixel, which knows where in the room that is:
 
 - **Fog** is three sheets that pass over each other, at the height of the lowest floor in view. What rises above them is clear. A light near by lights the fog round it.
+  Swamp, bog and forest have about a third less of it, and darker, since 2026-12-25: it lay over dark water like milk, and one saw neither. None over what is painted black (`PaintedAt`).
 - **Sunbeams through leaves:** holes in a roof of leaves 118 px up, found along the way one looks, times narrow shafts side by side along the sun's way on the screen. They
   open and close slowly. Spots of sun lie on the ground, none on water, none outside the green ([owner's rule](../3d/owner-rules.md)).
 - **The scanning beam** crosses the picture every eleven seconds and climbs whatever stands there.

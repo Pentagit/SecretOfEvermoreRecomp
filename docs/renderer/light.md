@@ -70,6 +70,12 @@ brightest thing in the room; the wall around them gets little. As a lamp before 
 A pane is wide, so its shadows are soft: each spot looks at five places across it (`SeesWindow`) and is as bright as many of them it sees. Asked of the
 middle alone, furniture cut the patch on the floor into black blocks and stripes. A tall window (more than 48 pixels) shines less by itself, or its picture is lost in white.
 
+**The light ends softly in the black** (`FindRoom`, `Room`). Once for a room it is reckoned how far each node is from anything drawn; within 24 pixels the light fades out. Asked anew for every pixel by
+looking round, it fell off in squares. Black is what is black or a grey nearly as dark: dark earth has a hue and is ground (`Unlit` in `soe_maps3d_world.c`).
+
+**A scene without the Boy and the Dog** keeps the brightness it was drawn with (`lone` in `LightUp`), unless more than two lamps burn in the picture. Evening, clouds and "a room with a fire is dark" count on
+their lamps. The first picture of the story (`0x02`) was hardly to be seen.
+
 **What shines is never darker than painted** (`M3dWorldShines`): embers, a sign. Only its bright dots, so letters stay readable.
 
 **A great fire in a bowl** changes like a pool of lava, and would shine as weakly. White heat in more than a fifth of a small patch makes it a flame.
