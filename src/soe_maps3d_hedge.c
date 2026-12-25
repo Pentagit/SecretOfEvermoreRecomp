@@ -50,6 +50,20 @@ void M3dHedgesFind(const M3dWorld *w, const uint16_t *vram, uint32_t tiles1, uin
         s_below[c] = !over && s_hedge[c];
         s_foot[c] = 0, s_any += s_hedge[c] != kOpen;
     }
+    /* Leaves that hang together with no front are none: a cell of them lies under the lawn's fringe here and there, and stood in the lawn as a square. */
+    for (int c = 0; s_any && c < cells; c++) s_foot[c] = s_hedge[c] == kFront;
+    for (int again = s_any; again;) {
+        again = 0;
+        for (int k = 0; k < 2 * cells; k++) {
+            const int c = k < cells ? k : 2 * cells - 1 - k, x = c % w->cells_w;
+            if (!s_hedge[c] || s_foot[c] > 0) continue;
+            if ((x && s_foot[c - 1] > 0) || (x + 1 < w->cells_w && s_foot[c + 1] > 0) || (c >= w->cells_w && s_foot[c - w->cells_w] > 0) || (c + w->cells_w < cells && s_foot[c + w->cells_w] > 0)) s_foot[c] = 1, again = 1;
+        }
+    }
+    for (int c = 0; s_any && c < cells; c++) {
+        if (!(s_foot[c] > 0)) s_hedge[c] = kOpen, s_below[c] = 0;
+        s_foot[c] = 0;
+    }
     /* The lawn: what lies most often to the south of a front. */
     int most = 0;
     for (int c = 0; s_any && c + w->cells_w < cells; c++) {
